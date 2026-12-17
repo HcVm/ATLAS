@@ -49,7 +49,7 @@ function seed(): Tables {
   })]
   const movements: Row[] = []
   const documents = cases.map(([title, status, days, route, description], i) => {
-    const id = "document-" + i
+    const id = crypto.randomUUID()
     const created_at = ago(days * 24 - i)
     route.forEach((area, step) => {
       const previous = route[Math.max(0, step - 1)]
@@ -71,7 +71,7 @@ function seed(): Tables {
     ["Inventario de la sede Sur", "El conteo finalizó. Consulta el informe AND-003 antes de solicitar ajustes de existencias."],
     ["Nuevo circuito de compras", "Las cotizaciones deben incluir plazo de entrega y condiciones de garantía antes de pasar a Gerencia."],
     ["Taller de trazabilidad", "Sistemas publicó el acta AND-009 del taller de seguimiento documental."],
-  ].map(([title, content], i) => ({ id: "news-" + i, title, content, published: true,
+  ].map(([title, content], i) => ({ id: crypto.randomUUID(), title, content, published: true,
     company_id: company.id, created_by: profiles[i + 1].id, created_at: ago(2 + i * 24) }))
   const tasks = [
     ["Validar licencias de diseño", "urgent", "pending", 3],
