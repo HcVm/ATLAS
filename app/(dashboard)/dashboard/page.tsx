@@ -154,7 +154,7 @@ export default function DashboardPage() {
         completedCountQuery = completedCountQuery.eq("company_id", companyFilter)
       }
 
-      const today = new Date().toISOString().split("T")[0]
+      const today = process.env.NEXT_PUBLIC_DEMO === "1" ? format(new Date(), "yyyy-MM-dd") : new Date().toISOString().split("T")[0]
       let attendanceTodayQuery = supabase
         .from("attendance")
         .select("id", { count: "exact", head: true })

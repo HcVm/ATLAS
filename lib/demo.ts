@@ -1,4 +1,5 @@
 // Only used on a dedicated demo build. No real Supabase session or credentials.
+import { format } from "date-fns"
 import { getCurrentDatePeru } from "./date-utils"
 
 const company = { id: "demo", name: "Andes Demo", code: "AND", color: "#354d91" }
@@ -38,6 +39,7 @@ function seed(): Tables {
   const now = Date.now()
   const ago = (hours: number) => new Date(now - hours * 3600000).toISOString()
   const today = getCurrentDatePeru()
+  const localDay = format(now, "yyyy-MM-dd")
   const names = ["Mateo Luna", "Nora Vega", "Leo Cárdenas", "Lucía Prado", "Diego Vera",
     "Inés Salas", "Gabriel Ríos", "Ana Soto", "Bruno Paredes", "Valeria Paz", "Julia Torres"]
   const profiles = [guest, ...names.map((full_name, index) => {
@@ -85,7 +87,7 @@ function seed(): Tables {
     completed_at: status === "completed" ? ago(1) : null,
   }))
   const calendar_events = tasks.map((task, i) => {
-    const date = new Date(today + "T12:00:00Z")
+    const date = new Date(localDay + "T12:00:00Z")
     date.setUTCDate(date.getUTCDate() + [0, 1, 2, 0, -2, -1][i])
     return { ...personal, id: "event-" + i, title: task.title, description: task.description,
       event_date: date.toISOString().slice(0, 10), importance: "medium", category: "work",
@@ -94,8 +96,9 @@ function seed(): Tables {
   return {
     companies: [company], departments, profiles, documents, document_movements: movements, news,
     attendance: profiles.slice(0, 10).map((person, i) => ({
-      id: "attendance-" + i, user_id: person.id, company_id: company.id, attendance_date: ago(0).slice(0, 10),
-      is_late: i === 4, check_in_time: i === 4 ? "08:26:00" : "07:5" + i + ":00",
+      id: "attendance-" + i, user_id: person.id, company_id: company.id, attendance_date: localDay,
+      is_late: i === 4, check_in_time: localDay + (i === 4 ? "T08:26:00" : "T07:5" + i + ":00"),
+      check_out_time: new Date(now).getHours() >= 18 ? localDay + "T17:45:00" : null,
     })),
     task_boards: [{ ...personal, id: "today", board_date: today, title: "Coordinación de recepción",
       status: "active", user_profile: guest, created_at: ago(8), updated_at: ago(1) }],
