@@ -31,8 +31,7 @@ export default function RootLayout({
               {children}
               <Toaster />
             </Suspense>
-            <SpeedInsights />
-            <Analytics />
+            {process.env.NEXT_PUBLIC_DEMO !== "1" && <><SpeedInsights /><Analytics /></>}
           </ThemeProvider>
         </AuthProvider>
       </body>

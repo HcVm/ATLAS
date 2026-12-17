@@ -5,3 +5,6 @@ dist
 .trae
 .log
 .figma
+app/api
+python-scraper
+supabase

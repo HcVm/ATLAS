@@ -1,8 +1,19 @@
 {
-  "crons": [
-    {
-      "path": "/api/migrate-pending-tasks",
-      "schedule": "1 5 * * *"
+  "framework": "nextjs",
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_DEMO": "1",
+      "SUPABASE_SERVICE_ROLE_KEY": "disabled-demo-placeholder"
     }
-  ]
+  },
+  "env": {
+    "NEXT_PUBLIC_DEMO": "1",
+    "SUPABASE_SERVICE_ROLE_KEY": "disabled-demo-placeholder"
+  },
+  "git": {
+    "deploymentEnabled": {
+      "codex/portfolio-demo": false
+    }
+  },
+  "installCommand": "npm ci --legacy-peer-deps --ignore-scripts"
 }

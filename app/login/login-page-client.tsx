@@ -281,7 +281,13 @@ export default function LoginPageClient() {
           </CardHeader>
 
           <CardContent className="p-8 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            {process.env.NEXT_PUBLIC_DEMO === "1" ? (
+              <Button className="w-full" onClick={() => {
+                sessionStorage.setItem("atlas-guest", "1")
+                sessionStorage.removeItem("atlas-data")
+                window.location.replace("/dashboard")
+              }}>Entrar como invitado</Button>
+            ) : <form onSubmit={handleSubmit} className="space-y-6">
               <AnimatePresence>
                 {error && (
                   <motion.div
@@ -377,7 +383,7 @@ export default function LoginPageClient() {
                   )}
                 </Button>
               </motion.div>
-            </form>
+            </form>}
 
             {/* Aviso para nuevos usuarios */}
             <motion.div 
@@ -388,7 +394,9 @@ export default function LoginPageClient() {
             >
               <div className="text-center">
                 <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Acceso restringido a personal autorizado. Si necesitas credenciales, contacta al administrador del sistema.
+                  {process.env.NEXT_PUBLIC_DEMO === "1"
+                    ? "Cuenta de prueba de Andrea · Supervisora. Los cambios se guardan en esta pestaña hasta cerrar sesión."
+                    : "Acceso restringido a personal autorizado. Si necesitas credenciales, contacta al administrador del sistema."}
                 </p>
               </div>
             </motion.div>

@@ -2,6 +2,7 @@
 
 import type React from "react"
 import { createContext, useContext, useEffect, useState, useRef } from "react"
+import { guest } from "./demo"
 import { supabase } from "./supabase"
 import type { Database } from "./database.types"
 import type { User } from "@supabase/supabase-js"
@@ -153,6 +154,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signOutUser = async () => {
+    if (process.env.NEXT_PUBLIC_DEMO === "1") {
+      sessionStorage.removeItem("atlas-data")
+      sessionStorage.removeItem("atlas-guest")
+      window.location.replace("/login")
+      return
+    }
     try {
       setLoading(true)
       const { error } = await supabase.auth.signOut()
@@ -249,6 +256,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     mounted.current = true
+    if (process.env.NEXT_PUBLIC_DEMO === "1") {
+      setUser(sessionStorage.getItem("atlas-guest") ? guest as Profile : null)
+      setLoading(false)
+      return () => { mounted.current = false }
+    }
 
     // Función para inicializar la sesión
     const initializeAuth = async () => {
