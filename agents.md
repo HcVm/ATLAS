@@ -1,5 +1,15 @@
 # ATLAS Platform - Agentic Architecture
 
+## Continuidad entre equipos
+
+Estas instrucciones se aplican a todas las sesiones de ATLAS, también a trabajos parciales.
+
+1. **Al iniciar**, revisa `git status -sb`, identifica la rama y ejecuta `git fetch origin`. Si el árbol está limpio y la rama solo está atrasada, actualiza con `git pull --ff-only`. Lee [CONTEXTO.md](CONTEXTO.md), los commits recientes y el `agents.md` del módulo. Si no hay red, indica que el estado remoto sigue sin verificar.
+2. **Antes de editar**, comprueba si el otro equipo dejó cambios pendientes. Conserva los cambios locales y ajenos. Si hay divergencia, revisa ambas versiones antes de integrarlas. Para trabajo simultáneo en tareas distintas, usa ramas separadas.
+3. **Al completar un avance o interrumpir una tarea**, actualiza `CONTEXTO.md` en español. Revisa el estado actual, elimina pendientes resueltos y añade una entrada con fecha, rama, cambios, decisiones, pruebas y siguiente paso concreto. Distingue lo comprobado de lo pendiente. Registra los cambios de Supabase y las migraciones aplicadas. Omite claves, datos personales, conversaciones completas y archivos privados.
+4. **Al cerrar**, revisa el diff y prepara solo los archivos de la tarea. Incluye el contexto en el commit y publícalo en la rama de trabajo de GitHub, salvo instrucción contraria del usuario. Si solo cambió el estado del trabajo, haz un commit de documentación. Evita entradas vacías o duplicadas.
+5. **Verifica la publicación** con `git fetch origin` y comprueba que el commit esté en la rama remota. Informa de la rama, el commit y los pendientes. Si el push falla, conserva el trabajo local, comunica el bloqueo y evita forzar el push. Al integrar ramas, combina las entradas y reconcilia los pendientes.
+
 ## Overview
 This file serves as the root index for the **Agentic Documentation** of the ATLAS platform.
 The architecture is modular, and every major directory contains an `agents.md` file explaining its purpose, capabilities, and rules.
