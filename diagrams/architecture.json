@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "ATLAS · Trazabilidad de expedientes",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/HcVm/ATLAS",
+      "revision": "9bc5bd8d0a527ba61eee24b183bcabba53069d4b"
+    },
+    "views": [
+      {
+        "id": "scan",
+        "label": "Escanear QR",
+        "focus": [
+          "panel",
+          "qr",
+          "public",
+          "db"
+        ],
+        "note": "El QR conserva la dirección de la ficha aunque el expediente cambie de área."
+      },
+      {
+        "id": "track",
+        "label": "Seguir traslados",
+        "focus": [
+          "panel",
+          "move",
+          "history"
+        ],
+        "note": "Los movimientos del expediente se consultan en el panel interno."
+      },
+      {
+        "id": "download",
+        "label": "Consultar adjuntos",
+        "focus": [
+          "public",
+          "attachments",
+          "files",
+          "audit"
+        ],
+        "note": "La ficha consulta los metadatos, solicita enlaces firmados y registra las descargas."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "panel",
+      "type": "frontend",
+      "label": "Panel interno",
+      "sublabel": "Next.js · Documentos",
+      "pos": [
+        45,
+        242
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/(dashboard)/documents/page.tsx"
+        }
+      ],
+      "brand": "next-js"
+    },
+    {
+      "id": "qr",
+      "type": "backend",
+      "label": "Generador QR",
+      "sublabel": "URL con ID",
+      "pos": [
+        359,
+        242
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "lib/qr-generator.ts"
+        }
+      ]
+    },
+    {
+      "id": "public",
+      "type": "frontend",
+      "label": "Ficha pública",
+      "sublabel": "/public/document/[id]",
+      "pos": [
+        673,
+        242
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/public/document/[id]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Supabase",
+      "sublabel": "documents",
+      "pos": [
+        987,
+        242
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/public/document/[id]/page.tsx"
+        }
+      ],
+      "brand": "supabase"
+    },
+    {
+      "id": "move",
+      "type": "frontend",
+      "label": "Traslados",
+      "sublabel": "Historial por área",
+      "pos": [
+        45,
+        45
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/(dashboard)/movements/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "type": "database",
+      "label": "Movimientos",
+      "sublabel": "document_movements",
+      "pos": [
+        359,
+        45
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/(dashboard)/movements/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "type": "cloud",
+      "label": "Archivos",
+      "sublabel": "Storage · documents",
+      "pos": [
+        673,
+        439
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/public/document/[id]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "type": "database",
+      "label": "Descargas",
+      "sublabel": "document_downloads",
+      "pos": [
+        987,
+        439
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/public/document/[id]/page.tsx"
+        }
+      ]
+    },
+    {
+      "id": "attachments",
+      "type": "database",
+      "label": "Adjuntos",
+      "sublabel": "document_attachments",
+      "pos": [
+        673,
+        45
+      ],
+      "size": [
+        196,
+        82
+      ],
+      "sources": [
+        {
+          "path": "app/public/document/[id]/page.tsx"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "panel",
+      "to": "qr",
+      "label": "ID"
+    },
+    {
+      "from": "qr",
+      "to": "public",
+      "label": "Escaneo"
+    },
+    {
+      "from": "public",
+      "to": "db",
+      "label": "Consulta"
+    },
+    {
+      "from": "move",
+      "to": "history",
+      "label": "Historial"
+    },
+    {
+      "from": "panel",
+      "to": "move",
+      "label": "Expediente"
+    },
+    {
+      "from": "public",
+      "to": "files",
+      "label": "URL firmada",
+      "labelAt": [
+        751,
+        380
+      ]
+    },
+    {
+      "from": "public",
+      "to": "attachments",
+      "label": "Metadatos"
+    },
+    {
+      "from": "public",
+      "to": "audit",
+      "label": "Registro"
+    }
+  ]
+}

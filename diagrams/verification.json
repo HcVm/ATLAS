@@ -1,0 +1,46 @@
+{
+  "specification": {
+    "sha256": "01356b51c994faf62d4bd5e3d10f463e5fa445b1812240edf95a41c75482da43",
+    "bytes": 4879
+  },
+  "artifact": {
+    "sha256": "0b9b6b7b489791b7b6c6aa3d7111c917470dd93b506adf20f412f9963939cbd1",
+    "bytes": 810003
+  },
+  "validation": {
+    "checksPassed": 9,
+    "checkCount": 9,
+    "compositionProfile": "showcase",
+    "compositionStatus": "pass",
+    "errors": 0,
+    "warnings": 0
+  },
+  "browser_evidence": "pass",
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "theme": "light",
+      "ok": true
+    },
+    {
+      "width": 1600,
+      "height": 1000,
+      "theme": "light",
+      "ok": true
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "theme": "light",
+      "ok": true
+    },
+    {
+      "width": 2048,
+      "height": 1320,
+      "theme": "light",
+      "ok": true
+    }
+  ],
+  "visual_review": "Revisión de capturas en claro y oscuro a 2048 × 1320. Etiquetas y conexiones legibles."
+}

@@ -12,18 +12,24 @@ ATLAS conecta **expedientes físicos, movimientos entre áreas y tareas**. Una e
 
 ## Arquitectura
 
-### Dos formas de consultar un expediente
+**[Abrir el diagrama interactivo de ATLAS ↗](https://hcvm.github.io/MCONTROL/atlas/)** · [Descargar HTML](https://github.com/HcVm/ATLAS/raw/main/diagrams/index.html) · [Fuente JSON](diagrams/architecture.json)
 
-```mermaid
-flowchart LR
-    A[Personal de la oficina] --> B[Panel de gestión]
-    B --> C[(Documentos)]
-    B --> D[(Movimientos)]
-    B --> E[Tareas vinculadas]
-    C --> F[Etiqueta QR]
-    F --> G[Consulta pública]
-    G -->|Lee la ficha por ID| C
-```
+<a href="https://hcvm.github.io/MCONTROL/atlas/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="diagrams/dark.png">
+    <img src="diagrams/light.png" alt="ATLAS · Trazabilidad de expedientes. Abrir el diagrama interactivo.">
+  </picture>
+</a>
+
+Elige un recorrido en la barra superior o selecciona un componente para ver sus conexiones y abrir su código en GitHub.
+
+- **Escanear QR** · El QR conserva la dirección de la ficha aunque el expediente cambie de área.
+- **Seguir traslados** · Los movimientos del expediente se consultan en el panel interno.
+- **Consultar adjuntos** · La ficha consulta los metadatos, solicita enlaces firmados y registra las descargas.
+
+Para explorar el mapa sin conexión, descarga el HTML y ábrelo en el navegador. Los enlaces al código requieren conexión. Las explicaciones están en español y los controles del visor en inglés.
+
+### Dos formas de consultar un expediente
 
 **Qué cambia al trasladar un documento.** El [generador de QR](lib/qr-generator.ts) codifica la dirección `/public/document/{id}`. La etiqueta conserva el identificador mientras el [módulo de movimientos](app/%28dashboard%29/movements/page.tsx) consulta la tabla `document_movements`. Así se puede reconstruir el recorrido sin imprimir una etiqueta en cada traslado.
 
