@@ -7,12 +7,12 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 Actualizado el 18 de diciembre de 2026 en `main`. La base de código revisada fue `6f380b7`, que incorpora seguimiento de cobranzas y mejoras en ventas.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
-- **Base de datos** — El proyecto de desarrollo Atlas respondió a una consulta de metadatos con 83 tablas en el esquema `public`. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
+- **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
 - **Aplicación** — La página inicial y Supabase Auth respondieron con HTTP 200 en el segundo equipo. Queda por comprobar una sesión autenticada en este clon.
 
 ## Próximos pasos
 
-1. Comprobar en cada equipo si existe `SUPABASE_SERVICE_ROLE_KEY` en el entorno del servidor. Falta en el segundo equipo. Configurarla localmente antes de probar las funciones administrativas y el chat interno que la requieren.
+1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Iniciar sesión con una cuenta de prueba y verificar el acceso al panel, al chat y a una ruta administrativa con los permisos adecuados. Registrar resultados y errores sin incluir credenciales.
 3. Mantener las escrituras atómicas desactivadas hasta validar en desarrollo las funciones `atlas_save_order`, `atlas_move_delivery` y `atlas_record_movement` de [lib/stable-writes.ts](lib/stable-writes.ts).
 
@@ -24,6 +24,14 @@ Actualizado el 18 de diciembre de 2026 en `main`. La base de código revisada fu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-18 · main · Verificación de estructura y Storage
+
+- Se consultaron solo metadatos del origen por TLS en transacciones de solo lectura. En ATLASedu se crearon 12 buckets mediante la API de Storage. Coinciden los nombres, identificadores, visibilidad, límites y tipos MIME. Se verificaron 11 públicos, uno privado y cero archivos.
+- Coinciden los 54 triggers de aplicación comparados, los cuerpos de las 106 funciones de origen tras normalizar saltos de línea, 14 vistas, 352 índices y las cinco tablas de Realtime. Se compararon 1.316 columnas de tablas y vistas. De 335 restricciones, 12 expresan las conversiones de texto de forma distinta y conservan los mismos valores.
+- Se mantuvo RLS activo en 33 tablas adicionales. Hay 32 políticas adicionales, siete con diferencias de definición y una función adicional para activar RLS. Revisar acceso por rol con usuarios ficticios antes de concluir que los permisos son equivalentes.
+- El origen tiene `pg_net` y los esquemas de webhooks `net` y `supabase_functions`. No se detectaron triggers que invoquen las funciones de webhooks. Se dejaron desactivados en desarrollo para evitar conexiones externas. Revisar aparte si se necesitan integraciones con destinos de prueba.
+- La comparación se limita al catálogo revisado y los buckets. Quedan fuera los ajustes del panel de Auth, Edge Functions y secretos. No copiar archivos, usuarios ni datos de producción.
 
 ### 2026-12-18 · main · Segundo equipo
 
