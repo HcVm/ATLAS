@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/require-admin"
 import { createClient } from "@supabase/supabase-js"
 import { v4 as uuidv4 } from "uuid"
 
@@ -11,6 +12,8 @@ const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "", p
 })
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
   try {
     const { email, password, fullName } = await request.json()
 

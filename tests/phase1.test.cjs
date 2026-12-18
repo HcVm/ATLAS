@@ -99,6 +99,10 @@ async function fixture(t) {
   }
   const sql = readFileSync("database/phase1.sql", "utf8")
   await db.exec(readFileSync("database/phase1-checks.sql", "utf8"))
+  await db.exec("create schema supabase_migrations; create table supabase_migrations.schema_migrations(version text, name text)")
+  await assert.rejects(db.exec(sql), /Falta la marca del entorno ATLASedu/)
+  await db.exec("rollback")
+  await db.exec("insert into supabase_migrations.schema_migrations values ('20261218163513','atlas_demo_policy_compatibility')")
   await db.exec(sql)
   await db.exec(sql)
   const company = randomUUID()

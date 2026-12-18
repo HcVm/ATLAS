@@ -1,5 +1,14 @@
 # Fase 1 de estabilidad
 
+## Validación en ATLASedu
+
+El 18 de diciembre de 2026 se aplicaron las migraciones registradas en [CONTEXTO.md](../CONTEXTO.md). Los dos equipos comparten la misma base de pruebas. No repetir las migraciones al cambiar de equipo.
+
+- Con Node.js 24 o posterior, ejecutar `npm install --prefix tests --no-package-lock` y `npm --prefix tests test`.
+- En el editor SQL de ATLASedu ejecutar el archivo completo [phase1-verify.sql](../database/phase1-verify.sql), incluido el `rollback`. Requiere los ocho perfiles ficticios y los productos y documentos de ejemplo. Comprueba las políticas con el rol `authenticated` y revierte todas las operaciones.
+- El cliente local puede probar las transacciones con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`. La prueba con dos conexiones independientes se ejecutó en serie. Falta comprobar el resultado de dos confirmaciones simultáneas y los reintentos de archivos antes de cerrar la fase.
+- El SQL exige la marca de la copia de desarrollo. Verificar también la referencia del proyecto. La marca se podría duplicar en otra copia de la base.
+
 ## Cambios disponibles sin migrar la base
 
 - Ventas, Cotizaciones, Kanban y Cobranzas usan el año de Lima. Se conserva el cierre histórico de 2025. El paso a enero no cierra automáticamente 2026 ni los años posteriores. Las altas se ofrecen en el ejercicio actual.

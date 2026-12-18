@@ -2,6 +2,8 @@
 
 ## Continuidad entre equipos
 
+**Entorno de trabajo** — Usar únicamente `HcVm/ATLAS` y el proyecto Atlas de ATLASedu. No consultar ni modificar la base operativa ni el fork empresarial. Verificar el remoto, la referencia del proyecto en `next.config.mjs` y el historial de migraciones antes de escribir. Mantener las pruebas con datos ficticios. Consultar el plan en [CONTEXTO.md](CONTEXTO.md).
+
 Estas instrucciones se aplican a todas las sesiones de ATLAS, también a trabajos parciales.
 
 1. **Al iniciar**, revisa `git status -sb`, identifica la rama y ejecuta `git fetch origin`. Si el árbol está limpio y la rama solo está atrasada, actualiza con `git pull --ff-only`. Lee [CONTEXTO.md](CONTEXTO.md), los commits recientes y el `agents.md` del módulo. Si no hay red, indica que el estado remoto sigue sin verificar.

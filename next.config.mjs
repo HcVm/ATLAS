@@ -1,5 +1,5 @@
 // No iniciar este entorno de pruebas con credenciales o URL de otro proyecto.
-if (process.env.NEXT_PUBLIC_ATLAS_DEVELOPMENT === "true") {
+if (process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_ATLAS_DEVELOPMENT === "true") {
   const project = "bvjzlwecejogzbsxwhhs"
   if (process.env.NEXT_PUBLIC_SUPABASE_URL !== `https://${project}.supabase.co`) {
     throw new Error("ATLAS de desarrollo requiere el proyecto de ATLASedu")

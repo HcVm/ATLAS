@@ -78,6 +78,7 @@
     "react-dom": "^18.3.1",
     "react-dropzone": "^15.0.0",
     "react-hook-form": "latest",
+    "react-is": "18.3.1",
     "react-resizable-panels": "latest",
     "recharts": "latest",
     "sonner": "latest",

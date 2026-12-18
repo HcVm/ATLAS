@@ -4,26 +4,47 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 18 de diciembre de 2026 en `main`. La base de código revisada fue `6f380b7`, que incorpora seguimiento de cobranzas y mejoras en ventas.
+Actualizado el 18 de diciembre de 2026 en `main`. Fase 1 en validación. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
-- **Aplicación** — La página inicial y Supabase Auth respondieron con HTTP 200 en el segundo equipo. Queda por comprobar una sesión autenticada en este clon.
+- **Aplicación** — Se verificaron sesiones temporales de administrador y usuario, panel, listado de conversaciones y consulta de usuarios. Auth tiene correo habilitado, registro abierto y confirmación de correo. No se enviaron mensajes. ATLASedu no tiene Edge Functions y el cliente revisado no las invoca. No se verificaron los ajustes privados del proyecto original.
+
+## Plan de mejoras
+
+1. **Estabilidad e integridad de datos** — en validación. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
+2. Rendimiento y velocidad. Empezar por medir las consultas y paginar los listados que pueden superar el límite de la API.
+3. Usabilidad y experiencia de usuario.
+4. Integración de procesos empresariales.
+5. Rentabilidad y gestión financiera.
+6. Compras, proveedores y logística.
+7. Inteligencia comercial.
+8. Automatización e inteligencia artificial.
 
 ## Próximos pasos
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
-2. Iniciar sesión con una cuenta de prueba y verificar el acceso al panel, al chat y a una ruta administrativa con los permisos adecuados. Registrar resultados y errores sin incluir credenciales.
-3. Mantener las escrituras atómicas desactivadas hasta validar en desarrollo las funciones `atlas_save_order`, `atlas_move_delivery` y `atlas_record_movement` de [lib/stable-writes.ts](lib/stable-writes.ts).
+2. Probar desde la interfaz dos altas simultáneas, dos salidas de 7 con saldo 10, reintento de adjuntos, un perfil supervisor y un chat entre cuentas ficticias. Las pruebas de base revierten los cambios y no comprueban el resultado de dos confirmaciones concurrentes.
+3. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase. El análisis global de TypeScript registra 484 errores.
 
 ## Al cambiar de equipo
 
 1. Abrir la carpeta del repositorio en Codex. Comprobar `git status -sb` y ejecutar `git fetch origin`. Elegir la rama donde se publicó el trabajo. Con el árbol limpio y sin divergencias, ejecutar `git pull --ff-only`.
 2. Leer este archivo y `git log -5 --oneline`. Si hay trabajo paralelo, revisar también la rama correspondiente. Las dos copias locales comparten la base de pruebas, incluso cuando usan ramas distintas.
-3. Seguir la [guía de instalación](README.md). Cada equipo necesita su propio `.env.local` con la URL y la clave publicable de desarrollo. Usar `NEXT_PUBLIC_ATLAS_DEVELOPMENT=true` para activar la validación del proyecto en [next.config.mjs](next.config.mjs) y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=false`. Reiniciar el servidor tras cambiar variables.
+3. Actualizar dependencias con `npm ci --legacy-peer-deps` y seguir la [guía de instalación](README.md). Cada equipo necesita su propio `.env.local` de ATLASedu. Usar `NEXT_PUBLIC_ATLAS_DEVELOPMENT=true` y, para probar la fase 1 con las tres migraciones instaladas, `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`. Se activó en el segundo equipo. Reiniciar el servidor tras cambiar variables. Para volver al flujo anterior, usar `false` en la segunda variable.
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-18 · main · Estabilidad, Auth y aislamiento
+
+- Migraciones remotas aplicadas en ATLASedu, en orden. No repetirlas en el otro equipo.
+  1. `20261218235000 atlas_edu_isolation` — [perfiles e inventario](database/20261218234537_atlas_edu_isolation.sql).
+  2. `20261218235010 atlas_edu_phase1` — [tres funciones transaccionales e índices](database/phase1.sql).
+  3. `20261218235319 atlas_edu_views` — [14 vistas y participación en chat](database/20261218235214_atlas_edu_views.sql).
+- Se corrigió la carga del panel con React 18 y se protegieron las rutas administrativas de altas y de gestión por identificador. Las peticiones sin sesión devuelven 401 y las de usuarios sin privilegios devuelven 403 en las rutas administrativas probadas.
+- Seis pruebas locales superadas. [Verificación SQL con reversión](database/phase1-verify.sql) superada con ocho perfiles de dos empresas. Se probaron ventas, cotizaciones, firma repetida, cobro, lotes, series, saldo insuficiente, versión obsoleta, separación del inventario y lectura de vistas. El usuario ordinario vio 12 productos de su empresa y cero de la otra.
+- Se probó el acceso por correo mediante sesiones temporales de prueba, sin cambiar contraseñas. El listado del chat estaba vacío. El análisis de seguridad posterior no devolvió errores críticos. Siguen pendientes las advertencias indicadas arriba.
 
 ### 2026-12-18 · main · Verificación de estructura y Storage
 

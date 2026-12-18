@@ -1,13 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { requireAdmin } from "@/lib/require-admin"
 import { supabaseAdmin, updateUserWithAdmin, deleteUserWithAdmin } from "@/lib/supabase-admin"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+  const { id } = await params
   try {
     // Consulta separada para evitar problemas de relaciones múltiples
     const { data: profile, error: profileError } = await supabaseAdmin
       .from("profiles")
       .select("*")
-      .eq("id", params.id)
+      .eq("id", id)
       .single()
 
     if (profileError) {
@@ -42,13 +46,16 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+  const { id } = await params
   try {
     const body = await request.json()
     const { full_name, email, role, department_id, company_id = null, phone = null } = body
 
     const { error } = await updateUserWithAdmin({
-      userId: params.id,
+      userId: id,
       fullName: full_name,
       email,
       role,
@@ -71,9 +78,12 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
 
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+  const { id } = await params
   try {
-    const { error } = await deleteUserWithAdmin(params.id)
+    const { error } = await deleteUserWithAdmin(id)
 
     if (error) {
       console.error("Error deleting user:", error)
