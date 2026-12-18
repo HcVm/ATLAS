@@ -18,6 +18,8 @@ yarn-error.log*
 
 # env files
 .env*
+/.atlas-private/
+/tests/node_modules/
 
 # vercel
 .vercel

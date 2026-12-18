@@ -1,5 +1,7 @@
 "use client"
 
+import { fiscalYear, fiscalYears, isClosedYear, hasPendingDelivery } from "@/lib/fiscal-year"
+
 import { useState, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
@@ -81,6 +83,7 @@ import { generateLotsForSale } from "@/lib/lot-serial-generator"
 interface Sale {
   id: string
   sale_number?: string
+  updated_at: string | null
   sale_date: string
   entity_id: string
   entity_name: string
@@ -184,8 +187,8 @@ export default function SalesPage() {
 
   // State
   const [sales, setSales] = useState<Sale[]>([])
-  const [selectedYear, setSelectedYear] = useState<string>("2026")
-  const isReadOnlyYear = selectedYear === "2025"
+  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const isReadOnlyYear = isClosedYear(selectedYear)
   const canModify = !isReadOnlyYear
   const [stats, setStats] = useState<SalesStats>({
     totalSales: 0,
@@ -277,7 +280,7 @@ export default function SalesPage() {
       let query = supabase
         .from("sales_with_items")
         .select(`
-          id, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
+          id, updated_at, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
           quotation_code, exp_siaf, total_quantity, total_items, display_product_name, display_product_code,
           ocam, physical_order, project_meta, final_destination, warehouse_manager, payment_method,
           total_sale, delivery_start_date, delivery_end_date, observations, sale_status, created_at, is_multi_product,
@@ -330,8 +333,8 @@ export default function SalesPage() {
   const fetchStats = async (companyId: string, year = selectedYear) => {
     try {
       let query = supabase
-        .from("sales_with_items")
-        .select("total_sale, delivery_end_date, created_by")
+        .from("sales")
+        .select("total_sale, sale_status, deliveries(delivery_status)")
         .eq("company_id", companyId)
         .gte("sale_date", `${year}-01-01`)
         .lte("sale_date", `${year}-12-31`)
@@ -346,7 +349,7 @@ export default function SalesPage() {
       const totalSales = data?.length || 0
       const totalAmount = data?.reduce((sum, sale) => sum + (sale.total_sale || 0), 0) || 0
       const averageTicket = totalSales > 0 ? totalAmount / totalSales : 0
-      const pendingDeliveries = data?.filter((sale) => sale.delivery_end_date && new Date(sale.delivery_end_date) > new Date()).length || 0
+      const pendingDeliveries = data?.filter(hasPendingDelivery).length || 0
 
       setStats({ totalSales, totalAmount, averageTicket, pendingDeliveries })
     } catch (error: any) {
@@ -842,8 +845,7 @@ export default function SalesPage() {
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="2026">2026</SelectItem>
-              <SelectItem value="2025">2025</SelectItem>
+              {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
 
@@ -853,7 +855,7 @@ export default function SalesPage() {
           <Button variant="outline" onClick={() => setShowSalesEntityManagementDialog(true)} className="rounded-xl border-slate-200 dark:border-slate-700">
             <Users className="h-4 w-4 mr-2" /> Entidades
           </Button>
-          {canModify && (
+          {canModify && selectedYear === fiscalYear() && (
             <Button onClick={() => setShowNewSaleDialog(true)} className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
               <Plus className="h-4 w-4 mr-2" /> Nueva Venta
             </Button>
@@ -896,7 +898,7 @@ export default function SalesPage() {
                 className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
-            <Button variant="ghost" onClick={() => fetchSales(companyToUse.id, true, selectedYear)} disabled={refreshing} className="rounded-xl text-slate-500 hover:text-indigo-600">
+            <Button variant="ghost" onClick={() => { fetchSales(companyToUse.id, true, selectedYear); fetchStats(companyToUse.id, selectedYear) }} disabled={refreshing} className="rounded-xl text-slate-500 hover:text-indigo-600">
               <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
               Actualizar
             </Button>
@@ -1070,7 +1072,7 @@ export default function SalesPage() {
             <DialogDescription>Modifica los datos de la venta seleccionada</DialogDescription>
           </DialogHeader>
           {editingSale && (
-            <SaleEditForm sale={editingSale as any} onSuccess={() => { setShowEditDialog(false); setEditingSale(null); if (companyToUse?.id) fetchSales(companyToUse.id, false, selectedYear); }} onCancel={() => setShowEditDialog(false)} />
+            <SaleEditForm sale={editingSale as any} onSuccess={() => { setShowEditDialog(false); setEditingSale(null); if (companyToUse?.id) { fetchSales(companyToUse.id, false, selectedYear); fetchStats(companyToUse.id, selectedYear) } }} onCancel={() => setShowEditDialog(false)} />
           )}
         </DialogContent>
       </Dialog>
@@ -1109,7 +1111,7 @@ export default function SalesPage() {
             <DialogTitle>Editar Venta Multi-Producto</DialogTitle>
           </DialogHeader>
           {editingMultiSale && (
-            <MultiProductSaleEditForm sale={editingMultiSale} onSuccess={() => { setShowMultiEditDialog(false); if (companyToUse?.id) fetchSales(companyToUse.id, false, selectedYear); }} onCancel={() => setShowMultiEditDialog(false)} />
+            <MultiProductSaleEditForm sale={editingMultiSale} onSuccess={() => { setShowMultiEditDialog(false); if (companyToUse?.id) { fetchSales(companyToUse.id, false, selectedYear); fetchStats(companyToUse.id, selectedYear) } }} onCancel={() => setShowMultiEditDialog(false)} />
           )}
         </DialogContent>
       </Dialog>

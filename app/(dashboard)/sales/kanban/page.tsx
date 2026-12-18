@@ -1,5 +1,8 @@
 "use client"
 
+import { moveDelivery } from "@/lib/stable-writes"
+import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+
 import type React from "react"
 
 import { useState, useEffect, useCallback, useMemo, memo } from "react"
@@ -644,8 +647,8 @@ export default function SalesKanbanPage() {
   const [isDragging, setIsDragging] = useState(false)
   const [viewingDelivery, setViewingDelivery] = useState<Delivery | null>(null)
   const [viewMode, setViewMode] = useState<"board" | "list">("board")
-  const [selectedYear, setSelectedYear] = useState<string>("2026")
-  const isReadOnlyYear = selectedYear === "2025"
+  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const isReadOnlyYear = isClosedYear(selectedYear)
 
   const companyToUse = useMemo(() => {
     if (user?.role === "admin") {
@@ -886,7 +889,7 @@ export default function SalesKanbanPage() {
       setIsDragging(false)
 
       if (!destination) return
-      if (destination.droppableId === source.droppableId && destination.index === source.index) return
+      if (destination.droppableId === source.droppableId) return
 
       const originalColumns = columns
       const delivery = columns.flatMap((c) => c.deliveries).find((d) => d.id === draggableId)
@@ -924,77 +927,15 @@ export default function SalesKanbanPage() {
       if (!destColumnInfo) return
 
       try {
-        const getPeruDate = () => {
-          const now = new Date()
-          const peruDate = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "America/Lima",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-          }).format(now)
-          return peruDate
-        }
-
-        const updateData: any = {
-          delivery_status: destColumnInfo.deliveryStatus,
-          updated_at: new Date().toISOString(),
-        }
-
-        if (destColumnInfo.deliveryStatus === "delivered" || destColumnInfo.deliveryStatus === "signed_guide") {
-          updateData.actual_delivery_date = getPeruDate()
-        }
-
-        const { error: updateError } = await supabase.from("deliveries").update(updateData).eq("id", draggableId)
-        if (updateError) throw updateError
-
-        if (destColumnInfo.deliveryStatus === "signed_guide") {
-          const { data: existingCollection } = await supabase
-            .from("collection_tracking")
-            .select("id")
-            .eq("delivery_id", draggableId)
-            .single()
-
-          if (!existingCollection) {
-            const { error: collectionError } = await supabase
-              .from("collection_tracking")
-              .insert({
-                delivery_id: draggableId,
-                sale_id: delivery.sale_id,
-                collection_status: "pendiente",
-                days_in_current_status: 0,
-                status_start_date: new Date().toISOString(),
-                green_days: 10,
-                yellow_days: 5,
-              })
-              .select()
-              .single()
-
-            if (collectionError) {
-              console.warn("No se pudo crear el registro de cobranzas:", collectionError)
-            }
-          }
-        }
-
-        // Register in history
-        const { error: historyError } = await supabase.from("delivery_status_history").insert({
-          delivery_id: draggableId,
-          previous_status: delivery.delivery_status,
-          new_status: destColumnInfo.deliveryStatus,
-          changed_at: new Date().toISOString(),
-          changed_by: user?.id || null,
-        })
-
-        if (historyError) {
-          console.warn("No se pudo registrar el historial:", historyError)
-        }
-
+        await moveDelivery(draggableId, delivery.sale_id, delivery.delivery_status, destColumnInfo.deliveryStatus, user?.id)
         toast.success(`Entrega movida a ${destColumnInfo.title}`)
       } catch (error: any) {
         setColumns(originalColumns)
+        await fetchDeliveries()
         toast.error("Error al actualizar el estado: " + error.message)
       }
     },
-    [canEditDeliveryStatus, columns, user?.id],
+    [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
   )
 
   const handleDragStart = useCallback(() => {
@@ -1102,78 +1043,16 @@ export default function SalesKanbanPage() {
       })
 
       try {
-        const getPeruDate = () => {
-          const now = new Date()
-          const peruDate = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "America/Lima",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-          }).format(now)
-          return peruDate
-        }
-
-        const updateData: any = {
-          delivery_status: newStatus,
-          updated_at: new Date().toISOString(),
-        }
-
-        if (newStatus === "delivered" || newStatus === "signed_guide") {
-          updateData.actual_delivery_date = getPeruDate()
-        }
-
-        const { error: updateError } = await supabase.from("deliveries").update(updateData).eq("id", deliveryId)
-        if (updateError) throw updateError
-
-        if (newStatus === "signed_guide") {
-          const { data: existingCollection } = await supabase
-            .from("collection_tracking")
-            .select("id")
-            .eq("delivery_id", deliveryId)
-            .single()
-
-          if (!existingCollection) {
-            const { error: collectionError } = await supabase
-              .from("collection_tracking")
-              .insert({
-                delivery_id: deliveryId,
-                sale_id: delivery.sale_id,
-                collection_status: "pendiente",
-                days_in_current_status: 0,
-                status_start_date: new Date().toISOString(),
-                green_days: 10,
-                yellow_days: 5,
-              })
-              .select()
-              .single()
-
-            if (collectionError) {
-              // If the record already exists, it's not a critical error
-              console.warn("No se pudo crear el registro de cobranzas:", collectionError)
-            }
-          }
-        }
-
-        const { error: historyError } = await supabase.from("delivery_status_history").insert({
-          delivery_id: deliveryId,
-          previous_status: oldStatus,
-          new_status: newStatus,
-          changed_at: new Date().toISOString(),
-          changed_by: user?.id || null,
-        })
-
-        if (historyError) {
-          console.warn("No se pudo registrar el historial:", historyError)
-        }
-
+        await moveDelivery(deliveryId, delivery.sale_id, delivery.delivery_status, newStatus, user?.id)
         const destColumnInfo = KANBAN_COLUMNS.find((c) => c.deliveryStatus === newStatus)
         toast.success(`Entrega movida a ${destColumnInfo?.title || newStatus}`)
       } catch (error: any) {
         setColumns(originalColumns)
+        await fetchDeliveries()
         toast.error("Error al mover la entrega: " + error.message)
       }
     },
-    [canEditDeliveryStatus, columns, user?.id],
+    [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
   )
 
   const containerVariants = {
@@ -1252,8 +1131,7 @@ export default function SalesKanbanPage() {
                   <SelectValue placeholder="Año" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="2026">2026</SelectItem>
-                  <SelectItem value="2025">2025</SelectItem>
+                  {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
                 </SelectContent>
               </Select>
               <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg flex items-center">

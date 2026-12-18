@@ -1,5 +1,9 @@
 "use client"
 
+import { useRef } from "react"
+import { fiscalYear } from "@/lib/fiscal-year"
+import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -62,42 +66,33 @@ interface MultiProductQuotationFormProps {
 
 // Función para generar número de cotización
 const generateQuotationNumber = async (companyId: string, companyCode: string): Promise<string> => {
-  const currentYear = new Date().getFullYear()
+  const currentYear = fiscalYear()
 
-  try {
-    // Buscar el último número de cotización para esta empresa y año
-    const { data: lastQuotation, error } = await supabase
-      .from("quotations")
-      .select("quotation_number")
-      .eq("company_id", companyId)
-      .like("quotation_number", `COT-${currentYear}-${companyCode}-%`)
-      .order("created_at", { ascending: false })
-      .limit(1)
+  // Buscar el último número de cotización para esta empresa y año
+  const { data: lastQuotation, error } = await supabase
+    .from("quotations")
+    .select("quotation_number")
+    .eq("company_id", companyId)
+    .like("quotation_number", `COT-${currentYear}-${companyCode}-%`)
+    .order("created_at", { ascending: false })
+    .limit(1)
 
-    if (error) {
-      console.error("Error fetching last quotation:", error)
-      // Si hay error, usar número 1
-      return `COT-${currentYear}-${companyCode}-0001`
+  if (error) throw error
+
+  let nextNumber = 1
+
+  if (lastQuotation && lastQuotation.length > 0) {
+    const lastNumber = lastQuotation[0].quotation_number
+    // Extraer el número del formato COT-2025-ARM-0001
+    const match = lastNumber?.match(/-(\d+)$/)
+    if (match) {
+      nextNumber = Number.parseInt(match[1]) + 1
     }
-
-    let nextNumber = 1
-
-    if (lastQuotation && lastQuotation.length > 0) {
-      const lastNumber = lastQuotation[0].quotation_number
-      // Extraer el número del formato COT-2025-ARM-0001
-      const match = lastNumber?.match(/-(\d+)$/)
-      if (match) {
-        nextNumber = Number.parseInt(match[1]) + 1
-      }
-    }
-
-    // Formatear con ceros a la izquierda (4 dígitos)
-    const formattedNumber = nextNumber.toString().padStart(4, "0")
-    return `COT-${currentYear}-${companyCode}-${formattedNumber}`
-  } catch (error) {
-    console.error("Error generating quotation number:", error)
-    return `COT-${currentYear}-${companyCode}-0001`
   }
+
+  // Formatear con ceros a la izquierda (4 dígitos)
+  const formattedNumber = nextNumber.toString().padStart(4, "0")
+  return `COT-${currentYear}-${companyCode}-${formattedNumber}`
 }
 
 const containerVariants = {
@@ -120,6 +115,7 @@ const itemVariants = {
 export default function MultiProductQuotationForm({ onSuccess, onCancel }: MultiProductQuotationFormProps) {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
+  const requestId = useRef<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   // Form state - solo campos que existen en quotations
@@ -282,7 +278,7 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
 
     try {
       // Generar número de cotización automático
-      const quotationNumber = await generateQuotationNumber(selectedCompany.id, selectedCompany.code || "GEN")
+      let quotationNumber = atomicWrites ? "" : await generateQuotationNumber(selectedCompany.id, selectedCompany.code || "GEN")
 
       // Crear cotización - SOLO con campos que existen en la tabla
       const quotationData = {
@@ -312,24 +308,7 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
         budget_ceiling_total: totals.budget_ceiling_total > 0 ? totals.budget_ceiling_total : null,
       }
 
-      console.log("Creating quotation with data:", quotationData)
-
-      const { data: quotation, error: quotationError } = await supabase
-        .from("quotations")
-        .insert([quotationData])
-        .select()
-        .single()
-
-      if (quotationError) {
-        console.error("Quotation creation error:", quotationError)
-        throw quotationError
-      }
-
-      console.log("Quotation created successfully:", quotation.id)
-
-      // Crear quotation items
       const itemsData = items.map((item) => ({
-        quotation_id: quotation.id,
         product_id: item.product_id,
         product_code: item.product_code,
         product_name: item.product_name,
@@ -347,16 +326,38 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
         reference_image_url: item.reference_image_url,
       }))
 
-      console.log("Creating quotation items:", itemsData.length)
+      if (atomicWrites) {
+        requestId.current ??= crypto.randomUUID()
+        const saved = await saveOrder({
+          p_kind: "quotation", p_company: selectedCompany.id, p_header: quotationData, p_items: itemsData,
+          p_id: requestId.current, p_edit: false, p_version: null,
+        })
+        quotationNumber = saved.number
+      } else {
+        const { data: quotation, error: quotationError } = await supabase
+          .from("quotations")
+          .insert([quotationData])
+          .select()
+          .single()
 
-      const { error: itemsError } = await supabase.from("quotation_items").insert(itemsData)
+        if (quotationError) {
+          console.error("Quotation creation error:", quotationError)
+          throw quotationError
+        }
 
-      if (itemsError) {
-        console.error("Items creation error:", itemsError)
-        throw itemsError
+        console.log("Quotation created successfully:", quotation.id)
+
+        console.log("Creating quotation items:", itemsData.length)
+
+        const { error: itemsError } = await supabase.from("quotation_items").insert(itemsData.map(item => ({ ...item, quotation_id: quotation.id })))
+
+        if (itemsError) {
+          console.error("Items creation error:", itemsError)
+          throw itemsError
+        }
+
+        console.log("Quotation items created successfully")
       }
-
-      console.log("Quotation items created successfully")
 
       toast.success(`Cotización multi-producto creada exitosamente con número: ${quotationNumber}`)
       onSuccess()

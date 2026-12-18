@@ -57,7 +57,7 @@ interface Department {
 interface MovementFormDialogProps {
   open: boolean
   onClose: () => void
-  onSubmit: (data: any) => void
+  onSubmit: (data: any) => Promise<{ id: string } | undefined>
   selectedProduct?: any
 }
 
@@ -72,6 +72,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
   const [showEntitySuggestions, setShowEntitySuggestions] = useState(false)
   const [attachments, setAttachments] = useState<Array<{ file: File; type: "factura" | "adjunto" }>>([])
   const [uploadingAttachments, setUploadingAttachments] = useState(false)
+  const [savedMovementId, setSavedMovementId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [productComboOpen, setProductComboOpen] = useState(false)
   const [searchingSale, setSearchingSale] = useState(false)
@@ -235,6 +236,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
           console.error("Database error:", dbError)
           throw dbError
         }
+        setAttachments(previous => previous.filter(attachment => attachment.file !== file))
       }
 
       toast({
@@ -257,7 +259,17 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (isSubmitting) {
+    if (isSubmitting) return
+    if (savedMovementId) {
+      setIsSubmitting(true)
+      try {
+        await uploadAttachments(savedMovementId)
+        onClose()
+      } catch {
+        // uploadAttachments informa del error y conserva solo los archivos pendientes.
+      } finally {
+        setIsSubmitting(false)
+      }
       return
     }
 
@@ -381,9 +393,15 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
       }
 
       const createdMovement = await onSubmit(movementData)
+      if (!createdMovement?.id) throw new Error("No se pudo confirmar el movimiento")
+      setSavedMovementId(createdMovement.id)
 
       if (attachments.length > 0 && createdMovement?.id) {
-        await uploadAttachments(createdMovement.id)
+        try {
+          await uploadAttachments(createdMovement.id)
+        } catch {
+          return
+        }
       }
 
       setFormData({
@@ -401,6 +419,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
         notes: "",
       })
       setSelectedProductData(null)
+      setSavedMovementId(null)
       setAttachments([])
 
       onClose()
@@ -544,6 +563,14 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6 pt-4">
+          {savedMovementId ? (
+            <Card>
+              <CardContent className="pt-6" role="status">
+                Movimiento registrado. Quedan {attachments.length} archivos pendientes de subir.
+                Puedes reintentar la carga sin repetir el movimiento.
+              </CardContent>
+            </Card>
+          ) : <>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-6">
               {/* Sección Producto */}
@@ -1086,6 +1113,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
             </Card>
           )}
 
+          </>}
           <div className="flex justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-800">
             <Button 
                type="button" 
@@ -1094,7 +1122,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                disabled={isSubmitting || uploadingAttachments}
                className="rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100"
             >
-              Cancelar
+              {savedMovementId ? "Cerrar" : "Cancelar"}
             </Button>
             <Button 
                type="submit" 
@@ -1114,7 +1142,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
               ) : (
                 <>
                   <Check className="mr-2 h-4 w-4" />
-                  Confirmar Movimiento
+                  {savedMovementId ? "Reintentar adjuntos" : "Confirmar Movimiento"}
                 </>
               )}
             </Button>

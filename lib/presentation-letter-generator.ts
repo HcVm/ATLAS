@@ -25,9 +25,9 @@ export interface PresentationLetterData {
 
 // URLs de las hojas membretadas
 const LETTERHEAD_URLS = {
-  AGLE: "https://zcqvxaxyzgrzegonbsao.supabase.co/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20AGLEFIX.png",
-  ARM: "https://zcqvxaxyzgrzegonbsao.supabase.co/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20ARMFIX.png",
-  GALUR: "https://zcqvxaxyzgrzegonbsao.supabase.co/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20GALUR%20BC.png",
+  AGLE: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20AGLEFIX.png`,
+  ARM: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20ARMFIX.png`,
+  GALUR: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/images/membretes/HOJA%20MEMBRETADA%20GALUR%20BC.png`,
 }
 
 // Función para determinar qué hoja membretada usar

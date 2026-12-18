@@ -1,5 +1,7 @@
 "use client"
 
+import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+
 import { useState, useEffect } from "react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
@@ -70,8 +72,10 @@ export default function CollectionsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [selectedCollection, setSelectedCollection] = useState<CollectionData | null>(null)
   const [showDetailsModal, setShowDetailsModal] = useState(false)
-  const [selectedYear, setSelectedYear] = useState<string>("2026")
-  const isReadOnlyYear = selectedYear === "2025"
+  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const isReadOnlyYear = selectedYear === "open"
+    ? isClosedYear(selectedCollection?.sales?.sale_date?.slice(0, 4) ?? "0")
+    : isClosedYear(selectedYear)
 
 
   const canAccessCollections =
@@ -92,7 +96,7 @@ export default function CollectionsPage() {
       if (isRefresh) setRefreshing(true)
       else setLoading(true)
 
-      const { data, error } = await supabase
+      let query = supabase
         .from("collection_tracking")
         .select(
           `
@@ -122,9 +126,11 @@ export default function CollectionsPage() {
         `,
         )
         .eq("sales.company_id", selectedCompany?.id)
-        .gte("sales.sale_date", `${year}-01-01`)
-        .lte("sales.sale_date", `${year}-12-31`)
-        .order("status_start_date", { ascending: false })
+
+      query = year === "open"
+        ? query.neq("collection_status", "pagado")
+        : query.gte("sales.sale_date", `${year}-01-01`).lt("sales.sale_date", `${Number(year) + 1}-01-01`)
+      const { data, error } = await query.order("status_start_date", { ascending: false })
 
       if (error) throw error
       setCollections(data || [])
@@ -234,12 +240,12 @@ export default function CollectionsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <SelectTrigger className="w-[180px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="2026">2026</SelectItem>
-              <SelectItem value="2025">2025</SelectItem>
+              <SelectItem value="open">Abiertas de todos los años</SelectItem>
+              {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button

@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { atomicWrites, transactionClient } from "@/lib/stable-writes"
+import { useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -487,6 +488,7 @@ export default function InventoryPage() {
     }
   }
 
+  const movementId = useRef<string | null>(null)
   const handleCreateMovement = async (movementData: any) => {
     try {
       const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
@@ -498,6 +500,20 @@ export default function InventoryPage() {
           variant: "destructive",
         })
         return
+      }
+
+      if (!user) throw new Error("Sesión no disponible")
+      if (atomicWrites) {
+        movementId.current ??= crypto.randomUUID()
+        const { data, error } = await transactionClient.rpc("atlas_record_movement", {
+          p_id: movementId.current, p_company: companyId, p_data: movementData,
+        })
+        if (error) throw error
+        if (!data?.id) throw new Error("No se pudo confirmar el movimiento")
+        toast({ title: "Éxito", description: movementData.movement_type === "entrada"
+          ? `Movimiento registrado con 1 lote y ${movementData.quantity} series`
+          : "Movimiento creado correctamente" })
+        return data
       }
 
       const { data: createdMovement, error } = await supabase
@@ -521,7 +537,7 @@ export default function InventoryPage() {
 
       if (productError) throw productError
 
-      let newStock = productData.current_stock
+      let newStock = productData.current_stock ?? 0
 
       if (movementData.movement_type === "entrada") {
         newStock += movementData.quantity
@@ -554,7 +570,7 @@ export default function InventoryPage() {
 
           toast({
             title: "Éxito",
-            description: `Movimiento creado y ${movementData.quantity} lote(s) con series generados automáticamente`,
+            description: `Movimiento creado y 1 lote con ${movementData.quantity} series`,
           })
         } catch (lotError) {
           console.error("[v0] Error creating lots for inventory entry:", lotError)
@@ -584,6 +600,7 @@ export default function InventoryPage() {
   }
 
   const handleDialogClose = () => {
+    movementId.current = null
     setShowMovementForm(false)
     const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
     if (companyId) {

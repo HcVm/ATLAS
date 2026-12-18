@@ -1,5 +1,7 @@
 "use client"
 
+import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+
 import type React from "react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
@@ -231,7 +233,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 export default function QuotationsPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [selectedYear, setSelectedYear] = useState<string>("2026")
+  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
   const [quotations, setQuotations] = useState<Quotation[]>([])
   const [stats, setStats] = useState<QuotationsStats>({
     totalQuotations: 0,
@@ -268,7 +270,7 @@ export default function QuotationsPage() {
     user?.role === "supervisor" ||
     ["Administración", "Operaciones", "Jefatura de Ventas"].includes(user?.departments?.name || "")
 
-  const isReadOnlyYear = selectedYear === "2025"
+  const isReadOnlyYear = isClosedYear(selectedYear)
   const canModify = !isReadOnlyYear
 
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
@@ -680,12 +682,11 @@ export default function QuotationsPage() {
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              <SelectItem value="2026">2026</SelectItem>
-              <SelectItem value="2025">2025</SelectItem>
+              {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
 
-          {canModify && (
+          {canModify && selectedYear === fiscalYear() && (
             <Button
               onClick={() => setShowNewQuotationDialog(true)}
               className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"

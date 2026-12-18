@@ -1,5 +1,7 @@
 "use client"
 
+import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+
 import type React from "react"
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
@@ -285,30 +287,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       updated_at: new Date().toISOString(),
     }
 
-    console.log("Updating quotation with data:", updatedQuotationData)
-
-    const { error: quotationError } = await supabase
-      .from("quotations")
-      .update(updatedQuotationData)
-      .eq("id", quotation.id)
-
-    if (quotationError) {
-      console.error("Quotation update error:", quotationError)
-      throw quotationError
-    }
-
-    console.log("Quotation updated successfully:", quotation.id)
-
-    // Delete existing items and insert new ones
-    const { error: deleteError } = await supabase.from("quotation_items").delete().eq("quotation_id", quotation.id)
-
-    if (deleteError) {
-      console.error("Error deleting old quotation items:", deleteError)
-      throw deleteError
-    }
-
     const itemsData = items.map((item) => ({
-      quotation_id: quotation.id,
       product_id: item.product_id,
       product_code: item.product_code,
       product_name: item.product_name,
@@ -326,20 +305,49 @@ const handleSubmit = async (e: React.FormEvent) => {
       reference_image_url: item.reference_image_url,
     }))
 
-    console.log("Inserting new quotation items:", itemsData.length)
-    console.log(
-      "Items with offer prices:",
-      itemsData.filter((item) => item.offer_unit_price_with_tax),
-    )
+    if (atomicWrites) {
+      await saveOrder({
+        p_kind: "quotation", p_company: selectedCompany.id, p_header: updatedQuotationData, p_items: itemsData,
+        p_id: quotation.id, p_edit: true, p_version: quotation.updated_at ?? null,
+      })
+    } else {
+      console.log("Updating quotation with data:", updatedQuotationData)
 
-    const { error: itemsError } = await supabase.from("quotation_items").insert(itemsData)
+      const { error: quotationError } = await supabase
+        .from("quotations")
+        .update(updatedQuotationData)
+        .eq("id", quotation.id)
 
-    if (itemsError) {
-      console.error("Items insertion error:", itemsError)
-      throw itemsError
+      if (quotationError) {
+        console.error("Quotation update error:", quotationError)
+        throw quotationError
+      }
+
+      console.log("Quotation updated successfully:", quotation.id)
+
+      // Delete existing items and insert new ones
+      const { error: deleteError } = await supabase.from("quotation_items").delete().eq("quotation_id", quotation.id)
+
+      if (deleteError) {
+        console.error("Error deleting old quotation items:", deleteError)
+        throw deleteError
+      }
+
+      console.log("Inserting new quotation items:", itemsData.length)
+      console.log(
+        "Items with offer prices:",
+        itemsData.filter((item) => item.offer_unit_price_with_tax),
+      )
+
+      const { error: itemsError } = await supabase.from("quotation_items").insert(itemsData.map(item => ({ ...item, quotation_id: quotation.id })))
+
+      if (itemsError) {
+        console.error("Items insertion error:", itemsError)
+        throw itemsError
+      }
+
+      console.log("Quotation items updated successfully")
     }
-
-    console.log("Quotation items updated successfully")
 
     toast.success(`Cotización ${quotation.quotation_number || quotation.id.slice(0, 8)} actualizada exitosamente.`)
 

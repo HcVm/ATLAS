@@ -1,5 +1,9 @@
 "use client"
 
+import { useRef } from "react"
+import { fiscalYear } from "@/lib/fiscal-year"
+import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -42,42 +46,33 @@ interface MultiProductSaleFormProps {
 
 // Función para generar número de venta
 const generateSaleNumber = async (companyId: string, companyCode: string): Promise<string> => {
-  const currentYear = new Date().getFullYear()
+  const currentYear = fiscalYear()
 
-  try {
-    // Buscar el último número de venta para esta empresa y año
-    const { data: lastSale, error } = await supabase
-      .from("sales")
-      .select("sale_number")
-      .eq("company_id", companyId)
-      .like("sale_number", `VEN-${currentYear}-${companyCode}-%`)
-      .order("created_at", { ascending: false })
-      .limit(1)
+  // Buscar el último número de venta para esta empresa y año
+  const { data: lastSale, error } = await supabase
+    .from("sales")
+    .select("sale_number")
+    .eq("company_id", companyId)
+    .like("sale_number", `VEN-${currentYear}-${companyCode}-%`)
+    .order("created_at", { ascending: false })
+    .limit(1)
 
-    if (error) {
-      console.error("Error fetching last sale:", error)
-      // Si hay error, usar número 1
-      return `VEN-${currentYear}-${companyCode}-0001`
+  if (error) throw error
+
+  let nextNumber = 1
+
+  if (lastSale && lastSale.length > 0) {
+    const lastNumber = lastSale[0].sale_number
+    // Extraer el número del formato VEN-2025-ARM-0001
+    const match = lastNumber?.match(/-(\d+)$/)
+    if (match) {
+      nextNumber = Number.parseInt(match[1]) + 1
     }
-
-    let nextNumber = 1
-
-    if (lastSale && lastSale.length > 0) {
-      const lastNumber = lastSale[0].sale_number
-      // Extraer el número del formato VEN-2025-ARM-0001
-      const match = lastNumber?.match(/-(\d+)$/)
-      if (match) {
-        nextNumber = Number.parseInt(match[1]) + 1
-      }
-    }
-
-    // Formatear con ceros a la izquierda (4 dígitos)
-    const formattedNumber = nextNumber.toString().padStart(4, "0")
-    return `VEN-${currentYear}-${companyCode}-${formattedNumber}`
-  } catch (error) {
-    console.error("Error generating sale number:", error)
-    return `VEN-${currentYear}-${companyCode}-0001`
   }
+
+  // Formatear con ceros a la izquierda (4 dígitos)
+  const formattedNumber = nextNumber.toString().padStart(4, "0")
+  return `VEN-${currentYear}-${companyCode}-${formattedNumber}`
 }
 
 const containerVariants = {
@@ -100,6 +95,7 @@ const itemVariants = {
 export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProductSaleFormProps) {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
+  const requestId = useRef<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [searchingQuotation, setSearchingQuotation] = useState(false)
 
@@ -288,7 +284,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
     setLoading(true)
 
     try {
-      const saleNumber = await generateSaleNumber(selectedCompany.id, selectedCompany.code || "GEN")
+      let saleNumber = atomicWrites ? "" : await generateSaleNumber(selectedCompany.id, selectedCompany.code || "GEN")
       // Create sale
       const saleData = {
         sale_number: saleNumber,
@@ -317,13 +313,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
         items_count: items.length,
       }
 
-      const { data: sale, error: saleError } = await supabase.from("sales").insert([saleData]).select().single()
-
-      if (saleError) throw saleError
-
-      // Create sale items
       const itemsData = items.map((item) => ({
-        sale_id: sale.id,
         product_id: item.product_id,
         product_code: item.product_code,
         product_name: item.product_name,
@@ -334,9 +324,30 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
         total_amount: item.total_amount,
       }))
 
-      const { error: itemsError } = await supabase.from("sale_items").insert(itemsData)
+      let sale: { id: string }
+      if (atomicWrites) {
+        requestId.current ??= crypto.randomUUID()
+        const saved = await saveOrder({
+          p_kind: "sale", p_company: selectedCompany.id, p_header: saleData, p_items: itemsData,
+          p_id: requestId.current, p_edit: false, p_version: null,
+        })
+        saleNumber = saved.number
+        if (saved.replay) {
+          toast.info("La venta " + saleNumber + " ya estaba registrada")
+          onSuccess()
+          return
+        }
+        sale = saved
+      } else {
+        const { data: createdSale, error: saleError } = await supabase.from("sales").insert([saleData]).select().single()
 
-      if (itemsError) throw itemsError
+        if (saleError) throw saleError
+        sale = createdSale
+
+        const { error: itemsError } = await supabase.from("sale_items").insert(itemsData.map(item => ({ ...item, sale_id: sale.id })))
+
+        if (itemsError) throw itemsError
+      }
 
       // Enviar notificaciones al personal de almacén
       try {

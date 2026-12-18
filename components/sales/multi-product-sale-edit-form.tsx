@@ -1,5 +1,7 @@
 "use client"
 
+import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -36,6 +38,7 @@ interface SaleItem {
 interface Sale {
   id: string
   sale_number?: string
+  updated_at: string | null
   sale_date: string
   entity_id: string
   entity_name: string
@@ -274,18 +277,7 @@ export default function MultiProductSaleEditForm({ sale, onSuccess, onCancel }: 
         updated_at: new Date().toISOString(),
       }
 
-      const { error: saleError } = await supabase.from("sales").update(saleData).eq("id", sale.id)
-
-      if (saleError) throw saleError
-
-      // Delete existing sale items
-      const { error: deleteError } = await supabase.from("sale_items").delete().eq("sale_id", sale.id)
-
-      if (deleteError) throw deleteError
-
-      // Create new sale items
       const itemsData = items.map((item) => ({
-        sale_id: sale.id,
         product_id: item.product_id,
         product_code: item.product_code,
         product_name: item.product_name,
@@ -296,9 +288,25 @@ export default function MultiProductSaleEditForm({ sale, onSuccess, onCancel }: 
         total_amount: item.total_amount,
       }))
 
-      const { error: itemsError } = await supabase.from("sale_items").insert(itemsData)
+      if (atomicWrites) {
+        await saveOrder({
+          p_kind: "sale", p_company: selectedCompany.id, p_header: saleData, p_items: itemsData,
+          p_id: sale.id, p_edit: true, p_version: sale.updated_at ?? null,
+        })
+      } else {
+        const { error: saleError } = await supabase.from("sales").update(saleData).eq("id", sale.id)
 
-      if (itemsError) throw itemsError
+        if (saleError) throw saleError
+
+        // Delete existing sale items
+        const { error: deleteError } = await supabase.from("sale_items").delete().eq("sale_id", sale.id)
+
+        if (deleteError) throw deleteError
+
+        const { error: itemsError } = await supabase.from("sale_items").insert(itemsData.map(item => ({ ...item, sale_id: sale.id })))
+
+        if (itemsError) throw itemsError
+      }
 
       toast.success("Venta multi-producto actualizada exitosamente")
       onSuccess()

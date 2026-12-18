@@ -2,6 +2,8 @@ node_modules
 build
 dist
 .git
+.atlas-private
+.env.local
 .trae
 .log
 .figma
