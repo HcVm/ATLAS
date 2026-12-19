@@ -1,11 +1,13 @@
 "use client"
 
+import { readBoard, readDelivery } from "@/lib/logistics"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { moveDelivery } from "@/lib/stable-writes"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 
 import type React from "react"
 
-import { useState, useEffect, useCallback, useMemo, memo } from "react"
+import { useState, useEffect, useCallback, useMemo, useRef, memo } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { useRoleAccess } from "@/hooks/use-role-access"
@@ -63,6 +65,7 @@ interface Delivery {
   updated_at: string
   sales: {
     id: string
+    company_id: string
     sale_number?: string
     sale_date: string
     entity_name: string
@@ -639,15 +642,35 @@ const DeliveryCard = memo(
 export default function SalesKanbanPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
+  const [selectedYear, setSelectedYear] = useState(() => fiscalYear())
+  const [viewMode, setViewMode] = useState<"board" | "list">("board")
+  const company = user?.role === "admin" ? selectedCompany?.id : user?.company_id
+  return <DeliveryBoard key={JSON.stringify([user?.id, user?.role, user?.department_id, company, selectedYear])}
+    {...{ selectedYear, setSelectedYear, viewMode, setViewMode }} />
+}
+
+function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }: {
+  selectedYear: string; setSelectedYear: (year: string) => void
+  viewMode: "board" | "list"; setViewMode: (mode: "board" | "list") => void
+}) {
+  const { user } = useAuth()
+  const { selectedCompany } = useCompany()
   const { canSupervise } = useRoleAccess()
   const [columns, setColumns] = useState<KanbanColumn[]>([])
   const [loading, setLoading] = useState(true)
   const [selectedDelivery, setSelectedDelivery] = useState<Delivery | null>(null)
   const [editingDelivery, setEditingDelivery] = useState<Partial<Delivery>>({})
   const [isDragging, setIsDragging] = useState(false)
+  const [moving, setMoving] = useState(false)
   const [viewingDelivery, setViewingDelivery] = useState<Delivery | null>(null)
-  const [viewMode, setViewMode] = useState<"board" | "list">("board")
-  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const [page, setPage] = useState(1)
+  const [limits, setLimits] = useState<Record<string, number>>({})
+  const [opening, setOpening] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const boardRequest = useRef<AbortController | null>(null)
+  const detailRequest = useRef<AbortController | null>(null)
+  const list = useMemo(() => columns.flatMap(col => col.deliveries), [columns])
+  const visiblePage = Math.min(page, Math.max(1, Math.ceil(list.length / 25)))
   const isReadOnlyYear = isClosedYear(selectedYear)
 
   const companyToUse = useMemo(() => {
@@ -655,10 +678,10 @@ export default function SalesKanbanPage() {
       return selectedCompany
     }
     if (user?.company_id) {
-      return { id: user.company_id, name: user.company_name }
+      return { id: user.company_id, name: selectedCompany?.id === user.company_id ? selectedCompany.name : undefined }
     }
     return null
-  }, [user?.role, user?.company_id, user?.company_name, selectedCompany])
+  }, [user?.role, user?.company_id, selectedCompany])
 
   const hasSalesAccess = useMemo(
     () =>
@@ -680,203 +703,49 @@ export default function SalesKanbanPage() {
 
   const canEditDeliveryStatus = (canSupervise || user?.departments?.name === "Ventas") && !isReadOnlyYear
 
-  const fetchSingleDelivery = useCallback(async (deliveryId: string) => {
-    try {
-      const { data: delivery, error: deliveryError } = await supabase
-        .from("deliveries")
-        .select(`
-        id, sale_id, delivery_status, tracking_number, estimated_delivery_date,
-        actual_delivery_date, notes, assigned_to, created_at, updated_at,
-        assigned_user:profiles!deliveries_assigned_to_fkey (full_name),
-        delivery_attachments (
-          id, file_name, file_url, file_size, file_type, created_at
-        ),
-        delivery_documents (
-          id, document_id,
-          document:document_id (id, title, document_number, status)
-        ),
-        delivery_status_history (
-          id, delivery_id, previous_status, new_status, changed_at, changed_by
-        )
-      `)
-        .eq("id", deliveryId)
-        .single()
-
-      if (deliveryError) throw deliveryError
-
-      // Fetch the related sale
-      const { data: sale, error: saleError } = await supabase
-        .from("sales")
-        .select(`
-        id, sale_number, sale_date, entity_name, entity_ruc, quotation_code,
-        total_sale, sale_status, ocam, company_id, is_multi_product, items_count,
-        final_destination, delivery_start_date, delivery_end_date, warehouse_manager,
-        created_by,
-        profiles!sales_created_by_fkey (full_name),
-        sale_items (product_name, product_brand, product_code, product_description, quantity)
-      `)
-        .eq("id", delivery.sale_id)
-        .single()
-
-      if (saleError) throw saleError
-
-      // Fetch user info for history
-      const changedByIds = new Set<string>()
-      delivery.delivery_status_history?.forEach((entry) => {
-        if (entry.changed_by) changedByIds.add(entry.changed_by)
-      })
-
-      const userMap = new Map<string, { full_name: string }>()
-      if (changedByIds.size > 0) {
-        const { data: users } = await supabase
-          .from("auth.users")
-          .select("id, raw_user_meta_data")
-          .in("id", Array.from(changedByIds))
-
-        users?.forEach((u) => {
-          const full_name = u.raw_user_meta_data?.full_name || "Usuario desconocido"
-          userMap.set(u.id, { full_name })
-        })
-      }
-
-      const historyWithUser = (delivery.delivery_status_history || []).map((entry) => ({
-        ...entry,
-        changed_by_user: entry.changed_by ? userMap.get(entry.changed_by) || null : null,
-      }))
-
-      return {
-        ...delivery,
-        sales: sale,
-        delivery_status_history: historyWithUser,
-        delivery_attachments: delivery.delivery_attachments || [],
-        delivery_documents: delivery.delivery_documents || [],
-      } as Delivery
-    } catch (error: any) {
-      console.error("Error fetching single delivery:", error.message)
-      return null
-    }
-  }, [])
+  const company = companyToUse?.id
+  const scope = useMemo(() => company && user?.id && hasSalesAccess
+    ? { company, year: selectedYear, owner: canViewAllSales ? undefined : user.id }
+    : null, [company, selectedYear, user?.id, hasSalesAccess, canViewAllSales])
 
   const fetchDeliveries = useCallback(async () => {
-    if (!companyToUse) return
-    try {
-      setLoading(true)
-
-      // Paso 1: Obtener entregas SIN join con auth.users
-      const { data: deliveries, error: deliveriesError } = await supabase
-        .from("deliveries")
-        .select(`
-        id, sale_id, delivery_status, tracking_number, estimated_delivery_date,
-        actual_delivery_date, notes, assigned_to, created_at, updated_at,
-        assigned_user:profiles!deliveries_assigned_to_fkey (full_name),
-        delivery_attachments (
-          id, file_name, file_url, file_size, file_type, created_at
-        ),
-        delivery_documents (
-          id, document_id,
-          document:document_id (id, title, document_number, status)
-        ),
-        delivery_status_history (
-          id, delivery_id, previous_status, new_status, changed_at, changed_by
-        )
-      `)
-        .order("created_at", { ascending: false })
-
-      if (deliveriesError) throw deliveriesError
-
-      // Paso 2: Obtener ventas
-      let salesQuery = supabase
-        .from("sales")
-        .select(`
-        id, sale_number, sale_date, entity_name, entity_ruc, quotation_code,
-        total_sale, sale_status, ocam, company_id, is_multi_product, items_count,
-        final_destination, delivery_start_date, delivery_end_date, warehouse_manager,
-        created_by,
-        profiles!sales_created_by_fkey (full_name),
-        sale_items (product_name, product_brand, product_code, product_description, quantity)
-      `)
-        .eq("company_id", companyToUse.id)
-        .neq("sale_status", "rechazada")
-        .gte("sale_date", `${selectedYear}-01-01`)
-        .lte("sale_date", `${selectedYear}-12-31`)
-
-      if (!canViewAllSales && user?.id) {
-        salesQuery = salesQuery.eq("created_by", user.id)
-      }
-
-      const { data: sales, error: salesError } = await salesQuery
-      if (salesError) throw salesError
-
-      const salesMap = new Map(sales.map((s) => [s.id, s]))
-
-      // Paso 3: Extraer todos los changed_by UUIDs
-      const changedByIds = new Set<string>()
-      deliveries.forEach((delivery) => {
-        delivery.delivery_status_history?.forEach((entry) => {
-          if (entry.changed_by) changedByIds.add(entry.changed_by)
-        })
-      })
-
-      // Paso 4: Consultar usuarios solo si hay IDs
-      const userMap = new Map<string, { full_name: string }>()
-      if (changedByIds.size > 0) {
-        const { data: users, error: usersError } = await supabase
-          .from("auth.users")
-          .select("id, raw_user_meta_data")
-          .in("id", Array.from(changedByIds))
-
-        if (usersError) {
-          console.warn("No se pudieron cargar nombres de usuarios:", usersError)
-        } else {
-          users.forEach((u) => {
-            const full_name = u.raw_user_meta_data?.full_name || "Usuario desconocido"
-            userMap.set(u.id, { full_name })
-          })
-        }
-      }
-
-      // Paso 5: Unir todo
-      const enrichedDeliveries = deliveries
-        .map((delivery) => {
-          const sale = salesMap.get(delivery.sale_id)
-          if (!sale) return null
-
-          const historyWithUser = (delivery.delivery_status_history || []).map((entry) => ({
-            ...entry,
-            changed_by_user: entry.changed_by ? userMap.get(entry.changed_by) || null : null,
-          }))
-
-          return {
-            ...delivery,
-            sales: sale,
-            delivery_status_history: historyWithUser,
-            delivery_attachments: delivery.delivery_attachments || [],
-            delivery_documents: delivery.delivery_documents || [],
-          } as Delivery
-        })
-        .filter((d): d is Delivery => d !== null)
-
-      const organizedColumns = KANBAN_COLUMNS.map((col) => ({
-        ...col,
-        deliveries: enrichedDeliveries.filter((d) => d.delivery_status === col.deliveryStatus),
-      }))
-
-      setColumns(organizedColumns)
-    } catch (error: any) {
-      toast.error("Error al cargar las entregas: " + error.message)
-    } finally {
-      setLoading(false)
-    }
-  }, [companyToUse, canViewAllSales, user?.id, selectedYear])
-
-  useEffect(() => {
-    if (companyToUse && hasSalesAccess) {
-      fetchDeliveries()
-    } else {
+    if (!scope) {
       setLoading(false)
       setColumns([])
+      return
     }
-  }, [companyToUse, hasSalesAccess, fetchDeliveries])
+    boardRequest.current?.abort()
+    const request = new AbortController()
+    boardRequest.current = request
+    setLoading(true)
+    setFailed(false)
+    try {
+      const deliveries = await readBoard<Delivery>(scope, request.signal)
+      if (request.signal.aborted) return
+      const groups = new Map<string, Delivery[]>()
+      for (const row of deliveries) {
+        const rows = groups.get(row.delivery_status) ?? []
+        rows.push(row)
+        groups.set(row.delivery_status, rows)
+      }
+      setColumns(KANBAN_COLUMNS.map(col => ({ ...col, deliveries: groups.get(col.deliveryStatus) ?? [] })))
+    } catch {
+      if (!request.signal.aborted) {
+        setFailed(true)
+        toast.error("No se pudieron cargar las entregas")
+      }
+    } finally {
+      if (!request.signal.aborted) setLoading(false)
+    }
+  }, [scope])
+
+  useEffect(() => {
+    void fetchDeliveries()
+    return () => {
+      boardRequest.current?.abort()
+      detailRequest.current?.abort()
+    }
+  }, [fetchDeliveries])
 
   const handleDragEnd = useCallback(
     async (result: DropResult) => {
@@ -926,6 +795,7 @@ export default function SalesKanbanPage() {
       const destColumnInfo = KANBAN_COLUMNS.find((c) => c.id === destination.droppableId)
       if (!destColumnInfo) return
 
+      setMoving(true)
       try {
         await moveDelivery(draggableId, delivery.sale_id, delivery.delivery_status, destColumnInfo.deliveryStatus, user?.id)
         toast.success(`Entrega movida a ${destColumnInfo.title}`)
@@ -933,6 +803,8 @@ export default function SalesKanbanPage() {
         setColumns(originalColumns)
         await fetchDeliveries()
         toast.error("Error al actualizar el estado: " + error.message)
+      } finally {
+        setMoving(false)
       }
     },
     [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
@@ -950,7 +822,7 @@ export default function SalesKanbanPage() {
         .update({
           tracking_number: editingDelivery.tracking_number,
           notes: editingDelivery.notes,
-          assigned_to: editingDelivery.assigned_to,
+          assigned_to: editingDelivery.assigned_to || null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", selectedDelivery.id)
@@ -960,11 +832,11 @@ export default function SalesKanbanPage() {
       toast.success("Entrega actualizada correctamente")
       setSelectedDelivery(null)
       setEditingDelivery({})
-      fetchDeliveries()
+      // Los campos editados se consultan al abrir el detalle. El tablero no los utiliza.
     } catch (error: any) {
       toast.error("Error al actualizar la entrega: " + error.message)
     }
-  }, [selectedDelivery, canEditDeliveryStatus, editingDelivery, fetchDeliveries])
+  }, [selectedDelivery, canEditDeliveryStatus, editingDelivery])
 
   const getProductDisplayName = useCallback((delivery: Delivery): string => {
     if (!delivery.sales.sale_items || delivery.sales.sale_items.length === 0) {
@@ -979,25 +851,31 @@ export default function SalesKanbanPage() {
     return firstItem.product_name || "Producto sin nombre"
   }, [])
 
-  const handleEditDelivery = useCallback(
-    (delivery: Delivery) => {
-      fetchSingleDelivery(delivery.id).then((freshDelivery) => {
-        if (freshDelivery) {
-          setSelectedDelivery(freshDelivery)
-          setEditingDelivery({
-            tracking_number: freshDelivery.tracking_number || "",
-            notes: freshDelivery.notes || "",
-            assigned_to: freshDelivery.assigned_to || "",
-          })
-        }
-      })
-    },
-    [fetchSingleDelivery],
-  )
-
-  const handleViewDetails = useCallback((delivery: Delivery) => {
-    setViewingDelivery(delivery)
-  }, [])
+  const openDelivery = useCallback(async (delivery: Delivery, edit: boolean) => {
+    if (!scope) return
+    detailRequest.current?.abort()
+    const request = new AbortController()
+    detailRequest.current = request
+    setOpening(true)
+    try {
+      const fresh = await readDelivery(scope, delivery.id, edit, request.signal) as unknown as Delivery
+      if (request.signal.aborted) return
+      if (edit) {
+        setSelectedDelivery(fresh)
+        setEditingDelivery({
+          tracking_number: fresh.tracking_number ?? "",
+          notes: fresh.notes ?? "",
+          assigned_to: fresh.assigned_to ?? "",
+        })
+      } else setViewingDelivery(fresh)
+    } catch {
+      if (!request.signal.aborted) toast.error("No se pudo abrir la entrega")
+    } finally {
+      if (!request.signal.aborted) setOpening(false)
+    }
+  }, [scope])
+  const handleEditDelivery = useCallback((d: Delivery) => openDelivery(d, true), [openDelivery])
+  const handleViewDetails = useCallback((d: Delivery) => openDelivery(d, false), [openDelivery])
 
   const handleMoveCard = useCallback(
     async (deliveryId: string, newStatus: string) => {
@@ -1042,6 +920,7 @@ export default function SalesKanbanPage() {
         })
       })
 
+      setMoving(true)
       try {
         await moveDelivery(deliveryId, delivery.sale_id, delivery.delivery_status, newStatus, user?.id)
         const destColumnInfo = KANBAN_COLUMNS.find((c) => c.deliveryStatus === newStatus)
@@ -1050,6 +929,8 @@ export default function SalesKanbanPage() {
         setColumns(originalColumns)
         await fetchDeliveries()
         toast.error("Error al mover la entrega: " + error.message)
+      } finally {
+        setMoving(false)
       }
     },
     [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
@@ -1136,7 +1017,7 @@ export default function SalesKanbanPage() {
               </Select>
               <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg flex items-center">
                 <Button
-                  variant={viewMode === "board" ? "white" : "ghost"}
+                  variant="ghost"
                   size="sm"
                   className={`h-7 px-2 text-xs rounded-md transition-all ${viewMode === "board" ? "bg-white dark:bg-slate-700 shadow-sm" : ""}`}
                   onClick={() => setViewMode("board")}
@@ -1145,7 +1026,7 @@ export default function SalesKanbanPage() {
                   Tablero
                 </Button>
                 <Button
-                  variant={viewMode === "list" ? "white" : "ghost"}
+                  variant="ghost"
                   size="sm"
                   className={`h-7 px-2 text-xs rounded-md transition-all ${viewMode === "list" ? "bg-white dark:bg-slate-700 shadow-sm" : ""}`}
                   onClick={() => setViewMode("list")}
@@ -1170,6 +1051,7 @@ export default function SalesKanbanPage() {
               </div>
               <Button
                 onClick={fetchDeliveries}
+                disabled={loading || moving || isDragging}
                 variant="outline"
                 size="sm"
                 className="h-7 px-2 text-xs bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
@@ -1180,6 +1062,8 @@ export default function SalesKanbanPage() {
             </div>
           </motion.div>
 
+          {opening && <p role="status" className="text-sm">Cargando entrega…</p>}
+          {failed && <p role="alert">No se pudo actualizar el tablero. Vuelve a intentarlo.</p>}
           {viewMode === "board" ? (
             /* Kanban Board View */
             <div className="flex-1 overflow-x-auto overflow-y-hidden">
@@ -1209,12 +1093,12 @@ export default function SalesKanbanPage() {
 
                             <div className="flex-1 overflow-y-auto p-2 min-h-0 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
                               <div className="space-y-2">
-                                {column.deliveries.map((delivery, index) => (
+                                {column.deliveries.slice(0, limits[column.id] ?? 25).map((delivery, index) => (
                                   <DeliveryCard
                                     key={delivery.id}
                                     delivery={delivery}
                                     index={index}
-                                    canEditDeliveryStatus={canEditDeliveryStatus}
+                                    canEditDeliveryStatus={canEditDeliveryStatus && !moving && !loading}
                                     getProductDisplayName={getProductDisplayName}
                                     canViewAllSales={canViewAllSales}
                                     onEditDelivery={handleEditDelivery}
@@ -1223,6 +1107,12 @@ export default function SalesKanbanPage() {
                                   />
                                 ))}
                                 {provided.placeholder}
+                                {column.deliveries.length > (limits[column.id] ?? 25) && (
+                                  <Button variant="outline" size="sm" disabled={isDragging}
+                                    onClick={() => setLimits(prev => ({ ...prev, [column.id]: (prev[column.id] ?? 25) + 25 }))}>
+                                    Mostrar más
+                                  </Button>
+                                )}
                                 {column.deliveries.length === 0 && (
                                   <div className="flex flex-col items-center justify-center h-32 text-muted-foreground opacity-50 border-2 border-dashed rounded-lg border-slate-200 dark:border-slate-700 m-1">
                                     <column.icon className="h-6 w-6 mb-1" />
@@ -1255,7 +1145,7 @@ export default function SalesKanbanPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {columns.flatMap(col => col.deliveries).map((delivery) => (
+                  {list.slice((visiblePage - 1) * 25, visiblePage * 25).map(delivery => (
                     <tr key={delivery.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3">
                         <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1280,7 +1170,7 @@ export default function SalesKanbanPage() {
                           <Select
                             value={delivery.delivery_status}
                             onValueChange={(value) => handleMoveCard(delivery.id, value)}
-                            disabled={delivery.delivery_status === "cancelled"}
+                            disabled={moving || loading || delivery.delivery_status === "cancelled" || delivery.delivery_status === "signed_guide"}
                           >
                             <SelectTrigger className={`h-8 w-fit min-w-[140px] border-0 ${getStatusBadge(delivery.delivery_status)}`}>
                               <SelectValue>{getStatusLabel(delivery.delivery_status)}</SelectValue>
@@ -1357,6 +1247,7 @@ export default function SalesKanbanPage() {
             </div>
           )}
 
+          {viewMode === "list" && <CommercialPagination page={visiblePage} total={list.length} onChange={setPage} label="entregas" />}
           <DeliveryDetailsDialog
             delivery={viewingDelivery}
             open={!!viewingDelivery}
@@ -1364,7 +1255,7 @@ export default function SalesKanbanPage() {
           />
 
           <Dialog open={!!selectedDelivery} onOpenChange={(open) => !open && setSelectedDelivery(null)}>
-            <DialogContent className="sm:max-w-[425px] rounded-2xl">
+            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto rounded-2xl">
               <DialogHeader>
                 <DialogTitle>Editar Entrega</DialogTitle>
                 <DialogDescription>Actualiza los detalles de la entrega.</DialogDescription>
@@ -1386,7 +1277,7 @@ export default function SalesKanbanPage() {
                       id="assigned"
                       value={editingDelivery.assigned_to || ""}
                       onChange={(e) => setEditingDelivery({ ...editingDelivery, assigned_to: e.target.value })}
-                      placeholder="Nombre del repartidor"
+                      placeholder="ID del perfil del repartidor"
                     />
                   </div>
                   <div className="grid gap-2">
@@ -1404,9 +1295,10 @@ export default function SalesKanbanPage() {
                       deliveryId={selectedDelivery.id}
                       linkedDocuments={selectedDelivery.delivery_documents || []}
                       onDocumentsChange={(docs: any) => {
-                        setSelectedDelivery((prev) => prev ? ({ ...prev, delivery_documents: docs }) : null)
+                        setSelectedDelivery((prev) => prev?.id === selectedDelivery.id ? ({ ...prev, delivery_documents: docs }) : prev)
                       }}
                       companyId={selectedDelivery.sales.company_id}
+                    canEdit={canEditDeliveryStatus}
                     />
                   </div>
                   <div className="grid gap-2">
@@ -1415,7 +1307,7 @@ export default function SalesKanbanPage() {
                       deliveryId={selectedDelivery.id}
                       attachments={selectedDelivery.delivery_attachments || []}
                       onAttachmentsChange={(atts: any) => {
-                        setSelectedDelivery((prev) => prev ? ({ ...prev, delivery_attachments: atts }) : null)
+                        setSelectedDelivery((prev) => prev?.id === selectedDelivery.id ? ({ ...prev, delivery_attachments: atts }) : prev)
                       }}
                       canEdit={canEditDeliveryStatus}
                     />
@@ -1426,7 +1318,7 @@ export default function SalesKanbanPage() {
                 <Button variant="outline" onClick={() => setSelectedDelivery(null)}>
                   Cancelar
                 </Button>
-                <Button onClick={handleUpdateDelivery}>Guardar Cambios</Button>
+                <Button disabled={!canEditDeliveryStatus} onClick={handleUpdateDelivery}>Guardar Cambios</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

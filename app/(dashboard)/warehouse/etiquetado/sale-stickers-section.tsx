@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { supabase } from "@/lib/supabase"
 import { SaleStickerGenerator, type SaleStickerData } from "@/components/warehouse/sale-sticker-generator"
 import { Button } from "@/components/ui/button"
@@ -11,21 +11,12 @@ import { Badge } from "@/components/ui/badge"
 
 interface SaleWithItems {
   id: string
-  sale_number: string
+  sale_number: string | null
   ocam: string | null
   entity_name: string
   company_id: string
-  created_at: string
-  sale_status: string
-}
-
-interface SaleItem {
-  id: string
-  sale_id: string
-  product_id: string | null
-  product_code: string
-  product_name: string
-  quantity: number
+  created_at: string | null
+  sale_status: string | null
 }
 
 interface SaleWithProductCodes extends SaleWithItems {
@@ -35,13 +26,14 @@ interface SaleWithProductCodes extends SaleWithItems {
 export function SaleStickersSection() {
   const [sales, setSales] = useState<SaleWithProductCodes[]>([])
   const [selectedSaleId, setSelectedSaleId] = useState<string>("")
-  const [saleItems, setSaleItems] = useState<SaleItem[]>([])
+  const pending = useRef<AbortController | null>(null)
   const [stickers, setStickers] = useState<SaleStickerData[]>([])
   const [loading, setLoading] = useState(false)
   const [generating, setGenerating] = useState(false)
 
   useEffect(() => {
     loadSales()
+    return () => pending.current?.abort()
   }, [])
 
   const loadSales = async () => {
@@ -57,7 +49,8 @@ export function SaleStickersSection() {
           company_id, 
           created_at, 
           sale_status,
-          deliveries(delivery_status)
+          deliveries(delivery_status),
+          sale_items(product_code)
         `)
         .order("created_at", { ascending: false })
         .limit(50)
@@ -70,20 +63,10 @@ export function SaleStickersSection() {
         return delivery.delivery_status !== "shipped" && delivery.delivery_status !== "delivered"
       })
 
-      const salesWithCodes: SaleWithProductCodes[] = []
-      if (filteredSales) {
-        for (const sale of filteredSales) {
-          const { data: items } = await supabase.from("sale_items").select("product_code").eq("sale_id", sale.id)
-
-          const productCodes = items?.map((i: any) => i.product_code).filter(Boolean) || []
-          salesWithCodes.push({
-            ...sale,
-            productCodes,
-          })
-        }
-      }
-
-      setSales(salesWithCodes)
+      setSales(filteredSales.map(({ sale_items, ...sale }) => ({
+        ...sale,
+        productCodes: sale_items.flatMap(item => item.product_code ? [item.product_code] : []),
+      })))
     } catch (error) {
       console.error("[v0] Error loading sales:", error)
     } finally {
@@ -93,98 +76,75 @@ export function SaleStickersSection() {
 
   const handleSaleSelect = async (saleId: string) => {
     setSelectedSaleId(saleId)
-
+    pending.current?.abort()
+    const controller = new AbortController()
+    pending.current = controller
+    setStickers([])
     try {
       setGenerating(true)
-
-      const { data: items, error: itemsError } = await supabase
-        .from("sale_items")
-        .select("id, sale_id, product_id, product_code, product_name, quantity")
-        .eq("sale_id", saleId)
-
-      if (itemsError) throw itemsError
-
-      const sale = sales.find((s) => s.id === saleId)
-
+      const sale = sales.find(s => s.id === saleId)
+      if (!sale) return
+      const [products, company] = await Promise.all([
+        supabase.from("sale_items").select(`
+          product_code, product_name,
+          products!sale_items_product_id_fkey(
+            image_url,total_height,total_width,depth,brands(name),
+            product_lots!product_lots_product_id_fkey(lot_number,ingress_date)
+          )`)
+          .eq("sale_id", saleId)
+          .order("created_at", { referencedTable: "products.product_lots", ascending: false })
+          .limit(1, { referencedTable: "products.product_lots" })
+          .abortSignal(controller.signal),
+        supabase.from("companies").select("id,name,ruc,address")
+          .eq("id", sale.company_id).abortSignal(controller.signal).single(),
+      ])
+      if (controller.signal.aborted) return
+      if (products.error || company.error) throw products.error ?? company.error
+      const companyData = company.data
       const stickersData: SaleStickerData[] = []
+      for (const item of products.data) {
+        const product = item.products
+        const lot = product?.product_lots?.[0]
+        const lotNumber = lot?.lot_number || "N/A"
+        const ingressDate = new Date(lot?.ingress_date || new Date())
+        const months = [
+          "Enero",
+          "Febrero",
+          "Marzo",
+          "Abril",
+          "Mayo",
+          "Junio",
+          "Julio",
+          "Agosto",
+          "Septiembre",
+          "Octubre",
+          "Noviembre",
+          "Diciembre",
+        ]
+        const formattedDate = `${ingressDate.getDate().toString().padStart(2, "0")} de ${months[ingressDate.getMonth()]} de ${ingressDate.getFullYear()}`
 
-      if (items) {
-        for (const item of items) {
-          let product: any = null
-          if (item.product_id) {
-            const { data: productData } = await supabase
-              .from("products")
-              .select("id, code, name, brand_id, image_url, total_height, total_width, depth, brands(id, name)")
-              .eq("id", item.product_id)
-              .single()
-            product = productData
-          }
-
-          let lotNumber = "N/A"
-          let ingressDate = new Date()
-
-          if (item.product_id) {
-            const { data: lotData } = await supabase
-              .from("product_lots")
-              .select("lot_number, ingress_date")
-              .eq("product_id", item.product_id)
-              .order("created_at", { ascending: false })
-              .limit(1)
-              .single()
-
-            if (lotData) {
-              lotNumber = lotData.lot_number || "N/A"
-              ingressDate = new Date(lotData.ingress_date || new Date())
-            }
-          }
-
-          const { data: companyData } = await supabase
-            .from("companies")
-            .select("id, name, ruc, address")
-            .eq("id", sale?.company_id)
-            .single()
-
-          if (companyData) {
-            const months = [
-              "Enero",
-              "Febrero",
-              "Marzo",
-              "Abril",
-              "Mayo",
-              "Junio",
-              "Julio",
-              "Agosto",
-              "Septiembre",
-              "Octubre",
-              "Noviembre",
-              "Diciembre",
-            ]
-            const formattedDate = `${ingressDate.getDate().toString().padStart(2, "0")} de ${months[ingressDate.getMonth()]} de ${ingressDate.getFullYear()}`
-
-            stickersData.push({
-              clientName: sale?.entity_name || "N/A",
-              productCode: item.product_code,
-              productName: item.product_name,
-              productImage: product?.image_url,
-              totalHeight: product?.total_height,
-              totalWidth: product?.total_width,
-              depth: product?.depth,
-              brandName: product?.brands?.name || "Unknown",
-              lotNumber: lotNumber,
-              fabricationDate: formattedDate,
-              companyName: companyData?.name || "N/A",
-              companyRuc: companyData?.ruc || "N/A",
-              companyAddress: companyData?.address || "N/A",
-            })
-          }
-        }
+        stickersData.push({
+          clientName: sale?.entity_name || "N/A",
+          productCode: item.product_code,
+          productName: item.product_name,
+          productImage: product?.image_url ?? undefined,
+          totalHeight: product?.total_height ?? undefined,
+          totalWidth: product?.total_width ?? undefined,
+          depth: product?.depth ?? undefined,
+          brandName: product?.brands?.name || "Unknown",
+          lotNumber: lotNumber,
+          fabricationDate: formattedDate,
+          companyName: companyData?.name || "N/A",
+          companyRuc: companyData?.ruc || "N/A",
+          companyAddress: companyData?.address || "N/A",
+        })
       }
 
       setStickers(stickersData)
     } catch (error) {
       console.error("[v0] Error generating stickers:", error)
     } finally {
-      setGenerating(false)
+      if (!controller.signal.aborted) setGenerating(false)
     }
   }
 

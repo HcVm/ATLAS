@@ -12,14 +12,17 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Upload, FileText, Check, X, Clock, AlertTriangle, Download, Eye, User, Calendar, DollarSign } from 'lucide-react'
 import { useAuth } from "@/lib/auth-context"
-import { useCompany } from "@/lib/company-context"
+
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { createNotification } from "@/lib/notifications"
 
+type Voucher = NonNullable<PaymentVoucherDialogProps["sale"]["payment_vouchers"]>[number]
 interface PaymentVoucherDialogProps {
+  companyId: string
+  readOnly: boolean
   sale: {
     id: string
     sale_number?: string
@@ -43,17 +46,19 @@ interface PaymentVoucherDialogProps {
   }
   open: boolean
   onOpenChange: (open: boolean) => void
-  onVoucherUploaded: () => void
+  onVoucherUploaded: (saleId: string, voucher: Voucher) => void
 }
 
 export default function PaymentVoucherDialog({
   sale,
+  companyId,
+  readOnly,
   open,
   onOpenChange,
   onVoucherUploaded,
 }: PaymentVoucherDialogProps) {
   const { user } = useAuth()
-  const { selectedCompany } = useCompany()
+
   const [uploading, setUploading] = useState(false)
   const [confirmingAdmin, setConfirmingAdmin] = useState(false)
   const [confirmingAccounting, setConfirmingAccounting] = useState(false)
@@ -62,9 +67,9 @@ export default function PaymentVoucherDialog({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const currentVoucher = sale.payment_vouchers?.[0]
-  const canUpload = user?.departments?.name === "Ventas" || user?.role === "admin"
-  const canConfirmAdmin = user?.departments?.name === "Administración" || user?.role === "admin"
-  const canConfirmAccounting = user?.departments?.name === "Contabilidad" || user?.role === "admin"
+  const canUpload = !readOnly && (user?.departments?.name === "Ventas" || user?.role === "admin")
+  const canConfirmAdmin = !readOnly && (user?.departments?.name === "Administración" || user?.role === "admin")
+  const canConfirmAccounting = !readOnly && (user?.departments?.name === "Contabilidad" || user?.role === "admin")
 
   useEffect(() => {
     if (currentVoucher?.notes) {
@@ -87,7 +92,7 @@ export default function PaymentVoucherDialog({
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
-    if (!file) return
+    if (!file || !user || !canUpload || uploading || !companyId) return
 
     // Validate file type
     const allowedTypes = ["image/jpeg", "image/png", "application/pdf"]
@@ -126,11 +131,11 @@ export default function PaymentVoucherDialog({
           sale_id: sale.id,
           file_name: file.name,
           file_url: publicUrl,
-          uploaded_by: user?.id,
+          uploaded_by: user.id,
           status: "pending",
           admin_confirmed: false,
           accounting_confirmed: false,
-          company_id: selectedCompany?.id,
+          company_id: companyId,
           uploaded_at: new Date().toISOString(),
           file_size: file.size, // Added file_size based on schema
         })
@@ -138,14 +143,13 @@ export default function PaymentVoucherDialog({
         .single()
 
       if (dbError) throw dbError
-
-      console.log("🧾 Comprobante subido exitosamente:", voucherData)
-
-      // Send notifications
-      await sendVoucherNotifications(voucherData.id)
-
+      onVoucherUploaded(sale.id, {
+        id: voucherData.id, status: "pending", file_name: file.name, file_url: publicUrl,
+        uploaded_by: user.id, uploaded_at: voucherData.uploaded_at ?? new Date().toISOString(),
+        admin_confirmed: false, accounting_confirmed: false, profiles: { full_name: user.full_name },
+      })
       toast.success("Comprobante de pago subido exitosamente")
-      onVoucherUploaded() // Trigger parent to refresh data
+      await sendVoucherNotifications(voucherData.id)
     } catch (error: any) {
       console.error("Error uploading voucher:", error)
       toast.error("Error al subir el comprobante: " + error.message)
@@ -155,192 +159,69 @@ export default function PaymentVoucherDialog({
   }
 
   const sendVoucherNotifications = async (voucherId: string) => {
-    if (!selectedCompany) {
-      console.warn("⚠️ No hay empresa seleccionada para enviar notificaciones")
-      return
-    }
-
-    console.log("📧 Enviando notificaciones para comprobante:", voucherId)
-    console.log("🏢 Empresa seleccionada:", selectedCompany.id)
-
     try {
-      // Primero obtener los departamentos específicos de la empresa
-      const { data: departments, error: deptError } = await supabase
-        .from("departments")
-        .select("id, name")
-        .eq("company_id", selectedCompany.id)
-        .in("name", ["Administración", "Contabilidad"])
-
-      if (deptError) {
-        console.error("❌ Error obteniendo departamentos:", deptError)
-        return
+      const { data, error } = await supabase.from("profiles")
+        .select("id,departments!profiles_department_id_fkey!inner(name,company_id)")
+        .eq("company_id", companyId).eq("departments.company_id", companyId)
+        .in("departments.name", ["Administración", "Contabilidad"])
+      if (error) throw error
+      const message = `Se ha subido un comprobante de pago para la venta de ${sale.entity_name} por S/ ${sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}. Requiere confirmación.`
+      let failed = 0
+      for (let i = 0; i < data.length; i += 5) {
+        const results = await Promise.all(data.slice(i, i + 5).map(target => createNotification({
+          userId: target.id, title: "🧾 Nuevo Comprobante de Pago", message,
+          type: "payment_voucher_uploaded", relatedId: voucherId, companyId,
+        })))
+        failed += results.filter(result => !result.success).length
       }
-
-      console.log("🏢 Departamentos encontrados:", departments)
-
-      if (!departments || departments.length === 0) {
-        console.warn("⚠️ No se encontraron departamentos de Administración o Contabilidad")
-        return
-      }
-
-      const departmentIds = departments.map((dept) => dept.id)
-      console.log("🆔 IDs de departamentos:", departmentIds)
-
-      // Luego obtener usuarios de esos departamentos específicos
-      const { data: targetUsers, error: usersError } = await supabase
-        .from("profiles")
-        .select(`
-          id, 
-          full_name, 
-          department_id,
-          departments!profiles_department_id_fkey (
-            id,
-            name
-          )
-        `)
-        .eq("company_id", selectedCompany.id)
-        .in("department_id", departmentIds)
-
-      if (usersError) {
-        console.error("❌ Error obteniendo usuarios:", usersError)
-        return
-      }
-
-      console.log("👥 Usuarios encontrados:", targetUsers?.length || 0)
-      console.log("📋 Detalle de usuarios:", targetUsers)
-
-      if (!targetUsers || targetUsers.length === 0) {
-        console.warn("⚠️ No se encontraron usuarios de Administración o Contabilidad")
-        return
-      }
-
-      // Enviar notificaciones
-      let successCount = 0
-      let errorCount = 0
-
-      for (const targetUser of targetUsers) {
-        try {
-          console.log(
-            `📧 Enviando notificación a ${targetUser.full_name} (${targetUser.departments?.name || "undefined"})`,
-          )
-
-          const result = await createNotification({
-            userId: targetUser.id,
-            title: "🧾 Nuevo Comprobante de Pago",
-            message: `Se ha subido un comprobante de pago para la venta de ${sale.entity_name} por S/ ${sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}. Requiere confirmación.`,
-            type: "payment_voucher_uploaded",
-            relatedId: voucherId,
-            companyId: selectedCompany.id,
-          })
-
-          if (result.success) {
-            console.log(`✅ Notificación enviada exitosamente a ${targetUser.full_name}`)
-            successCount++
-          } else {
-            console.error(`❌ Error enviando notificación a ${targetUser.full_name}:`, result.error)
-            errorCount++
-          }
-        } catch (error) {
-          console.error(`❌ Error enviando notificación a ${targetUser.full_name}:`, error)
-          errorCount++
-        }
-      }
-
-      console.log(`📊 Resumen de notificaciones: ${successCount} exitosas, ${errorCount} fallidas`)
-    } catch (error) {
-      console.error("❌ Error general enviando notificaciones:", error)
+      if (failed) toast.warning("No se pudieron enviar todos los avisos del comprobante.")
+    } catch {
+      toast.warning("Comprobante guardado. No se pudo consultar a los destinatarios.")
     }
   }
 
-  const handleAdminConfirmation = async (confirmed: boolean) => {
-    if (!currentVoucher) return
-
-    setConfirmingAdmin(true)
-
+  const handleConfirmation = async (area: "admin" | "accounting", confirmed: boolean) => {
+    const admin = area === "admin"
+    if (!user || !currentVoucher || confirmingAdmin || confirmingAccounting ||
+        !(admin ? canConfirmAdmin : canConfirmAccounting)) return
+    const setBusy = admin ? setConfirmingAdmin : setConfirmingAccounting
+    setBusy(true)
     try {
-      let existingNotes = {};
+      let previous = {}
       if (currentVoucher.notes) {
-        try {
-          existingNotes = JSON.parse(currentVoucher.notes);
-        } catch (e) {
-          console.warn("Existing notes are not JSON, treating as old format:", currentVoucher.notes);
-          // If existing notes are not JSON, treat them as a general note for migration
-          existingNotes = { general_note: currentVoucher.notes };
-        }
+        try { previous = JSON.parse(currentVoucher.notes) }
+        catch { previous = { general_note: currentVoucher.notes } }
       }
-
-      const updatedNotes = {
-        ...existingNotes,
-        admin_note: adminNotesInput || null,
-      };
-
-      const { error } = await supabase
-        .from("payment_vouchers")
-        .update({
-          admin_confirmed: confirmed,
-          notes: JSON.stringify(updatedNotes), // Store as JSON string
-          status: confirmed && currentVoucher.accounting_confirmed ? "confirmed" : !confirmed ? "rejected" : "pending",
-          admin_confirmed_by: user?.id, // Added based on schema
-          admin_confirmed_at: new Date().toISOString(), // Added based on schema
-        })
-        .eq("id", currentVoucher.id)
-
+      const notes = JSON.stringify({
+        ...previous, [admin ? "admin_note" : "accounting_note"]: (admin ? adminNotesInput : accountingNotesInput) || null,
+      })
+      const other = admin ? currentVoucher.accounting_confirmed : currentVoucher.admin_confirmed
+      const status = !confirmed ? "rejected" : other ? "confirmed" : "pending"
+      const date = new Date().toISOString()
+      const fields = admin
+        ? { admin_confirmed: confirmed, admin_confirmed_by: user.id, admin_confirmed_at: date }
+        : { accounting_confirmed: confirmed, accounting_confirmed_by: user.id, accounting_confirmed_at: date }
+      // Evitar sobrescribir la decisión de otra sesión con una copia antigua.
+      const { data, error } = await supabase.from("payment_vouchers")
+        .update({ ...fields, status, notes }).eq("id", currentVoucher.id)
+        .eq("sale_id", sale.id).eq("status", currentVoucher.status)
+        .eq("admin_confirmed", currentVoucher.admin_confirmed)
+        .eq("accounting_confirmed", currentVoucher.accounting_confirmed)
+        .select("id,status,notes,admin_confirmed,accounting_confirmed").maybeSingle()
       if (error) throw error
-
-      toast.success(
-        confirmed ? "Comprobante confirmado por Administración" : "Comprobante rechazado por Administración",
-      )
-      onVoucherUploaded()
-    } catch (error: any) {
-      console.error("Error updating admin confirmation:", error)
-      toast.error("Error al actualizar confirmación: " + error.message)
-    } finally {
-      setConfirmingAdmin(false)
-    }
-  }
-
-  const handleAccountingConfirmation = async (confirmed: boolean) => {
-    if (!currentVoucher) return
-
-    setConfirmingAccounting(true)
-
-    try {
-      let existingNotes = {};
-      if (currentVoucher.notes) {
-        try {
-          existingNotes = JSON.parse(currentVoucher.notes);
-        } catch (e) {
-          console.warn("Existing notes are not JSON, treating as old format:", currentVoucher.notes);
-          // If existing notes are not JSON, treat them as a general note for migration
-          existingNotes = { general_note: currentVoucher.notes };
-        }
+      if (!data) {
+        const fresh = await supabase.from("payment_vouchers")
+          .select("id,status,notes,admin_confirmed,accounting_confirmed").eq("id", currentVoucher.id).single()
+        if (fresh.data) onVoucherUploaded(sale.id, { ...currentVoucher, ...fresh.data } as Voucher)
+        toast.error("No se guardó la decisión. Revisa el estado actual del comprobante.")
+        return
       }
-
-      const updatedNotes = {
-        ...existingNotes,
-        accounting_note: accountingNotesInput || null,
-      };
-
-      const { error } = await supabase
-        .from("payment_vouchers")
-        .update({
-          accounting_confirmed: confirmed,
-          notes: JSON.stringify(updatedNotes), // Store as JSON string
-          status: confirmed && currentVoucher.admin_confirmed ? "confirmed" : !confirmed ? "rejected" : "pending",
-          accounting_confirmed_by: user?.id, // Added based on schema
-          accounting_confirmed_at: new Date().toISOString(), // Added based on schema
-        })
-        .eq("id", currentVoucher.id)
-
-      if (error) throw error
-
-      toast.success(confirmed ? "Comprobante confirmado por Contabilidad" : "Comprobante rechazado por Contabilidad")
-      onVoucherUploaded()
-    } catch (error: any) {
-      console.error("Error updating accounting confirmation:", error)
-      toast.error("Error al actualizar confirmación: " + error.message)
+      onVoucherUploaded(sale.id, { ...currentVoucher, ...data } as Voucher)
+      toast.success(`Comprobante ${confirmed ? "confirmado" : "rechazado"} por ${admin ? "Administración" : "Contabilidad"}`)
+    } catch {
+      toast.error("No se pudo actualizar la confirmación del comprobante.")
     } finally {
-      setConfirmingAccounting(false)
+      setBusy(false)
     }
   }
 
@@ -610,8 +491,8 @@ export default function PaymentVoucherDialog({
                       </div>
                       <div className="flex gap-2">
                         <Button
-                          onClick={() => handleAdminConfirmation(true)}
-                          disabled={confirmingAdmin}
+                          onClick={() => handleConfirmation("admin", true)}
+                          disabled={confirmingAdmin || confirmingAccounting}
                           className="bg-green-600 hover:bg-green-700"
                         >
                           <Check className="h-4 w-4 mr-2" />
@@ -619,8 +500,8 @@ export default function PaymentVoucherDialog({
                         </Button>
                         <Button
                           variant="destructive"
-                          onClick={() => handleAdminConfirmation(false)}
-                          disabled={confirmingAdmin}
+                          onClick={() => handleConfirmation("admin", false)}
+                          disabled={confirmingAdmin || confirmingAccounting}
                         >
                           <X className="h-4 w-4 mr-2" />
                           Rechazar
@@ -650,8 +531,8 @@ export default function PaymentVoucherDialog({
                         </div>
                         <div className="flex gap-2">
                           <Button
-                            onClick={() => handleAccountingConfirmation(true)}
-                            disabled={confirmingAccounting}
+                            onClick={() => handleConfirmation("accounting", true)}
+                            disabled={confirmingAdmin || confirmingAccounting}
                             className="bg-green-600 hover:bg-green-700"
                           >
                             <Check className="h-4 w-4 mr-2" />
@@ -659,8 +540,8 @@ export default function PaymentVoucherDialog({
                           </Button>
                           <Button
                             variant="destructive"
-                            onClick={() => handleAccountingConfirmation(false)}
-                            disabled={confirmingAccounting}
+                            onClick={() => handleConfirmation("accounting", false)}
+                            disabled={confirmingAdmin || confirmingAccounting}
                           >
                             <X className="h-4 w-4 mr-2" />
                             Rechazar

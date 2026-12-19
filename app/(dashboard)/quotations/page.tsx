@@ -3,7 +3,7 @@
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 
 import type React from "react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useCommercialPage } from "@/hooks/use-commercial-page"
 import { CommercialPagination } from "@/components/commercial-pagination"
 import { useRouter } from "next/navigation"
@@ -77,7 +77,8 @@ import { createNotification } from "@/lib/notifications"
 
 import MultiProductQuotationForm from "@/components/quotations/multi-product-quotation-form"
 import MultiProductQuotationEditForm from "@/components/quotations/multi-product-quotation-edit-form"
-import RoutePlanner from "@/components/quotations/route-planner"
+import dynamic from "next/dynamic"
+import type { SavedRoute } from "@/components/quotations/route-planner"
 import QuotationPDFGenerator from "@/components/quotations/quotation-pdf-generator"
 import EntityQuotationPDFGenerator from "@/components/quotations/entity-quotation-pdf-generator"
 import PrivateQuotationPDFGenerator from "@/components/quotations/private-quotation-pdf-generator"
@@ -111,6 +112,8 @@ interface QuotationItem {
   created_at: string
   updated_at: string
 }
+
+const RoutePlanner = dynamic(() => import("@/components/quotations/route-planner"), { ssr: false })
 
 interface Quotation {
   id: string
@@ -266,6 +269,10 @@ export default function QuotationsPage() {
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
 
   const companyId = companyToUse?.id
+  useEffect(() => {
+    setShowDetailsDialog(false)
+    setSelectedQuotation(null)
+  }, [companyId, selectedYear, user?.id])
   const { rows: filteredQuotations, stats: summary, loading, failed, refresh, pagination } =
     useCommercialPage<Quotation, QuotationsStats>({
       module: "quotations", companyId: hasQuotationsAccess ? companyId : null, userId: user?.id,
@@ -405,51 +412,9 @@ export default function QuotationsPage() {
     }
   }
 
-  const handleRouteUpdated = async () => {
-    if (selectedQuotation && companyId) {
-      try {
-        const { data, error } = await supabase
-          .from("quotations")
-          .select(`
-            *,
-            profiles!quotations_created_by_fkey (full_name),
-            sales_entities!quotations_entity_id_fkey (fiscal_address, client_type),
-            quotation_items (
-              id,
-              product_id,
-              product_code,
-              product_name,
-              product_description,
-              product_brand,
-              quantity,
-              platform_unit_price_with_tax,
-              platform_total,
-              supplier_unit_price_with_tax,
-              supplier_total,
-              offer_unit_price_with_tax,
-              offer_total_with_tax,
-              reference_image_url,
-              budget_ceiling_unit_price_with_tax,
-              budget_ceiling_total,
-              item_commission_percentage,
-              item_commission_base_amount,
-              item_commission_amount
-            )
-          `)
-          .eq("id", selectedQuotation.id)
-          .single()
-
-        if (error) throw error
-
-        if (data) {
-          setSelectedQuotation(data)
-          refresh()
-          toast.success("Información de ruta actualizada correctamente")
-        }
-      } catch (error) {
-        toast.error("Error al actualizar la información de la cotización")
-      }
-    }
+  const handleRouteUpdated = (id: string, route: SavedRoute) => {
+    setSelectedQuotation(current => current?.id === id ? { ...current, ...route } : current)
+    refresh()
   }
 
   const getQuotationDisplayData = (quotation: Quotation) => {
@@ -1029,7 +994,9 @@ export default function QuotationsPage() {
                 <RoutePlanner
                   quotationId={selectedQuotation.id}
                   initialDestination={selectedQuotation.delivery_location}
-                  onRouteCalculated={handleRouteUpdated}
+                  key={selectedQuotation.id}
+                  onRouteSaved={handleRouteUpdated}
+                  readOnly={isReadOnlyYear}
                 />
               </TabsContent>
             </Tabs>

@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, Recursos Humanos, Personal, Departamentos y Usuarios. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, Recursos Humanos, Personal, Departamentos, Usuarios, Entregas, Rutas, Seguimiento y Comprobantes. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Panel de RR. HH. consolidado y directorios de Personal, Departamentos y Usuarios paginados. Pendiente validar los flujos en navegador.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Panel de RR. HH. consolidado y directorios de Personal, Departamentos y Usuarios paginados. Entregas por lotes, seguimiento por pestaña, cálculo único de rutas y revisión de comprobantes con control de concurrencia. Pendiente validar los flujos en navegador.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,11 +25,12 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 449 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 405 errores, incluidos tipos de los generadores de PDF y la edición de Cotizaciones.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
 5. En dos sesiones ficticias comprobar recepción en chat y ventana flotante, cambio de sala, archivos, historial de más de 50 mensajes, presencia y avisos después de reconectar. Revisar también derivaciones, semáforo documental, descarga de CSV y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
 6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, el expediente con más de 25 archivos, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
-7. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+7. Probar en ATLASedu con datos ficticios el arrastre y edición de entregas, adjuntos múltiples, vínculos, notas, etiquetas por lote, avisos y doble aprobación o rechazo desde dos sesiones. Configurar `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` localmente para comprobar cálculo y guardado de rutas reales.
+8. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -39,6 +40,14 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 2 de Entregas, Rutas, Seguimiento y Comprobantes
+
+- Entregas consulta ventas relacionadas por empresa, año y permisos en bloques de 250. Muestra 25 registros por columna o página y conserva los totales. Carga el detalle al abrirlo. Etiquetado obtiene productos, marcas y lotes sin consultas por línea.
+- Seguimiento carga y reutiliza cada pestaña mientras siga abierto el detalle. Se cancelan búsquedas obsoletas y se actualiza la lista una vez por grupo de adjuntos.
+- Rutas carga el planificador bajo demanda y comparte el cálculo entre mapa y resumen. Se añadió `@types/google.maps` como dependencia de desarrollo. Comprobantes comprueba el estado y ambas confirmaciones antes de escribir, recarga ante conflictos y agrupa el envío de avisos.
+- En ATLASedu, solo lecturas y sin migraciones. Mismos identificadores de entregas en ambos perfiles (7 y 0). En la muestra de 7, el JSON pasó de 16 231 a 5 207 bytes y la mediana de tres lecturas tras calentamiento de 433 a 307 ms. Cinco páginas respondieron HTTP 200 con cada perfil.
+- `npm --prefix tests test` pasó 43 de 43 pruebas, 9 nuevas con simulaciones, incluidas 1 203 entregas y revisiones concurrentes. TypeScript global pasó de 449 a 405 errores. Quedan 12 previos en PDF y edición de Cotizaciones entre los archivos modificados. Falta la prueba interactiva del punto 7, sin clave local de Maps ni escrituras, cargas o notificaciones reales durante esta verificación.
 
 ### 2026-12-19 · main · Fase 2 de RR. HH., Personal, Departamentos y Usuarios
 

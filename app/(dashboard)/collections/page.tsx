@@ -481,8 +481,9 @@ export default function CollectionsPage() {
         </Card>
       </motion.div>
 
-      {selectedCollection && (
+      {selectedCollection && showDetailsModal && (
         <CollectionDetailsModal
+          key={selectedCollection.id}
           collection={selectedCollection}
           open={showDetailsModal}
           onOpenChange={setShowDetailsModal}

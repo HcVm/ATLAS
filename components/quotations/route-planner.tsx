@@ -22,18 +22,30 @@ import {
   type RouteInfo,
 } from "@/lib/google-maps-utils"
 
+export type SavedRoute = {
+  route_origin_address: string
+  route_destination_address: string
+  route_distance_km: number
+  route_duration_minutes: number
+  route_google_maps_url: string
+  route_created_at: string
+  route_created_by: string
+}
+
 interface RoutePlannerProps {
   quotationId: string
   initialOrigin?: string
   initialDestination?: string
-  onRouteCalculated?: (routeInfo: RouteInfo) => void
+  onRouteSaved?: (id: string, route: SavedRoute) => void
+  readOnly?: boolean
 }
 
 export default function RoutePlanner({
   quotationId,
   initialOrigin = "",
   initialDestination = "",
-  onRouteCalculated,
+  onRouteSaved,
+  readOnly = false,
 }: RoutePlannerProps) {
   const { user } = useAuth()
   const [origin, setOrigin] = useState(initialOrigin)
@@ -50,75 +62,18 @@ export default function RoutePlanner({
   const mapRef = useRef<HTMLDivElement>(null)
   const mapInstance = useRef<google.maps.Map | null>(null)
   const directionsRenderer = useRef<google.maps.DirectionsRenderer | null>(null)
-  const isInitialized = useRef(false)
-  const isLoadingMaps = useRef(false)
-
-  // Inicializar origen y destino solo una vez
+  const calculation = useRef(0)
+  const pending = useRef(false)
   useEffect(() => {
-    if (initialOrigin && !origin) {
-      setOrigin(initialOrigin)
-    }
-    if (initialDestination && !destination) {
-      setDestination(initialDestination)
-    }
-  }, [initialOrigin, initialDestination, origin, destination])
-
-  // Cargar Google Maps API solo una vez
-  useEffect(() => {
-    // Evitar múltiples inicializaciones
-    if (isInitialized.current || isLoadingMaps.current) {
-      console.log("⚠️ Ya inicializado o cargando, saltando...")
-      return
-    }
-
-    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-    console.log("🔑 API Key disponible:", !!apiKey)
-
-    if (!apiKey) {
-      const errorMsg = "API Key de Google Maps no configurada en las variables de entorno"
-      console.error("❌", errorMsg)
-      setMapsError(errorMsg)
-      toast.error(errorMsg)
-      return
-    }
-
-    // Verificar si Google Maps ya está disponible globalmente
-    if (window.google && window.google.maps) {
-      console.log("✅ Google Maps ya disponible globalmente")
-      setMapsLoaded(true)
-      setMapsError(null)
-      setTimeout(initializeMap, 100)
-      return
-    }
-
-    isLoadingMaps.current = true
-    console.log("🚀 Iniciando carga de Google Maps...")
-
-    loadGoogleMapsAPI(apiKey)
-      .then(() => {
-        console.log("✅ Google Maps cargado, inicializando mapa...")
-        setMapsLoaded(true)
-        setMapsError(null)
-        isInitialized.current = true
-        isLoadingMaps.current = false
-        setTimeout(initializeMap, 200)
-      })
-      .catch((error) => {
-        console.error("💥 Error cargando Google Maps:", error)
-        setMapsError(error.message)
-        toast.error("Error cargando Google Maps: " + error.message)
-        isLoadingMaps.current = false
-      })
-
-    // Cleanup function
-    return () => {
-      console.log("🧹 Limpiando componente RoutePlanner")
-    }
-  }, []) // Array de dependencias vacío para ejecutar solo una vez
+    calculation.current++
+    pending.current = false
+    setLoading(false)
+    setRouteInfo(null)
+    directionsRenderer.current?.set("directions", null)
+  }, [origin, destination, avoidTolls, avoidHighways])
 
   // Inicializar mapa
   const initializeMap = useCallback(() => {
-    console.log("🗺️ Inicializando mapa...")
 
     if (!mapRef.current) {
       console.error("❌ Referencia del mapa no disponible")
@@ -132,7 +87,6 @@ export default function RoutePlanner({
 
     // Evitar reinicializar si ya existe
     if (mapInstance.current) {
-      console.log("⚠️ Mapa ya inicializado")
       return
     }
 
@@ -147,17 +101,38 @@ export default function RoutePlanner({
 
       directionsRenderer.current = new window.google.maps.DirectionsRenderer({
         draggable: false,
-        panel: null,
       })
 
       directionsRenderer.current.setMap(mapInstance.current)
-      console.log("✅ Mapa inicializado correctamente")
     } catch (error) {
       console.error("💥 Error inicializando mapa:", error)
       setMapsError("Error inicializando el mapa")
       toast.error("Error inicializando el mapa")
     }
   }, [])
+
+  useEffect(() => {
+    let active = true
+    const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+    if (!apiKey && !isGoogleMapsAvailable()) {
+      setMapsError("API Key de Google Maps no configurada en las variables de entorno")
+      return
+    }
+    loadGoogleMapsAPI(apiKey ?? "").then(() => {
+      if (!active) return
+      setMapsLoaded(true)
+      initializeMap()
+    }).catch(error => {
+      if (active) setMapsError(error.message)
+    })
+    return () => {
+      active = false
+      calculation.current++
+      directionsRenderer.current?.setMap(null)
+      directionsRenderer.current = null
+      mapInstance.current = null
+    }
+  }, [initializeMap])
 
   // Calcular ruta
   const handleCalculateRoute = useCallback(
@@ -168,7 +143,6 @@ export default function RoutePlanner({
         e.stopPropagation()
       }
 
-      console.log("🎯 Iniciando cálculo de ruta...")
 
       if (!origin.trim() || !destination.trim()) {
         toast.error("Por favor ingresa origen y destino")
@@ -180,6 +154,9 @@ export default function RoutePlanner({
         return
       }
 
+      if (pending.current || saving) return
+      pending.current = true
+      const ticket = ++calculation.current
       setLoading(true)
       try {
         const routeResult = await calculateRoute({
@@ -190,58 +167,20 @@ export default function RoutePlanner({
           avoidHighways,
         })
 
-        if (routeResult) {
-          console.log("✅ Ruta calculada, actualizando estado...")
-          setRouteInfo(routeResult)
-
-          // Llamar callback sin causar re-render del padre
-          if (onRouteCalculated) {
-            // Usar setTimeout para evitar que el callback interfiera con el estado actual
-            setTimeout(() => {
-              try {
-                onRouteCalculated(routeResult)
-              } catch (error) {
-                console.error("Error in onRouteCalculated callback:", error)
-              }
-            }, 100)
-          }
-
-          // Mostrar ruta en el mapa
-          if (directionsRenderer.current && mapInstance.current) {
-            console.log("🗺️ Mostrando ruta en el mapa...")
-            const directionsService = new window.google.maps.DirectionsService()
-
-            directionsService.route(
-              {
-                origin: origin.trim(),
-                destination: destination.trim(),
-                travelMode: window.google.maps.TravelMode.DRIVING,
-                avoidTolls,
-                avoidHighways,
-              },
-              (result, status) => {
-                if (status === window.google.maps.DirectionsStatus.OK && result) {
-                  directionsRenderer.current!.setDirections(result)
-                  console.log("✅ Ruta mostrada en el mapa")
-                } else {
-                  console.error("❌ Error mostrando ruta en mapa:", status)
-                }
-              },
-            )
-          }
-
-          toast.success("Ruta calculada exitosamente")
-        } else {
-          toast.error("No se pudo calcular la ruta")
-        }
-      } catch (error) {
-        console.error("💥 Error calculando ruta:", error)
-        toast.error("Error calculando la ruta")
+        if (ticket !== calculation.current) return
+        setRouteInfo(routeResult.info)
+        directionsRenderer.current?.setDirections(routeResult.result)
+        toast.success("Ruta calculada exitosamente")
+      } catch {
+        if (ticket === calculation.current) toast.error("No se pudo calcular la ruta")
       } finally {
-        setLoading(false)
+        if (ticket === calculation.current) {
+          pending.current = false
+          setLoading(false)
+        }
       }
     },
-    [origin, destination, mapsLoaded, avoidTolls, avoidHighways, onRouteCalculated],
+    [origin, destination, mapsLoaded, avoidTolls, avoidHighways, saving],
   )
 
   // Guardar información de ruta
@@ -253,8 +192,8 @@ export default function RoutePlanner({
         e.stopPropagation()
       }
 
-      console.log("💾 Guardando información de ruta...")
 
+      if (readOnly || saving) return
       if (!routeInfo || !user) {
         toast.error("No hay información de ruta para guardar")
         return
@@ -272,40 +211,18 @@ export default function RoutePlanner({
           route_created_by: user.id,
         }
 
-        console.log("📝 Datos a guardar:", routeData)
-
-        const { error } = await supabase.from("quotations").update(routeData).eq("id", quotationId)
-
-        if (error) {
-          console.error("❌ Error guardando en Supabase:", error)
-          throw error
-        }
-
-        console.log("✅ Ruta guardada exitosamente")
+        const { error } = await supabase.from("quotations").update(routeData).eq("id", quotationId).select("id").single()
+        if (error) throw error
         toast.success("Información de ruta guardada exitosamente")
+        onRouteSaved?.(quotationId, routeData)
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Error al guardar la ruta")
 
-        // Llamar callback inmediatamente después de guardar exitosamente
-        if (onRouteCalculated && routeInfo) {
-          try {
-            // Crear un objeto con la información actualizada
-            const updatedRouteInfo = {
-              ...routeInfo,
-              saved: true,
-              savedAt: new Date().toISOString(),
-            }
-            onRouteCalculated(updatedRouteInfo)
-          } catch (error) {
-            console.error("Error in callback after save:", error)
-          }
-        }
-      } catch (error: any) {
-        console.error("💥 Error guardando ruta:", error)
-        toast.error("Error guardando la información de ruta: " + error.message)
       } finally {
         setSaving(false)
       }
     },
-    [routeInfo, user, quotationId, onRouteCalculated],
+    [routeInfo, user, quotationId, onRouteSaved, readOnly, saving],
   )
 
   // Manejar cambios en inputs sin causar re-renders
@@ -411,7 +328,7 @@ export default function RoutePlanner({
           <Button
             type="button"
             onClick={handleCalculateRoute}
-            disabled={loading || !mapsLoaded || !!mapsError}
+            disabled={loading || saving || !mapsLoaded || !!mapsError}
             className="w-full bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
           >
             {loading ? (
@@ -480,7 +397,7 @@ export default function RoutePlanner({
                   type="button"
                   size="sm"
                   onClick={handleSaveRoute}
-                  disabled={saving}
+                  disabled={saving || readOnly || loading}
                   className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
                 >
                   {saving ? (

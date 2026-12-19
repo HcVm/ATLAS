@@ -264,7 +264,10 @@ export default function SalesPage() {
       if (error || !sale) {
         toast.error(error ? "No se pudo consultar el comprobante" : "No se encontró la venta asociada al comprobante")
       } else {
-        setVoucherSale(sale)
+        const vouchers = sale.payment_vouchers ?? []
+        setVoucherSale({ ...sale, payment_vouchers: [
+          ...vouchers.filter(v => v.id === id), ...vouchers.filter(v => v.id !== id),
+        ] })
         setShowVoucherDialog(true)
       }
       router.replace("/sales", { scroll: false })
@@ -341,8 +344,18 @@ export default function SalesPage() {
     await fetchSaleDetails(sale.id)
   }
 
-  const handleVoucherUploaded = async () => {
-    if (companyToUse?.id) refresh()
+  useEffect(() => {
+    setShowVoucherDialog(false)
+    setVoucherSale(null)
+  }, [companyId, user?.id, selectedYear])
+
+  const handleVoucherUploaded = (saleId: string, voucher: NonNullable<Sale["payment_vouchers"]>[number]) => {
+    const update = (current: Sale | null) => current?.id === saleId ? {
+      ...current, payment_vouchers: [voucher, ...(current.payment_vouchers ?? []).filter(v => v.id !== voucher.id)],
+    } : current
+    setVoucherSale(update)
+    setSelectedSale(update)
+    refresh()
   }
 
   // --- Render Helpers ---
@@ -1200,8 +1213,8 @@ export default function SalesPage() {
       </Dialog>
 
       {/* Auxiliary Dialogs */}
-      {voucherSale && (
-        <PaymentVoucherDialog sale={voucherSale} open={showVoucherDialog} onOpenChange={setShowVoucherDialog} onVoucherUploaded={handleVoucherUploaded} />
+      {voucherSale && companyId && showVoucherDialog && (
+        <PaymentVoucherDialog key={voucherSale.id} companyId={companyId} readOnly={isReadOnlyYear} sale={voucherSale} open={showVoucherDialog} onOpenChange={setShowVoucherDialog} onVoucherUploaded={handleVoucherUploaded} />
       )}
 
       {companyToUse?.id && (

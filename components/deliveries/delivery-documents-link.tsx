@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useEffect, useRef } from "react"
+import { useState, useCallback, useEffect } from "react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -16,10 +16,10 @@ export interface LinkedDocument {
   document_id: string
   document: {
     id: string
-    title: string
-    document_number: string
-    status: string
-  }
+    title: string | null
+    document_number: string | null
+    status: string | null
+  } | null
 }
 
 interface DeliveryDocumentsLinkProps {
@@ -42,89 +42,49 @@ export function DeliveryDocumentsLink({
   const [searchQuery, setSearchQuery] = useState("")
   const [availableDocuments, setAvailableDocuments] = useState<any[]>([])
   const [searching, setSearching] = useState(false)
-  const [localLinked, setLocalLinked] = useState<LinkedDocument[]>(linkedDocuments)
-  const debounceTimer = useRef<NodeJS.Timeout | null>(null)
-
-  // Sincroniza con el prop del Kanban
-  useEffect(() => {
-    setLocalLinked(linkedDocuments)
-  }, [linkedDocuments])
-
-  // Cargar los documentos ya vinculados cuando se abre el diálogo
-  const loadLinked = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from("delivery_documents")
-        .select(`
-          id,
-          document_id,
-          documents (id, title, document_number, status)
-        `)
-        .eq("delivery_id", deliveryId)
-
-      if (error) throw error
-      setLocalLinked(data ?? [])
-      onDocumentsChange(data ?? [])
-    } catch (e: any) {
-      console.error("[DeliveryDocumentsLink] load error:", e.message)
-    }
-  }, [deliveryId, onDocumentsChange])
+  const localLinked = linkedDocuments
+  const [revision, setRevision] = useState(0)
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (open) {
-      loadLinked()
+    const q = searchQuery.trim()
+    setAvailableDocuments([])
+    if (!open || !q) {
+      setSearching(false)
+      return
     }
-  }, [open, loadLinked])
-
-  const searchDocuments = useCallback(
-    async (q: string) => {
-      if (!q.trim()) {
-        setAvailableDocuments([])
-        return
-      }
-      setSearching(true)
+    const controller = new AbortController()
+    setSearching(true)
+    const timer = setTimeout(async () => {
       try {
-        let query = supabase
-          .from("documents")
-          .select("id, title, document_number, status, company_id")
-          .or(`title.ilike.%${q}%,document_number.ilike.%${q}%`)
-          .limit(10)
-
-        if (companyId) {
-          query = query.eq("company_id", companyId)
-        }
-
-        const { data, error } = await query
-
+        const term = JSON.stringify("%" + q + "%")
+        let query = supabase.from("documents")
+          .select("id,title,document_number,status,company_id")
+          .or(`title.ilike.${term},document_number.ilike.${term}`).limit(10)
+        if (companyId) query = query.eq("company_id", companyId)
+        const { data, error } = await query.abortSignal(controller.signal)
+        if (controller.signal.aborted) return
         if (error) throw error
-
-        const linkedIds = localLinked.map((d) => d.document_id)
-        setAvailableDocuments(data.filter((d) => !linkedIds.includes(d.id)))
-      } catch (e: any) {
-        toast.error("Error al buscar: " + e.message)
+        const ids = new Set(linkedDocuments.map(row => row.document_id))
+        setAvailableDocuments(data.filter(d => !ids.has(d.id)))
+      } catch {
+        if (!controller.signal.aborted) toast.error("No se pudo buscar documentos")
       } finally {
-        setSearching(false)
+        if (!controller.signal.aborted) setSearching(false)
       }
-    },
-    [localLinked, companyId],
-  )
-
-  const handleInputChange = (value: string) => {
-    setSearchQuery(value)
-
-    // Clear previous timer
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current)
+    }, 300)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
     }
+  }, [open, searchQuery, linkedDocuments, companyId, revision])
 
-    // Set new timer for search after 500ms of no typing
-    debounceTimer.current = setTimeout(() => {
-      searchDocuments(value)
-    }, 500)
-  }
+  const handleInputChange = setSearchQuery
 
   const handleLink = useCallback(
     async (docId: string) => {
+      if (!canEdit || saving) return
+      setSaving(true)
       try {
         const {
           data: { user },
@@ -141,51 +101,43 @@ export function DeliveryDocumentsLink({
           .select(`
             id,
             document_id,
-            documents (id, title, document_number, status)
+            document:documents!delivery_documents_document_id_fkey (id, title, document_number, status)
           `)
           .single()
 
         if (error) throw error
 
         const updated = [...localLinked, link]
-        setLocalLinked(updated)
         onDocumentsChange(updated)
         setSearchQuery("")
         setAvailableDocuments([])
         toast.success("Documento vinculado")
       } catch (e: any) {
         toast.error("Error al vincular: " + e.message)
+      } finally {
+        setSaving(false)
       }
     },
-    [deliveryId, localLinked, onDocumentsChange],
+    [deliveryId, localLinked, onDocumentsChange, canEdit, saving],
   )
 
   const handleUnlink = useCallback(
     async (linkId: string) => {
+      if (!canEdit || saving) return
+      setSaving(true)
       try {
         const { error } = await supabase.from("delivery_documents").delete().eq("id", linkId)
         if (error) throw error
 
-        const { data: updatedLinks, error: fetchError } = await supabase
-          .from("delivery_documents")
-          .select(`
-            id,
-            document_id,
-            documents (id, title, document_number, status)
-          `)
-          .eq("delivery_id", deliveryId)
-
-        if (fetchError) throw fetchError
-
-        const linksData = updatedLinks ?? []
-        setLocalLinked(linksData)
-        onDocumentsChange(linksData)
+        onDocumentsChange(linkedDocuments.filter(row => row.id !== linkId))
         toast.success("Documento desvinculado")
       } catch (e: any) {
         toast.error("Error al desvincular: " + e.message)
+      } finally {
+        setSaving(false)
       }
     },
-    [deliveryId, onDocumentsChange],
+    [linkedDocuments, onDocumentsChange, canEdit, saving],
   )
 
   return (
@@ -215,9 +167,9 @@ export function DeliveryDocumentsLink({
                   placeholder="Título o número..."
                   value={searchQuery}
                   onChange={(e) => handleInputChange(e.target.value)}
-                  disabled={searching}
+                  onKeyDown={event => { if (event.key === "Enter") setRevision(n => n + 1) }}
                 />
-                <Button size="icon" variant="outline" disabled={searching || !searchQuery.trim()}>
+                <Button type="button" size="icon" variant="outline" disabled={searching || !searchQuery.trim()} onClick={() => setRevision(n => n + 1)}>
                   <Search className="h-4 w-4" />
                 </Button>
               </div>
@@ -242,6 +194,7 @@ export function DeliveryDocumentsLink({
                       <Button
                         size="sm"
                         variant="outline"
+                        disabled={saving}
                         onClick={() => handleLink(doc.id)}
                         className="flex-shrink-0 mt-1"
                       >
@@ -266,9 +219,9 @@ export function DeliveryDocumentsLink({
               className="flex items-start justify-between gap-2 p-3 bg-muted rounded-lg hover:bg-muted/80 transition-colors"
             >
               <div className="flex-1 min-w-0 pr-2">
-                <p className="text-sm font-medium break-words">{link.documents?.title || link.document?.title}</p>
+                <p className="text-sm font-medium break-words">{link.document?.title ?? "Documento no disponible"}</p>
                 <p className="text-xs text-muted-foreground break-words">
-                  {link.documents?.document_number || link.document?.document_number}
+                  {link.document?.document_number}
                 </p>
               </div>
 
@@ -276,6 +229,7 @@ export function DeliveryDocumentsLink({
                 <Button
                   variant="ghost"
                   size="sm"
+                  disabled={saving}
                   onClick={() => handleUnlink(link.id)}
                   className="h-8 w-8 p-0 text-destructive hover:text-destructive flex-shrink-0 mt-1"
                 >

@@ -13,8 +13,8 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { Clock, Plus } from "lucide-react"
-import { DeliveryAttachments } from "@/components/deliveries/delivery-attachments"
-import { DeliveryDocumentsLink } from "@/components/deliveries/delivery-documents-link"
+import { DeliveryAttachments, type DeliveryAttachment } from "@/components/deliveries/delivery-attachments"
+import { DeliveryDocumentsLink, type LinkedDocument } from "@/components/deliveries/delivery-documents-link"
 import { CollectionNoteForm } from "./collection-note-form"
 
 interface CollectionData {
@@ -50,28 +50,10 @@ interface CollectionNote {
   next_steps: string
   collection_sale_status: string
   notes: string | null
-  created_at: string
+  created_at: string | null
 }
 
-interface DeliveryAttachment {
-  id: string
-  file_name: string
-  file_url: string
-  file_size?: number
-  file_type?: string
-  created_at: string
-}
 
-interface LinkedDocument {
-  id: string
-  document_id: string
-  document: {
-    id: string
-    title: string
-    document_number: string
-    status: string
-  }
-}
 
 interface CollectionDetailsModalProps {
   collection: CollectionData
@@ -91,82 +73,60 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   const [notes, setNotes] = useState<CollectionNote[]>([])
   const [loadingNotes, setLoadingNotes] = useState(false)
   const [newStatus, setNewStatus] = useState(collection.collection_status)
-  const [attachments, setAttachments] = useState<DeliveryAttachment[]>([])
-  const [linkedDocuments, setLinkedDocuments] = useState<LinkedDocument[]>([])
+  const [attachments, setAttachments] = useState<DeliveryAttachment[] | null>(null)
+  const [linkedDocuments, setLinkedDocuments] = useState<LinkedDocument[] | null>(null)
+  const [tab, setTab] = useState("informacion")
+  const [failedTab, setFailedTab] = useState("")
+  const [revision, setRevision] = useState(0)
+  const [loadedNotes, setLoadedNotes] = useState(false)
   const [showNoteForm, setShowNoteForm] = useState(false)
   const [currentSaleStatus, setCurrentSaleStatus] = useState(collection.sales?.sale_status)
 
   useEffect(() => {
-    if (open) {
-      fetchCollectionNotes()
-      fetchAttachments()
-      fetchLinkedDocuments()
+    if (!open || tab === "informacion" || (tab === "seguimiento" && loadedNotes)
+      || (tab === "archivos" && attachments) || (tab === "documentos" && linkedDocuments)) return
+    const controller = new AbortController()
+    const { signal } = controller
+    async function load() {
+      setFailedTab("")
+      try {
+        if (tab === "seguimiento") {
+          setLoadingNotes(true)
+          const rows: CollectionNote[] = []
+          for (let offset = 0; ; offset += 250) {
+            const { data, error } = await supabase.from("collection_notes")
+              .select("id,action_taken,attended_by,instructions_given,next_steps,collection_sale_status,notes,created_at")
+              .eq("sale_id", collection.sale_id).order("created_at", { ascending: false }).order("id")
+              .range(offset, offset + 249).abortSignal(signal)
+            if (signal.aborted) return
+            if (error) throw error
+            rows.push(...data)
+            if (data.length < 250) break
+          }
+          setNotes(rows)
+          setLoadedNotes(true)
+        } else if (tab === "archivos") {
+          const { data, error } = await supabase.from("delivery_attachments")
+            .select("id,file_name,file_url,file_size,file_type,created_at")
+            .eq("delivery_id", collection.delivery_id).order("created_at", { ascending: false }).abortSignal(signal)
+          if (error) throw error
+          if (!signal.aborted) setAttachments(data)
+        } else if (tab === "documentos") {
+          const { data, error } = await supabase.from("delivery_documents")
+            .select("id,document_id,document:documents!delivery_documents_document_id_fkey(id,title,document_number,status)")
+            .eq("delivery_id", collection.delivery_id).abortSignal(signal)
+          if (error) throw error
+          if (!signal.aborted) setLinkedDocuments(data)
+        }
+      } catch {
+        if (!signal.aborted) setFailedTab(tab)
+      } finally {
+        if (!signal.aborted) setLoadingNotes(false)
+      }
     }
-  }, [open])
-
-  const fetchCollectionNotes = async () => {
-    try {
-      setLoadingNotes(true)
-      const { data, error } = await supabase
-        .from("collection_notes")
-        .select(
-          `
-          id,
-          action_taken,
-          attended_by,
-          instructions_given,
-          next_steps,
-          collection_sale_status,
-          notes,
-          created_at
-        `,
-        )
-        .eq("sale_id", collection.sale_id)
-        .order("created_at", { ascending: false })
-
-      if (error) throw error
-      setNotes(data || [])
-    } catch (error: any) {
-      console.error("Error fetching notes:", error)
-      toast.error("Error al cargar notas")
-    } finally {
-      setLoadingNotes(false)
-    }
-  }
-
-  const fetchAttachments = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("delivery_attachments")
-        .select("*")
-        .eq("delivery_id", collection.delivery_id)
-
-      if (error) throw error
-      setAttachments(data || [])
-    } catch (error: any) {
-      console.error("Error fetching attachments:", error)
-    }
-  }
-
-  const fetchLinkedDocuments = async () => {
-    try {
-      const { data, error } = await supabase
-        .from("delivery_documents")
-        .select(
-          `
-          id,
-          document_id,
-          documents (id, title, document_number, status)
-        `,
-        )
-        .eq("delivery_id", collection.delivery_id)
-
-      if (error) throw error
-      setLinkedDocuments(data || [])
-    } catch (error: any) {
-      console.error("Error fetching linked documents:", error)
-    }
-  }
+    void load()
+    return () => controller.abort()
+  }, [tab, open, collection.sale_id, collection.delivery_id, loadedNotes, attachments, linkedDocuments, revision])
 
   const handleStatusUpdate = async (newSt: string) => {
     if (readOnly) return;
@@ -276,13 +236,15 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs defaultValue="informacion" className="w-full">
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="informacion">Información</TabsTrigger>
             <TabsTrigger value="seguimiento">Seguimiento</TabsTrigger>
             <TabsTrigger value="documentos">Documentos</TabsTrigger>
             <TabsTrigger value="archivos">Archivos</TabsTrigger>
           </TabsList>
+          {failedTab === tab && <div role="alert">No se pudieron cargar los datos.
+            <Button onClick={() => setRevision(n => n + 1)}>Reintentar</Button></div>}
 
           <TabsContent value="informacion" className="space-y-4">
             <Card>
@@ -372,13 +334,13 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
                 saleId={collection.sale_id}
                 onSuccess={() => {
                   setShowNoteForm(false)
-                  fetchCollectionNotes()
+                  setLoadedNotes(false)
                 }}
                 onCancel={() => setShowNoteForm(false)}
               />
             )}
 
-            {loadingNotes ? (
+            {failedTab === tab ? null : loadingNotes || !loadedNotes ? (
               <div className="text-center py-4">Cargando...</div>
             ) : notes.length === 0 ? (
               <Card>
@@ -396,7 +358,7 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
                         <div>
                           <CardTitle className="text-base">{note.action_taken}</CardTitle>
                           <CardDescription>
-                            {format(new Date(note.created_at), "dd/MM/yyyy HH:mm", { locale: es })}
+                            {note.created_at ? format(new Date(note.created_at), "dd/MM/yyyy HH:mm", { locale: es }) : "Sin fecha"}
                           </CardDescription>
                         </div>
                         <Badge variant="secondary">{note.collection_sale_status}</Badge>
@@ -428,22 +390,22 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
           </TabsContent>
 
           <TabsContent value="documentos">
-            <DeliveryDocumentsLink
+            {linkedDocuments ? <DeliveryDocumentsLink
               deliveryId={collection.delivery_id}
               linkedDocuments={linkedDocuments}
               onDocumentsChange={setLinkedDocuments}
               canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
               companyId={collection.sales?.company_id}
-            />
+            /> : failedTab !== tab && <p>Cargando documentos…</p>}
           </TabsContent>
 
           <TabsContent value="archivos">
-            <DeliveryAttachments
+            {attachments ? <DeliveryAttachments
               deliveryId={collection.delivery_id}
               attachments={attachments}
               onAttachmentsChange={setAttachments}
               canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
-            />
+            /> : failedTab !== tab && <p>Cargando archivos…</p>}
           </TabsContent>
         </Tabs>
       </DialogContent>
