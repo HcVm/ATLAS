@@ -3,6 +3,14 @@
     {
       "path": "/api/migrate-pending-tasks",
       "schedule": "1 5 * * *"
+    },
+    {
+      "path": "/api/check-calendar-notifications",
+      "schedule": "0 12 * * *"
+    },
+    {
+      "path": "/api/check-attendance-notifications",
+      "schedule": "5 23 * * *"
     }
   ]
 }

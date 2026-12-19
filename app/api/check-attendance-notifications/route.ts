@@ -1,35 +1,96 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
-import { format, addHours } from "date-fns"
+import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+import {
+  getLimaDateTimeParts,
+  isAuthorizedAutomationRequest,
+} from "@/lib/automation-engine"
+
+async function checkAdminOrSupervisorSession(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies()
+    const authClient = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll()
+          },
+          setAll() {
+            // Read-only inside route authorization check
+          },
+        },
+      },
+    )
+    const { data: authData } = await authClient.auth.getUser()
+    if (!authData.user) return null
+    const { data: profile } = await authClient
+      .from("profiles")
+      .select("role")
+      .eq("id", authData.user.id)
+      .maybeSingle()
+    return profile?.role ?? null
+  } catch {
+    return null
+  }
+}
 
 export async function GET(request: NextRequest) {
+  const authorizationHeader = request.headers.get("authorization")
+  const hasSecretMatch = isAuthorizedAutomationRequest({
+    authorizationHeader,
+    cronSecret: process.env.CRON_SECRET,
+  })
+  const userRole = hasSecretMatch ? null : await checkAdminOrSupervisorSession()
+
+  if (
+    !isAuthorizedAutomationRequest({
+      authorizationHeader,
+      cronSecret: process.env.CRON_SECRET,
+      userRole,
+    })
+  ) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
+  if (!supabaseUrl || !serviceKey) {
+    return NextResponse.json(
+      { error: "Configuración de servidor incompleta para automatización" },
+      { status: 500 },
+    )
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  })
+
   try {
-    const today = format(new Date(), "yyyy-MM-dd")
-    const currentTime = new Date()
-    const currentHour = currentTime.getHours()
-    const currentMinute = currentTime.getMinutes()
-
-    console.log(`[Attendance Notifications] Checking at ${format(currentTime, "HH:mm")} for date ${today}`)
-
-    // 1. Check for late arrivals (run every hour during work hours)
-    if (currentHour >= 8 && currentHour <= 18) {
-      await checkLateArrivals(today)
+    const { date: todayLima, hour: currentHour, minute: currentMinute } = getLimaDateTimeParts()
+    const summary = {
+      dateLima: todayLima,
+      hourLima: currentHour,
+      minuteLima: currentMinute,
+      lateNotifications: 0,
+      missingNotifications: 0,
+      incompleteNotifications: 0,
     }
 
-    // 2. Check for missing attendance at 5:30 PM (17:30)
-    if (currentHour === 17 && currentMinute >= 30 && currentMinute <= 35) {
-      await checkMissingAttendance(today)
+    if (currentHour >= 8 && currentHour <= 19) {
+      summary.lateNotifications = await checkLateArrivals(supabaseAdmin, todayLima)
     }
 
-    // 3. Check for incomplete attendance (missing check-out) at 6:00 PM (18:00)
-    if (currentHour === 18 && currentMinute <= 5) {
-      await checkIncompleteAttendance(today)
+    if ((currentHour === 17 && currentMinute >= 30) || currentHour === 18) {
+      summary.missingNotifications = await checkMissingAttendance(supabaseAdmin, todayLima)
+      summary.incompleteNotifications = await checkIncompleteAttendance(supabaseAdmin, todayLima)
     }
 
     return NextResponse.json({
-      message: "Attendance notifications checked successfully",
-      timestamp: format(currentTime, "yyyy-MM-dd HH:mm:ss"),
+      message: "Control diario de asistencia ejecutado en hora de Lima.",
+      ...summary,
     })
   } catch (error: any) {
     console.error("Error in attendance notifications check:", error)
@@ -37,167 +98,114 @@ export async function GET(request: NextRequest) {
   }
 }
 
-async function checkLateArrivals(today: string) {
-  try {
-    // Get all late arrivals for today that haven't been notified yet
-    const { data: lateArrivals, error } = await supabase
-      .from("attendance")
-      .select(`
-        id,
-        user_id,
-        company_id,
-        check_in_time,
-        late_minutes,
-        late_notification_sent,
-        profiles!attendance_user_id_fkey(
-          full_name,
-          email
-        )
-      `)
-      .eq("attendance_date", today)
-      .eq("is_late", true)
-      .eq("late_notification_sent", false)
+async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
+  const { data: lateArrivals, error } = await supabaseAdmin
+    .from("attendance")
+    .select("id, user_id, company_id, check_in_time, late_minutes, late_notification_sent")
+    .eq("attendance_date", todayLima)
+    .eq("is_late", true)
+    .eq("late_notification_sent", false)
 
-    if (error) {
-      console.error("Error fetching late arrivals:", error)
-      return
-    }
+  if (error || !lateArrivals || lateArrivals.length === 0) return 0
 
-    if (!lateArrivals || lateArrivals.length === 0) {
-      console.log("No new late arrivals found")
-      return
-    }
+  const notifications = lateArrivals.map((att) => ({
+    user_id: att.user_id,
+    company_id: att.company_id,
+    title: "Justificación de Tardanza Requerida",
+    message: `Se registró una tardanza de ${att.late_minutes ?? 0} minutos el ${todayLima}. Presenta tu justificación dentro de las próximas 24 horas.`,
+    type: "attendance_late",
+    related_id: att.id,
+    read: false,
+  }))
 
-    console.log(`Found ${lateArrivals.length} late arrivals to notify`)
+  const { error: insertError } = await supabaseAdmin.from("notifications").insert(notifications)
+  if (insertError) throw insertError
 
-    for (const attendance of lateArrivals) {
-      const checkInTime = new Date(attendance.check_in_time!)
-      const deadlineTime = addHours(checkInTime, 24)
+  const ids = lateArrivals.map((att) => att.id)
+  const { error: updateError } = await supabaseAdmin
+    .from("attendance")
+    .update({ late_notification_sent: true })
+    .in("id", ids)
+  if (updateError) throw updateError
 
-      await createNotification({
-        userId: attendance.user_id,
-        title: "Justificación de Tardanza Requerida",
-        message: `Has llegado ${attendance.late_minutes} minutos tarde hoy. Debes presentar una justificación de tardanza antes del ${format(deadlineTime, "dd/MM/yyyy 'a las' HH:mm")} (24 horas desde tu llegada).`,
-        type: "attendance_late",
-        relatedId: attendance.id,
-        companyId: attendance.company_id,
-      })
-
-      // Mark notification as sent
-      await supabase.from("attendance").update({ late_notification_sent: true }).eq("id", attendance.id)
-
-      console.log(`Late arrival notification sent to user ${attendance.user_id}`)
-    }
-  } catch (error) {
-    console.error("Error checking late arrivals:", error)
-  }
+  return notifications.length
 }
 
-async function checkMissingAttendance(today: string) {
-  try {
-    // Get all active employees
-    const { data: activeEmployees, error: employeesError } = await supabase
-      .from("profiles")
-      .select("id, full_name, email, company_id")
-      .eq("active", true)
-      .not("role", "eq", "admin") // Exclude admins from attendance requirements
+async function checkMissingAttendance(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
+  const { data: employees, error: empError } = await supabaseAdmin
+    .from("profiles")
+    .select("id, full_name, email, company_id, role")
+    .neq("role", "admin")
 
-    if (employeesError) {
-      console.error("Error fetching active employees:", employeesError)
-      return
-    }
+  if (empError || !employees || employees.length === 0) return 0
 
-    if (!activeEmployees || activeEmployees.length === 0) {
-      console.log("No active employees found")
-      return
-    }
-
-    // Get attendance records for today
-    const { data: todayAttendance, error: attendanceError } = await supabase
+  const [{ data: todayAttendance }, { data: existingNotifs }] = await Promise.all([
+    supabaseAdmin
       .from("attendance")
       .select("user_id, check_in_time")
-      .eq("attendance_date", today)
+      .eq("attendance_date", todayLima),
+    supabaseAdmin
+      .from("notifications")
+      .select("user_id")
+      .eq("type", "attendance_missing")
+      .gte("created_at", `${todayLima}T05:00:00Z`),
+  ])
 
-    if (attendanceError) {
-      console.error("Error fetching today's attendance:", attendanceError)
-      return
-    }
+  const attendedIds = new Set(
+    (todayAttendance ?? []).filter((a) => Boolean(a.check_in_time)).map((a) => a.user_id),
+  )
+  const alreadyNotifiedIds = new Set((existingNotifs ?? []).map((n) => n.user_id))
 
-    const attendedUserIds = new Set(todayAttendance?.filter((a) => a.check_in_time).map((a) => a.user_id) || [])
+  const toNotify = employees.filter(
+    (emp) => !attendedIds.has(emp.id) && !alreadyNotifiedIds.has(emp.id),
+  )
+  if (toNotify.length === 0) return 0
 
-    const absentEmployees = activeEmployees.filter((emp) => !attendedUserIds.has(emp.id))
+  const notifications = toNotify.map((emp) => ({
+    user_id: emp.id,
+    company_id: emp.company_id,
+    title: "Justificación de Ausencia Requerida",
+    message: `No se registró tu marcación de asistencia el ${todayLima}. Presenta una justificación en el módulo de solicitudes.`,
+    type: "attendance_missing",
+    read: false,
+  }))
 
-    console.log(`Found ${absentEmployees.length} absent employees`)
+  const { error: insertError } = await supabaseAdmin.from("notifications").insert(notifications)
+  if (insertError) throw insertError
 
-    for (const employee of absentEmployees) {
-      const deadlineTime = addHours(new Date(`${today} 17:30:00`), 24)
-
-      await createNotification({
-        userId: employee.id,
-        title: "Justificación de Ausencia Requerida",
-        message: `No has marcado asistencia hoy. Debes presentar una justificación de ausencia antes del ${format(deadlineTime, "dd/MM/yyyy 'a las' HH:mm")} (24 horas desde las 5:30 PM).`,
-        type: "attendance_missing",
-        relatedId: undefined,
-        companyId: employee.company_id,
-      })
-
-      console.log(`Missing attendance notification sent to user ${employee.id}`)
-    }
-  } catch (error) {
-    console.error("Error checking missing attendance:", error)
-  }
+  return notifications.length
 }
 
-async function checkIncompleteAttendance(today: string) {
-  try {
-    // Get employees who checked in but haven't checked out
-    const { data: incompleteAttendance, error } = await supabase
-      .from("attendance")
-      .select(`
-        id,
-        user_id,
-        company_id,
-        check_in_time,
-        check_out_time,
-        incomplete_notification_sent,
-        profiles!attendance_user_id_fkey(
-          full_name,
-          email
-        )
-      `)
-      .eq("attendance_date", today)
-      .not("check_in_time", "is", null)
-      .is("check_out_time", null)
-      .eq("incomplete_notification_sent", false)
+async function checkIncompleteAttendance(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
+  const { data: incomplete, error } = await supabaseAdmin
+    .from("attendance")
+    .select("id, user_id, company_id, check_in_time, check_out_time, incomplete_notification_sent")
+    .eq("attendance_date", todayLima)
+    .not("check_in_time", "is", null)
+    .is("check_out_time", null)
+    .eq("incomplete_notification_sent", false)
 
-    if (error) {
-      console.error("Error fetching incomplete attendance:", error)
-      return
-    }
+  if (error || !incomplete || incomplete.length === 0) return 0
 
-    if (!incompleteAttendance || incompleteAttendance.length === 0) {
-      console.log("No incomplete attendance found")
-      return
-    }
+  const notifications = incomplete.map((att) => ({
+    user_id: att.user_id,
+    company_id: att.company_id,
+    title: "Recordatorio: Marcar Salida",
+    message: `Has marcado entrada el ${todayLima} pero aún no registras salida. Recuerda completarla al finalizar tu jornada.`,
+    type: "attendance_incomplete",
+    related_id: att.id,
+    read: false,
+  }))
 
-    console.log(`Found ${incompleteAttendance.length} incomplete attendance records`)
+  const { error: insertError } = await supabaseAdmin.from("notifications").insert(notifications)
+  if (insertError) throw insertError
 
-    for (const attendance of incompleteAttendance) {
-      await createNotification({
-        userId: attendance.user_id,
-        title: "Recordatorio: Marcar Salida",
-        message: `Has marcado entrada hoy pero no has marcado salida. Recuerda marcar tu salida al finalizar tu jornada laboral.`,
-        type: "attendance_incomplete",
-        relatedId: attendance.id,
-        companyId: attendance.company_id,
-      })
+  const ids = incomplete.map((att) => att.id)
+  const { error: updateError } = await supabaseAdmin
+    .from("attendance")
+    .update({ incomplete_notification_sent: true })
+    .in("id", ids)
+  if (updateError) throw updateError
 
-      // Mark notification as sent
-      await supabase.from("attendance").update({ incomplete_notification_sent: true }).eq("id", attendance.id)
-
-      console.log(`Incomplete attendance notification sent to user ${attendance.user_id}`)
-    }
-  } catch (error) {
-    console.error("Error checking incomplete attendance:", error)
-  }
+  return notifications.length
 }

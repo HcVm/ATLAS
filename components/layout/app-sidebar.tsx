@@ -445,6 +445,24 @@ const menuSections = {
     color: "text-purple-500",
     items: [
       {
+        title: "Automatización e IA",
+        url: "/automation",
+        icon: Activity,
+        roles: ["admin", "supervisor", "user"],
+        departments: [
+          "gerencia",
+          "administración",
+          "administracion",
+          "operaciones",
+          "jefatura de ventas",
+          "contabilidad",
+          "logística",
+          "logistica",
+          "almacén",
+          "almacen",
+        ],
+      },
+      {
         title: "Rentabilidad y Finanzas",
         url: "/finance",
         icon: DollarSign,

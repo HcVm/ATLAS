@@ -1,25 +1,82 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
-import { format, addDays } from "date-fns"
+import { createClient } from "@supabase/supabase-js"
+import { createServerClient } from "@supabase/ssr"
+import { cookies } from "next/headers"
+import {
+  addDaysToDateString,
+  getLimaDateTimeParts,
+  isAuthorizedAutomationRequest,
+} from "@/lib/automation-engine"
+
+async function checkAdminOrSupervisorSession(): Promise<string | null> {
+  try {
+    const cookieStore = await cookies()
+    const authClient = createServerClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      {
+        cookies: {
+          getAll() {
+            return cookieStore.getAll()
+          },
+          setAll() {
+            // Read-only inside route authorization check
+          },
+        },
+      },
+    )
+    const { data: authData } = await authClient.auth.getUser()
+    if (!authData.user) return null
+    const { data: profile } = await authClient
+      .from("profiles")
+      .select("role")
+      .eq("id", authData.user.id)
+      .maybeSingle()
+    return profile?.role ?? null
+  } catch {
+    return null
+  }
+}
 
 export async function GET(request: NextRequest) {
-  // This route is intended to be called by a background job (e.g., a cron job)
-  // to check for upcoming calendar events and send notifications.
-  // It should not be directly exposed to the client for frequent polling.
+  const authorizationHeader = request.headers.get("authorization")
+  const hasSecretMatch = isAuthorizedAutomationRequest({
+    authorizationHeader,
+    cronSecret: process.env.CRON_SECRET,
+  })
+  const userRole = hasSecretMatch ? null : await checkAdminOrSupervisorSession()
+
+  if (
+    !isAuthorizedAutomationRequest({
+      authorizationHeader,
+      cronSecret: process.env.CRON_SECRET,
+      userRole,
+    })
+  ) {
+    return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ""
+  if (!supabaseUrl || !serviceKey) {
+    return NextResponse.json(
+      { error: "Configuración de servidor incompleta para automatización" },
+      { status: 500 },
+    )
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false },
+  })
 
   try {
-    const today = new Date()
-    const tomorrow = addDays(today, 1)
+    const { date: todayLima } = getLimaDateTimeParts()
+    const tomorrowLima = addDaysToDateString(todayLima, 1)
 
-    const todayFormatted = format(today, "yyyy-MM-dd")
-    const tomorrowFormatted = format(tomorrow, "yyyy-MM-dd")
-
-    // Fetch events that are today or tomorrow, not completed, and notification not yet sent
-    const { data: upcomingEvents, error } = await supabase
+    const { data: upcomingEvents, error } = await supabaseAdmin
       .from("calendar_events")
       .select("id, user_id, company_id, title, description, event_date")
-      .or(`event_date.eq.${todayFormatted},event_date.eq.${tomorrowFormatted}`)
+      .or(`event_date.eq.${todayLima},event_date.eq.${tomorrowLima}`)
       .eq("is_completed", false)
       .eq("notification_sent", false)
 
@@ -29,54 +86,51 @@ export async function GET(request: NextRequest) {
     }
 
     if (!upcomingEvents || upcomingEvents.length === 0) {
-      return NextResponse.json({ message: "No upcoming events found for notification." })
+      return NextResponse.json({
+        dateLima: todayLima,
+        processed: 0,
+        message: "No hay eventos próximos pendientes de notificación.",
+      })
     }
 
-    const notificationsToInsert = []
-    const eventIdsToUpdate = []
-
-    for (const event of upcomingEvents) {
-      const notificationTitle =
-        format(new Date(event.event_date), "yyyy-MM-dd") === todayFormatted
-          ? "¡Evento para hoy!"
-          : "Evento próximo mañana"
-      const notificationMessage = `"${event.title}" - ${event.description || "Sin descripción"}`
-
-      notificationsToInsert.push({
+    const notificationsToInsert = upcomingEvents.map((event) => {
+      const eventDay = String(event.event_date || "").slice(0, 10)
+      return {
         user_id: event.user_id,
-        title: notificationTitle,
-        message: notificationMessage,
+        title: eventDay === todayLima ? "¡Evento para hoy!" : "Evento próximo mañana",
+        message: `"${event.title}" - ${event.description || "Sin descripción"}`,
         type: "calendar_event_reminder",
         related_id: event.id,
         company_id: event.company_id || null,
         read: false,
-      })
+      }
+    })
 
-      eventIdsToUpdate.push(event.id)
+    const { error: insertError } = await supabaseAdmin
+      .from("notifications")
+      .insert(notificationsToInsert)
+
+    if (insertError) {
+      console.error("Error batch inserting notifications:", insertError)
+      throw insertError
     }
 
-    if (notificationsToInsert.length > 0) {
-      const { error: insertError } = await supabase.from("notifications").insert(notificationsToInsert)
-      if (insertError) {
-        console.error("Error batch inserting notifications:", insertError)
-        // If insert fails, we probably shouldn't update the events as sent,
-        // or we should handle partial failures. For now, let's just log it.
-        // We'll throw to avoid updating the calendar events if notifications weren't sent.
-        throw insertError
-      }
+    const eventIds = upcomingEvents.map((e) => e.id)
+    const { error: updateError } = await supabaseAdmin
+      .from("calendar_events")
+      .update({ notification_sent: true })
+      .in("id", eventIds)
 
-      const { error: updateError } = await supabase
-        .from("calendar_events")
-        .update({ notification_sent: true })
-        .in("id", eventIdsToUpdate)
-
-      if (updateError) {
-        console.error("Error batch updating calendar events:", updateError)
-        throw updateError
-      }
+    if (updateError) {
+      console.error("Error batch updating calendar events:", updateError)
+      throw updateError
     }
 
-    return NextResponse.json({ message: `Processed ${upcomingEvents.length} upcoming events for notification.` })
+    return NextResponse.json({
+      dateLima: todayLima,
+      processed: upcomingEvents.length,
+      message: `Se procesaron ${upcomingEvents.length} evento(s) próximos para notificación.`,
+    })
   } catch (error: any) {
     console.error("Unexpected error in /api/check-calendar-notifications:", error)
     return NextResponse.json({ error: error.message || "Internal server error" }, { status: 500 })

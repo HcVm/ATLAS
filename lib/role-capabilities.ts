@@ -136,6 +136,7 @@ export interface CommercialPermissions {
   canAccessFinance: boolean
   canAccessSupplyChain: boolean
   canAccessCommercialIntelligence: boolean
+  canAccessAutomation: boolean
 }
 
 export function getCommercialPermissions(
@@ -228,6 +229,18 @@ export function getCommercialPermissions(
       "gerencia",
       "contabilidad",
     ])
+  const canAccessAutomation =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "gerencia",
+      "administracion",
+      "operaciones",
+      "jefatura de ventas",
+      "contabilidad",
+      "logistica",
+      "almacen",
+      "gerencia logistica",
+    ])
 
   return {
     isAdminOrSupervisor,
@@ -246,6 +259,7 @@ export function getCommercialPermissions(
     canAccessFinance,
     canAccessSupplyChain,
     canAccessCommercialIntelligence,
+    canAccessAutomation,
   }
 }
 
@@ -359,6 +373,7 @@ const WORKSPACES: Record<WorkspaceProfile, WorkspaceSummary> = {
     focusQueue: "Revisa solicitudes pendientes, tareas vencidas y avance de tu empresa.",
     actions: [
       { id: "approvals", label: "Aprobaciones", description: "Solicitudes en espera de decisión", href: "/requests/approvals", keywords: ["aprobaciones", "solicitudes"] },
+      { id: "automation", label: "Automatización e IA", description: "Acciones prioritarias y copiloto operativo", href: "/automation", keywords: ["automatizacion", "ia", "copiloto", "alertas", "prioridades"] },
       { id: "supervision", label: "Supervisión", description: "Productividad y alertas del equipo", href: "/supervision", keywords: ["supervision", "equipo", "alertas"] },
       { id: "tasks", label: "Pizarrones de Tareas", description: "Actividades del día", href: "/tasks", keywords: ["tareas", "pizarron"] },
       { id: "documents", label: "Documentos", description: "Pendientes y urgentes por área", href: "/documents", keywords: ["documentos", "urgentes"] },
@@ -423,6 +438,7 @@ export function getAccessibleModules(
   const canFinance = getCommercialPermissions(role, departmentName).canAccessFinance
   const canSupplyChain = getCommercialPermissions(role, departmentName).canAccessSupplyChain
   const canCommercialIntelligence = getCommercialPermissions(role, departmentName).canAccessCommercialIntelligence
+  const canAutomation = getCommercialPermissions(role, departmentName).canAccessAutomation
 
   const modules: QuickAction[] = [
     { id: "mod-dashboard", label: "Inicio", description: "Panel principal y resumen", href: "/dashboard", keywords: ["inicio", "dashboard", "home"] },
@@ -485,6 +501,16 @@ export function getAccessibleModules(
       description: "Margen real vs cotizado, cartera y flujo de caja",
       href: "/finance",
       keywords: ["finanzas", "rentabilidad", "margen", "cartera", "flujo de caja", "dso"],
+    })
+  }
+
+  if (canAutomation) {
+    modules.push({
+      id: "mod-automation",
+      label: "Automatización e IA",
+      description: "Acciones prioritarias, copiloto operativo y cron jobs",
+      href: "/automation",
+      keywords: ["automatizacion", "ia", "copiloto", "alertas", "cron", "acciones", "prioridades", "asistente"],
     })
   }
 
