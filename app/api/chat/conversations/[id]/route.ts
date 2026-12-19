@@ -3,7 +3,7 @@ import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
 // PATCH: Update conversation name
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createAuthenticatedServerClient()
 
   const {
@@ -18,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
   try {
     const body = await request.json()
     const { name } = body
-    const conversationId = params.id
+    const { id: conversationId } = await params
 
     if (!name?.trim()) {
       return NextResponse.json({ error: "Se requiere un nombre" }, { status: 400 })
@@ -56,7 +56,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 }
 
 // DELETE: Soft delete conversation for current user
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const supabase = await createAuthenticatedServerClient()
 
   const {
@@ -69,7 +69,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
   }
 
   try {
-    const conversationId = params.id
+    const { id: conversationId } = await params
 
     // Verify user is participant
     const { data: participation, error: partError } = await supabaseAdmin

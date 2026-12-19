@@ -125,7 +125,7 @@ export default function ProductDetailPage() {
           brands!products_brand_id_fkey (id, name, color),
           product_categories!products_category_id_fkey (id, name, color)
         `)
-        .eq("id", params.id)
+        .eq("id", String(params.id))
         .eq("company_id", companyId)
         .single()
 
@@ -144,7 +144,7 @@ export default function ProductDetailPage() {
         return
       }
 
-      setProduct(data)
+      setProduct(data as any)
     } catch (error) {
       console.error("ProductDetail: Unexpected error:", error)
       setError("Error inesperado al cargar el producto")

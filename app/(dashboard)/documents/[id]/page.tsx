@@ -196,16 +196,17 @@ export default function DocumentDetailsPage() {
       if (error) throw error
 
       if (data) {
-        if (data.profiles?.company_id && !data.creator_company) {
-          const { data: creatorCompData } = await supabase.from("companies").select("id, name, code").eq("id", data.profiles.company_id).single()
-          data.creator_company = creatorCompData
+        const doc: any = { ...data }
+        if (doc.profiles?.company_id && !doc.creator_company) {
+          const { data: creatorCompData } = await supabase.from("companies").select("id, name, code").eq("id", doc.profiles.company_id).single()
+          doc.creator_company = creatorCompData
         }
-        if (data.profiles?.department_id && !data.creator_department) {
-          const { data: creatorDeptData } = await supabase.from("departments").select("id, name, color").eq("id", data.profiles.department_id).single()
-          data.creator_department = creatorDeptData
+        if (doc.profiles?.department_id && !doc.creator_department) {
+          const { data: creatorDeptData } = await supabase.from("departments").select("id, name, color").eq("id", doc.profiles.department_id).single()
+          doc.creator_department = creatorDeptData
         }
 
-        const hasHistoricalAccess = data.document_movements?.some(
+        const hasHistoricalAccess = doc.document_movements?.some(
           (movement: any) => movement.to_department_id === user?.department_id || movement.from_department_id === user?.department_id
         )
 
@@ -292,17 +293,17 @@ export default function DocumentDetailsPage() {
       setStatusLoading(true)
       const { error: updateError } = await supabase
         .from("documents")
-        .update({ status: newStatus, updated_at: new Date().toISOString() })
+        .update({ status: newStatus as "pending" | "in_progress" | "completed" | "cancelled", updated_at: new Date().toISOString() })
         .eq("id", document.id)
 
       if (updateError) throw updateError
 
-      if (statusNotes.trim()) {
+      if (statusNotes.trim() && user?.id) {
         await supabase.from("document_movements").insert({
           document_id: document.id,
           from_department_id: document.current_department_id,
           to_department_id: document.current_department_id,
-          moved_by: user?.id,
+          moved_by: user.id,
           notes: `Cambio de estado: ${getStatusLabel(document.status)} → ${getStatusLabel(newStatus)}\n\nNotas: ${statusNotes}`,
           created_at: new Date().toISOString(),
         })
@@ -830,8 +831,6 @@ export default function DocumentDetailsPage() {
                   trackingHash={document.tracking_hash || ""}
                   companyName={document.companies?.name}
                   departmentName={document.creator_department?.name}
-                  creatorCompanyName={document.creator_company?.name}
-                  creatorDepartmentName={document.creator_department?.name}
                 />
               </CardContent>
             </Card>

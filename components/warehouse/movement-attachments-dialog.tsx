@@ -30,10 +30,10 @@ interface MovementAttachment {
   movement_id: string
   file_name: string
   file_url: string
-  file_size: number
-  file_type: string
-  attachment_type: "factura" | "adjunto"
-  created_at: string
+  file_size: number | null
+  file_type: string | null
+  attachment_type: string | null
+  created_at: string | null
   profiles?: {
     full_name: string
   } | null
@@ -171,7 +171,7 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
           file_size: file.size,
           file_type: file.type,
           attachment_type: type,
-          uploaded_by: user?.id,
+          uploaded_by: user!.id,
         })
 
         if (dbError) {
@@ -231,7 +231,7 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
           file_size: newFile.size,
           file_type: newFile.type,
           attachment_type: attachmentType,
-          uploaded_by: user?.id,
+          uploaded_by: user!.id,
           created_at: new Date().toISOString(),
         })
         .eq("id", attachmentId)
@@ -497,14 +497,14 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                             <p className="font-medium truncate">{attachment.file_name}</p>
                             <div className="flex items-center gap-4 text-xs text-muted-foreground">
                               <span>{attachment.file_type}</span>
-                              <span>{formatFileSize(attachment.file_size)}</span>
+                              <span>{formatFileSize(attachment.file_size ?? 0)}</span>
                               <div className="flex items-center gap-1">
                                 <User className="h-3 w-3" />
                                 <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                <span>{formatDate(attachment.created_at)}</span>
+                                <span>{attachment.created_at ? formatDate(attachment.created_at) : "-"}</span>
                               </div>
                             </div>
                           </div>
@@ -600,14 +600,14 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                             <p className="font-medium truncate">{attachment.file_name}</p>
                             <div className="flex items-center gap-4 text-xs text-muted-foreground">
                               <span>{attachment.file_type}</span>
-                              <span>{formatFileSize(attachment.file_size)}</span>
+                              <span>{formatFileSize(attachment.file_size ?? 0)}</span>
                               <div className="flex items-center gap-1">
                                 <User className="h-3 w-3" />
                                 <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
                               </div>
                               <div className="flex items-center gap-1">
                                 <Calendar className="h-3 w-3" />
-                                <span>{formatDate(attachment.created_at)}</span>
+                                <span>{attachment.created_at ? formatDate(attachment.created_at) : "-"}</span>
                               </div>
                             </div>
                           </div>

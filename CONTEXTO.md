@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y velocidad) completada en código y validada con pruebas automatizadas, build de producción y lecturas de solo lectura en ATLASedu.** La última tanda cubre Datos Abiertos, Supervisión/Monitoreo, Almacén interno y Depreciación, detalle de Soporte y Operaciones manuales. Quedan pendientes la validación interactiva en navegador con datos ficticios y la deuda global preexistente de TypeScript (347 diagnósticos). Listo para iniciar Fase 3. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y velocidad) y resolución global de errores de TypeScript completadas (`370 → 0` errores, `tsc --noEmit` código 0).** Se estandarizaron `params`/`cookies` de Next.js 15 y se corrigieron múltiples bugs latentes en rutas, formularios y exportaciones. Validado con `next build` (188/188 páginas) y 62/62 pruebas automatizadas. Listo para iniciar **Fase 3 — Usabilidad y experiencia de usuario**. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -33,7 +33,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y veloci
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: importación Excel por lotes en Datos Abiertos, generación de PDF semanal, alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno. Contrastar la ventana de 1 000 movimientos de Estadísticas con volúmenes grandes antes de cambiar sus límites.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, permisos de supervisor, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, aprobaciones, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
 10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
-11. Iniciar **Fase 3 — Usabilidad y experiencia de usuario** y reducir progresivamente los 347 errores globales preexistentes de TypeScript.
+11. Iniciar **Fase 3 — Usabilidad y experiencia de usuario** (sesión/tema únicos en layout, expediente unificado de operación, inicio por función y navegación/accesibilidad ágil).
 
 ## Al cambiar de equipo
 
@@ -43,6 +43,22 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y veloci
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Resolución total de errores de TypeScript (370 → 0)
+
+- Se eliminaron todos los errores globales de TypeScript (`tsc --noEmit --incremental false --pretty false`: **370 → 0**, incluyendo `.next/types/`), sin tocar producción, el fork empresarial ni aplicar migraciones o escrituras en ATLASedu.
+- **Next.js 15 y `@supabase/ssr`**: se actualizaron `params`/`searchParams` asíncronos (`Promise<...>`) en 8 manejadores `route.ts` dinámicos y 6 páginas dinámicas (`departments/edit/[id]`, `news/edit/[id]`, `users/edit/[id]`, `open-data/[acuerdo]`, `warehouse/internal/products/edit/[id]`, `public/document/[id]`), además de `cookies()` con `getAll`/`setAll` en `app/actions/internal-products.ts`.
+- **Bugs latentes reales corregidos**:
+  - `app/api/open-data/{products-by-agreement,products-by-catalog}/route.ts`: columna `cantidad_entregada` → `cantidad_entrega`.
+  - `app/api/support/tickets/route.ts` y `app/(dashboard)/support/new/page.tsx`: generación de `ticket_number` al insertar y reemplazo del `.union()` inválido por filtro sobre `profiles` + `departments`.
+  - `components/sales/sale-form.tsx`: consulta de `quotations` con `quotation_items` en lugar de columnas eliminadas de `quotations`.
+  - `components/open-data/export-buttons.tsx`: llamada a `exportToExcel`/`exportToCSV` con objetos y `ExportOptions` en lugar de arreglos/encabezados posicionales.
+  - `app/(dashboard)/requests/admin/page.tsx`: estados reales en mayúsculas (`INGRESADA`, `EN_GESTION`, `APROBADA`, `DESAPROBADA`) y mapeo de `RequestStats.approved`.
+  - `app/(dashboard)/settings/page.tsx`: lectura/escritura de columnas reales en `user_settings` y `documents.status = "cancelled"` en lugar de `deleted_at`.
+  - `components/task-assignment-modal.tsx`: inserción en `task_history` usando `new_status`/`notes` en lugar de `action`/`details`.
+  - `app/api/internal-products/route.ts`: obtención de `company_id` desde `profiles` en lugar de `user.company_id`.
+- **Tipos compartidos y componentes**: creación de `types/sales.ts`, actualización de `components/ui/chart.tsx` (Recharts v3) y `components/ui/calendar.tsx` (`react-day-picker` v9), unificación de `RequestFormValues`, alineación de `zod` v4, nulabilidad segura en selectores/formularios/almacén/tareas y limpieza de `variants` de Framer Motion (`as const`).
+- **Verificación**: `npm.cmd run build` código `0` (**188/188** páginas), `tsc.cmd --noEmit --incremental false --pretty false` código `0` (**0 errores**), `npm.cmd --prefix tests test` (**62/62** aprobadas) y `node tests/phase2-benchmark.cjs` código `0` con salida idéntica.
 
 ### 2026-12-19 · main · Cierre de Fase 2 (módulos restantes y validación integral)
 

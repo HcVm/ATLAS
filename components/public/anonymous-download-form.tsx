@@ -21,8 +21,8 @@ const formSchema = z.object({
   organization: z.string().min(2, { message: "La organización debe tener al menos 2 caracteres" }),
   contact: z.string().min(5, { message: "El contacto debe tener al menos 5 caracteres" }),
   purpose: z.string().min(10, { message: "Por favor, describe el propósito de la descarga" }),
-  acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: "Debes aceptar los términos y condiciones" }),
+  acceptTerms: z.boolean().refine((v) => v === true, {
+    message: "Debes aceptar los términos y condiciones",
   }),
 })
 

@@ -157,6 +157,10 @@ export async function getRelatedInfo(type: string, relatedId: string | null) {
   if (!relatedId && type !== "attendance_missing") return null
 
   try {
+    if (type === "attendance_missing") {
+      return { type: "attendance_missing", data: { message: "Ausencia sin justificar" } }
+    }
+    const id = relatedId!
     switch (type) {
       case "document_created":
       case "document_moved":
@@ -164,20 +168,20 @@ export async function getRelatedInfo(type: string, relatedId: string | null) {
         const { data: document } = await supabase
           .from("documents")
           .select("id, title, document_number")
-          .eq("id", relatedId)
+          .eq("id", id)
           .single()
         return { type: "document", data: document }
       case "news_published":
-        const { data: news } = await supabase.from("news").select("id, title").eq("id", relatedId).single()
+        const { data: news } = await supabase.from("news").select("id, title").eq("id", id).single()
         return { type: "news", data: news }
       case "department_created":
-        const { data: department } = await supabase.from("departments").select("id, name").eq("id", relatedId).single()
+        const { data: department } = await supabase.from("departments").select("id, name").eq("id", id).single()
         return { type: "department", data: department }
       case "sale_created":
         const { data: sale } = await supabase
           .from("sales")
           .select("id, entity_name, total_items, total_sale")
-          .eq("id", relatedId)
+          .eq("id", id)
           .single()
         return { type: "sale", data: sale }
       case "quotation_review":
@@ -185,7 +189,7 @@ export async function getRelatedInfo(type: string, relatedId: string | null) {
         const { data: quotation } = await supabase
           .from("quotations")
           .select("id, quotation_number, entity_name, status")
-          .eq("id", relatedId)
+          .eq("id", id)
           .single()
         return { type: "quotation", data: quotation }
       case "payment_voucher_uploaded":
@@ -198,7 +202,7 @@ export async function getRelatedInfo(type: string, relatedId: string | null) {
             status,
             sales!inner(id, sale_number, entity_name, total_sale)
           `)
-          .eq("id", relatedId)
+          .eq("id", id)
           .single()
         return { type: "payment_voucher", data: paymentVoucher }
       case "attendance_late":
@@ -206,12 +210,9 @@ export async function getRelatedInfo(type: string, relatedId: string | null) {
         const { data: attendance } = await supabase
           .from("attendance")
           .select("id, attendance_date, check_in_time, check_out_time, is_late, late_minutes")
-          .eq("id", relatedId)
+          .eq("id", id)
           .single()
         return { type: "attendance", data: attendance }
-      case "attendance_missing":
-        // For missing attendance, there's no related record, so return a generic response
-        return { type: "attendance_missing", data: { message: "Ausencia sin justificar" } }
       default:
         return null
     }

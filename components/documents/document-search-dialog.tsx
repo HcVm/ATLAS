@@ -20,16 +20,16 @@ interface DocumentSearchResult {
   id: string
   document_number: string
   title: string
-  status: string
+  status: string | null
   current_department_id: string
   departments: {
     id: string
     name: string
-    color?: string
+    color?: string | null
   } | null
-  created_at: string
+  created_at: string | null
   created_by: string
-  company_id: string
+  company_id: string | null
   profiles?: {
     full_name: string
   } | null
@@ -123,12 +123,8 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
 
       if (user?.role === "admin") {
         // Admins can see all documents
-      } else if (user?.role === "supervisor") {
-        // Supervisors see all documents from their company
+      } else if (user?.company_id) {
         searchQuery = searchQuery.eq("company_id", user.company_id)
-      } else {
-        // Regular users: see only their company's documents
-        searchQuery = searchQuery.eq("company_id", user?.company_id)
       }
 
       const { data, error } = await searchQuery.limit(20)
@@ -168,7 +164,7 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
         })
       }
 
-      setResults(filteredResults)
+      setResults(filteredResults as unknown as DocumentSearchResult[])
     } catch (error: any) {
       console.error("Unexpected search error:", error)
       toast({
@@ -280,7 +276,7 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
                             {doc.document_number}
                           </p>
                         </div>
-                        <div>{getStatusBadge(doc.status)}</div>
+                        <div>{getStatusBadge(doc.status ?? "pending")}</div>
                       </div>
 
                       {/* Info Grid */}
@@ -303,7 +299,7 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
                         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                           <Calendar className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
                           <span className="truncate">
-                            {format(new Date(doc.created_at), "dd/MM/yyyy", { locale: es })}
+                            {doc.created_at ? format(new Date(doc.created_at), "dd/MM/yyyy", { locale: es }) : "-"}
                           </span>
                         </div>
 

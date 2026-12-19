@@ -145,7 +145,6 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
     platform_unit_price_with_tax: 0,
     supplier_unit_price_with_tax: null,
     offer_unit_price_with_tax: null,
-    final_unit_price_with_tax: null,
     budget_ceiling_unit_price_with_tax: null,
     budget_ceiling_total: null,
     reference_image_url: null,
@@ -220,13 +219,13 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
       quantity: currentItem.quantity!,
       platform_unit_price_with_tax: currentItem.platform_unit_price_with_tax!,
       platform_total: calculatedTotals.platform_total,
-      supplier_unit_price_with_tax: currentItem.supplier_unit_price_with_tax,
+      supplier_unit_price_with_tax: currentItem.supplier_unit_price_with_tax ?? null,
       supplier_total: calculatedTotals.supplier_total,
-      offer_unit_price_with_tax: currentItem.offer_unit_price_with_tax,
+      offer_unit_price_with_tax: currentItem.offer_unit_price_with_tax ?? null,
       offer_total_with_tax: calculatedTotals.offer_total_with_tax,
-      budget_ceiling_unit_price_with_tax: currentItem.budget_ceiling_unit_price_with_tax,
+      budget_ceiling_unit_price_with_tax: currentItem.budget_ceiling_unit_price_with_tax ?? null,
       budget_ceiling_total: calculatedTotals.budget_ceiling_total,
-      reference_image_url: currentItem.reference_image_url,
+      reference_image_url: currentItem.reference_image_url ?? null,
     }
 
     setItems([...items, newItem])
@@ -545,7 +544,7 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
                   <ProductSelector
                     value={currentItem.product_id || ""}
                     onSelect={(product) => {
-                      const priceWithTax = product.sale_price * 1.18
+                      const priceWithTax = (product.sale_price ?? 0) * 1.18
                       setCurrentItem((prev) => ({
                         ...prev,
                         product_id: product.id,

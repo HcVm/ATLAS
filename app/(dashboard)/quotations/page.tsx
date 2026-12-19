@@ -677,39 +677,39 @@ export default function QuotationsPage() {
                                     {selectedCompany?.code === "GALUR" ? (
                                       <>
                                         <DropdownMenuItem asChild>
-                                          <GALUREntityQuotationPDFGenerator quotation={quotation} companyInfo={selectedCompany} />
+                                          <GALUREntityQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                         </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
-                                          <GALURPrivateQuotationPDFGenerator quotation={quotation} companyInfo={selectedCompany} />
+                                          <GALURPrivateQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                         </DropdownMenuItem>
                                       </>
                                     ) : selectedCompany?.code === "ARM" ? (
                                       <>
                                         <DropdownMenuItem asChild>
-                                          <ARMEntityQuotationPDFGenerator quotation={quotation} companyInfo={selectedCompany} />
+                                          <ARMEntityQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                         </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
-                                          <ARMPrivateQuotationPDFGenerator quotation={quotation} companyInfo={selectedCompany} />
+                                          <ARMPrivateQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                         </DropdownMenuItem>
                                       </>
                                     ) : (
                                       <>
                                         <DropdownMenuItem asChild>
                                           <EntityQuotationPDFGenerator
-                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null }}
-                                            companyInfo={selectedCompany}
+                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                            companyInfo={selectedCompany as any}
                                           />
                                         </DropdownMenuItem>
                                         <DropdownMenuItem asChild>
                                           <PrivateQuotationPDFGenerator
-                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null }}
-                                            companyInfo={selectedCompany}
+                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                            companyInfo={selectedCompany as any}
                                           />
                                         </DropdownMenuItem>
                                       </>
                                     )}
                                     <DropdownMenuItem asChild>
-                                      <QuotationPDFGenerator quotation={quotation} companyInfo={selectedCompany} />
+                                      <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                     </DropdownMenuItem>
                                   </DropdownMenuSubContent>
                                 </DropdownMenuSub>
@@ -773,7 +773,7 @@ export default function QuotationsPage() {
           </DialogHeader>
           {editingQuotationContent && (
             <MultiProductQuotationEditForm
-              quotation={editingQuotationContent}
+              quotation={editingQuotationContent as any}
               onSuccess={() => {
                 setShowEditContentDialog(false)
                 setEditingQuotationContent(null)

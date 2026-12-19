@@ -93,7 +93,7 @@ export default function PublicProductPage() {
           brands (id, name, color),
           product_categories (id, name, color)
         `)
-        .eq("qr_code_hash", params.hash)
+        .eq("qr_code_hash", String(params.hash))
         .maybeSingle()
 
       if (productError) throw productError

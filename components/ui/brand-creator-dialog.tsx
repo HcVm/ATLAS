@@ -92,8 +92,8 @@ export function BrandCreatorDialog({ onBrandCreated, trigger }: BrandCreatorDial
       const newBrand: Brand = {
         id: data.id,
         name: data.name,
-        color: data.color,
-        description: data.description,
+        color: data.color || "#3b82f6",
+        description: data.description || undefined,
         isExternal: data.company_id === null,
       }
 

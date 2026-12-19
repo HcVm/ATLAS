@@ -147,6 +147,24 @@ const equipmentRequestSchema = baseSchema.extend({
 
 const generalRequestSchema = baseSchema
 
+interface RequestFormValues {
+  reason: string
+  attachments?: any[]
+  incident_date?: string
+  incident_time?: string
+  end_time?: string
+  end_date?: string
+  requerimiento_numero?: string
+  fecha_entrega_solicitada?: string
+  dirigido_a?: string
+  area_solicitante?: string
+  solicitante_nombre?: string
+  motivo_requerimiento?: string
+  items_requeridos?: Array<{ item: number; especificaciones: string; cantidad: number }>
+  urgencia?: "low" | "normal" | "high" | "urgent"
+  urgency?: "low" | "normal" | "high" | "urgent"
+}
+
 function getSchemaForType(type: string) {
   switch (type) {
     case "late_justification":
@@ -181,8 +199,8 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
 
   const schema = getSchemaForType(resolvedParams.type)
   const Icon = requestType?.icon
-  const form = useForm({
-    resolver: zodResolver(schema),
+  const form = useForm<RequestFormValues>({
+    resolver: zodResolver(schema) as any,
     defaultValues: {
       reason: "",
       attachments: [],
@@ -269,7 +287,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
           if (uploadError) {
             console.error("[v0] Error uploading file:", uploadError)
             
-            if (uploadError.message?.includes("row-level security policy") || uploadError.statusCode === "403") {
+            if (uploadError.message?.includes("row-level security policy") || (uploadError as any).statusCode === "403") {
               toast({
                 title: "Error de permisos",
                 description: "No tienes permisos para subir archivos. Contacta al administrador del sistema.",
@@ -320,7 +338,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
         supporting_documents: attachmentUrls.length > 0 ? attachmentUrls : null,
       }
 
-      const { data, error } = await supabase.from("employee_requests").insert(requestData).select().single()
+      const { data, error } = await supabase.from("employee_requests").insert(requestData as any).select().single()
 
       if (error) {
         console.error("[v0] Error creating request:", error)
@@ -707,7 +725,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                                     size="sm"
                                     className="h-8 w-8 p-0 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
                                     onClick={() => {
-                                      const items = form.getValues("items_requeridos")
+                                      const items = form.getValues("items_requeridos") ?? []
                                       form.setValue(
                                         "items_requeridos",
                                         items.filter((_, i) => i !== index),

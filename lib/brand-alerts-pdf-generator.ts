@@ -104,7 +104,7 @@ export function generateBrandAlertsPDF(data: ReportPDFData) {
     sortedStatuses.forEach(status => {
       const statusOrders = groupedByStatus[status]
       const label = STATUS_LABEL[status as keyof typeof STATUS_LABEL] || status.toUpperCase()
-      const color = STATUS_COLOR[status as keyof typeof STATUS_COLOR] || [100, 100, 100]
+      const color: [number, number, number] = (STATUS_COLOR[status as keyof typeof STATUS_COLOR] || [100, 100, 100]) as [number, number, number]
 
       if (y > 180) { doc.addPage(); y = 20 }
 

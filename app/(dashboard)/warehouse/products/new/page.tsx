@@ -162,8 +162,8 @@ export default function NewProductPage() {
         throw categoriesError
       }
 
-      setBrands(allBrands)
-      setCategories(categoriesData || [])
+      setBrands(allBrands as any)
+      setCategories((categoriesData || []) as any)
 
       if (allBrands.length === 0) {
         toast.warning("No hay marcas disponibles. Puedes crear una nueva marca.")

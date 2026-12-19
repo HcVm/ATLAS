@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -51,7 +51,8 @@ const isColorDark = (hex: string): boolean => {
   return luminance < 0.5
 }
 
-export default function EditDepartmentPage({ params }: { params: { id: string } }) {
+export default function EditDepartmentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const router = useRouter()
   const { user: currentUser } = useAuth()
   const { toast } = useToast()
@@ -87,7 +88,7 @@ export default function EditDepartmentPage({ params }: { params: { id: string } 
         router.push("/departments")
       }
     }
-  }, [currentUser, params.id])
+  }, [currentUser, id])
 
   // Actualizar RGB cuando cambia el hex
   useEffect(() => {
@@ -105,9 +106,9 @@ export default function EditDepartmentPage({ params }: { params: { id: string } 
 
   const fetchDepartment = async () => {
     try {
-      console.log(`Fetching department: ${params.id}`)
+      console.log(`Fetching department: ${id}`)
 
-      const response = await fetch(`/api/departments/${params.id}`, {
+      const response = await fetch(`/api/departments/${id}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -193,7 +194,7 @@ export default function EditDepartmentPage({ params }: { params: { id: string } 
     setSaving(true)
 
     try {
-      console.log(`Updating department: ${params.id}`)
+      console.log(`Updating department: ${id}`)
 
       // Usar el color hexadecimal para guardar en la base de datos
       const updateData = {
@@ -204,7 +205,7 @@ export default function EditDepartmentPage({ params }: { params: { id: string } 
 
       console.log("Form data:", updateData)
 
-      const response = await fetch(`/api/departments/${params.id}`, {
+      const response = await fetch(`/api/departments/${id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

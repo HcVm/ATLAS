@@ -210,7 +210,7 @@ export const generateProductReportPDF = (data: ReportData) => {
             },
             didDrawPage: function (data) {
                 // Page numbers
-                const str = `Página ${doc.internal.getCurrentPageInfo().pageNumber}`
+                const str = `Página ${data.pageNumber}`
                 doc.setFontSize(8)
                 doc.setFont("helvetica", "normal")
                 doc.setTextColor(100, 116, 139)

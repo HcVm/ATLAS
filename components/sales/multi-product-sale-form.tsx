@@ -193,7 +193,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       // Llenar datos del cliente
       setFormData((prev) => ({
         ...prev,
-        quotation_code: quotationData.quotation_number,
+        quotation_code: quotationData.quotation_number || "",
         entity_name: quotationData.entity_name,
         entity_ruc: quotationData.entity_ruc,
       }))
@@ -568,7 +568,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
                           product_name: product.name,
                           product_description: product.description || product.name,
                           product_brand: product.brands?.name || "",
-                          unit_price_with_tax: product.sale_price,
+                          unit_price_with_tax: product.sale_price ?? 0,
                         }))
                       }}
                       label="Seleccionar Producto"

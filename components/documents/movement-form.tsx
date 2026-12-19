@@ -21,7 +21,7 @@ import { createNotification } from "@/lib/notifications"
 
 const formSchema = z.object({
   to_department_id: z.string({
-    required_error: "Por favor seleccione un departamento destino",
+    message: "Por favor seleccione un departamento destino",
   }),
   notes: z.string().optional(),
 })
@@ -61,6 +61,10 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
         if (documentError) throw documentError
         setDocumentCompanyId(documentData.company_id)
 
+        if (!documentData.company_id) {
+          setDepartments([])
+          return
+        }
         const { data: departmentsData, error: departmentsError } = await supabase
           .from("departments")
           .select("*")
@@ -114,7 +118,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
           file_url: publicUrl,
           file_size: file.size,
           file_type: file.type,
-          uploaded_by: user?.id,
+          uploaded_by: user!.id,
         })
       }
     } catch (error: any) {
@@ -170,7 +174,9 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
           companyId: documentCompanyId,
         })
 
-        const { data: usersInDest } = await supabase.from("profiles").select("id").eq("department_id", values.to_department_id).eq("company_id", documentCompanyId)
+        const { data: usersInDest } = documentCompanyId
+          ? await supabase.from("profiles").select("id").eq("department_id", values.to_department_id).eq("company_id", documentCompanyId)
+          : { data: null }
         if (usersInDest) {
           for (const u of usersInDest) {
             if (u.id !== user.id) {

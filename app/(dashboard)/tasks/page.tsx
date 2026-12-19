@@ -47,41 +47,42 @@ import { formatDateDisplay, formatDateLong, getCurrentDatePeru } from "@/lib/dat
 
 interface TaskBoard {
   id: string
+  company_id?: string | null
   user_id: string
   board_date: string
   title: string
-  description?: string
-  status: "active" | "closed"
-  closed_at?: string
-  created_at: string
-  updated_at: string
+  description?: string | null
+  status: string | null
+  closed_at?: string | null
+  created_at: string | null
+  updated_at: string | null
   user_profile?: {
     full_name: string
     email: string
-  }
+  } | null
 }
 
 interface Task {
   id: string
   board_id: string
   title: string
-  description?: string
-  status: "pending" | "in_progress" | "completed" | "cancelled" | "migrated"
-  priority: "low" | "medium" | "high" | "urgent"
-  estimated_time?: number
-  actual_time?: number
-  assigned_by?: string
+  description?: string | null
+  status: "pending" | "in_progress" | "completed" | "cancelled" | "migrated" | string | null
+  priority: "low" | "medium" | "high" | "urgent" | string | null
+  estimated_time?: number | null
+  actual_time?: number | null
+  assigned_by?: string | null
   created_by: string
-  due_time?: string
-  completed_at?: string
-  position: number
-  created_at: string
-  updated_at: string
-  migrated_from_board?: string
-  migrated_from_date?: string
-  migrated_at?: string
-  migrated_to_date?: string
-  migrated_to_board?: string
+  due_time?: string | null
+  completed_at?: string | null
+  position: number | null
+  created_at: string | null
+  updated_at: string | null
+  migrated_from_board?: string | null
+  migrated_from_date?: string | null
+  migrated_at?: string | null
+  migrated_to_date?: string | null
+  migrated_to_board?: string | null
 }
 
 const statusColors = {
@@ -101,7 +102,7 @@ const statusIcons = {
 }
 
 export default function TasksPage() {
-  const { user, profile } = useAuth()
+  const { user } = useAuth()
   const [boards, setBoards] = useState<TaskBoard[]>([])
   const [currentBoard, setCurrentBoard] = useState<TaskBoard | null>(null)
   const [tasks, setTasks] = useState<Task[]>([])
@@ -120,7 +121,7 @@ export default function TasksPage() {
     due_time: "",
   })
 
-  const canViewAllBoards = profile?.role === "admin" || profile?.role === "supervisor"
+  const canViewAllBoards = user?.role === "admin" || user?.role === "supervisor"
   const isCurrentDateBoard = currentBoard?.board_date === getCurrentDatePeru()
   const isBoardClosed = currentBoard?.status === "closed"
   const canEditBoard = isCurrentDateBoard && !isBoardClosed && (currentBoard?.user_id === user?.id || canViewAllBoards)
@@ -266,13 +267,14 @@ export default function TasksPage() {
     } catch (error) {
       console.error(`Error ejecutando migración (intento ${retryCount + 1}):`, error)
 
-      if (retryCount < maxRetries && (error.name === "TypeError" || error.message.includes("fetch"))) {
+      const err = error as Error
+      if (retryCount < maxRetries && (err?.name === "TypeError" || err?.message?.includes("fetch"))) {
         console.log(`[v0] Reintentando migración en 5 segundos...`)
         await new Promise((resolve) => setTimeout(resolve, 5000))
         return migratePendingTasks(retryCount + 1)
       }
 
-      if (retryCount === maxRetries && error.name !== "AbortError") {
+      if (retryCount === maxRetries && err?.name !== "AbortError") {
         toast({
           title: "⚠️ Error en migración automática",
           description: "No se pudieron migrar las tareas pendientes. Verifique su conexión.",
@@ -370,8 +372,8 @@ export default function TasksPage() {
           .eq("board_date", selectedDate)
           .order("created_at", { ascending: false })
 
-        if (viewMode === "my") {
-          query = query.eq("user_id", user?.id)
+        if (viewMode === "my" && user?.id) {
+          query = query.eq("user_id", user.id)
         }
         return query.order("id").range(from, to).abortSignal(signal)
       })
@@ -418,14 +420,15 @@ export default function TasksPage() {
   }
 
   const createTodayBoard = async () => {
+    if (!user?.id) return
     try {
       const today = getCurrentDatePeru()
 
       const { data, error } = await supabase
         .from("task_boards")
         .insert({
-          user_id: user?.id,
-          company_id: profile?.company_id,
+          user_id: user.id,
+          company_id: user.company_id,
           board_date: today,
           title: `Tareas del ${formatDateDisplay(new Date())}`,
         })
@@ -457,7 +460,7 @@ export default function TasksPage() {
   }
 
   const createTask = async () => {
-    if (!currentBoard || !newTask.title.trim()) return
+    if (!currentBoard || !newTask.title.trim() || !user?.id) return
 
     try {
       const { data, error } = await supabase
@@ -469,8 +472,8 @@ export default function TasksPage() {
           priority: newTask.priority,
           estimated_time: newTask.estimated_time ? Number.parseInt(newTask.estimated_time) : null,
           due_time: newTask.due_time || null,
-          created_by: user?.id,
-          assigned_by: currentBoard.user_id !== user?.id ? user?.id : null,
+          created_by: user.id,
+          assigned_by: currentBoard.user_id !== user.id ? user.id : null,
           position: tasks.length,
         })
         .select()
@@ -545,13 +548,13 @@ export default function TasksPage() {
 
       toast({
         title: "Estado actualizado",
-        description: `La tarea se marcó como ${statusText[newStatus]}`,
+        description: `La tarea se marcó como ${statusText[(newStatus ?? "pending") as keyof typeof statusText]}`,
       })
     } catch (error) {
       console.error("Error updating task:", error)
       toast({
         title: "Error",
-        description: `No se pudo actualizar el estado de la tarea: ${error.message || "Error desconocido"}`,
+        description: `No se pudo actualizar el estado de la tarea: ${error instanceof Error ? error.message : "Error desconocido"}`,
         variant: "destructive",
       })
     }
@@ -635,7 +638,7 @@ export default function TasksPage() {
       y: 0,
       opacity: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 100
       }
     }
@@ -688,7 +691,7 @@ export default function TasksPage() {
 
           <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
             <Button
-              variant={layoutMode === "list" ? "white" : "ghost"}
+              variant="ghost"
               size="sm"
               onClick={() => setLayoutMode("list")}
               className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "list" ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 font-medium" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
@@ -697,7 +700,7 @@ export default function TasksPage() {
               Lista
             </Button>
             <Button
-              variant={layoutMode === "kanban" ? "white" : "ghost"}
+              variant="ghost"
               size="sm"
               onClick={() => setLayoutMode("kanban")}
               className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "kanban" ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 font-medium" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
@@ -1271,7 +1274,7 @@ export default function TasksPage() {
                       const isActuallyMigrated =
                         task.status === "cancelled" && task.migrated_from_board && task.migrated_at
                       const effectiveStatus = isActuallyMigrated ? "migrated" : task.status
-                      const StatusIcon = statusIcons[effectiveStatus]
+                      const StatusIcon = statusIcons[(effectiveStatus ?? "pending") as keyof typeof statusIcons] ?? Circle
                       const isMigratedFromPast = task.migrated_from_board && task.migrated_from_date
 
                       return (

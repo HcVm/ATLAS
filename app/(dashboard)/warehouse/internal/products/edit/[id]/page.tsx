@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -30,29 +30,32 @@ import { v4 as uuidv4 } from "uuid"
 import { InternalCategoryCreatorDialog } from "@/components/ui/internal-category-creator-dialog"
 
 interface Category {
-  id: number
+  id: string
   name: string
+  color?: string
+  description?: string | null
 }
 
 interface Product {
   id: string
   name: string
   description: string | null
-  category_id: number
-  unit_of_measure: string
+  category_id: string | null
+  unit_of_measure: string | null
   cost_price: number | null
-  minimum_stock: number
-  current_stock: number
+  minimum_stock: number | null
+  current_stock: number | null
   location: string | null
   notes: string | null
-  is_active: boolean
-  created_at: string
-  updated_at: string
+  is_active: boolean | null
+  created_at: string | null
+  updated_at: string | null
   qr_code_hash: string | null
-  is_serialized: boolean
+  is_serialized: boolean | null
 }
 
-export default function EditInternalProductPage({ params }: { params: { id: string } }) {
+export default function EditInternalProductPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const router = useRouter()
   const { toast } = useToast()
   const { user } = useAuth()
@@ -95,7 +98,7 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
     if (companyId) {
       fetchData()
     }
-  }, [user, selectedCompany, params.id])
+  }, [user, selectedCompany, id])
 
   const fetchData = async () => {
     try {
@@ -125,8 +128,8 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
       const { data: fetchedProduct, error: productError } = await supabase
         .from("internal_products")
         .select("*")
-        .eq("id", params.id)
-        .eq("company_id", companyId)
+        .eq("id", id)
+        .eq("company_id", companyId!)
         .single()
 
       if (productError || !fetchedProduct) {
@@ -137,8 +140,8 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
       const { count: movementsCount, error: movementsError } = await supabase
         .from("internal_inventory_movements")
         .select("*", { count: "exact", head: true })
-        .eq("product_id", params.id)
-        .eq("company_id", companyId)
+        .eq("product_id", id)
+        .eq("company_id", companyId!)
 
       if (movementsError) {
         console.error("Error counting movements:", movementsError)
@@ -169,8 +172,8 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
         await supabase
           .from("internal_products")
           .update({ qr_code_hash: qrHash })
-          .eq("id", params.id)
-          .eq("company_id", companyId)
+          .eq("id", id)
+          .eq("company_id", companyId!)
       }
     } catch (error: any) {
       console.error("Error fetching data:", error)
@@ -238,8 +241,8 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
           is_serialized: formData.is_serialized,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", params.id)
-        .eq("company_id", companyId)
+        .eq("id", id)
+        .eq("company_id", companyId!)
 
       if (error) {
         console.error("Error updating product:", error)
@@ -278,7 +281,7 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
         .from("internal_inventory_movements")
         .select("*", { count: "exact", head: true })
         .eq("product_id", product.id)
-        .eq("company_id", companyId)
+        .eq("company_id", companyId!)
 
       if (movementsCountError) {
         console.error("Error counting movements for delete:", movementsCountError)
@@ -300,7 +303,7 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
           .from("internal_product_serials")
           .delete()
           .eq("product_id", product.id)
-          .eq("company_id", companyId)
+          .eq("company_id", companyId!)
 
         if (deleteSerialsError) {
           console.error("Error deleting associated serials:", deleteSerialsError)
@@ -311,8 +314,8 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
       const { error: deleteProductError } = await supabase
         .from("internal_products")
         .delete()
-        .eq("id", params.id)
-        .eq("company_id", companyId)
+        .eq("id", id)
+        .eq("company_id", companyId!)
 
       if (deleteProductError) throw deleteProductError
 
@@ -342,7 +345,7 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
       return <Badge variant="destructive">Sin stock</Badge>
     }
 
-    if (product.current_stock <= product.minimum_stock) {
+    if ((product.current_stock ?? 0) <= (product.minimum_stock ?? 0)) {
       return <Badge variant="secondary">Stock bajo</Badge>
     }
 
@@ -411,7 +414,7 @@ export default function EditInternalProductPage({ params }: { params: { id: stri
               <div>
                 <CardTitle>{product.name}</CardTitle>
                 <CardDescription>
-                  Creado el {new Date(product.created_at).toLocaleDateString("es-PE")}
+                  Creado el {product.created_at ? new Date(product.created_at).toLocaleDateString("es-PE") : "-"}
                   {movementCount > 0 && (
                     <span className="ml-2 inline-flex items-center gap-1">
                       <Activity className="h-3 w-3" />

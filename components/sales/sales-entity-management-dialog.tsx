@@ -22,7 +22,7 @@ interface SalesEntity {
   fiscal_address: string | null
   email: string | null
   contact_person: string | null
-  client_type: "private" | "government" | null
+  client_type: "private" | "government" | string | null
 }
 
 interface SalesEntityManagementDialogProps {
@@ -82,7 +82,7 @@ export function SalesEntityManagementDialog({
     }
   }
 
-  const getClientTypeLabel = (clientType: "private" | "government" | null) => {
+  const getClientTypeLabel = (clientType: string | null) => {
     switch (clientType) {
       case "private":
         return "Privado"
@@ -93,7 +93,7 @@ export function SalesEntityManagementDialog({
     }
   }
 
-  const getClientTypeBadgeVariant = (clientType: "private" | "government" | null) => {
+  const getClientTypeBadgeVariant = (clientType: string | null) => {
     switch (clientType) {
       case "private":
         return "secondary"
@@ -269,7 +269,7 @@ export function SalesEntityManagementDialog({
           <EditSalesEntityDialog
             open={showEditSalesEntityDialog}
             onOpenChange={setShowEditSalesEntityDialog}
-            entity={editingSalesEntity}
+            entity={editingSalesEntity as any}
             onSuccess={handleSalesEntityUpdateSuccess}
           />
         )}

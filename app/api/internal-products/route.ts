@@ -31,10 +31,20 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     }
 
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("company_id")
+      .eq("id", user.id)
+      .single()
+
+    if (!profile?.company_id) {
+      return NextResponse.json({ error: "Usuario sin empresa asignada" }, { status: 403 })
+    }
+
     const { data: products, error } = await supabase
       .from("internal_products")
       .select("id, name, code, current_stock, minimum_stock, unit_of_measure, cost_price, is_active, is_serialized")
-      .eq("company_id", user.company_id)
+      .eq("company_id", profile.company_id)
       .order("name")
 
     if (error) {
@@ -50,7 +60,7 @@ export async function GET(request: NextRequest) {
             .select("id", { count: "exact", head: true })
             .eq("product_id", product.id)
             .eq("status", "in_stock")
-            .eq("company_id", user.company_id)
+            .eq("company_id", profile.company_id)
 
           if (serialCountError) {
             console.error(`Error fetching serial count for product ${product.id}:`, serialCountError)

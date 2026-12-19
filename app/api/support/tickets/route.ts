@@ -79,6 +79,7 @@ export async function POST(request: NextRequest) {
         created_by,
         company_id,
         status: "open",
+        ticket_number: `TK-${Date.now().toString(36).toUpperCase()}`,
       })
       .select(`
         *,
@@ -96,14 +97,17 @@ export async function POST(request: NextRequest) {
 
     // Notificar al departamento de Tecnología
     try {
-      const { data: techUsers } = await supabase
+      const { data: companyUsers } = await supabase
         .from("profiles")
-        .select("id")
+        .select("id, role, departments!profiles_department_id_fkey(name)")
         .eq("company_id", company_id)
-        .in("role", ["admin"])
-        .union(supabase.from("profiles").select("id").eq("company_id", company_id).eq("departments.name", "Tecnología"))
 
-      if (techUsers) {
+      const techUsers = (companyUsers || []).filter((u) => {
+        const dept = Array.isArray(u.departments) ? u.departments[0] : u.departments
+        return u.role === "admin" || dept?.name === "Tecnología"
+      })
+
+      if (techUsers.length > 0) {
         const notificationPromises = techUsers.map((user) =>
           createNotification({
             userId: user.id,

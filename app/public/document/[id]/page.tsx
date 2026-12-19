@@ -3,7 +3,7 @@
 import type React from "react"
 
 import type { ReactElement } from "react"
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, use } from "react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { Download, FileText, Eye, X, Shield, CheckCircle, AlertTriangle, Clock, Lock } from "lucide-react"
@@ -85,8 +85,8 @@ const detectBrandFromDescription = (description: string): keyof typeof brandColo
   return null
 }
 
-export default function PublicDocumentPage({ params }: { params: { id: string } }): ReactElement {
-  const { id } = params
+export default function PublicDocumentPage({ params }: { params: Promise<{ id: string }> }): ReactElement {
+  const { id } = use(params)
 
   const [documentData, setDocumentData] = useState<any>(null)
   const [attachments, setAttachments] = useState<any[]>([])
@@ -110,7 +110,7 @@ export default function PublicDocumentPage({ params }: { params: { id: string } 
   useEffect(() => {
     if (typeof window === "undefined") return
 
-    const preventContextMenu = (e: MouseEvent) => {
+    const preventContextMenu = (e: Event) => {
       e.preventDefault()
       e.stopPropagation()
       toast({
@@ -572,7 +572,7 @@ export default function PublicDocumentPage({ params }: { params: { id: string } 
     }
   }
 
-  const downloadAttachment = async (attachment: any) => {
+  const downloadAttachment = async (attachment: any, anonymousData?: AnonymousUserData) => {
     if (!attachment?.file_url) {
       toast({
         title: "Error",
@@ -590,7 +590,7 @@ export default function PublicDocumentPage({ params }: { params: { id: string } 
 
       // Registrar la descarga del adjunto
       await trackPublicAttachmentDownload(
-        { name: "", organization: "", contact: "", purpose: "" },
+        anonymousData || { name: "", organization: "", contact: "", purpose: "", acceptTerms: true },
         downloadToken,
         attachment,
       )
@@ -997,11 +997,12 @@ export default function PublicDocumentPage({ params }: { params: { id: string } 
                             form.addEventListener("submit", async (e) => {
                               e.preventDefault()
                               const formData = new FormData(form)
-                              const anonymousData = {
+                              const anonymousData: AnonymousUserData = {
                                 name: formData.get("name") as string,
                                 organization: (formData.get("organization") as string) || "",
                                 contact: (formData.get("contact") as string) || "",
                                 purpose: (formData.get("purpose") as string) || "",
+                                acceptTerms: true,
                               }
 
                               if (!anonymousData.name.trim()) {

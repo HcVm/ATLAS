@@ -33,7 +33,8 @@ export function ConditionalLetterButtons({
           console.error("Error fetching client type:", error)
           setClientType(null)
         } else {
-          setClientType(data?.client_type || null)
+          const t = data?.client_type
+          setClientType(t === "private" || t === "government" ? t : null)
         }
       } catch (error) {
         console.error("Error in fetchClientType:", error)

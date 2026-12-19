@@ -347,7 +347,7 @@ return (
               console.log("QuotationForm: Product selected:", product)
 
               // Calcular precio con IGV (18%)
-              const priceWithTax = product.sale_price * 1.18
+              const priceWithTax = (product.sale_price ?? 0) * 1.18
 
               setProductData((prev) => ({
                 ...prev,

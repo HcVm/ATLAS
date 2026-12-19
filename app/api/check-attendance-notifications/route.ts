@@ -71,7 +71,7 @@ async function checkLateArrivals(today: string) {
     console.log(`Found ${lateArrivals.length} late arrivals to notify`)
 
     for (const attendance of lateArrivals) {
-      const checkInTime = new Date(attendance.check_in_time)
+      const checkInTime = new Date(attendance.check_in_time!)
       const deadlineTime = addHours(checkInTime, 24)
 
       await createNotification({
@@ -137,7 +137,7 @@ async function checkMissingAttendance(today: string) {
         title: "Justificación de Ausencia Requerida",
         message: `No has marcado asistencia hoy. Debes presentar una justificación de ausencia antes del ${format(deadlineTime, "dd/MM/yyyy 'a las' HH:mm")} (24 horas desde las 5:30 PM).`,
         type: "attendance_missing",
-        relatedId: null,
+        relatedId: undefined,
         companyId: employee.company_id,
       })
 

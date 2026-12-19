@@ -351,7 +351,7 @@ export default function SecretDiagnosticsPage() {
 
           // Success with this query
           let message = `${products?.length || 0} productos encontrados`
-          let status: "success" | "warning" = "success"
+          let status: "success" | "warning" | "error" = "success"
 
           if (missingColumns.length > 0) {
             message += ` (columnas faltantes en ${environment}: ${missingColumns.join(", ")})`
@@ -428,7 +428,7 @@ export default function SecretDiagnosticsPage() {
 
           // Success with this query
           let message = `${sales?.length || 0} ventas encontradas`
-          let status: "success" | "warning" = "success"
+          let status: "success" | "warning" | "error" = "success"
 
           if (missingColumns.length > 0) {
             message += ` (columnas faltantes en ${environment}: ${missingColumns.join(", ")})`
@@ -896,7 +896,7 @@ export default function SecretDiagnosticsPage() {
       // Test foreign key constraints by checking for orphaned records
 
       // Check for documents referencing non-existent departments
-      const { data: orphanedDocs, error: docError } = await supabase.rpc("check_orphaned_documents").single()
+      const { data: orphanedDocs, error: docError } = await (supabase as any).rpc("check_orphaned_documents").single()
 
       // If RPC doesn't exist, do manual check
       if (docError && docError.message.includes("function")) {
@@ -996,7 +996,7 @@ export default function SecretDiagnosticsPage() {
 
       for (const table of tables) {
         try {
-          const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true })
+          const { count, error } = await (supabase as any).from(table).select("*", { count: "exact", head: true })
 
           if (!error) {
             healthMetrics[`${table}_count`] = count
@@ -1071,7 +1071,7 @@ export default function SecretDiagnosticsPage() {
 
       if (profileError) throw profileError
 
-      if (recentProfiles && recentProfiles.length > 0) {
+      if (recentProfiles && recentProfiles.length > 0 && recentProfiles[0].created_at) {
         const lastProfile = new Date(recentProfiles[0].created_at)
         const daysSinceLastProfile = Math.floor((Date.now() - lastProfile.getTime()) / (1000 * 60 * 60 * 24))
 

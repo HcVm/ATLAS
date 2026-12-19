@@ -22,7 +22,7 @@ const containerVariants = {
   visible: { 
     opacity: 1, 
     y: 0,
-    transition: { duration: 0.4, ease: "easeOut" }
+    transition: { duration: 0.4, ease: "easeOut" as const }
   }
 }
 
@@ -37,6 +37,7 @@ const itemVariants = {
 
 export default function EditDocumentPage() {
   const params = useParams()
+  const documentId = String(params.id)
   const router = useRouter()
   const { toast } = useToast()
 
@@ -69,7 +70,7 @@ export default function EditDocumentPage() {
         const { data: document, error: documentError } = await supabase
           .from("documents")
           .select("*")
-          .eq("id", params.id)
+          .eq("id", documentId)
           .single()
 
         if (documentError) throw documentError
@@ -117,7 +118,7 @@ export default function EditDocumentPage() {
       }
     }
     fetchData()
-  }, [params.id, toast])
+  }, [documentId, toast])
 
   const handleSave = async () => {
     try {
@@ -151,11 +152,11 @@ export default function EditDocumentPage() {
         updates.verification_enabled = false
       }
 
-      const { error } = await supabase.from("documents").update(updates).eq("id", params.id)
+      const { error } = await supabase.from("documents").update(updates).eq("id", documentId)
       if (error) throw error
 
       toast({ title: "¡Éxito!", description: "Documento actualizado correctamente." })
-      router.push(`/documents/${params.id}`)
+      router.push(`/documents/${documentId}`)
     } catch (error: any) {
       console.error("Error updating document:", error)
       toast({ title: "Error", description: error.message || "No se pudo actualizar.", variant: "destructive" })

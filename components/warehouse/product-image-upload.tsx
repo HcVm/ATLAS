@@ -163,7 +163,7 @@ export default function ProductImageUpload({
       // Simular evento de input para reutilizar la lógica
       const mockEvent = {
         target: { files: [files[0]] },
-      } as React.ChangeEvent<HTMLInputElement>
+      } as unknown as React.ChangeEvent<HTMLInputElement>
 
       handleFileSelect(mockEvent)
     }

@@ -312,7 +312,7 @@ export default function StatisticsPage() {
       setStats(processedStats)
 
       const warehouseProcessed = processWarehouseStatistics(products || [], inventoryMovements)
-      setWarehouseStats(warehouseProcessed)
+      setWarehouseStats(warehouseProcessed as unknown as WarehouseStats)
 
     } catch (error) {
       console.error("Error fetching statistics:", error)
@@ -396,7 +396,7 @@ export default function StatisticsPage() {
       .filter((item) => item.value > 0)
 
     const now = new Date()
-    const months = []
+    const months: Array<{ name: string; month: number; year: number; fullName: string }> = []
     for (let i = 5; i >= 0; i--) {
       const month = new Date(now.getFullYear(), now.getMonth() - i, 1)
       months.push({
@@ -524,7 +524,7 @@ export default function StatisticsPage() {
     })
 
     const now = new Date()
-    const months = []
+    const months: Array<{ name: string; month: number; year: number; entries: number; exits: number; adjustments: number }> = []
     for (let i = 5; i >= 0; i--) {
       const month = new Date(now.getFullYear(), now.getMonth() - i, 1)
       months.push({

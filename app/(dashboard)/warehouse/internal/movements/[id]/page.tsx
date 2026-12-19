@@ -99,7 +99,7 @@ const itemVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 100,
     },
   },
@@ -141,13 +141,13 @@ export default function InternalMovementDetailPage() {
             )
           )
         `)
-        .eq("id", params.id)
-        .eq("company_id", user?.company_id)
-        .single()
+      .eq("id", String(params.id))
+      .eq("company_id", user!.company_id!)
+      .single()
 
       if (error) throw error
 
-      setMovement(data)
+      setMovement(data as any)
     } catch (error) {
       console.error("Error fetching movement details:", error)
       toast.error("Error al cargar los detalles del movimiento")

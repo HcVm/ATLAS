@@ -25,12 +25,12 @@ interface Product {
   code: string
   name: string
   description: string | null
-  sale_price: number
-  current_stock: number
-  unit_of_measure: string
+  sale_price: number | null
+  current_stock: number | null
+  unit_of_measure: string | null
   brands?: {
     name: string
-  }
+  } | null
 }
 
 interface SalesEntity {
@@ -129,9 +129,10 @@ export default function SaleEditForm({ sale, onSuccess, onCancel }: SaleEditForm
       const product = products.find((p) => p.id === formData.product_id)
       const requestedQuantity = Number.parseFloat(formData.quantity)
 
-      if (product && requestedQuantity > product.current_stock) {
+      if (product && requestedQuantity > (product.current_stock ?? 0)) {
+        const available = product.current_stock ?? 0
         setStockWarning(
-          `⚠️ Stock insuficiente. Disponible: ${product.current_stock} ${product.unit_of_measure}. Se necesita comprar ${requestedQuantity - product.current_stock} unidades adicionales.`,
+          `⚠️ Stock insuficiente. Disponible: ${available} ${product.unit_of_measure ?? ""}. Se necesita comprar ${requestedQuantity - available} unidades adicionales.`,
         )
       } else {
         setStockWarning("")
@@ -235,7 +236,7 @@ export default function SaleEditForm({ sale, onSuccess, onCancel }: SaleEditForm
           </div>
           <div>
             <Label>RUC Empresa</Label>
-            <Input value={selectedCompany?.ruc || selectedCompany?.tax_id || ""} disabled />
+            <Input value={selectedCompany?.ruc || ""} disabled />
           </div>
         </div>
       </div>
@@ -312,7 +313,7 @@ export default function SaleEditForm({ sale, onSuccess, onCancel }: SaleEditForm
                   product_name: product.name,
                   product_description: product.description || "",
                   product_brand: product.brands?.name || "",
-                  unit_price_with_tax: product.sale_price.toString(),
+                  unit_price_with_tax: (product.sale_price ?? 0).toString(),
                 }))
               }}
               label="Producto"

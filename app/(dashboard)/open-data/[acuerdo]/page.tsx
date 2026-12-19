@@ -70,10 +70,10 @@ const ACUERDOS_MARCO = {
 }
 
 interface PageProps {
-  params: {
+  params: Promise<{
     acuerdo: string
-  }
-  searchParams: {
+  }>
+  searchParams: Promise<{
     page?: string
     search?: string
     entidad?: string
@@ -81,7 +81,7 @@ interface PageProps {
     fecha_desde?: string
     fecha_hasta?: string
     download?: string
-  }
+  }>
 }
 
 async function getAcuerdoData(acuerdoMarcoFullString: string, searchParams: any, exportAll = false) {
@@ -269,7 +269,8 @@ function StatsCards({ stats, colorClass, bgClass }: { stats: any, colorClass: st
 }
 
 export default async function AcuerdoMarcoPage({ params, searchParams }: PageProps) {
-  const acuerdoMarco = decodeURIComponent(params.acuerdo)
+  const { acuerdo } = await params
+  const acuerdoMarco = decodeURIComponent(acuerdo)
   const resolvedSearchParams = await searchParams
 
   if (!ACUERDOS_MARCO[acuerdoMarco as keyof typeof ACUERDOS_MARCO]) {

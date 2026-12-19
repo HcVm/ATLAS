@@ -165,7 +165,8 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
       const { data, error } = await supabase
         .from("quotations")
         .select(
-          "id, quotation_number, entity_name, entity_ruc, product_description, unique_code, quantity, offer_unit_price_with_tax, final_unit_price_with_tax",
+          `id, quotation_number, entity_name, entity_ruc,
+           quotation_items (product_description, product_code, quantity, offer_unit_price_with_tax, final_unit_price_with_tax)`,
         )
         .eq("company_id", selectedCompany.id)
         .eq("status", "approved")
@@ -174,7 +175,21 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
       console.log("Quotations fetch result:", { data, error })
 
       if (error) throw error
-      setQuotations(data || [])
+      const mapped: Quotation[] = (data || []).map((q) => {
+        const firstItem = q.quotation_items?.[0]
+        return {
+          id: q.id,
+          quotation_number: q.quotation_number || "",
+          entity_name: q.entity_name,
+          entity_ruc: q.entity_ruc,
+          product_description: firstItem?.product_description || "",
+          unique_code: firstItem?.product_code || "",
+          quantity: firstItem?.quantity || 1,
+          offer_unit_price_with_tax: firstItem?.offer_unit_price_with_tax ?? null,
+          final_unit_price_with_tax: firstItem?.final_unit_price_with_tax ?? null,
+        }
+      })
+      setQuotations(mapped)
     } catch (error: any) {
       console.error("Error fetching quotations:", error)
       toast.error("Error al cargar cotizaciones: " + error.message)
@@ -198,9 +213,7 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
       // Primero buscar la cotización base
       const { data: quotationData, error: quotationError } = await supabase
         .from("quotations")
-        .select(
-          "id, quotation_number, entity_name, entity_ruc, status, product_description, unique_code, quantity, offer_unit_price_with_tax, final_unit_price_with_tax",
-        )
+        .select("id, quotation_number, entity_name, entity_ruc, status")
         .eq("company_id", selectedCompany.id)
         .eq("quotation_number", formData.quotation_search.trim())
         .eq("status", "approved")
@@ -227,7 +240,7 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
       const { data: quotationItems, error: itemsError } = await supabase
         .from("quotation_items")
         .select(
-          "product_id, product_code, product_name, quantity, offer_unit_price_with_tax, final_unit_price_with_tax",
+          "product_id, product_code, product_name, product_description, quantity, offer_unit_price_with_tax, final_unit_price_with_tax",
         )
         .eq("quotation_id", quotationData.id)
 
@@ -242,19 +255,21 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
         )
       }
 
+      const firstItem = quotationItems?.[0]
+
       // Llenar automáticamente los campos de la cotización (datos básicos)
       setFormData((prev) => ({
         ...prev,
         quotation_id: quotationData.id,
-        quotation_code: quotationData.quotation_number,
+        quotation_code: quotationData.quotation_number || "",
         entity_name: quotationData.entity_name,
         entity_ruc: quotationData.entity_ruc,
-        product_description: quotationData.product_description || "",
-        product_code: quotationData.unique_code || "",
-        quantity: (quotationData.quantity || 1).toString(),
+        product_description: firstItem?.product_description || "",
+        product_code: firstItem?.product_code || "",
+        quantity: (firstItem?.quantity || 1).toString(),
         unit_price_with_tax: (
-          quotationData.final_unit_price_with_tax ||
-          quotationData.offer_unit_price_with_tax ||
+          firstItem?.final_unit_price_with_tax ||
+          firstItem?.offer_unit_price_with_tax ||
           0
         ).toString(),
       }))
@@ -535,7 +550,7 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
                   product_name: product.name,
                   product_description: product.description || "",
                   product_brand: product.brands?.name || "",
-                  unit_price_with_tax: product.sale_price.toString(),
+                  unit_price_with_tax: (product.sale_price ?? 0).toString(),
                 }))
 
                 toast.success("Producto seleccionado y datos cargados automáticamente")

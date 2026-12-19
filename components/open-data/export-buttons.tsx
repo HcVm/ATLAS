@@ -10,6 +10,7 @@ interface ExportButtonsProps {
   acuerdoMarco: string
   searchParams?: any
   acuerdoMarcoFullString?: string
+  variant?: "default" | "outline" | "ghost" | "secondary" | "destructive" | "link"
 }
 
 export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFullString }: ExportButtonsProps) {
@@ -56,18 +57,18 @@ export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFu
         "Estado",
       ]
 
-      const formattedData = exportData.map((item: any) => [
-        item.orden_electronica || "",
-        item.razon_social_entidad || "",
-        item.razon_social_proveedor || "",
-        item.descripcion_ficha_producto || "",
-        item.monto_total_entrega || 0,
-        item.fecha_publicacion || "",
-        item.fecha_aceptacion || "",
-        item.estado_orden || "",
-      ])
+      const formattedData = exportData.map((item: any) => ({
+        "Orden Electrónica": item.orden_electronica || "",
+        Entidad: item.razon_social_entidad || "",
+        Proveedor: item.razon_social_proveedor || "",
+        "Descripción Producto": item.descripcion_ficha_producto || "",
+        "Monto Total": item.monto_total_entrega || 0,
+        "Fecha Publicación": item.fecha_publicacion || "",
+        "Fecha Aceptación": item.fecha_aceptacion || "",
+        Estado: item.estado_orden || "",
+      }))
 
-      exportToExcel(formattedData, headers, `${acuerdoMarco}_datos_completos`)
+      exportToExcel(formattedData, { filename: `${acuerdoMarco}_datos_completos`, sheetName: "Datos" })
     } finally {
       setIsExporting(false)
     }
@@ -89,18 +90,18 @@ export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFu
         "Estado",
       ]
 
-      const formattedData = exportData.map((item: any) => [
-        item.orden_electronica || "",
-        item.razon_social_entidad || "",
-        item.razon_social_proveedor || "",
-        item.descripcion_ficha_producto || "",
-        item.monto_total_entrega || 0,
-        item.fecha_publicacion || "",
-        item.fecha_aceptacion || "",
-        item.estado_orden || "",
-      ])
+      const formattedData = exportData.map((item: any) => ({
+        "Orden Electrónica": item.orden_electronica || "",
+        Entidad: item.razon_social_entidad || "",
+        Proveedor: item.razon_social_proveedor || "",
+        "Descripción Producto": item.descripcion_ficha_producto || "",
+        "Monto Total": item.monto_total_entrega || 0,
+        "Fecha Publicación": item.fecha_publicacion || "",
+        "Fecha Aceptación": item.fecha_aceptacion || "",
+        Estado: item.estado_orden || "",
+      }))
 
-      exportToCSV(formattedData, headers, `${acuerdoMarco}_datos_completos`)
+      exportToCSV(formattedData, { filename: `${acuerdoMarco}_datos_completos` })
     } finally {
       setIsExporting(false)
     }

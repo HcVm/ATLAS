@@ -25,11 +25,11 @@ import { ProductSelector } from "@/components/ui/product-selector"
 
 interface SaleItem {
   id?: string
-  product_id: string
+  product_id: string | null
   product_code: string
   product_name: string
-  product_description: string
-  product_brand: string
+  product_description: string | null
+  product_brand: string | null
   quantity: number
   unit_price_with_tax: number
   total_amount: number
@@ -435,7 +435,7 @@ export default function MultiProductSaleEditForm({ sale, onSuccess, onCancel }: 
                       product_name: product.name,
                       product_description: product.description || product.name,
                       product_brand: product.brands?.name || "",
-                      unit_price_with_tax: product.sale_price,
+                      unit_price_with_tax: product.sale_price ?? 0,
                     }))
                   }}
                   label="Producto"

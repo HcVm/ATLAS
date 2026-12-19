@@ -17,19 +17,19 @@ interface InternalProduct {
   code: string
   name: string
   description: string | null
-  cost_price: number
-  current_stock: number
-  unit_of_measure: string
-  company_id: string
-  is_serialized: boolean
+  cost_price: number | null
+  current_stock: number | null
+  unit_of_measure: string | null
+  company_id: string | null
+  is_serialized: boolean | null
   company: {
     id: string
     name: string
-    ruc: string
-  }
+    ruc: string | null
+  } | null
   internal_product_categories?: {
     name: string
-  }
+  } | null
   calculated_stock?: number
 }
 
@@ -324,16 +324,16 @@ export function InternalProductSelector({
   }
 
   const getStockBadgeVariant = (product: InternalProduct) => {
-    const stock = product.is_serialized ? (product.calculated_stock ?? 0) : product.current_stock
+    const stock = (product.is_serialized ? product.calculated_stock : product.current_stock) ?? 0
     if (stock <= 0) return "destructive"
     if (stock <= 10) return "secondary"
     return "outline"
   }
 
   const getStockText = (product: InternalProduct) => {
-    const stock = product.is_serialized ? (product.calculated_stock ?? 0) : product.current_stock
+    const stock = (product.is_serialized ? product.calculated_stock : product.current_stock) ?? 0
     if (stock <= 0) return "Sin stock"
-    return `${stock} ${product.unit_of_measure}`
+    return `${stock} ${product.unit_of_measure ?? ""}`
   }
 
   const displayProducts = useMemo(() => {
@@ -371,7 +371,7 @@ export function InternalProductSelector({
                     </Badge>
                     {selectedCompany && selectedProduct.company_id !== selectedCompany.id && (
                       <Badge variant="destructive" className="text-xs">
-                        {selectedProduct.company.name}
+                        {selectedProduct.company?.name}
                       </Badge>
                     )}
                     {showStock && (
@@ -380,7 +380,7 @@ export function InternalProductSelector({
                       </Badge>
                     )}
                     {showPrice && (
-                      <span className="text-xs text-muted-foreground">S/ {selectedProduct.cost_price.toFixed(2)}</span>
+                      <span className="text-xs text-muted-foreground">S/ {(selectedProduct.cost_price ?? 0).toFixed(2)}</span>
                     )}
                   </div>
                 </div>
@@ -453,7 +453,7 @@ export function InternalProductSelector({
                               <div className="flex flex-col flex-1">
                                 <div className="flex items-center gap-2">
                                   <span className="font-medium">{product.name}</span>
-                                  {displayStock <= 0 && <AlertTriangle className="h-4 w-4 text-red-500" />}
+                                  {(displayStock ?? 0) <= 0 && <AlertTriangle className="h-4 w-4 text-red-500" />}
                                 </div>
                                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                                   <Badge variant="outline" className="text-xs">
@@ -466,13 +466,13 @@ export function InternalProductSelector({
                                   )}
                                   {selectedCompany && product.company_id !== selectedCompany.id && (
                                     <Badge variant="destructive" className="text-xs">
-                                      {product.company.name}
+                                      {product.company?.name}
                                     </Badge>
                                   )}
                                 </div>
                               </div>
                               <div className="text-right">
-                                {showPrice && <p className="text-sm font-medium">S/ {product.cost_price.toFixed(2)}</p>}
+                                {showPrice && <p className="text-sm font-medium">S/ {(product.cost_price ?? 0).toFixed(2)}</p>}
                                 {showStock && (
                                   <Badge variant={getStockBadgeVariant(product)} className="text-xs">
                                     {getStockText(product)}

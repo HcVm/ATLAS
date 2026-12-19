@@ -2,8 +2,9 @@ import { type NextRequest, NextResponse } from "next/server"
 import { supabase } from "@/lib/supabase"
 import { createNotification } from "@/lib/notifications"
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const { data, error } = await supabase
       .from("support_tickets")
       .select(`
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
           avatar_url
         )
       `)
-      .eq("id", params.id)
+      .eq("id", id)
       .single()
 
     if (error) {
@@ -32,8 +33,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const body = await request.json()
     const { status, assigned_to, updated_by } = body
 
@@ -41,7 +43,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const { data: currentTicket, error: fetchError } = await supabase
       .from("support_tickets")
       .select("status")
-      .eq("id", params.id)
+      .eq("id", id)
       .single()
 
     if (fetchError) {
@@ -104,7 +106,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
     const { data, error } = await supabase
       .from("support_tickets")
       .update(updateData)
-      .eq("id", params.id)
+      .eq("id", id)
       .select(`
         *,
         profiles!support_tickets_created_by_fkey (

@@ -32,7 +32,7 @@ const formSchema = z.object({
   department_id: z.string().min(1, {
     message: "El departamento es requerido.",
   }),
-  is_public: z.boolean().default(false),
+  is_public: z.boolean(),
   file: z.any().optional(),
 })
 
@@ -41,7 +41,7 @@ const containerVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.4, ease: "easeOut" }
+    transition: { duration: 0.4, ease: "easeOut" as const }
   }
 }
 

@@ -157,7 +157,7 @@ export function UserEditForm({
         .update({
           full_name: data.full_name,
           email: data.email,
-          role: data.role,
+          role: data.role as "admin" | "supervisor" | "user",
           department_id: data.department_id === "none" ? null : data.department_id,
           company_id: data.company_id === "none" ? null : data.company_id,
           phone: data.phone || null,

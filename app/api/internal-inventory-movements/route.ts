@@ -68,9 +68,9 @@ export async function POST(request: Request) {
   const total_amount = quantity * cost_price
 
   try {
-    const productUpdatePromises: Promise<any>[] = []
-    const serialUpdatePromises: Promise<any>[] = []
-    const movementInsertPromises: Promise<any>[] = []
+    const productUpdatePromises: PromiseLike<any>[] = []
+    const serialUpdatePromises: PromiseLike<any>[] = []
+    const movementInsertPromises: PromiseLike<any>[] = []
 
     const { data: productInfo, error: productInfoError } = await supabase
       .from("internal_products")

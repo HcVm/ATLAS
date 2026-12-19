@@ -31,16 +31,16 @@ interface Employee {
   id: string
   full_name: string
   email: string
-  role: string
-  department_id: string
-  avatar_url?: string
+  role: string | null
+  department_id: string | null
+  avatar_url?: string | null
 }
 
 interface TaskBoard {
   id: string
   title: string
   board_date: string
-  status: string
+  status: string | null
   user_id: string
 }
 
@@ -101,10 +101,11 @@ export function TaskAssignmentModal({
   const loadEmployees = async () => {
     try {
       setLoading(true)
+      if (!selectedCompany?.id) return
       const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, email, role, department_id, avatar_url")
-        .eq("company_id", selectedCompany?.id)
+        .eq("company_id", selectedCompany.id)
         .in("role", ["user", "supervisor"])
         .order("full_name")
 
@@ -192,8 +193,8 @@ export function TaskAssignmentModal({
           priority: formData.priority,
           estimated_time: formData.estimatedTime ? Number.parseInt(formData.estimatedTime) : null,
           due_time: formData.dueTime || null,
-          created_by: user?.id,
-          assigned_by: user?.id,
+          created_by: user!.id,
+          assigned_by: user?.id ?? null,
           position: count || 0,
           status: "pending",
         })
@@ -204,9 +205,9 @@ export function TaskAssignmentModal({
 
       await supabase.from("task_history").insert({
         task_id: data.id,
-        action: "created",
-        changed_by: user?.id,
-        details: `Tarea asignada por ${user?.email}`,
+        new_status: "pending",
+        changed_by: user!.id,
+        notes: `Tarea asignada por ${user?.email}`,
       })
 
       toast({

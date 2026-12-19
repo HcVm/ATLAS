@@ -92,7 +92,7 @@ export function InternalCategoryCreatorDialog({
       const newCategory: Category = {
         id: data.id,
         name: data.name,
-        color: data.color,
+        color: data.color || "#3b82f6",
         description: data.description,
       }
 

@@ -99,7 +99,7 @@ interface SerializedProduct {
   id: string
   product_id: string
   serial_number: string
-  status: "in_stock" | "sold" | "damaged" | "lost" | "withdrawn" | "in_repair" // Added 'withdrawn' and 'in_repair' for clarity
+  status: "in_stock" | "sold" | "damaged" | "lost" | "withdrawn" | "in_repair" | "out_of_stock" | string
   current_location: string | null
   assigned_department: string | null // Added this field
   qr_code_hash: string | null
@@ -213,7 +213,9 @@ export default function InternalProductDetailPage() {
     if (!product) return
 
     try {
-      const { data: companyData } = await supabase.from("companies").select("name").eq("id", user?.company_id).single()
+      const { data: companyData } = user?.company_id
+        ? await supabase.from("companies").select("name").eq("id", user.company_id).single()
+        : { data: null }
       const companyName = companyData?.name || "EMPRESA"
       const currentYear = new Date().getFullYear()
 
@@ -297,10 +299,13 @@ export default function InternalProductDetailPage() {
     try {
       setLoading(true)
 
+      if (!user?.company_id) return
+      const companyId = user.company_id
+      const productId = String(params.id)
       const { data: deptsData } = await supabase
         .from("departments")
         .select("id, name")
-        .eq("company_id", user?.company_id)
+        .eq("company_id", companyId)
 
       setDepartments(deptsData || [])
 
@@ -316,8 +321,8 @@ export default function InternalProductDetailPage() {
           )
         `,
         )
-        .eq("id", params.id)
-        .eq("company_id", user?.company_id)
+        .eq("id", productId)
+        .eq("company_id", companyId)
         .single()
 
       if (productError) throw productError
@@ -327,39 +332,39 @@ export default function InternalProductDetailPage() {
         const { count, error: serialCountError } = await supabase
           .from("internal_product_serials")
           .select("id", { count: "exact", head: true })
-          .eq("product_id", params.id)
+          .eq("product_id", productId)
           .eq("status", "in_stock") // Only count items that are in stock
-          .eq("company_id", user?.company_id)
+          .eq("company_id", companyId)
 
         if (!serialCountError) {
           calculatedStock = count || 0
         }
       }
 
-      setProduct({ ...productData, current_stock: calculatedStock } as Product)
+      setProduct({ ...productData, current_stock: calculatedStock } as unknown as Product)
 
       if (productData?.is_serialized) {
         const { data: serialsData, error: serialsError } = await supabase
           .from("internal_product_serials")
           .select("*") // Select all relevant fields for SerializedProduct
-          .eq("product_id", params.id)
-          .eq("company_id", user?.company_id)
+          .eq("product_id", productId)
+          .eq("company_id", companyId)
           .order("serial_number", { ascending: true })
 
         if (serialsError) throw serialsError
-        setSerials(serialsData || [])
+        setSerials((serialsData || []) as unknown as SerializedProduct[])
 
         const printDataMap: Record<string, any> = {}
         await Promise.all(
           (serialsData || []).map(async (serial) => {
-            const lastPrint = await getLastStickerPrint(productData.id, serial.id, user?.company_id || "")
+            const lastPrint = await getLastStickerPrint(productData.id, serial.id, companyId)
             printDataMap[serial.id] = lastPrint
           }),
         )
         setSerialStickerPrintData(printDataMap)
       } else {
         setSerials([])
-        const lastBulkPrint = await getLastStickerPrint(productData.id, null, user?.company_id || "")
+        const lastBulkPrint = await getLastStickerPrint(productData.id, null, companyId)
         setBulkStickerPrintData(lastBulkPrint)
       }
 
@@ -376,13 +381,13 @@ export default function InternalProductDetailPage() {
           )
         `,
         )
-        .eq("product_id", params.id)
-        .eq("company_id", user?.company_id)
+        .eq("product_id", productId)
+        .eq("company_id", companyId)
         .order("created_at", { ascending: false })
 
       if (movementsError) throw movementsError
 
-      setMovements(movementsData || [])
+      setMovements((movementsData || []) as unknown as Movement[])
     } catch (error) {
       console.error("Error fetching product details:", error)
       toast.error("Error al cargar los detalles del producto")
@@ -447,7 +452,9 @@ export default function InternalProductDetailPage() {
 
   const executePrintSticker = async (serial: SerializedProduct) => {
     try {
-      const { data: companyData } = await supabase.from("companies").select("name").eq("id", user?.company_id).single()
+      const { data: companyData } = user?.company_id
+        ? await supabase.from("companies").select("name").eq("id", user.company_id).single()
+        : { data: null }
 
       const companyName = companyData?.name || "EMPRESA"
       const currentYear = new Date().getFullYear()
@@ -650,7 +657,9 @@ export default function InternalProductDetailPage() {
     if (!product || serials.length === 0) return
 
     try {
-      const { data: companyData } = await supabase.from("companies").select("name").eq("id", user?.company_id).single()
+      const { data: companyData } = user?.company_id
+        ? await supabase.from("companies").select("name").eq("id", user.company_id).single()
+        : { data: null }
       const companyName = companyData?.name || "EMPRESA"
       const currentYear = new Date().getFullYear()
 

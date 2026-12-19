@@ -171,11 +171,11 @@ export default function CreateNewsPage() {
         .from("news")
         .insert({
           title: values.title,
-          content: values.content,
+          content: values.content || "",
           image_url: imageUrl,
           created_by: user.id,
           published: true,
-          company_id: companyId, // Asignar la empresa seleccionada o la del usuario
+          company_id: companyId ?? null, // Asignar la empresa seleccionada o la del usuario
         })
         .select()
         .single()

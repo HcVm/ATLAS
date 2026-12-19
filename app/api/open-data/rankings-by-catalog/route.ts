@@ -142,7 +142,7 @@ async function fetchCatalogRankings(
       avgPrice: 0,
       minPrice: Number.MAX_VALUE,
       maxPrice: 0,
-      precios: [],
+      precios: [] as number[],
     }
 
     const units = Number(item.cantidad_entrega) || 0

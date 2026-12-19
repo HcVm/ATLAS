@@ -9,11 +9,12 @@ const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, proces
   },
 })
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   try {
-    console.log(`Fetching department with ID: ${params.id}`)
+    console.log(`Fetching department with ID: ${id}`)
 
-    const { data, error } = await supabaseAdmin.from("departments").select("*").eq("id", params.id).limit(1)
+    const { data, error } = await supabaseAdmin.from("departments").select("*").eq("id", id).limit(1)
 
     if (error) {
       console.error("Supabase error fetching department:", error)
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     }
 
     if (!data || data.length === 0) {
-      console.log(`Department not found with ID: ${params.id}`)
+      console.log(`Department not found with ID: ${id}`)
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
@@ -33,9 +34,10 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   try {
-    console.log(`Updating department with ID: ${params.id}`)
+    console.log(`Updating department with ID: ${id}`)
 
     const body = await request.json()
     console.log("Update data:", body)
@@ -50,7 +52,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const { data: existingDept, error: checkError } = await supabaseAdmin
       .from("departments")
       .select("id")
-      .eq("id", params.id)
+      .eq("id", id)
       .limit(1)
 
     if (checkError) {
@@ -59,7 +61,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     if (!existingDept || existingDept.length === 0) {
-      console.log(`Department not found for update: ${params.id}`)
+      console.log(`Department not found for update: ${id}`)
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
@@ -73,20 +75,20 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
     console.log("Updating with data:", updateData)
 
-    const { error: updateError } = await supabaseAdmin.from("departments").update(updateData).eq("id", params.id)
+    const { error: updateError } = await supabaseAdmin.from("departments").update(updateData).eq("id", id)
 
     if (updateError) {
       console.error("Error updating department:", updateError)
       return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
-    console.log(`Department updated successfully: ${params.id}`)
+    console.log(`Department updated successfully: ${id}`)
 
     // Devolver los datos actualizados
     const { data: updatedDept, error: fetchError } = await supabaseAdmin
       .from("departments")
       .select("*")
-      .eq("id", params.id)
+      .eq("id", id)
       .limit(1)
 
     if (fetchError) {
@@ -107,15 +109,16 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
   try {
-    console.log(`Deleting department with ID: ${params.id}`)
+    console.log(`Deleting department with ID: ${id}`)
 
     // Verificar que el departamento existe
     const { data: existingDept, error: checkError } = await supabaseAdmin
       .from("departments")
       .select("id")
-      .eq("id", params.id)
+      .eq("id", id)
       .limit(1)
 
     if (checkError) {
@@ -124,18 +127,18 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     }
 
     if (!existingDept || existingDept.length === 0) {
-      console.log(`Department not found for deletion: ${params.id}`)
+      console.log(`Department not found for deletion: ${id}`)
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
-    const { error } = await supabaseAdmin.from("departments").delete().eq("id", params.id)
+    const { error } = await supabaseAdmin.from("departments").delete().eq("id", id)
 
     if (error) {
       console.error("Error deleting department:", error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    console.log(`Department deleted successfully: ${params.id}`)
+    console.log(`Department deleted successfully: ${id}`)
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Unexpected error in DELETE /api/departments/[id]:", error)

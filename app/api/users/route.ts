@@ -161,7 +161,7 @@ export async function PUT(request: NextRequest) {
       department_id: departmentId,
       company_id: companyId || null,
       phone: phone || null,
-      role: role || "user",
+      role: (role || "user") as "admin" | "supervisor" | "user",
     })
     .eq("id", id)
 

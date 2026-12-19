@@ -514,7 +514,7 @@ export function AppSidebar() {
 
   // Función para verificar acceso por departamento
   const hasAccessByDepartment = (allowedDepartments: string[]) => {
-    if (!user.departments?.name) return false
+    if (!user?.departments?.name) return false
 
     const userDepartment = user.departments.name.toLowerCase()
     return allowedDepartments.some(
@@ -524,6 +524,7 @@ export function AppSidebar() {
 
   // Función para filtrar items de una sección
   const filterSectionItems = (items: any[]) => {
+    if (!user) return []
     return items.filter((item) => {
       // Admin y supervisor tienen acceso a todo
       if (user.role === "admin" || user.role === "supervisor") {
@@ -580,7 +581,7 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent className="flex-1 overflow-y-auto !overflow-x-hidden px-2 py-4 pb-32 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 scrollbar-track-transparent min-h-0 space-y-2">
-        {user.role ? (
+        {user?.role ? (
           <AnimatePresence>
             {Object.entries(menuSections).map(([sectionKey, section]) => {
               const filteredItems = filterSectionItems(section.items)

@@ -42,7 +42,7 @@ export default function TestAutomationPage() {
 
             setStats({
                 count: count || 0,
-                lastUpdate: data?.[0]?.created_at ? new Date(data[0].created_at).toLocaleString() : "-"
+                lastUpdate: (data as any)?.[0]?.created_at ? new Date((data as any)[0].created_at).toLocaleString() : "-"
             })
             setEntries(data || [])
 

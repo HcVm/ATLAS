@@ -203,14 +203,18 @@ export async function POST(request: NextRequest) {
       `)
       .in("status", ["pending", "in_progress"])
 
+    const first = <T,>(value: T | T[] | null | undefined): T | undefined =>
+      Array.isArray(value) ? value[0] : value ?? undefined
+
     if (debugError) {
       console.error("[v0] Debug query error:", debugError)
     } else {
       console.log(`[v0] Found ${allTasksDebug?.length || 0} pending/in_progress tasks total:`)
       allTasksDebug?.forEach((task) => {
-        if (task.task_boards) {
+        const board = first(task.task_boards)
+        if (board) {
           console.log(
-            `[v0] Task: "${task.title}" - Status: ${task.status} - Board Date: ${task.task_boards.board_date} - Board Status: ${task.task_boards.status}`,
+            `[v0] Task: "${task.title}" - Status: ${task.status} - Board Date: ${board.board_date} - Board Status: ${board.status}`,
           )
         } else {
           console.log(`[v0] Task: "${task.title}" - Status: ${task.status} - Board: NULL`)
@@ -250,7 +254,11 @@ export async function POST(request: NextRequest) {
     }
 
     const tasksFromPastBoards =
-      allPendingTasks?.filter((task) => task.task_boards && task.task_boards.board_date < currentDate) || []
+      allPendingTasks
+        ?.map((task) => ({ ...task, task_boards: first(task.task_boards) }))
+        .filter((task): task is typeof task & { task_boards: NonNullable<typeof task.task_boards> } =>
+          Boolean(task.task_boards && task.task_boards.board_date < currentDate),
+        ) || []
 
     console.log(`[v0] Found ${tasksFromPastBoards.length} pending/in_progress tasks from past boards:`)
     tasksFromPastBoards.forEach((task) => {
@@ -503,8 +511,15 @@ export async function GET() {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
+    const first = <T,>(value: T | T[] | null | undefined): T | undefined =>
+      Array.isArray(value) ? value[0] : value ?? undefined
+
     const pendingTasks =
-      allPendingTasks?.filter((task) => task.task_boards && task.task_boards.board_date < currentDate) || []
+      allPendingTasks
+        ?.map((task) => ({ ...task, task_boards: first(task.task_boards) }))
+        .filter((task): task is typeof task & { task_boards: NonNullable<typeof task.task_boards> } =>
+          Boolean(task.task_boards && task.task_boards.board_date < currentDate),
+        ) || []
 
     console.log("[v0] Found pending tasks for migration:", pendingTasks.length)
 
@@ -512,17 +527,20 @@ export async function GET() {
       currentPeruTime: new Date().toLocaleString("en-US", { timeZone: "America/Lima" }),
       currentDate: currentDate,
       pendingMigrations: pendingTasks.length,
-      tasks: pendingTasks.map((task) => ({
-        id: task.id,
-        title: task.title,
-        status: task.status,
-        boardDate: task.task_boards.board_date,
-        boardStatus: task.task_boards.status,
-        userName: task.task_boards.profiles?.full_name,
-        daysOverdue: Math.floor(
-          (new Date(currentDate).getTime() - new Date(task.task_boards.board_date).getTime()) / (1000 * 60 * 60 * 24),
-        ),
-      })),
+      tasks: pendingTasks.map((task) => {
+        const profile = first(task.task_boards.profiles)
+        return {
+          id: task.id,
+          title: task.title,
+          status: task.status,
+          boardDate: task.task_boards.board_date,
+          boardStatus: task.task_boards.status,
+          userName: profile?.full_name,
+          daysOverdue: Math.floor(
+            (new Date(currentDate).getTime() - new Date(task.task_boards.board_date).getTime()) / (1000 * 60 * 60 * 24),
+          ),
+        }
+      }),
     })
   } catch (error: any) {
     console.error("[v0] Error in migration status check:", error)

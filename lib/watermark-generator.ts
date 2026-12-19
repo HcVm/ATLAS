@@ -97,7 +97,6 @@ export async function applyWatermarkToPdf(pdfBlob: Blob, options: WatermarkOptio
         color: rgb(0.95, 0.95, 1),
         borderColor: rgb(0.7, 0.7, 0.9),
         borderWidth: 1,
-        borderRadius: 4,
       })
 
       page.drawText(tokenText, {
@@ -111,7 +110,7 @@ export async function applyWatermarkToPdf(pdfBlob: Blob, options: WatermarkOptio
 
     // Guardar el PDF modificado
     const modifiedPdfBytes = await pdfDoc.save()
-    return new Blob([modifiedPdfBytes], { type: "application/pdf" })
+    return new Blob([new Uint8Array(modifiedPdfBytes)], { type: "application/pdf" })
   } catch (error) {
     console.error("Error applying watermark to PDF:", error)
     // Si falla, devolver el PDF original
@@ -326,7 +325,7 @@ export async function createWatermarkCoverPDF(options: WatermarkOptions): Promis
 
     // Generar el PDF
     const pdfBytes = await pdfDoc.save()
-    return new Blob([pdfBytes], { type: "application/pdf" })
+    return new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" })
   } catch (error) {
     console.error("Error creating watermark cover PDF:", error)
     throw error

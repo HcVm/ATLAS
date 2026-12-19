@@ -151,6 +151,7 @@ export default function RequestsPage() {
 
   const beginRead = useLatestRead()
   const fetchRequests = async () => {
+    if (!user?.id) return
     const signal = beginRead()
     try {
       setLoading(true)
@@ -159,9 +160,9 @@ export default function RequestsPage() {
       const data = await readRows((from, to) => supabase
         .from("employee_requests")
         .select("*, profiles!employee_requests_user_id_fkey(full_name)")
-        .eq("user_id", user?.id)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false }).order("id").range(from, to).abortSignal(signal))
-      if (!signal.aborted) setRequests(data)
+      if (!signal.aborted) setRequests(data as unknown as Request[])
     } catch (err: any) {
       if (signal.aborted) return
       console.error("Error fetching requests:", err)

@@ -146,7 +146,7 @@ export function BrandAlertsReportGenerator() {
           start: startDate || null,
           end: endDate || null,
         },
-        alertsByFramework: reportData.alertsByFramework,
+        frameworks: reportData.alertsByFramework as any,
       }
 
       await generateBrandAlertsPDF(pdfData)

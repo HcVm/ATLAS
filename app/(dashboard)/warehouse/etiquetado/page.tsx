@@ -177,6 +177,7 @@ export default function EtiquetadoPage() {
 
           const itemsWithLots = await Promise.all(
             (items || []).map(async (item) => {
+              if (!item.product_id) return { ...item, product_lots: [] }
               const { data: lots, error: lotsError } = await supabase
                 .from("product_lots")
                 .select(`
@@ -240,7 +241,7 @@ export default function EtiquetadoPage() {
         sale.sale_items.some((item) => item.product_lots.length > 0),
       )
 
-      setSales(salesWithLotsFiltered)
+      setSales(salesWithLotsFiltered as any)
     } catch (error) {
       console.error("Error fetching sales:", error)
       toast({

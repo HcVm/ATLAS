@@ -208,11 +208,11 @@ export default function PublicInternalProductPage() {
           )
         `,
         )
-        .eq("qr_code_hash", params.hash)
+        .eq("qr_code_hash", String(params.hash))
         .single()
 
       if (productData) {
-        setData(productData as Product)
+        setData(productData as unknown as Product)
 
         // Fetch stock count for serialized products
         if (productData.is_serialized) {
@@ -233,7 +233,7 @@ export default function PublicInternalProductPage() {
           .order("movement_date", { ascending: false })
           .limit(5)
 
-        setMovements(movementsData || [])
+        setMovements((movementsData || []) as unknown as Movement[])
         return
       }
 
@@ -270,11 +270,11 @@ export default function PublicInternalProductPage() {
           )
         `,
         )
-        .eq("qr_code_hash", params.hash)
+        .eq("qr_code_hash", String(params.hash))
         .single()
 
       if (serialData) {
-        setData(serialData as SerializedProduct)
+        setData(serialData as unknown as SerializedProduct)
 
         if (serialData.fixed_asset_id) {
           const { data: assetData } = await supabase
@@ -318,7 +318,7 @@ export default function PublicInternalProductPage() {
           .order("movement_date", { ascending: false })
           .limit(10)
 
-        setMovements(movementsData || [])
+        setMovements((movementsData || []) as unknown as Movement[])
         return
       }
 

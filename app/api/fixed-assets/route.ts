@@ -292,6 +292,7 @@ export async function POST(request: NextRequest) {
             quantity: assetQuantity,
           })
           .select()
+          .single()
 
         if (insertError) {
           console.error("Error creating fixed asset:", insertError)
@@ -507,6 +508,7 @@ export async function POST(request: NextRequest) {
             quantity: assetQuantity,
           })
           .select()
+          .single()
 
         if (insertError) {
           if (internalProductId) {

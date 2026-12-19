@@ -40,7 +40,7 @@ const formSchema = z.object({
   email: z.string().email("Formato de email inválido").nullable().or(z.literal("")).optional(),
   contact_person: z.string().nullable().optional(),
   client_type: z.enum(["private", "government"], {
-    required_error: "Debe seleccionar un tipo de cliente",
+    message: "Debe seleccionar un tipo de cliente",
   }),
 })
 

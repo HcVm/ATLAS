@@ -31,7 +31,7 @@ export function useRoleAccess() {
       }
     }
 
-    const role = user.role || user.user_role
+    const role = user.role
 
     switch (role) {
       case "admin":
@@ -71,7 +71,7 @@ export function useRoleAccess() {
   const hasRole = (requiredRoles: UserRole | UserRole[]): boolean => {
     if (!user) return false
 
-    const userRole = user.role || user.user_role
+    const userRole = user.role
     const roles = Array.isArray(requiredRoles) ? requiredRoles : [requiredRoles]
 
     return roles.includes(userRole as UserRole)
@@ -83,7 +83,7 @@ export function useRoleAccess() {
 
   return {
     user,
-    role: (user?.role || user?.user_role) as UserRole,
+    role: user?.role as UserRole,
     permissions,
     hasRole,
     hasPermission,

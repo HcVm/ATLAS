@@ -21,7 +21,7 @@ export async function scrapePeruComprasNews(): Promise<ScrapedNewsItem[]> {
                 defaultViewport: (chromium as any).defaultViewport,
                 executablePath: await (chromium as any).executablePath(),
                 headless: (chromium as any).headless,
-                ignoreHTTPSErrors: true,
+                acceptInsecureCerts: true,
             }) as unknown as Browser
         } else {
             const puppeteer = await import("puppeteer").then(mod => mod.default)

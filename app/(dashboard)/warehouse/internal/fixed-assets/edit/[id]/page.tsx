@@ -161,6 +161,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
         setSelectedAccount(account || null)
       }
 
+      if (!companyId) return
       // Fetch departments
       const { data: deptData, error: deptError } = await supabase
         .from("departments")

@@ -58,7 +58,7 @@ interface SalesEntity {
   fiscal_address: string | null
   email: string | null
   contact_person: string | null
-  client_type: "private" | "government" | null
+  client_type: "private" | "government" | string | null
   presentation_letter_number: string | null
 }
 
@@ -100,7 +100,7 @@ const itemVariants = {
     y: 0,
     opacity: 1,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 300,
       damping: 24
     }
@@ -128,7 +128,7 @@ export default function CRMPage() {
     user?.role === "admin"
       ? selectedCompany
       : user?.company_id
-        ? { id: user.company_id, name: user.company_name }
+        ? { id: user.company_id, name: selectedCompany?.name || "" }
         : null
 
   const canManageClients =
@@ -627,7 +627,7 @@ export default function CRMPage() {
           setShowCreateForm(open && !editingClient)
           if (!open) setEditingClient(null)
         }}
-        entity={editingClient}
+        entity={editingClient as any}
         companyId={companyToUse?.id}
         onSuccess={fetchClientsAndFollowUps}
       />

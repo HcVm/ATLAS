@@ -19,11 +19,11 @@ interface TodayAttendance {
   check_out_time: string | null
   lunch_start_time: string | null // Added lunch break fields
   lunch_end_time: string | null
-  is_late: boolean
-  late_minutes: number
-  worked_hours: number
-  check_in_location?: string
-  check_out_location?: string
+  is_late: boolean | null
+  late_minutes: number | null
+  worked_hours: number | null
+  check_in_location?: string | null
+  check_out_location?: string | null
 }
 
 export function AttendanceWidget() {
@@ -80,6 +80,7 @@ export function AttendanceWidget() {
   }
 
   const checkPendingAttendanceNotifications = async () => {
+    if (!user?.id) return
     try {
       const today = new Date()
       const todayFormatted = format(today, "yyyy-MM-dd")
@@ -90,7 +91,7 @@ export function AttendanceWidget() {
         const { data: attendance } = await supabase
           .from("attendance")
           .select("id")
-          .eq("user_id", user?.id)
+          .eq("user_id", user.id)
           .eq("attendance_date", todayFormatted)
           .limit(1)
 
@@ -99,7 +100,7 @@ export function AttendanceWidget() {
           const { data: existingNotification } = await supabase
             .from("notifications")
             .select("id")
-            .eq("user_id", user?.id)
+            .eq("user_id", user.id)
             .eq("type", "attendance_absence")
             .eq("metadata->absence_date", todayFormatted)
             .limit(1)
@@ -107,12 +108,11 @@ export function AttendanceWidget() {
           // Send notification if not already sent
           if (!existingNotification || existingNotification.length === 0) {
             await createNotification({
-              userId: user?.id!,
+              userId: user.id,
               title: "Justificación de Ausencia Requerida",
               message: "No se registró asistencia hoy. Tienes 24 horas para justificar tu ausencia desde las 5:30 PM.",
               type: "attendance_absence",
-              companyId: selectedCompany?.id!,
-              actionUrl: "/requests/new/justificacion-ausencia",
+              companyId: selectedCompany?.id ?? null,
             })
           }
         }
@@ -183,6 +183,7 @@ export function AttendanceWidget() {
   }
 
   const handleCheckIn = async () => {
+    if (!user?.id || !selectedCompany?.id) return
     try {
       setActionLoading(true)
 
@@ -192,8 +193,8 @@ export function AttendanceWidget() {
       const { data, error } = await supabase
         .from("attendance")
         .insert({
-          user_id: user?.id,
-          company_id: selectedCompany?.id, // Added company_id to fix null constraint error
+          user_id: user.id,
+          company_id: selectedCompany.id, // Added company_id to fix null constraint error
           department_id: user?.department_id,
           attendance_date: getLocalDateString(now),
           check_in_time: getLocalTimeString(now),
@@ -219,6 +220,7 @@ export function AttendanceWidget() {
   }
 
   const handleLateCheckIn = async () => {
+    if (!user?.id || !selectedCompany?.id) return
     try {
       setActionLoading(true)
 
@@ -230,8 +232,8 @@ export function AttendanceWidget() {
       const { data, error } = await supabase
         .from("attendance")
         .insert({
-          user_id: user?.id,
-          company_id: selectedCompany?.id, // Added company_id to fix null constraint error
+          user_id: user.id,
+          company_id: selectedCompany.id, // Added company_id to fix null constraint error
           department_id: user?.department_id,
           attendance_date: getLocalDateString(now),
           check_in_time: getLocalTimeString(now),
@@ -253,17 +255,11 @@ export function AttendanceWidget() {
 
       try {
         await createNotification({
-          userId: user?.id!,
+          userId: user.id,
           title: "Justificación de Tardanza Requerida",
           message: "Has marcado entrada con tardanza. Tienes 24 horas desde ahora para justificar tu tardanza.",
           type: "attendance_tardiness",
-          companyId: selectedCompany?.id!,
-          actionUrl: "/requests/new/justificacion-tardanza",
-          metadata: {
-            tardiness_date: getLocalDateString(now),
-            deadline: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-            check_in_time: getLocalTimeString(now),
-          },
+          companyId: selectedCompany.id,
         })
         console.log("[v0] Tardiness notification sent successfully")
       } catch (notificationError) {
@@ -424,7 +420,7 @@ export function AttendanceWidget() {
       const { data, error } = await supabase
         .from("attendance")
         .select("*")
-        .eq("user_id", user?.id)
+        .eq("user_id", user!.id)
         .eq("attendance_date", today)
 
       if (error) {
@@ -541,7 +537,7 @@ export function AttendanceWidget() {
     switch (timeStatus) {
       case "too_early":
         return "El marcado de asistencia estará disponible a partir de las 6:50 AM"
-      case "too_late":
+      case "late":
         return todayAttendance?.check_in_time
           ? "Horario de marcado finalizado"
           : "Horario normal finalizado. Use el botón de tardanza si aún no ha marcado."
@@ -897,9 +893,9 @@ export function AttendanceWidget() {
                 <div className="font-mono text-2xl font-bold text-rose-700 dark:text-rose-300">
                   {formatTime(todayAttendance.check_out_time)}
                 </div>
-                {todayAttendance.worked_hours > 0 && (
+                {(todayAttendance.worked_hours ?? 0) > 0 && (
                   <div className="text-xs font-medium text-rose-600 dark:text-rose-400 mt-2 px-2 py-1 rounded-lg bg-rose-500/20 backdrop-blur-sm">
-                    {todayAttendance.worked_hours.toFixed(1)}h trabajadas
+                    {(todayAttendance.worked_hours ?? 0).toFixed(1)}h trabajadas
                   </div>
                 )}
               </div>

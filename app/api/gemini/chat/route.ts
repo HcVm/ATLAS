@@ -202,7 +202,7 @@ INSTRUCCIONES:
       lowerMessage.includes("cuánto") ||
       lowerMessage.includes("cuanto")
     ) {
-      const products = await getProductStock(supabase, profile?.company_id || user.company_id)
+      const products = await getProductStock(supabase, profile?.company_id || "")
       if (products.length > 0) {
         toolResponse += "\n\n📦 INVENTARIO ACTUAL:\n"
         products.forEach((p: any) => {

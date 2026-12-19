@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -18,7 +18,8 @@ import { v4 as uuidv4 } from "uuid"
 import Image from "next/image"
 import { processImage, validateImageFile, calculateCompressionRatio, formatFileSize } from "@/lib/image-utils"
 
-export default function EditNewsPage({ params }: { params: { id: string } }) {
+export default function EditNewsPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const { user } = useAuth()
   const router = useRouter()
   const [loading, setLoading] = useState(true)
@@ -43,19 +44,19 @@ export default function EditNewsPage({ params }: { params: { id: string } }) {
     if (user && (user.role === "admin" || user.role === "supervisor")) {
       fetchNewsItem()
     }
-  }, [user, params.id])
+  }, [user, id])
 
   const fetchNewsItem = async () => {
     try {
-      const { data, error } = await supabase.from("news").select("*").eq("id", params.id).single()
+      const { data, error } = await supabase.from("news").select("*").eq("id", id).single()
 
       if (error) throw error
 
       setFormData({
         title: data.title,
         content: data.content,
-        published: data.published,
-        image_url: data.image_url,
+        published: data.published ?? false,
+        image_url: data.image_url ?? "",
       })
 
       if (data.image_url) {
@@ -172,7 +173,7 @@ export default function EditNewsPage({ params }: { params: { id: string } }) {
           published: formData.published,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", params.id)
+        .eq("id", id)
         .select()
 
       if (error) throw new Error(`Error al actualizar la noticia: ${error.message}`)

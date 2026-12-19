@@ -21,7 +21,7 @@ export interface ExportOptions {
  */
 export async function getAllRows(tableName: string): Promise<any[] | null> {
   try {
-    const { data, error } = await supabase.from(tableName).select("*")
+    const { data, error } = await (supabase as any).from(tableName).select("*")
 
     if (error) {
       console.error(`Error fetching data from ${tableName}:`, error)

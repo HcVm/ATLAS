@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
       .select(`
         acuerdo_marco,
         descripcion_ficha_producto,
-        cantidad_entregada,
+        cantidad_entrega,
         precio_unitario,
         monto_total_entrega,
         orden_electronica,
@@ -38,8 +38,8 @@ export async function GET(request: NextRequest) {
       .gte("fecha_publicacion", startDateStr)
       .not("acuerdo_marco", "is", null)
       .not("descripcion_ficha_producto", "is", null)
-      .not("cantidad_entregada", "is", null)
-      .gt("cantidad_entregada", 0)
+      .not("cantidad_entrega", "is", null)
+      .gt("cantidad_entrega", 0)
 
     if (error) {
       console.error("Error fetching products by agreement:", error)
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
     rawData?.forEach((item) => {
       const agreement = item.acuerdo_marco?.trim() || "Sin Acuerdo"
       const product = item.descripcion_ficha_producto?.trim() || "Sin Descripción"
-      const units = Number.parseFloat(item.cantidad_entregada?.toString() || "0") || 0
+      const units = Number.parseFloat(item.cantidad_entrega?.toString() || "0") || 0
       const unitPrice = Number.parseFloat(item.precio_unitario?.toString() || "0") || 0
       const totalAmount = Number.parseFloat(item.monto_total_entrega?.toString() || "0") || 0
       const supplier = item.ruc_proveedor?.toString() || ""

@@ -19,8 +19,8 @@ interface ClientFollowUp {
   id: string
   status: string
   notes: string | null
-  created_at: string
-  created_by?: string
+  created_at: string | null
+  created_by?: string | null
 }
 
 interface ClientFollowUpDialogProps {
@@ -34,7 +34,7 @@ interface ClientFollowUpDialogProps {
 
 const followUpSchema = z.object({
   status: z.enum(["por_contactar", "contactado", "negociando", "inactivo", "descartado"], {
-    required_error: "Debe seleccionar un estado",
+    message: "Debe seleccionar un estado",
   }),
   notes: z.string().min(1, "Las notas son requeridas").max(1000, "Las notas no pueden exceder 1000 caracteres"),
 })
@@ -250,12 +250,14 @@ export function ClientFollowUpDialog({
                           {getStatusLabel(followUp.status)}
                         </Badge>
                         <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded-full">
-                          {new Date(followUp.created_at).toLocaleDateString("es-ES", {
-                            day: "2-digit",
-                            month: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                          {followUp.created_at
+                            ? new Date(followUp.created_at).toLocaleDateString("es-ES", {
+                                day: "2-digit",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })
+                            : "-"}
                         </span>
                       </div>
                       {followUp.notes && (

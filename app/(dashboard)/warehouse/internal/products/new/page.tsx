@@ -94,7 +94,7 @@ export default function NewInternalProductPage() {
         .or(`company_id.eq.${companyId},company_id.is.null`)
         .order("name")
       if (error) throw error
-      setCategories(data || [])
+      setCategories((data || []).map((c) => ({ ...c, color: c.color || "#3b82f6" })))
     } catch (error) {
       console.error("Error fetching categories:", error)
       toast.error("Error al cargar categorías")

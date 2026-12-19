@@ -120,12 +120,12 @@ export const generateCCILetter = async (data: CCILetterData): Promise<void> => {
     let userCompanyCode = data.companyCode
     let companyId: string | null = null
 
-    if (profile.role === "admin" && profile.selectedCompanyId) {
+    if (profile.role === "admin" && (profile as any).selectedCompanyId) {
       // Para admins, usar la empresa seleccionada
       const { data: selectedCompany, error: companyError } = await supabase
         .from("companies")
         .select("id, code, name, ruc, logo_url")
-        .eq("id", profile.selectedCompanyId)
+        .eq("id", (profile as any).selectedCompanyId)
         .single()
 
       if (selectedCompany && !companyError) {

@@ -63,6 +63,7 @@ export default function SettingsPage() {
     documents: true,
     movements: true,
     sales: false,
+    system: true,
   })
 
   useEffect(() => {
@@ -76,12 +77,20 @@ export default function SettingsPage() {
     try {
       const { data, error } = await supabase
         .from("user_settings")
-        .select("notification_preferences")
+        .select(
+          "notifications_email, notifications_push, notifications_document_updates, notifications_system_alerts",
+        )
         .eq("user_id", user.id)
-        .single()
+        .maybeSingle()
 
-      if (data?.notification_preferences) {
-        setNotifications(data.notification_preferences)
+      if (!error && data) {
+        setNotifications((prev) => ({
+          ...prev,
+          email: data.notifications_email ?? prev.email,
+          push: data.notifications_push ?? prev.push,
+          documents: data.notifications_document_updates ?? prev.documents,
+          system: data.notifications_system_alerts ?? prev.system,
+        }))
       }
     } catch (error) {
       console.log("No previous notification settings found")
@@ -95,7 +104,10 @@ export default function SettingsPage() {
     try {
       await supabase.from("user_settings").upsert({
         user_id: user?.id,
-        notification_preferences: newNotifications,
+        notifications_email: newNotifications.email,
+        notifications_push: newNotifications.push,
+        notifications_document_updates: newNotifications.documents,
+        notifications_system_alerts: newNotifications.system,
         updated_at: new Date().toISOString(),
       })
 
@@ -155,8 +167,8 @@ export default function SettingsPage() {
       await supabase.from("notifications").delete().eq("user_id", user.id)
       await supabase.from("user_settings").delete().eq("user_id", user.id)
 
-      // Marcar documentos como eliminados en lugar de borrarlos
-      await supabase.from("documents").update({ deleted_at: new Date().toISOString() }).eq("created_by", user.id)
+      // Marcar documentos como cancelados en lugar de borrarlos
+      await supabase.from("documents").update({ status: "cancelled" }).eq("created_by", user.id)
 
       // Eliminar el perfil del usuario
       const { error: profileError } = await supabase.from("profiles").delete().eq("id", user.id)

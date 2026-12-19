@@ -107,7 +107,7 @@ export default function NewSupportTicketPage() {
         file_url: urlData.publicUrl,
         file_size: attachment.file.size,
         file_type: attachment.file.type,
-        uploaded_by: user?.id,
+        uploaded_by: user!.id,
       })
 
       if (dbError) {
@@ -165,8 +165,9 @@ export default function NewSupportTicketPage() {
           priority: formData.priority,
           category: formData.category,
           created_by: user.id,
-          company_id: profile.company_id,
+          company_id: profile.company_id!,
           status: "open",
+          ticket_number: `TK-${Date.now().toString(36).toUpperCase()}`,
         })
         .select()
         .single()

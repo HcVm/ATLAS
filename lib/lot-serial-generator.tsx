@@ -279,7 +279,7 @@ async function createSerial(params: SerialGenerationParams, sequence: number): P
       product_name: productName,
       sale_id: saleId,
       status: "pending",
-      barcode_data: serialData.barcode_data,
+      barcode_data: serialData.barcode_data ?? undefined,
     }
   } catch (error) {
     console.error("Error in createSerial:", error)
@@ -587,6 +587,7 @@ export async function generateLotsForSale(
     const generatedLots: GeneratedLot[] = []
 
     for (const item of saleItems) {
+      if (!item.product_id) continue
       console.log("[v0] Processing item:", item.product_name, "quantity:", item.quantity)
 
       const { allocatedLots, remainingQuantity } = await findAvailableLotsForProduct(
@@ -647,10 +648,15 @@ export async function updateLotStatus(
       throw new Error(`Failed to fetch lot details: ${lotFetchError?.message || "Lot not found"}`)
     }
 
+    if (!lotData.product_id) {
+      throw new Error("El lote no tiene producto asociado")
+    }
+    const productId = lotData.product_id
+
     const { data: productData, error: productFetchError } = await supabase
       .from("products")
       .select("id, name, code, current_stock, cost_price, sale_price")
-      .eq("id", lotData.product_id)
+      .eq("id", productId)
       .single()
 
     if (productFetchError || !productData) {
@@ -724,7 +730,7 @@ export async function updateLotStatus(
       }
 
       const newStock = (productData.current_stock || 0) + lotData.quantity
-      await supabase.from("products").update({ current_stock: newStock }).eq("id", lotData.product_id)
+      await supabase.from("products").update({ current_stock: newStock }).eq("id", productId)
     }
 
     if (newStatus === "delivered") {
@@ -754,7 +760,7 @@ export async function updateLotStatus(
       }
 
       const newStock = Math.max(0, (productData.current_stock || 0) - lotData.quantity)
-      await supabase.from("products").update({ current_stock: newStock }).eq("id", lotData.product_id)
+      await supabase.from("products").update({ current_stock: newStock }).eq("id", productId)
     }
 
     console.log("[v0] updateLotStatus completed successfully")
@@ -935,7 +941,7 @@ async function createSerialForInventoryEntry(
       product_name: productName,
       sale_id: null,
       status: "in_inventory",
-      barcode_data: serialData.barcode_data,
+      barcode_data: serialData.barcode_data ?? undefined,
     }
   } catch (error) {
     console.error("[v0] Error in createSerialForInventoryEntry:", error)

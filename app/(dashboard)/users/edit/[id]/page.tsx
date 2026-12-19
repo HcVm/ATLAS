@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -14,7 +14,8 @@ import { supabase } from "@/lib/supabase"
 import { UserEditForm } from "@/components/users/user-edit-form"
 import { toast } from "sonner"
 
-export default function EditUserPage({ params }: { params: { id: string } }) {
+export default function EditUserPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const router = useRouter()
   const { user: currentUser } = useAuth()
   const [user, setUser] = useState<any>(null)
@@ -30,7 +31,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
       fetchDepartments()
       fetchCompanies()
     }
-  }, [currentUser, params.id])
+  }, [currentUser, id])
 
   const fetchUser = async () => {
     try {
@@ -48,7 +49,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
             code
           )
         `)
-        .eq("id", params.id)
+        .eq("id", id)
         .single()
 
       if (error) throw error
@@ -108,16 +109,16 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
 
       const fileExt = file.name.split(".").pop()
       const timestamp = Date.now()
-      const fileName = `${params.id}/avatar-${timestamp}.${fileExt}`
+      const fileName = `${id}/avatar-${timestamp}.${fileExt}`
 
       console.log("Uploading file:", fileName)
-      console.log("User ID:", params.id)
+      console.log("User ID:", id)
 
       if (user.avatar_url) {
         try {
           const oldPath = user.avatar_url.split("/").pop()
           if (oldPath) {
-            await supabase.storage.from("avatars").remove([`${params.id}/${oldPath}`])
+            await supabase.storage.from("avatars").remove([`${id}/${oldPath}`])
           }
         } catch (error) {
           console.log("Could not delete old avatar:", error)
@@ -147,7 +148,7 @@ export default function EditUserPage({ params }: { params: { id: string } }) {
       const { error: updateError } = await supabase
         .from("profiles")
         .update({ avatar_url: publicUrl })
-        .eq("id", params.id)
+        .eq("id", id)
 
       if (updateError) {
         console.error("Profile update error:", updateError)

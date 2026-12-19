@@ -17,22 +17,22 @@ interface Product {
   code: string
   name: string
   description: string | null // Aseguramos que description está aquí
-  sale_price: number
-  current_stock: number
-  unit_of_measure: string
+  sale_price: number | null
+  current_stock: number | null
+  unit_of_measure: string | null
   image_url: string | null
-  company_id: string
+  company_id: string | null
   company: {
     id: string
     name: string
-    ruc: string
-  }
+    ruc: string | null
+  } | null
   brands?: {
     name: string
-  }
+  } | null
   categories?: {
     name: string
-  }
+  } | null
 }
 
 interface ProductSelectorProps {
@@ -143,7 +143,7 @@ export function ProductSelector({
           company: p.companies,
           brands: p.brands,
         }))
-        setPopularProducts(formattedProducts)
+        setPopularProducts(formattedProducts as any)
       }
     } catch (error) {
       console.error("Error preloading popular products:", error)
@@ -200,8 +200,8 @@ export function ProductSelector({
         }
 
         // Get brand and category info in parallel for found products
-        const brandIds = [...new Set(searchData.filter((p) => p.brand_id).map((p) => p.brand_id))]
-        const categoryIds = [...new Set(searchData.filter((p) => p.category_id).map((p) => p.category_id))]
+        const brandIds = [...new Set(searchData.map((p) => p.brand_id).filter((id): id is string => Boolean(id)))]
+        const categoryIds = [...new Set(searchData.map((p) => p.category_id).filter((id): id is string => Boolean(id)))]
 
         const [brandsData, categoriesData] = await Promise.all([
           brandIds.length > 0
@@ -361,16 +361,16 @@ export function ProductSelector({
                     )}
                     {selectedCompany && selectedProduct.company_id !== selectedCompany.id && (
                       <Badge variant="destructive" className="text-xs">
-                        {selectedProduct.company.name}
+                        {selectedProduct.company?.name}
                       </Badge>
                     )}
                     {showStock && (
-                      <Badge variant={getStockBadgeVariant(selectedProduct.current_stock)} className="text-xs">
-                        {getStockText(selectedProduct.current_stock, selectedProduct.unit_of_measure)}
+                      <Badge variant={getStockBadgeVariant(selectedProduct.current_stock ?? 0)} className="text-xs">
+                        {getStockText(selectedProduct.current_stock ?? 0, selectedProduct.unit_of_measure ?? "")}
                       </Badge>
                     )}
                     {showPrice && (
-                      <span className="text-xs text-muted-foreground">S/ {selectedProduct.sale_price.toFixed(2)}</span>
+                      <span className="text-xs text-muted-foreground">S/ {(selectedProduct.sale_price ?? 0).toFixed(2)}</span>
                     )}
                   </div>
                 </div>
@@ -438,7 +438,7 @@ export function ProductSelector({
                             <div className="flex flex-col flex-1">
                               <div className="flex items-center gap-2">
                                 <span className="font-medium">{product.name}</span>
-                                {product.current_stock <= 0 && <AlertTriangle className="h-4 w-4 text-red-500" />}
+                                {(product.current_stock ?? 0) <= 0 && <AlertTriangle className="h-4 w-4 text-red-500" />}
                               </div>
                               <div className="flex items-center gap-2 mt-1 flex-wrap">
                                 <Badge variant="outline" className="text-xs">
@@ -456,16 +456,16 @@ export function ProductSelector({
                                 )}
                                 {selectedCompany && product.company_id !== selectedCompany.id && (
                                   <Badge variant="destructive" className="text-xs">
-                                    {product.company.name}
+                                    {product.company?.name}
                                   </Badge>
                                 )}
                               </div>
                             </div>
                             <div className="text-right">
-                              {showPrice && <p className="text-sm font-medium">S/ {product.sale_price.toFixed(2)}</p>}
+                              {showPrice && <p className="text-sm font-medium">S/ {(product.sale_price ?? 0).toFixed(2)}</p>}
                               {showStock && (
-                                <Badge variant={getStockBadgeVariant(product.current_stock)} className="text-xs">
-                                  {getStockText(product.current_stock, product.unit_of_measure)}
+                                <Badge variant={getStockBadgeVariant(product.current_stock ?? 0)} className="text-xs">
+                                  {getStockText(product.current_stock ?? 0, product.unit_of_measure ?? "")}
                                 </Badge>
                               )}
                             </div>

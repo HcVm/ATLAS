@@ -28,7 +28,7 @@ export default function RouteMapTest() {
       console.log("Testing route map generation...")
 
       // Test polyline generation first
-      const polyline = await getRoutePolyline(origin, destination, apiKey)
+      const polyline = await getRoutePolyline(origin, destination)
       console.log("Polyline result:", polyline ? "Success" : "Failed")
 
       // Generate map with route

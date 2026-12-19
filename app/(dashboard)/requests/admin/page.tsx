@@ -251,7 +251,7 @@ export default function AdminRequestsPage() {
       }
 
       console.log("[v0] Fetched stats:", data)
-      setStats(data)
+      setStats(data ? { ...data, aprobada: data.approved, expired: 0 } : null)
     } catch (error) {
       console.error("Error fetching stats:", error)
     }
@@ -388,7 +388,7 @@ export default function AdminRequestsPage() {
       resetApproverForm()
     } catch (error) {
       console.error("[v0] Error saving approver:", error)
-      alert(`Error al guardar el aprobador: ${error.message || "Error desconocido"}`)
+      alert(`Error al guardar el aprobador: ${error instanceof Error ? error.message : "Error desconocido"}`)
     } finally {
       setSavingApprover(false)
     }
@@ -688,7 +688,7 @@ export default function AdminRequestsPage() {
                                 <Eye className="h-4 w-4 mr-2" />
                                 Ver Detalles
                               </Button>
-                              {(request.status === "ingresada" || request.status === "en_gestion") && (
+                              {(request.status === "INGRESADA" || request.status === "EN_GESTION") && (
                                 <Button
                                   variant="outline"
                                   size="sm"
@@ -936,14 +936,14 @@ export default function AdminRequestsPage() {
           onOpenChange={() => setSelectedRequest(null)}
           onApprove={async (requestId, comments) => {
             if (!user?.id) return
-            await requestsDB.updateRequestStatus(requestId, user.id, { status: "aprobada", review_comments: comments })
+            await requestsDB.updateRequestStatus(requestId, user.id, { status: "APROBADA", review_comments: comments })
             fetchRequests()
             setSelectedRequest(null)
           }}
           onReject={async (requestId, comments) => {
             if (!user?.id) return
             await requestsDB.updateRequestStatus(requestId, user.id, {
-              status: "desaprobada",
+              status: "DESAPROBADA",
               review_comments: comments,
             })
             fetchRequests()

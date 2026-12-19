@@ -132,7 +132,7 @@ export default function EditProductPage() {
       const { data: productData, error: productError } = await supabase
         .from("products")
         .select("*")
-        .eq("id", params.id)
+        .eq("id", String(params.id))
         .eq("company_id", companyId)
         .single()
 
@@ -186,9 +186,9 @@ export default function EditProductPage() {
         toast.warning("No se pudieron cargar las categorías")
       }
 
-      setProduct(productData)
-      setBrands(allBrands)
-      setCategories(categoriesData || [])
+      setProduct(productData as any)
+      setBrands(allBrands as any)
+      setCategories((categoriesData || []) as any)
 
       setFormData({
         name: productData.name || "",
@@ -296,7 +296,7 @@ export default function EditProductPage() {
       const { error } = await supabase
         .from("products")
         .update(updateData)
-        .eq("id", params.id)
+        .eq("id", String(params.id))
         .eq("company_id", companyId)
 
       if (error) {

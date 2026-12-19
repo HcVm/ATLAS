@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
     }
 
     const normalizedBrands = brands.map(normalizeBrand)
-    const uniqueBrands = [...new Set(normalizedBrands)]
+    const uniqueBrands = [...new Set<string>(normalizedBrands)]
 
     const { data: alerts, error: alertsError } = await supabase
       .from("brand_alerts")

@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
         perf.suppliers = Array.from(perf.suppliers)
 
         // Convertir datos mensuales a array ordenado
-        perf.monthlyTrend = Array.from(perf.monthlyData.entries())
+        perf.monthlyTrend = Array.from(perf.monthlyData.entries() as Iterable<[string, any]>)
           .map(([month, data]) => ({ month, ...data }))
           .sort((a, b) => a.month.localeCompare(b.month))
 
@@ -149,13 +149,13 @@ export async function GET(request: NextRequest) {
 
     // Calcular eficiencia promedio por acuerdo
     const agreementPerformance = Array.from(agreementMap.values())
-      .map((agreement) => {
+      .map((agreement: any) => {
         agreement.avgEfficiency =
-          agreement.catalogs.reduce((sum, cat) => sum + cat.efficiency, 0) / agreement.catalogs.length
-        agreement.catalogs = agreement.catalogs.sort((a, b) => b.efficiency - a.efficiency).slice(0, 5) // Top 5 catálogos por acuerdo
+          agreement.catalogs.reduce((sum: number, cat: any) => sum + cat.efficiency, 0) / agreement.catalogs.length
+        agreement.catalogs = agreement.catalogs.sort((a: any, b: any) => b.efficiency - a.efficiency).slice(0, 5) // Top 5 catálogos por acuerdo
         return agreement
       })
-      .sort((a, b) => b.avgEfficiency - a.avgEfficiency)
+      .sort((a: any, b: any) => b.avgEfficiency - a.avgEfficiency)
 
     // Estadísticas generales
     const totalCatalogs = catalogPerformance.length

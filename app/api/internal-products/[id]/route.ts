@@ -18,8 +18,9 @@ async function getSupabaseServerClient() {
   })
 }
 
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const supabase = await getSupabaseServerClient()
 
     const {
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
           color
         )
       `)
-      .eq("id", params.id)
+      .eq("id", id)
       .eq("company_id", profile.company_id)
       .single()
 
@@ -88,7 +89,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
     const { count: movementCount } = await supabase
       .from("internal_inventory_movements")
       .select("*", { count: "exact", head: true })
-      .eq("product_id", params.id)
+      .eq("product_id", id)
 
     return NextResponse.json({
       product: {
@@ -102,8 +103,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
   }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const { id } = await params
     const supabase = await getSupabaseServerClient()
 
     const {
@@ -193,7 +195,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         is_serialized: is_serialized,
         // current_stock is not directly updated here, it's derived from serials or movements
       })
-      .eq("id", params.id)
+      .eq("id", id)
       .eq("company_id", profile.company_id)
       .select()
       .single()

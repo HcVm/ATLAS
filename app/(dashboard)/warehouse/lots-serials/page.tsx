@@ -192,7 +192,7 @@ export default function LotsAndSerialsPage() {
         throw new Error("No company ID available")
       }
 
-      await updateLotStatusWithMovement(confirmDialog.lotId, confirmDialog.newStatus, companyId)
+      await updateLotStatusWithMovement(confirmDialog.lotId, confirmDialog.newStatus)
 
       toast({
         title: "Éxito",
