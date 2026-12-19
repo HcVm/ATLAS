@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Plus, Search, Edit, Eye, AlertTriangle, Package, Filter, RefreshCw, Archive, SlidersHorizontal } from "lucide-react"
-import { supabase } from "@/lib/supabase"
+import { useWarehousePage } from "@/hooks/use-warehouse-data"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import Link from "next/link"
@@ -16,8 +17,6 @@ import { useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 import { motion, AnimatePresence } from "framer-motion"
 import { Skeleton } from "@/components/ui/skeleton"
-import { exportToExcel } from "@/lib/export-utils"
-import { generateProductReportPDF } from "@/lib/product-report-generator"
 import { FileDown, FileText, Table as TableIcon } from "lucide-react"
 import {
   DropdownMenu,
@@ -43,18 +42,6 @@ interface Product {
   product_categories?: { id: string; name: string; color: string } | null
 }
 
-interface Brand {
-  id: string
-  name: string
-  color: string
-}
-
-interface Category {
-  id: string
-  name: string
-  color: string
-}
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -76,11 +63,6 @@ export default function ProductsPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const searchParams = useSearchParams()
-  const [products, setProducts] = useState<Product[]>([])
-  const [brands, setBrands] = useState<Brand[]>([])
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedBrand, setSelectedBrand] = useState<string>("all")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
@@ -93,24 +75,22 @@ export default function ProductsPage() {
     user?.role !== "admin" &&
     user?.role !== "supervisor"
 
+  const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
+  const hasWarehouseAccess =
+    user?.role === "admin" ||
+    user?.role === "supervisor" ||
+    ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración", "Ventas", "Gerencia Logística", "Jefatura de Ventas"].some(dept =>
+      (user as any)?.departments?.name?.toLowerCase() === dept.toLowerCase()
+    )
+  const { rows: filteredProducts, loading, refreshing, failed, refresh, pagination,
+    brands, categories, canExport, exporting, exportRows } = useWarehousePage<Product>(
+    "atlas_products_page", hasWarehouseAccess ? user?.id : undefined, companyId, searchTerm,
+    { brand: selectedBrand, category: selectedCategory, stock: stockFilter },
+  )
   useEffect(() => {
-    // Check if user has warehouse access
-    const hasWarehouseAccess =
-      user?.role === "admin" ||
-      user?.role === "supervisor" ||
-      ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración", "Ventas", "Gerencia Logística", "Jefatura de Ventas"].some(dept =>
-        (user as any)?.departments?.name?.toLowerCase() === dept.toLowerCase()
-      )
-
-    // For admin users, use selectedCompany; for others, use their assigned company
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-
-    if (companyId && hasWarehouseAccess) {
-      fetchData(companyId)
-    } else {
-      setLoading(false)
-    }
-  }, [user, selectedCompany])
+    setSelectedBrand("all")
+    setSelectedCategory("all")
+  }, [companyId])
 
   useEffect(() => {
     // Aplicar filtro de URL si existe
@@ -119,80 +99,6 @@ export default function ProductsPage() {
       setStockFilter("low")
     }
   }, [searchParams])
-
-  const fetchData = async (companyId: string, isRefresh = false) => {
-    try {
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-
-      // Obtener productos
-      const { data: productsData, error: productsError } = await supabase
-        .from("products")
-        .select(`
-        id,
-        name,
-        description,
-        code,
-        barcode,
-        unit_of_measure,
-        minimum_stock,
-        current_stock,
-        cost_price,
-        sale_price,
-        location,
-        is_active,
-        brands!products_brand_id_fkey (id, name, color),
-        product_categories!products_category_id_fkey (id, name, color)
-      `)
-        .eq("company_id", companyId)
-        .order("name")
-
-      if (productsError) throw productsError
-
-      // Obtener marcas
-      const { data: brandsData } = await supabase
-        .from("brands")
-        .select("id, name, color")
-        .eq("company_id", companyId)
-        .order("name")
-
-      // Obtener categorías
-      const { data: categoriesData } = await supabase
-        .from("product_categories")
-        .select("id, name, color")
-        .eq("company_id", companyId)
-        .order("name")
-
-      setProducts(productsData || [])
-      setBrands(brandsData || [])
-      setCategories(categoriesData || [])
-
-    } catch (error: any) {
-      console.error("Error fetching data:", error)
-      toast.error(error.message || "Error al cargar los datos")
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch =
-      product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      product.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (product.barcode && product.barcode.toLowerCase().includes(searchTerm.toLowerCase()))
-
-    const matchesBrand = selectedBrand === "all" || product.brands?.id === selectedBrand
-    const matchesCategory = selectedCategory === "all" || product.product_categories?.id === selectedCategory
-
-    const matchesStock =
-      stockFilter === "all" ||
-      (stockFilter === "low" && product.current_stock <= product.minimum_stock) ||
-      (stockFilter === "out" && product.current_stock === 0) ||
-      (stockFilter === "available" && product.current_stock > 0)
-
-    return matchesSearch && matchesBrand && matchesCategory && matchesStock
-  })
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("es-PE", {
@@ -207,8 +113,9 @@ export default function ProductsPage() {
     return { label: "Disponible", variant: "default" as const, color: "text-emerald-600 bg-emerald-50 border-emerald-200 dark:bg-emerald-900/20 dark:border-emerald-800" }
   }
 
-  const handleExportExcel = () => {
-    const dataToExport = filteredProducts.map(product => ({
+  const handleExportExcel = () => exportRows(async rows => {
+    const { exportToExcel } = await import("@/lib/export-utils")
+    const dataToExport = rows.map(product => ({
       "Nombre": product.name,
       "Código": product.code,
       "Código de Barras": product.barcode || "-",
@@ -229,11 +136,11 @@ export default function ProductsPage() {
     })
 
     toast.success("Reporte Excel generado exitosamente")
-  }
+  })
 
-  const handleExportPDF = () => {
-    // Preparar lista de productos
-    const reportProducts = filteredProducts.map(p => ({
+  const handleExportPDF = () => exportRows(async rows => {
+    const { generateProductReportPDF } = await import("@/lib/product-report-generator")
+    const reportProducts = rows.map(p => ({
       ...p,
       brand: p.brands?.name || "",
       category: p.product_categories?.name || "",
@@ -264,7 +171,7 @@ export default function ProductsPage() {
     })
 
     toast.success("Reporte PDF generado exitosamente")
-  }
+  })
 
   return (
     <motion.div
@@ -290,12 +197,12 @@ export default function ProductsPage() {
         <div className="flex gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button
+              <Button disabled={!canExport}
                 variant="outline"
                 className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 gap-2"
               >
                 <FileDown className="h-4 w-4 text-slate-500" />
-                <span className="hidden sm:inline">Exportar</span>
+                <span className="hidden sm:inline">{exporting ? "Exportando…" : "Exportar"}</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -312,10 +219,7 @@ export default function ProductsPage() {
 
           <Button
             variant="outline"
-            onClick={() => {
-              const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-              if (companyId) fetchData(companyId, true)
-            }}
+            onClick={refresh}
             disabled={refreshing}
             className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
@@ -411,7 +315,12 @@ export default function ProductsPage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {loading ? (
+            {failed ? (
+              <div role="alert" className="p-6 text-center">
+                No se pudieron cargar los productos.
+                <Button variant="outline" className="ml-3" onClick={refresh}>Reintentar</Button>
+              </div>
+            ) : loading ? (
               <div className="p-8 space-y-4">
                 {[...Array(5)].map((_, i) => (
                   <div key={i} className="flex items-center gap-4">
@@ -456,7 +365,7 @@ export default function ProductsPage() {
                             key={product.id}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.03 }}
+                            transition={{ delay: Math.min(index, 5) * 0.03 }}
                             className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 last:border-0"
                           >
                             <TableCell className="pl-6 py-4">
@@ -560,6 +469,7 @@ export default function ProductsPage() {
                 </Table>
               </div>
             )}
+            <div className="px-5 pb-4"><CommercialPagination {...pagination} label="productos" /></div>
           </CardContent>
         </Card>
       </motion.div>

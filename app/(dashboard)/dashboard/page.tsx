@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { motion } from "framer-motion"
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,7 +12,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 
-import { supabase } from "@/lib/supabase"
+import { useSummary } from "@/hooks/use-warehouse-data"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { NewsCarousel } from "@/components/news/news-carousel"
@@ -24,22 +24,46 @@ import { PhotocheckCard } from "@/components/dashboard/photocheck-card"
 export default function DashboardPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [stats, setStats] = useState({
-    totalDocuments: 0,
-    totalUsers: 0,
-    totalDepartments: 0,
-    pendingDocuments: 0,
-    completedDocuments: 0,
-    recentMovements: 0,
-    presentToday: 0,
-    lateToday: 0,
-  })
-  const [recentDocuments, setRecentDocuments] = useState<any[]>([])
-  const [recentMovements, setRecentMovements] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
   const [documentSearchOpen, setDocumentSearchOpen] = useState(false)
-  const [department, setDepartment] = useState<any>(null)
+  const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
+  const { data, loading, refreshing, failed, refresh: handleRefresh } = useSummary<{
+    stats: {
+      totalDocuments: number; totalUsers: number; totalDepartments: number
+      pendingDocuments: number; completedDocuments: number; recentMovements: number
+      presentToday: number; lateToday: number
+    }
+    department: { name: string } | null
+    recentDocuments: {
+      id: string; title: string; document_number: string; status: string; created_at: string
+      profiles: { full_name: string }; departments: { name: string; color: string } | null
+    }[]
+    recentMovements: {
+      id: string; document_id: string; created_at: string; notes: string | null
+      documents: { title: string }; profiles: { full_name: string }
+      from_departments: { name: string } | null; to_departments: { name: string } | null
+    }[]
+  }>("atlas_dashboard_summary", user?.id, companyId)
+
+  if (failed) return (
+    <Card className="m-6 p-6 text-center" role="alert">
+      No se pudo cargar el resumen.
+      <Button variant="outline" className="ml-3" onClick={handleRefresh}>Reintentar</Button>
+    </Card>
+  )
+  if (loading || !data) {
+    return (
+      <div className="min-h-screen p-4 sm:p-6">
+        <div className="flex items-center justify-center py-20">
+          <div className="flex flex-col items-center gap-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
+            <p className="text-slate-600 dark:text-slate-300">Cargando dashboard...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const { stats, recentDocuments, recentMovements, department } = data
 
   // Datos para el gráfico
   const chartData = [
@@ -71,229 +95,10 @@ export default function DashboardPage() {
       y: 0,
       opacity: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 100
       }
     }
-  }
-
-  useEffect(() => {
-    if (user) {
-      fetchDashboardData()
-      fetchUserDepartment()
-    }
-  }, [user, selectedCompany])
-
-  const fetchUserDepartment = async () => {
-    if (user?.department_id) {
-      const { data } = await supabase.from("departments").select("name").eq("id", user.department_id).single()
-      if (data) setDepartment(data)
-    }
-  }
-
-  const fetchDashboardData = async (isRefresh = false) => {
-    try {
-      if (isRefresh) {
-        setRefreshing(true)
-      } else {
-        setLoading(true)
-      }
-
-      let shouldFilterByCompany = false
-      let companyFilter = null
-
-      if (user?.role === "admin") {
-        if (selectedCompany) {
-          shouldFilterByCompany = true
-          companyFilter = selectedCompany.id
-        }
-      } else {
-        if (user?.company_id) {
-          shouldFilterByCompany = true
-          companyFilter = user.company_id
-        }
-      }
-
-      let documentsCountQuery = supabase.from("documents").select("id", { count: "exact", head: true })
-      let pendingCountQuery = supabase
-        .from("documents")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "pending")
-      let completedCountQuery = supabase
-        .from("documents")
-        .select("id", { count: "exact", head: true })
-        .eq("status", "completed")
-
-      // Apply filters for non-admins
-      const isAdmin = user?.role === "admin" || user?.role === "supervisor"
-
-      if (!isAdmin && user) {
-        // Ensure we filter by company if not already handled
-        if (user.company_id) {
-          documentsCountQuery = documentsCountQuery.eq("company_id", user.company_id)
-          pendingCountQuery = pendingCountQuery.eq("company_id", user.company_id)
-          completedCountQuery = completedCountQuery.eq("company_id", user.company_id)
-        }
-
-        if (user.department_id) {
-          // Filter: Created by me OR Currently in my department
-          const filterCondition = `current_department_id.eq.${user.department_id},created_by.eq.${user.id}`
-          documentsCountQuery = documentsCountQuery.or(filterCondition)
-          pendingCountQuery = pendingCountQuery.or(filterCondition)
-          completedCountQuery = completedCountQuery.or(filterCondition)
-        } else {
-          documentsCountQuery = documentsCountQuery.eq("created_by", user.id)
-          pendingCountQuery = pendingCountQuery.eq("created_by", user.id)
-          completedCountQuery = completedCountQuery.eq("created_by", user.id)
-        }
-      } else if (shouldFilterByCompany && companyFilter) {
-        // Only apply generic company filter if we haven't already applied specific user filters 
-        // (though user filters above are stricter/orthogonal, let's keep it safe)
-        documentsCountQuery = documentsCountQuery.eq("company_id", companyFilter)
-        pendingCountQuery = pendingCountQuery.eq("company_id", companyFilter)
-        completedCountQuery = completedCountQuery.eq("company_id", companyFilter)
-      }
-
-      const today = new Date().toISOString().split("T")[0]
-      let attendanceTodayQuery = supabase
-        .from("attendance")
-        .select("id", { count: "exact", head: true })
-        .eq("attendance_date", today)
-
-      let lateTodayQuery = supabase
-        .from("attendance")
-        .select("id", { count: "exact", head: true })
-        .eq("attendance_date", today)
-        .eq("is_late", true)
-
-      if (shouldFilterByCompany && companyFilter) {
-        attendanceTodayQuery = attendanceTodayQuery.eq("company_id", companyFilter)
-        lateTodayQuery = lateTodayQuery.eq("company_id", companyFilter)
-      }
-
-      const [documentsRes, usersRes, departmentsRes, pendingRes, completedRes, attendanceRes, lateRes] =
-        await Promise.all([
-          documentsCountQuery,
-          supabase.from("profiles").select("id", { count: "exact", head: true }),
-          supabase.from("departments").select("id", { count: "exact", head: true }),
-          pendingCountQuery,
-          completedCountQuery,
-          attendanceTodayQuery,
-          lateTodayQuery,
-        ])
-
-      let allMovements: any[] = []
-
-      if (user && !isAdmin && user.department_id) {
-        const baseSelect = `
-          *,
-          documents!inner (title, document_number, company_id, created_by, current_department_id),
-          from_departments:departments!document_movements_from_department_id_fkey (name, color),
-          to_departments:departments!document_movements_to_department_id_fkey (name, color),
-          profiles!document_movements_moved_by_fkey (full_name)
-        `
-
-        const [userCreatedRes, fromDeptRes, toDeptRes] = await Promise.all([
-          supabase
-            .from("document_movements")
-            .select(baseSelect)
-            .eq("documents.created_by", user.id)
-            .eq(
-              shouldFilterByCompany && companyFilter ? "documents.company_id" : "id",
-              shouldFilterByCompany && companyFilter ? companyFilter : "dummy",
-            )
-            .limit(10),
-
-          supabase
-            .from("document_movements")
-            .select(baseSelect)
-            .eq("from_department_id", user.department_id)
-            .eq(
-              shouldFilterByCompany && companyFilter ? "documents.company_id" : "id",
-              shouldFilterByCompany && companyFilter ? companyFilter : "dummy",
-            )
-            .limit(10),
-
-          supabase
-            .from("document_movements")
-            .select(baseSelect)
-            .eq("to_department_id", user.department_id)
-            .eq(
-              shouldFilterByCompany && companyFilter ? "documents.company_id" : "id",
-              shouldFilterByCompany && companyFilter ? companyFilter : "dummy",
-            )
-            .limit(10),
-        ])
-
-        const combinedMovements = [
-          ...(userCreatedRes.data || []),
-          ...(fromDeptRes.data || []),
-          ...(toDeptRes.data || []),
-        ]
-
-        allMovements = combinedMovements
-          .filter((movement, index, self) => index === self.findIndex((m) => m.id === movement.id))
-          .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-          .slice(0, 5)
-      } else if (user && !isAdmin && !user.department_id) {
-        const { data } = await supabase
-          .from("document_movements")
-          .select(`
-            *,
-            documents!inner (title, document_number, company_id, created_by, current_department_id),
-            from_departments:departments!document_movements_from_department_id_fkey (name, color),
-            to_departments:departments!document_movements_to_department_id_fkey (name, color),
-            profiles!document_movements_moved_by_fkey (full_name)
-          `)
-          .eq("documents.created_by", user.id)
-          .eq(
-            shouldFilterByCompany && companyFilter ? "documents.company_id" : "id",
-            shouldFilterByCompany && companyFilter ? companyFilter : "dummy",
-          )
-          .order("created_at", { ascending: false })
-          .limit(5)
-
-        allMovements = data || []
-      } else {
-        let movementsQuery = supabase.from("document_movements").select(`
-          *,
-          documents!inner (title, document_number, company_id),
-          from_departments:departments!document_movements_from_department_id_fkey (name, color),
-          to_departments:departments!document_movements_to_department_id_fkey (name, color),
-          profiles!document_movements_moved_by_fkey (full_name)
-        `)
-
-        if (shouldFilterByCompany && companyFilter) {
-          movementsQuery = movementsQuery.eq("documents.company_id", companyFilter)
-        }
-
-        const { data: movements } = await movementsQuery.order("created_at", { ascending: false }).limit(5)
-        allMovements = movements || []
-      }
-
-      setStats({
-        totalDocuments: documentsRes.count || 0,
-        totalUsers: usersRes.count || 0,
-        totalDepartments: departmentsRes.count || 0,
-        pendingDocuments: pendingRes.count || 0,
-        completedDocuments: completedRes.count || 0,
-        recentMovements: allMovements.length || 0,
-        presentToday: attendanceRes.count || 0,
-        lateToday: lateRes.count || 0,
-      })
-
-      setRecentDocuments(documentsRes.data || [])
-      setRecentMovements(allMovements)
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  const handleRefresh = () => {
-    fetchDashboardData(true)
   }
 
   const getStatusBadge = (status: string) => {
@@ -352,19 +157,6 @@ export default function DashboardPage() {
       >
         {department.name}
       </span>
-    )
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen p-4 sm:p-6">
-        <div className="flex items-center justify-center py-20">
-          <div className="flex flex-col items-center gap-4">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-            <p className="text-slate-600 dark:text-slate-300">Cargando dashboard...</p>
-          </div>
-        </div>
-      </div>
     )
   }
 

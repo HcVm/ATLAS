@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas y Cotizaciones. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén y Dashboard. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas y 
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas, Ventas y Cotizaciones paginadas. Validar visualmente los flujos comerciales antes de extender la optimización a otros módulos.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Validar visualmente los flujos comerciales y de almacén.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,8 +25,9 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas y 
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 476 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
-4. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 456 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
+4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
+5. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -36,6 +37,14 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas y 
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 2 de Almacén y Dashboard
+
+- En ATLASedu se aplicó una sola vez la migración remota `20261219165923 atlas_edu_warehouse_dashboard`. El [SQL local](database/20261219035402_atlas_edu_warehouse_dashboard.sql) usa la marca de la copia de desarrollo. Las cuatro funciones de lectura usan permisos del invocador y RLS. Se comprobó el bloqueo anónimo y se ejecutó la [verificación](database/warehouse-dashboard-verify.sql) con ocho perfiles ficticios. Sin cambios en las advertencias de seguridad.
+- Productos y movimientos se consultan de 25 en 25 con filtros en la base. Movimientos permite buscar más allá de las 100 filas anteriores e incluye adjuntos por página. La exportación recorre todo el filtro en lotes de 250 y rechaza duplicados o cambios en el total. No se modificó la lógica de escrituras, lotes o series.
+- Almacén devuelve indicadores, cinco productos destacados y cinco movimientos. Dashboard recupera documentos recientes que antes solo se contaban, ordena la actividad antes de limitarla y calcula el día de asistencia en Lima. Noticias, eventos y el widget de asistencia conservan sus consultas.
+- Medianas de tres mediciones tras calentamiento con un administrador ficticio, 12 productos, 12 movimientos y cero documentos. Productos pasó de 3 solicitudes a 1 (920 a 258 ms), movimientos de 13 a 1 (923 a 311 ms), resumen de almacén de 2 a 1 (614 a 308 ms) y consultas principales del Dashboard de 8 a 1 (328 a 309 ms, sin la antigua consulta de departamento). Son tiempos de API en una muestra pequeña.
+- Pasaron las 19 pruebas locales, incluidas 1.203 filas por listado, cambios de empresa, respuestas tardías, fechas, adjuntos y permisos de documentos. Las cuatro rutas devolvieron HTTP 200 localmente. TypeScript bajó de 476 a 456 errores globales y no reportó errores en los archivos modificados. Pendiente la validación manual indicada arriba.
 
 ### 2026-12-18 · main · Ventas y Cotizaciones
 

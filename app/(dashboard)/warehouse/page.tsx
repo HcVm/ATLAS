@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useSummary } from "@/hooks/use-warehouse-data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -22,7 +22,6 @@ import {
   Zap,
   Clock,
 } from "lucide-react"
-import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import Link from "next/link"
@@ -59,101 +58,17 @@ const itemVariants = {
 export default function WarehousePage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [stats, setStats] = useState<WarehouseStats>({
-    totalProducts: 0,
-    totalValue: 0,
-    lowStockProducts: 0,
-    outOfStockProducts: 0,
-    totalMovements: 0,
-    recentMovements: [],
-    topProducts: [],
-  })
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    // Check if user has warehouse access
-    const hasWarehouseAccess =
-      user?.role === "admin" ||
-      user?.role === "supervisor" ||
-      ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración"].includes(user?.departments?.name || "")
-
-    // For admin users, use selectedCompany; for others, use their assigned company
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-
-    if (companyId && hasWarehouseAccess) {
-      fetchWarehouseData(companyId)
-    } else {
-      setLoading(false)
-    }
-  }, [user, selectedCompany])
-
-  const fetchWarehouseData = async (companyId: string) => {
-    try {
-      setLoading(true)
-
-      // Obtener productos
-      const { data: products, error: productsError } = await supabase
-        .from("products")
-        .select(`
-          id,
-          name,
-          code,
-          current_stock,
-          minimum_stock,
-          cost_price,
-          brands!products_brand_id_fkey (name, color),
-          product_categories!products_category_id_fkey (name, color)
-        `)
-        .eq("company_id", companyId)
-        .eq("is_active", true)
-
-      if (productsError) {
-        console.error("Products error:", productsError)
-        throw productsError
-      }
-
-      // Obtener movimientos recientes
-      const { data: movements, error: movementsError } = await supabase
-        .from("inventory_movements")
-        .select(`
-          id,
-          movement_type,
-          quantity,
-          movement_date,
-          products (name, code)
-        `)
-        .eq("company_id", companyId)
-        .order("created_at", { ascending: false })
-        .limit(5)
-
-      if (movementsError) {
-        console.error("Movements error:", movementsError)
-      }
-
-      // Calcular estadísticas
-      const totalProducts = products?.length || 0
-      const totalValue = products?.reduce((sum, product) => sum + product.current_stock * product.cost_price, 0) || 0
-      const lowStockProducts =
-        products?.filter((p) => p.current_stock <= p.minimum_stock && p.current_stock > 0).length || 0
-      const outOfStockProducts = products?.filter((p) => p.current_stock === 0).length || 0
-
-      // Top productos por stock
-      const topProducts = products?.sort((a, b) => b.current_stock - a.current_stock).slice(0, 5) || []
-
-      setStats({
-        totalProducts,
-        totalValue,
-        lowStockProducts,
-        outOfStockProducts,
-        totalMovements: movements?.length || 0,
-        recentMovements: movements || [],
-        topProducts,
-      })
-    } catch (error) {
-      console.error("Error fetching warehouse data:", error)
-    } finally {
-      setLoading(false)
-    }
+  const hasWarehouseAccess =
+    user?.role === "admin" ||
+    user?.role === "supervisor" ||
+    ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración"].includes(user?.departments?.name || "")
+  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
+  const { data, loading, failed, refresh } = useSummary<WarehouseStats>(
+    "atlas_warehouse_summary", hasWarehouseAccess && companyToUse?.id ? user?.id : undefined, companyToUse?.id,
+  )
+  const stats = data ?? {
+    totalProducts: 0, totalValue: 0, lowStockProducts: 0, outOfStockProducts: 0,
+    totalMovements: 0, recentMovements: [], topProducts: [],
   }
 
   const formatCurrency = (amount: number) => {
@@ -163,15 +78,12 @@ export default function WarehousePage() {
     }).format(amount)
   }
 
-  // Check if user has warehouse access
-  const hasWarehouseAccess =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración"].includes(user?.departments?.name || "")
-
-  // Get the company to use
-  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
-
+  if (failed) return (
+    <Card className="m-6 p-6 text-center" role="alert">
+      No se pudo cargar el almacén.
+      <Button variant="outline" className="ml-3" onClick={refresh}>Reintentar</Button>
+    </Card>
+  )
   if (!hasWarehouseAccess) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">

@@ -1,7 +1,10 @@
 "use client"
 
 import { atomicWrites, transactionClient } from "@/lib/stable-writes"
-import { useEffect, useState, useRef } from "react"
+import { useMemo, useState, useRef } from "react"
+import { useWarehousePage } from "@/hooks/use-warehouse-data"
+import { movementRange } from "@/lib/warehouse-pages"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -34,12 +37,12 @@ import { MovementAttachmentsDialog } from "@/components/warehouse/movement-attac
 import { MovementEditDialog } from "@/components/warehouse/movement-edit-dialog"
 import { useCompany } from "@/lib/company-context"
 import { useToast } from "@/hooks/use-toast"
-import * as XLSX from "xlsx"
 import { createLotsForInventoryEntry } from "@/lib/lot-serial-generator"
 import InboundNotePDFGenerator from "@/components/warehouse/inbound-note-pdf-generator"
 import { motion } from "framer-motion"
 
 interface InventoryMovement {
+  attachments: MovementAttachment[]
   id: string
   movement_type: string
   quantity: number
@@ -103,8 +106,7 @@ const itemVariants = {
   }
 }
 
-const AttachmentsList = ({ movementId }: { movementId: string }) => {
-  const { attachments } = useAttachments(movementId)
+const AttachmentsList = ({ attachments }: { attachments: MovementAttachment[] }) => {
 
   const invoices = attachments.filter((a) => a.attachment_type === "factura")
   const otherAttachments = attachments.filter((a) => a.attachment_type === "adjunto")
@@ -192,36 +194,10 @@ const formatFileSize = (bytes: number) => {
   return (bytes / 1024 / 1024).toFixed(1) + " MB"
 }
 
-const useAttachments = (movementId: string) => {
-  const [attachments, setAttachments] = useState<MovementAttachment[]>([])
-
-  useEffect(() => {
-    const fetchAttachments = async () => {
-      const { data, error } = await supabase
-        .from("inventory_movement_attachments")
-        .select("*")
-        .eq("movement_id", movementId)
-
-      if (error) {
-        console.warn("Could not fetch attachments:", error.message)
-        return
-      }
-
-      setAttachments(data || [])
-    }
-
-    fetchAttachments()
-  }, [movementId])
-
-  return { attachments }
-}
-
 export default function InventoryPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const { toast } = useToast()
-  const [movements, setMovements] = useState<InventoryMovement[]>([])
-  const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState("")
   const [movementTypeFilter, setMovementTypeFilter] = useState<string>("all")
   const [dateFilter, setDateFilter] = useState<string>("all")
@@ -233,107 +209,12 @@ export default function InventoryPage() {
   const [showAttachmentsDialog, setShowAttachmentsDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
 
-  useEffect(() => {
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-
-    if (companyId) {
-      fetchMovements(companyId)
-    }
-  }, [user, selectedCompany])
-
-  const fetchMovements = async (companyId: string) => {
-    if (!companyId) return
-
-    try {
-      setLoading(true)
-      console.log("Fetching movements for company:", companyId)
-
-      const { data, error } = await supabase
-        .from("inventory_movements")
-        .select(`
-          id,
-          movement_type,
-          quantity,
-          sale_price,
-          entry_price,
-          exit_price,
-          total_amount,
-          purchase_order_number,
-          destination_entity_name,
-          destination_address,
-          destination_department_id,
-          supplier,
-          reason,
-          notes,
-          movement_date,
-          created_at,
-          product_id,
-          products!inventory_movements_product_id_fkey (
-            id,
-            name,
-            code,
-            unit_of_measure,
-            description
-          ),
-          profiles!inventory_movements_created_by_fkey (
-            full_name
-          ),
-          peru_departments (
-            name
-          )            
-        `)
-        .eq("company_id", companyId)
-        .order("movement_date", { ascending: false })
-        .limit(100)
-
-      if (error) throw error
-
-      console.log("Movements fetched:", data?.length || 0)
-      setMovements(data || [])
-    } catch (error) {
-      console.error("Error fetching movements:", error)
-      toast({
-        title: "Error",
-        description: "Error al cargar los movimientos de inventario",
-        variant: "destructive",
-      })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const filteredMovements = movements.filter((movement) => {
-    const matchesSearch =
-      movement.products?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      movement.products?.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      movement.purchase_order_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      movement.destination_entity_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      movement.supplier?.toLowerCase().includes(searchTerm.toLowerCase())
-
-    const matchesType = movementTypeFilter === "all" || movement.movement_type === movementTypeFilter
-
-    const now = new Date()
-    const movementDate = new Date(movement.movement_date)
-    let matchesDate = true
-
-    if (dateFrom || dateTo) {
-      const fromDate = dateFrom ? new Date(dateFrom) : new Date("1900-01-01")
-      const toDate = dateTo ? new Date(dateTo + "T23:59:59") : new Date("2100-12-31")
-      matchesDate = movementDate >= fromDate && movementDate <= toDate
-    } else if (dateFilter !== "all") {
-      if (dateFilter === "today") {
-        matchesDate = movementDate.toDateString() === now.toDateString()
-      } else if (dateFilter === "week") {
-        const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-        matchesDate = movementDate >= weekAgo
-      } else if (dateFilter === "month") {
-        const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
-        matchesDate = movementDate >= monthAgo
-      }
-    }
-
-    return matchesSearch && matchesType && matchesDate
-  })
+  const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
+  const range = useMemo(() => movementRange(dateFilter, dateFrom, dateTo), [dateFilter, dateFrom, dateTo])
+  const { rows: filteredMovements, loading, failed, refresh, pagination, exportRows, canExport, exporting } =
+    useWarehousePage<InventoryMovement>("atlas_movements_page", user?.id, companyId, searchTerm,
+      { type: movementTypeFilter, ...range })
+  const hasFilters = !!(searchTerm || dateFrom || dateTo || dateFilter !== "all" || movementTypeFilter !== "all")
 
   const formatCurrency = (amount: number | null) => {
     if (!amount) return "-"
@@ -343,8 +224,9 @@ export default function InventoryPage() {
     }).format(amount)
   }
 
-  const exportToExcel = () => {
-    const dataToExport = filteredMovements.map((movement) => ({
+  const exportToExcel = () => exportRows(async rows => {
+    const XLSX = await import("xlsx")
+    const dataToExport = rows.map((movement) => ({
       Fecha: formatDate(movement.movement_date),
       Producto: movement.products?.name || "Producto eliminado",
       Código: movement.products?.code || "N/A",
@@ -396,10 +278,11 @@ export default function InventoryPage() {
       title: "Exportación exitosa",
       description: `Se exportaron ${dataToExport.length} movimientos a Excel.`,
     })
-  }
+  })
 
-  const exportToCSV = () => {
-    const dataToExport = filteredMovements.map((movement) => ({
+  const exportToCSV = () => exportRows(async rows => {
+    const XLSX = await import("xlsx")
+    const dataToExport = rows.map((movement) => ({
       Fecha: formatDate(movement.movement_date),
       Producto: movement.products?.name || "Producto eliminado",
       Código: movement.products?.code || "N/A",
@@ -431,12 +314,13 @@ export default function InventoryPage() {
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
+    URL.revokeObjectURL(url)
 
     toast({
       title: "Exportación exitosa",
       description: `Se exportaron ${dataToExport.length} movimientos a CSV.`,
     })
-  }
+  })
 
   const clearDateFilters = () => {
     setDateFrom("")
@@ -602,10 +486,8 @@ export default function InventoryPage() {
   const handleDialogClose = () => {
     movementId.current = null
     setShowMovementForm(false)
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-    if (companyId) {
-      fetchMovements(companyId)
-    }
+    pagination.onChange(1)
+    refresh()
   }
 
   const openAttachmentsDialog = (movement: InventoryMovement) => {
@@ -616,6 +498,7 @@ export default function InventoryPage() {
   const closeAttachmentsDialog = () => {
     setShowAttachmentsDialog(false)
     setSelectedMovement(null)
+    refresh()
   }
 
   const openEditDialog = (movement: InventoryMovement) => {
@@ -628,27 +511,7 @@ export default function InventoryPage() {
     setSelectedMovement(null)
   }
 
-  const handleEditSuccess = () => {
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-    if (companyId) {
-      fetchMovements(companyId)
-    }
-  }
-
-  if (loading) {
-    return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
-        <div className="flex items-center gap-4 mb-8">
-          <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="space-y-2">
-            <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-            <div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-          </div>
-        </div>
-        <div className="h-96 bg-slate-200 dark:bg-slate-800 rounded-xl animate-pulse" />
-      </div>
-    )
-  }
+  const handleEditSuccess = refresh
 
   return (
     <motion.div
@@ -684,14 +547,14 @@ export default function InventoryPage() {
                 <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-400">
                   <Filter className="h-5 w-5" />
                 </div>
-                Filtros y Búsqueda
+              {exporting ? "Exportando…" : "Filtros y Búsqueda"}
               </CardTitle>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={exportToCSV}
-                  disabled={filteredMovements.length === 0}
+                  disabled={!canExport}
                   className="rounded-lg border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 >
                   <Download className="h-4 w-4 mr-2" />
@@ -701,7 +564,7 @@ export default function InventoryPage() {
                   variant="outline"
                   size="sm"
                   onClick={exportToExcel}
-                  disabled={filteredMovements.length === 0}
+                  disabled={!canExport}
                   className="rounded-lg border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
                 >
                   <Download className="h-4 w-4 mr-2" />
@@ -832,7 +695,13 @@ export default function InventoryPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredMovements.length > 0 ? (
+                {loading || failed ? (
+                  <TableRow><TableCell colSpan={9} className="text-center py-12">
+                    {failed ? <span role="alert">No se pudieron cargar los movimientos.
+                      <Button variant="outline" className="ml-3" onClick={refresh}>Reintentar</Button>
+                    </span> : "Cargando movimientos…"}
+                  </TableCell></TableRow>
+                ) : filteredMovements.length > 0 ? (
                   filteredMovements.map((movement) => (
                     <TableRow key={movement.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-slate-100 dark:border-slate-800 transition-colors">
                       <TableCell>
@@ -953,7 +822,7 @@ export default function InventoryPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <AttachmentsList movementId={movement.id} />
+                        <AttachmentsList attachments={movement.attachments} />
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
@@ -962,7 +831,7 @@ export default function InventoryPage() {
                               movement={movement}
                               companyCode={selectedCompany?.code || ""}
                               companyName={selectedCompany?.name || ""}
-                              companyLogo={selectedCompany?.logo_url}
+                              companyLogo={selectedCompany?.logo_url ?? undefined}
                             />
                           )}
                           <DropdownMenu>
@@ -999,12 +868,12 @@ export default function InventoryPage() {
                         </div>
                         <p className="text-lg font-medium text-slate-600 dark:text-slate-300">No se encontraron movimientos</p>
                         <p className="text-sm">
-                          {movements.length === 0
+                          {!hasFilters
                             ? "No hay movimientos registrados en el sistema."
                             : "Intenta ajustar los filtros de búsqueda."}
                         </p>
-                        {movements.length > 0 && (
-                          <Button variant="link" onClick={clearDateFilters} className="mt-2 text-indigo-600">
+                        {hasFilters && (
+                          <Button variant="link" onClick={() => { clearDateFilters(); setSearchTerm(""); setMovementTypeFilter("all") }} className="mt-2 text-indigo-600">
                             Limpiar filtros
                           </Button>
                         )}
@@ -1015,6 +884,7 @@ export default function InventoryPage() {
               </TableBody>
             </Table>
           </div>
+          <div className="px-5 pb-4"><CommercialPagination {...pagination} label="movimientos" /></div>
         </Card>
       </motion.div>
 
@@ -1036,7 +906,7 @@ export default function InventoryPage() {
           open={showEditDialog}
           onClose={closeEditDialog}
           movementId={selectedMovement.id}
-          movementData={selectedMovement}
+          movementData={{ ...selectedMovement, products: selectedMovement.products ?? undefined }}
           onSuccess={handleEditSuccess}
         />
       )}
