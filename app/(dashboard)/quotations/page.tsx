@@ -3,7 +3,9 @@
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 
 import type React from "react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useCommercialPage } from "@/hooks/use-commercial-page"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { format } from "date-fns"
@@ -234,17 +236,6 @@ export default function QuotationsPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
-  const [quotations, setQuotations] = useState<Quotation[]>([])
-  const [stats, setStats] = useState<QuotationsStats>({
-    totalQuotations: 0,
-    draftQuotations: 0,
-    sentQuotations: 0,
-    approvedQuotations: 0,
-    totalQuotedAmount: 0,
-    averageQuotation: 0,
-  })
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const [showNewQuotationDialog, setShowNewQuotationDialog] = useState(false)
   const [editingQuotation, setEditingQuotation] = useState<Quotation | null>(null) // For status change
@@ -254,7 +245,6 @@ export default function QuotationsPage() {
   const [newStatus, setNewStatus] = useState("")
   const [selectedQuotation, setSelectedQuotation] = useState<Quotation | null>(null)
   const [showDetailsDialog, setShowDetailsDialog] = useState(false)
-  const [companyId, setCompanyId] = useState<string | null>(null)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [quotationToDelete, setQuotationToDelete] = useState<Quotation | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
@@ -275,136 +265,19 @@ export default function QuotationsPage() {
 
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
 
-  useEffect(() => {
-    const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-    setCompanyId(companyId)
-
-    if (companyId && hasQuotationsAccess) {
-      fetchQuotations(companyId, false, selectedYear)
-      fetchStats(companyId, selectedYear)
-    } else {
-      setLoading(false)
-    }
-  }, [user, selectedCompany, selectedYear])
-
-  const fetchQuotations = async (companyId: string, isRefresh = false, year = selectedYear) => {
-    try {
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-
-      console.log("Cargando cotizaciones para empresa:", companyId, "Año:", year)
-
-      let query = supabase
-        .from("quotations")
-        .select(`
-          *,
-          profiles!quotations_created_by_fkey (full_name),
-          sales_entities!quotations_entity_id_fkey (fiscal_address, client_type),
-          quotation_items (
-            id,
-            product_id,
-            product_code,
-            product_name,
-            product_description,
-            product_brand,
-            quantity,
-            platform_unit_price_with_tax,
-            platform_total,
-            supplier_unit_price_with_tax,
-            supplier_total,
-            offer_unit_price_with_tax,
-            offer_total_with_tax,
-            reference_image_url,
-            budget_ceiling_unit_price_with_tax,
-            budget_ceiling_total,
-            item_commission_percentage,
-            item_commission_base_amount,
-            item_commission_amount
-          )
-        `)
-        .eq("company_id", companyId)
-
-      const startDate = `${year}-01-01T00:00:00Z`
-      const endDate = `${year}-12-31T23:59:59Z`
-      query = query.gte("quotation_date", startDate).lte("quotation_date", endDate)
-
-      if (!canViewAllQuotations && user?.id) {
-        query = query.eq("created_by", user.id)
-      }
-
-      const { data: quotationsData, error: quotationsError } = await query.order("quotation_date", { ascending: false })
-
-      if (quotationsError) {
-        console.error("Quotations error:", quotationsError)
-        throw quotationsError
-      }
-
-      setQuotations(quotationsData || [])
-    } catch (error: any) {
-      console.error("Error fetching quotations:", error)
-      toast.error("Error al cargar las cotizaciones: " + error.message)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  const fetchStats = async (companyId: string, year = selectedYear) => {
-    try {
-      let query = supabase
-        .from("quotations")
-        .select(`
-          *,
-          quotation_items (
-            platform_total,
-            supplier_total,
-            offer_total_with_tax,
-            quantity
-          )
-        `)
-        .eq("company_id", companyId)
-
-      const startDate = `${year}-01-01T00:00:00Z`
-      const endDate = `${year}-12-31T23:59:59Z`
-      query = query.gte("quotation_date", startDate).lte("quotation_date", endDate)
-
-      if (!canViewAllQuotations && user?.id) {
-        query = query.eq("created_by", user.id)
-      }
-
-      const { data: quotationsData, error } = await query
-
-      if (error) throw error
-
-      const totalQuotations = quotationsData?.length || 0
-      const draftQuotations = quotationsData?.filter((q) => q.status === "draft").length || 0
-      const sentQuotations = quotationsData?.filter((q) => q.status === "sent").length || 0
-      const approvedQuotations = quotationsData?.filter((q) => q.status === "approved").length || 0
-
-      let totalQuotedAmount = 0
-
-      for (const quotation of quotationsData || []) {
-        if (quotation.quotation_items && quotation.quotation_items.length > 0) {
-          const quotationTotal = quotation.quotation_items.reduce((sum: number, item: any) => {
-            return sum + (item.offer_total_with_tax || item.platform_total || 0)
-          }, 0)
-          totalQuotedAmount += quotationTotal
-        }
-      }
-
-      const averageQuotation = totalQuotations > 0 ? totalQuotedAmount / totalQuotations : 0
-
-      setStats({
-        totalQuotations,
-        draftQuotations,
-        sentQuotations,
-        approvedQuotations,
-        totalQuotedAmount,
-        averageQuotation,
-      })
-    } catch (error: any) {
-      console.error("Error fetching stats:", error)
-    }
+  const companyId = companyToUse?.id
+  const { rows: filteredQuotations, stats: summary, loading, failed, refresh, pagination } =
+    useCommercialPage<Quotation, QuotationsStats>({
+      module: "quotations", companyId: hasQuotationsAccess ? companyId : null, userId: user?.id,
+      year: selectedYear, own: !canViewAllQuotations,
+    }, searchTerm)
+  const stats = summary ?? {
+    totalQuotations: 0,
+    draftQuotations: 0,
+    sentQuotations: 0,
+    approvedQuotations: 0,
+    totalQuotedAmount: 0,
+    averageQuotation: 0,
   }
 
   const getStatusBadge = (status: string) => {
@@ -441,33 +314,6 @@ export default function QuotationsPage() {
       </Badge>
     )
   }
-
-  const filteredQuotations = quotations.filter((quotation) => {
-    if (!searchTerm) return true
-    const searchLower = searchTerm.toLowerCase()
-    const containsSearch = (value: string | null | undefined): boolean => {
-      if (!value) return false
-      return value.toLowerCase().includes(searchLower)
-    }
-
-    const quotationMatch =
-      containsSearch(quotation.entity_name) ||
-      containsSearch(quotation.quotation_number) ||
-      containsSearch(quotation.entity_ruc) ||
-      containsSearch(quotation.company_name) ||
-      containsSearch(quotation.contact_person)
-
-    const itemsMatch =
-      quotation.quotation_items?.some(
-        (item) =>
-          containsSearch(item.product_name) ||
-          containsSearch(item.product_description) ||
-          containsSearch(item.product_code) ||
-          containsSearch(item.product_brand),
-      ) || false
-
-    return quotationMatch || itemsMatch
-  })
 
   const updateQuotationStatus = async () => {
     if (!editingQuotation || !newStatus) return
@@ -533,8 +379,7 @@ export default function QuotationsPage() {
       setEditingQuotation(null)
       setNewStatus("")
       if (companyId) {
-        fetchQuotations(companyId, false, selectedYear)
-        fetchStats(companyId, selectedYear)
+        refresh()
       }
     } catch (error: any) {
       toast.error("Error al actualizar el estado: " + error.message)
@@ -551,8 +396,7 @@ export default function QuotationsPage() {
       setShowDeleteDialog(false)
       setQuotationToDelete(null)
       if (companyId) {
-        fetchQuotations(companyId, false, selectedYear)
-        fetchStats(companyId, selectedYear)
+        refresh()
       }
     } catch (error: any) {
       toast.error("Error al eliminar la cotización: " + error.message)
@@ -599,8 +443,7 @@ export default function QuotationsPage() {
 
         if (data) {
           setSelectedQuotation(data)
-          setQuotations((prev) => prev.map((q) => (q.id === data.id ? data : q)))
-          if (companyId) fetchStats(companyId, selectedYear)
+          refresh()
           toast.success("Información de ruta actualizada correctamente")
         }
       } catch (error) {
@@ -709,7 +552,7 @@ export default function QuotationsPage() {
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{stat.value}</h3>
+                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{summary ? stat.value : "—"}</h3>
               </div>
               <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
                 <stat.icon className="h-6 w-6" />
@@ -732,8 +575,8 @@ export default function QuotationsPage() {
                 className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
-            <Button variant="ghost" onClick={() => { if (companyId) fetchQuotations(companyId, true, selectedYear) }} disabled={refreshing} className="rounded-xl text-slate-500 hover:text-indigo-600">
-              <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
+            <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
+              <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
               Actualizar
             </Button>
           </CardContent>
@@ -742,7 +585,12 @@ export default function QuotationsPage() {
 
       {/* Quotations List - Card View */}
       <motion.div variants={itemVariants}>
-        {loading ? (
+        {failed ? (
+          <Card role="alert" className="p-6 text-center">
+            No se pudieron cargar las cotizaciones.
+            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
+          </Card>
+        ) : loading ? (
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <Skeleton key={i} className="h-24 w-full rounded-xl" />
@@ -769,7 +617,7 @@ export default function QuotationsPage() {
                   key={quotation.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
+                  transition={{ delay: Math.min(index, 5) * 0.03 }}
                 >
                   <Card className="group border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-xl overflow-hidden">
                     <CardContent className="p-0">
@@ -922,6 +770,7 @@ export default function QuotationsPage() {
             })}
           </div>
         )}
+        <CommercialPagination label="cotizaciones" {...pagination} />
       </motion.div>
 
       {/* Dialogs */}
@@ -937,9 +786,9 @@ export default function QuotationsPage() {
             <MultiProductQuotationForm
               onSuccess={() => {
                 setShowNewQuotationDialog(false)
+                pagination.onChange(1)
                 if (companyId) {
-                  fetchQuotations(companyId)
-                  fetchStats(companyId)
+                  refresh()
                 }
               }}
               onCancel={() => setShowNewQuotationDialog(false)}
@@ -964,8 +813,7 @@ export default function QuotationsPage() {
                 setShowEditContentDialog(false)
                 setEditingQuotationContent(null)
                 if (companyId) {
-                  fetchQuotations(companyId)
-                  fetchStats(companyId)
+                  refresh()
                 }
               }}
             />

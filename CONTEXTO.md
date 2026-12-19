@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 iniciada en Cobranzas. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas y Cotizaciones. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 iniciada en Cobranzas. 
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas paginada. Continuar con Ventas y Cotizaciones, midiendo tiempos, filas y volumen por consulta.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas y Cotizaciones paginadas. Validar visualmente los flujos comerciales antes de extender la optimización a otros módulos.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,7 +25,8 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 iniciada en Cobranzas. 
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase. El último análisis global de TypeScript registró 479 errores.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 476 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
+4. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -35,6 +36,13 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 iniciada en Cobranzas. 
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-18 · main · Ventas y Cotizaciones
+
+- Se aplicó en ATLASedu la migración remota `20261219000848 atlas_edu_commercial_pages` ([SQL](database/20261219000453_atlas_edu_commercial_pages.sql)). No repetir al cambiar de equipo. Las dos funciones son de lectura, usan los permisos del invocador y requieren autenticación. Se mantuvieron las funciones de escritura.
+- Una petición por listado normal devuelve 25 documentos como máximo y los indicadores de todo el ejercicio, con límites de año en Lima. Los enlaces a comprobantes consultan directamente la venta. Las búsquedas recorren también los productos de ventas múltiples. El orden combina fecha e identificador.
+- Se compararon los datos de una empresa de prueba y coincidieron los campos devueltos para 7 ventas y 11 cotizaciones. Medianas de cinco cargas por versión tras calentamiento, con las consultas originales independientes en paralelo. Ventas pasó de 3 peticiones a 1, de 401 a 243 ms y de 7.975 a 7.110 bytes JSON. Cotizaciones pasó de 2 a 1, de 160 a 153 ms y de 31.283 a 19.231 bytes JSON. Son muestras pequeñas y no miden el renderizado.
+- Las [32 comparaciones de permisos e indicadores](database/commercial-pages-verify.sql) pasaron para ocho perfiles. Las 12 pruebas locales cubren, entre otros casos, 1.201 documentos por módulo en un ejercicio, cierre de año, líneas, importes, entregas, comprobantes fuera de página y respuestas atrasadas. Para ejecutarlas en el otro equipo usar `npm install --prefix tests --no-package-lock` y `npm --prefix tests test` con Node 24 o posterior.
 
 ### 2026-12-18 · main · Concurrencia y primera mejora de rendimiento
 

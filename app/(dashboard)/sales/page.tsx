@@ -1,8 +1,10 @@
 "use client"
 
-import { fiscalYear, fiscalYears, isClosedYear, hasPendingDelivery } from "@/lib/fiscal-year"
+import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 
 import { useState, useEffect } from "react"
+import { loadCommercialPage, useCommercialPage } from "@/hooks/use-commercial-page"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { useRouter, useSearchParams } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
@@ -186,18 +188,9 @@ export default function SalesPage() {
   const voucherParam = searchParams.get("voucher")
 
   // State
-  const [sales, setSales] = useState<Sale[]>([])
   const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
   const isReadOnlyYear = isClosedYear(selectedYear)
   const canModify = !isReadOnlyYear
-  const [stats, setStats] = useState<SalesStats>({
-    totalSales: 0,
-    totalAmount: 0,
-    averageTicket: 0,
-    pendingDeliveries: 0,
-  })
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
 
   // Dialog States
@@ -246,116 +239,39 @@ export default function SalesPage() {
 
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id, name: (user as any).company_name } : null
 
-  useEffect(() => {
-    const companyId = companyToUse?.id
-    if (companyId && hasSalesAccess) {
-      fetchSales(companyId, false, selectedYear)
-      fetchStats(companyId, selectedYear)
-    } else {
-      setLoading(false)
-    }
-  }, [user, selectedCompany, selectedYear])
+  const companyId = companyToUse?.id
+  const { rows: filteredSales, stats: summary, loading, failed, refresh, pagination } =
+    useCommercialPage<Sale, SalesStats>({
+      module: "sales", companyId: hasSalesAccess ? companyId : null, userId: user?.id,
+      year: selectedYear, own: !canViewAllSales,
+    }, searchTerm)
+  const stats = summary ?? {
+    totalSales: 0,
+    totalAmount: 0,
+    averageTicket: 0,
+    pendingDeliveries: 0,
+  }
 
-  // Voucher Param Handling
+  // El acceso desde una notificación no depende de la página o del filtro actual.
   useEffect(() => {
-    const companyId = companyToUse?.id
-    if (voucherParam && sales.length > 0 && companyId) {
-      const saleWithVoucher = sales.find((sale) => sale.payment_vouchers?.some((voucher) => voucher.id === voucherParam))
-      if (saleWithVoucher) {
-        setVoucherSale(saleWithVoucher)
-        setShowVoucherDialog(true)
-        router.replace("/sales", { scroll: false })
+    if (!voucherParam || !companyId || !user?.id || !hasSalesAccess) return
+    const controller = new AbortController()
+    const scope = { module: "sales" as const, companyId, year: selectedYear, own: !canViewAllSales }
+    async function openVoucher(id: string) {
+      const { data, error } = await loadCommercialPage<Sale, SalesStats>(scope, "", 1, controller.signal, id)
+      if (controller.signal.aborted) return
+      const sale = data?.rows[0]
+      if (error || !sale) {
+        toast.error(error ? "No se pudo consultar el comprobante" : "No se encontró la venta asociada al comprobante")
       } else {
-        toast.error("No se encontró la venta asociada al comprobante")
-        router.replace("/sales", { scroll: false })
+        setVoucherSale(sale)
+        setShowVoucherDialog(true)
       }
+      router.replace("/sales", { scroll: false })
     }
-  }, [voucherParam, sales, router, companyToUse])
-
-  const fetchSales = async (companyId: string, isRefresh = false, year = selectedYear) => {
-    try {
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-
-      let query = supabase
-        .from("sales_with_items")
-        .select(`
-          id, updated_at, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
-          quotation_code, exp_siaf, total_quantity, total_items, display_product_name, display_product_code,
-          ocam, physical_order, project_meta, final_destination, warehouse_manager, payment_method,
-          total_sale, delivery_start_date, delivery_end_date, observations, sale_status, created_at, is_multi_product,
-          created_by, profiles!sales_created_by_fkey (full_name),
-          payment_vouchers (id, status, admin_confirmed, accounting_confirmed, file_name, file_url, uploaded_at, uploaded_by, notes, profiles!payment_vouchers_uploaded_by_fkey (full_name))
-        `)
-        .eq("company_id", companyId)
-        .gte("sale_date", `${year}-01-01`)
-        .lte("sale_date", `${year}-12-31`)
-
-      if (!canViewAllSales && user?.id) {
-        query = query.eq("created_by", user.id)
-      }
-
-      const { data: viewData, error } = await query.order("sale_date", { ascending: false })
-
-      if (error) throw error
-
-      let finalSales: Sale[] = (viewData as any[]) || []
-
-      // Fetch warranty info separately since it's not in the view yet
-      if (finalSales.length > 0) {
-        const saleIds = finalSales.map(s => s.id)
-        const { data: warrantyData } = await supabase
-          .from("sales")
-          .select("id, warranty_number, linked_warranty_number")
-          .in("id", saleIds)
-
-        if (warrantyData) {
-          finalSales = finalSales.map(sale => {
-            const warranty = (warrantyData as any[]).find(w => w.id === sale.id)
-            return {
-              ...sale,
-              warranty_number: warranty?.warranty_number || null,
-              linked_warranty_number: warranty?.linked_warranty_number || null
-            }
-          })
-        }
-      }
-
-      setSales(finalSales)
-    } catch (error: any) {
-      toast.error("Error al cargar las ventas: " + error.message)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  const fetchStats = async (companyId: string, year = selectedYear) => {
-    try {
-      let query = supabase
-        .from("sales")
-        .select("total_sale, sale_status, deliveries(delivery_status)")
-        .eq("company_id", companyId)
-        .gte("sale_date", `${year}-01-01`)
-        .lte("sale_date", `${year}-12-31`)
-
-      if (!canViewAllSales && user?.id) {
-        query = query.eq("created_by", user.id)
-      }
-
-      const { data, error } = await query
-      if (error) throw error
-
-      const totalSales = data?.length || 0
-      const totalAmount = data?.reduce((sum, sale) => sum + (sale.total_sale || 0), 0) || 0
-      const averageTicket = totalSales > 0 ? totalAmount / totalSales : 0
-      const pendingDeliveries = data?.filter(hasPendingDelivery).length || 0
-
-      setStats({ totalSales, totalAmount, averageTicket, pendingDeliveries })
-    } catch (error: any) {
-      console.error("Error fetching stats:", error)
-    }
-  }
+    void openVoucher(voucherParam)
+    return () => controller.abort()
+  }, [voucherParam, companyId, user?.id, hasSalesAccess, selectedYear, canViewAllSales, router])
 
   const fetchSaleDetails = async (saleId: string) => {
     setLoadingDetails(true)
@@ -413,8 +329,7 @@ export default function SalesPage() {
       toast.success(`Estado actualizado a ${newStatus.toUpperCase()}`)
       setShowStatusDialog(false)
       setStatusSale(null)
-      fetchSales(companyToUse.id, false, selectedYear)
-      fetchStats(companyToUse.id, selectedYear)
+      refresh()
     } catch (error: any) {
       toast.error("Error: " + error.message)
     }
@@ -427,7 +342,7 @@ export default function SalesPage() {
   }
 
   const handleVoucherUploaded = async () => {
-    if (companyToUse?.id) fetchSales(companyToUse.id, true, selectedYear)
+    if (companyToUse?.id) refresh()
   }
 
   // --- Render Helpers ---
@@ -455,14 +370,6 @@ export default function SalesPage() {
     }
     return <Badge variant="outline" className="bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800"><Clock className="h-3 w-3 mr-1" /> Pendiente</Badge>
   }
-
-  const filteredSales = sales.filter(sale =>
-    sale.entity_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.quotation_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.display_product_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    sale.entity_ruc.includes(searchTerm) ||
-    (sale.sale_number && sale.sale_number.toLowerCase().includes(searchTerm.toLowerCase()))
-  )
 
   // --- Letter Generation ---
   const handleOpenWarrantyDialog = async (sale: Sale) => {
@@ -731,7 +638,7 @@ export default function SalesPage() {
         }
 
         // Update local list to reflect change without full reload
-        setSales(prev => prev.map(s => s.id === sale.id ? { ...s, warranty_number: finalWarrantyNumber, linked_warranty_number: finalLinkedWarrantyNumber } : s))
+        refresh()
       } else if (finalLinkedWarrantyNumber && finalLinkedWarrantyNumber !== sale.linked_warranty_number) {
         // If warranty exists but linked number was updated manually
         const { error: updateError } = await supabase
@@ -743,7 +650,7 @@ export default function SalesPage() {
           .eq("id", sale.id)
 
         if (!updateError) {
-          setSales(prev => prev.map(s => s.id === sale.id ? { ...s, linked_warranty_number: finalLinkedWarrantyNumber } : s))
+          refresh()
         }
       }
 
@@ -875,7 +782,7 @@ export default function SalesPage() {
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{stat.value}</h3>
+                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{summary ? stat.value : "—"}</h3>
               </div>
               <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
                 <stat.icon className="h-6 w-6" />
@@ -898,8 +805,8 @@ export default function SalesPage() {
                 className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
               />
             </div>
-            <Button variant="ghost" onClick={() => { fetchSales(companyToUse.id, true, selectedYear); fetchStats(companyToUse.id, selectedYear) }} disabled={refreshing} className="rounded-xl text-slate-500 hover:text-indigo-600">
-              <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
+            <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
+              <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
               Actualizar
             </Button>
           </CardContent>
@@ -908,7 +815,12 @@ export default function SalesPage() {
 
       {/* Sales List */}
       <motion.div variants={itemVariants}>
-        {loading ? (
+        {failed ? (
+          <Card role="alert" className="p-6 text-center">
+            No se pudieron cargar las ventas.
+            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
+          </Card>
+        ) : loading ? (
           <div className="space-y-4">
             {[...Array(3)].map((_, i) => (
               <Skeleton key={i} className="h-24 w-full rounded-xl" />
@@ -931,7 +843,7 @@ export default function SalesPage() {
                 key={sale.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
+                transition={{ delay: Math.min(index, 5) * 0.03 }}
               >
                 <Card className="group border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-xl overflow-hidden">
                   <CardContent className="p-0">
@@ -1039,6 +951,7 @@ export default function SalesPage() {
             ))}
           </div>
         )}
+        <CommercialPagination label="ventas" {...pagination} />
       </motion.div>
 
       {/* Dialogs - Kept mostly functionally same but with updated styling classes where applicable in child components */}
@@ -1054,9 +967,9 @@ export default function SalesPage() {
           <MultiProductSaleForm
             onSuccess={() => {
               setShowNewSaleDialog(false)
+              pagination.onChange(1)
               if (companyToUse?.id) {
-                fetchSales(companyToUse.id, false, selectedYear)
-                fetchStats(companyToUse.id, selectedYear)
+                refresh()
               }
             }}
             onCancel={() => setShowNewSaleDialog(false)}
@@ -1072,7 +985,7 @@ export default function SalesPage() {
             <DialogDescription>Modifica los datos de la venta seleccionada</DialogDescription>
           </DialogHeader>
           {editingSale && (
-            <SaleEditForm sale={editingSale as any} onSuccess={() => { setShowEditDialog(false); setEditingSale(null); if (companyToUse?.id) { fetchSales(companyToUse.id, false, selectedYear); fetchStats(companyToUse.id, selectedYear) } }} onCancel={() => setShowEditDialog(false)} />
+            <SaleEditForm sale={editingSale as any} onSuccess={() => { setShowEditDialog(false); setEditingSale(null); if (companyToUse?.id) { refresh() } }} onCancel={() => setShowEditDialog(false)} />
           )}
         </DialogContent>
       </Dialog>
@@ -1111,7 +1024,7 @@ export default function SalesPage() {
             <DialogTitle>Editar Venta Multi-Producto</DialogTitle>
           </DialogHeader>
           {editingMultiSale && (
-            <MultiProductSaleEditForm sale={editingMultiSale} onSuccess={() => { setShowMultiEditDialog(false); if (companyToUse?.id) { fetchSales(companyToUse.id, false, selectedYear); fetchStats(companyToUse.id, selectedYear) } }} onCancel={() => setShowMultiEditDialog(false)} />
+            <MultiProductSaleEditForm sale={editingMultiSale} onSuccess={() => { setShowMultiEditDialog(false); if (companyToUse?.id) { refresh() } }} onCancel={() => setShowMultiEditDialog(false)} />
           )}
         </DialogContent>
       </Dialog>
@@ -1312,7 +1225,7 @@ export default function SalesPage() {
       <Dialog open={showLotsDialog} onOpenChange={setShowLotsDialog}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Lotes y Series</DialogTitle></DialogHeader>
-          {lotsSale && <LotSerialManager saleId={lotsSale.id} onStatusChange={() => { if (companyToUse?.id) fetchSales(companyToUse.id) }} />}
+          {lotsSale && <LotSerialManager saleId={lotsSale.id} onStatusChange={() => { if (companyToUse?.id) refresh() }} />}
         </DialogContent>
       </Dialog>
 
