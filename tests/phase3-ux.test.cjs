@@ -4,6 +4,9 @@ const { readFileSync } = require("node:fs")
 const { load, client } = require("./phase2-fixtures.cjs")
 
 const capabilities = load("lib/role-capabilities.ts")
+const lifecycle = load("lib/operation-lifecycle.ts", {
+  "@/lib/role-capabilities": capabilities,
+})
 
 test("Layout monta AuthProvider y ThemeProvider una sola vez en app/layout.tsx", () => {
   const root = readFileSync("app/layout.tsx", "utf8")
@@ -86,6 +89,7 @@ test("searchGlobalOperations sanitiza, filtra por empresa y tolera bloqueos parc
   const search = load("lib/global-search.ts", {
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
+    "@/lib/operation-lifecycle": lifecycle,
   })
 
   assert.equal(search.sanitizeSearchTerm("  OCAM,%123()  "), "OCAM 123")
@@ -140,6 +144,7 @@ test("readOperationDossier ordena la línea de tiempo y calcula la siguiente acc
   const { readOperationDossier } = load("lib/global-search.ts", {
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
+    "@/lib/operation-lifecycle": lifecycle,
   })
 
   const dossier = await readOperationDossier("s1")

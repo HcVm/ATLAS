@@ -34,6 +34,7 @@ import {
   normalizeDepartment,
 } from "@/lib/role-capabilities"
 import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
+import { SerialTraceDialog } from "@/components/operations/serial-trace-dialog"
 
 export const OPEN_COMMAND_PALETTE_EVENT = "atlas:open-command-palette"
 
@@ -49,6 +50,8 @@ export function GlobalCommandPalette() {
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY_SEARCH_RESULTS)
   const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
   const [dossierOpen, setDossierOpen] = useState(false)
+  const [serialTraceId, setSerialTraceId] = useState<string | null>(null)
+  const [serialTraceOpen, setSerialTraceOpen] = useState(false)
 
   const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
 
@@ -230,14 +233,17 @@ export function GlobalCommandPalette() {
                 <CommandItem
                   key={`serial-${serial.id}`}
                   value={`serial ${serial.serial_number} ${serial.product_code} ${serial.product_name}`}
-                  onSelect={() => (serial.sale_id ? openDossier(serial.sale_id) : navigate("/warehouse/lots-serials"))}
+                  onSelect={() => {
+                    setOpen(false)
+                    setSerialTraceId(serial.id)
+                    setSerialTraceOpen(true)
+                  }}
                 >
                   <Barcode className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate font-mono">{serial.serial_number}</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      {serial.product_name} ({serial.product_code})
-                      {serial.sale_id ? " · Ver expediente" : " · Ir a Lotes y Series"}
+                      {serial.product_name} ({serial.product_code}) · Rastrear lote, garantía y soporte
                     </p>
                   </div>
                 </CommandItem>
@@ -311,6 +317,17 @@ export function GlobalCommandPalette() {
         saleId={dossierSaleId}
         open={dossierOpen}
         onOpenChange={setDossierOpen}
+      />
+
+      <SerialTraceDialog
+        serialOrId={serialTraceId}
+        companyId={companyId}
+        open={serialTraceOpen}
+        onOpenChange={setSerialTraceOpen}
+        onOpenDossier={(saleId) => {
+          setDossierSaleId(saleId)
+          setDossierOpen(true)
+        }}
       />
     </>
   )

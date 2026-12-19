@@ -24,11 +24,13 @@ import {
   Loader2,
   Package,
   Receipt,
+  ShieldCheck,
   Truck,
   User,
 } from "lucide-react"
 import { readOperationDossier, type OperationDossier, type TimelineEntry } from "@/lib/global-search"
 import { getSaleStatusLabel } from "@/lib/role-capabilities"
+import type { OperationBlockKind } from "@/lib/operation-lifecycle"
 
 interface OperationDossierDialogProps {
   saleId: string | null
@@ -57,6 +59,23 @@ function TimelineIcon({ type }: { type: TimelineEntry["type"] }) {
       return <Receipt className="h-4 w-4 text-purple-600 dark:text-purple-400" />
     case "collection":
       return <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+  }
+}
+
+function getBlockBadgeClasses(kind: OperationBlockKind): string {
+  switch (kind) {
+    case "completed":
+      return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+    case "blocked_documentation":
+      return "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
+    case "overdue_payment":
+      return "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300"
+    case "blocked_logistics":
+      return "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/30 dark:text-sky-300"
+    case "awaiting_payment":
+      return "border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-300"
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
   }
 }
 
@@ -133,8 +152,21 @@ export function OperationDossierDialog({
 
         {dossier && !loading && (
           <div className="space-y-5">
-            {/* Next Action Banner */}
-            <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/30">
+            {/* Next Action & Lifecycle Status Banner */}
+            <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/30 space-y-2.5">
+              {dossier.lifecycle && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className={getBlockBadgeClasses(dossier.lifecycle.blockKind)}>
+                    {dossier.lifecycle.blockLabel}
+                  </Badge>
+                  <Badge variant="secondary" className="text-xs">
+                    {dossier.lifecycle.clientKindLabel}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    Responsable actual: <strong className="text-slate-700 dark:text-slate-200">{dossier.lifecycle.responsibleArea}</strong>
+                  </span>
+                </div>
+              )}
               <div className="flex items-start gap-2.5">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
                 <div>
@@ -142,7 +174,7 @@ export function OperationDossierDialog({
                     Siguiente acción sugerida
                   </p>
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mt-0.5">
-                    {dossier.nextAction}
+                    {dossier.lifecycle?.summaryAction || dossier.nextAction}
                   </p>
                 </div>
               </div>
@@ -203,9 +235,66 @@ export function OperationDossierDialog({
                       O/C Física: {dossier.sale.physical_order}
                     </Badge>
                   )}
+                  {dossier.sale.warranty_number && (
+                    <Badge variant="secondary" className="font-mono text-xs gap-1">
+                      <ShieldCheck className="h-3 w-3 text-emerald-600" />
+                      Garantía: {dossier.sale.warranty_number}
+                    </Badge>
+                  )}
+                  {dossier.sale.linked_warranty_number && (
+                    <Badge variant="secondary" className="font-mono text-xs gap-1">
+                      <ShieldCheck className="h-3 w-3 text-sky-600" />
+                      Garantía Vinculada: {dossier.sale.linked_warranty_number}
+                    </Badge>
+                  )}
                 </div>
               )}
             </div>
+
+            {/* Operational & Documental Checklist */}
+            {dossier.lifecycle && (
+              <div className="space-y-2.5">
+                <h3 className="text-sm font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  Checklist Operativo y Documental ({dossier.lifecycle.completedCount}/{dossier.lifecycle.totalCount})
+                </h3>
+                <ul className="space-y-2">
+                  {dossier.lifecycle.steps.map((step) => (
+                    <li
+                      key={step.id}
+                      className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-slate-200/70 bg-white p-3 text-sm dark:border-slate-800 dark:bg-slate-900/60"
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        {step.completed ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
+                        ) : (
+                          <AlertCircle className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
+                        )}
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-800 dark:text-slate-100">{step.label}</p>
+                          <p className="text-xs text-muted-foreground">{step.detail}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Badge
+                          variant="outline"
+                          className={
+                            step.completed
+                              ? "text-[11px] border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+                              : "text-[11px] border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-300"
+                          }
+                        >
+                          {step.completed ? "Completado" : "Pendiente"}
+                        </Badge>
+                        {!step.completed && (
+                          <span className="text-[11px] text-muted-foreground">{step.ownerArea}</span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* Chronological Timeline */}
             <div className="space-y-3">

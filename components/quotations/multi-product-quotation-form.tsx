@@ -4,6 +4,7 @@ import { useRef } from "react"
 import { fiscalYear } from "@/lib/fiscal-year"
 import { atomicWrites, saveOrder } from "@/lib/stable-writes"
 import { useFormDraft } from "@/hooks/use-form-draft"
+import { computeQuotationEconomics } from "@/lib/quotation-margin"
 
 import type React from "react"
 
@@ -60,9 +61,23 @@ interface QuotationItem {
   reference_image_url: string | null
 }
 
+export interface QuotationDuplicateTemplate {
+  sourceQuotationNumber?: string | null
+  entity_id: string
+  entity_name: string
+  entity_ruc: string
+  delivery_location: string
+  observations: string
+  contact_person: string
+  commission_percentage: string
+  commission_notes: string
+  items: QuotationItem[]
+}
+
 interface MultiProductQuotationFormProps {
   onSuccess: () => void
   onCancel?: () => void
+  initialTemplate?: QuotationDuplicateTemplate | null
 }
 
 // Función para generar número de cotización
@@ -113,7 +128,11 @@ const itemVariants = {
   }
 }
 
-export default function MultiProductQuotationForm({ onSuccess, onCancel }: MultiProductQuotationFormProps) {
+export default function MultiProductQuotationForm({
+  onSuccess,
+  onCancel,
+  initialTemplate,
+}: MultiProductQuotationFormProps) {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const requestId = useRef<string | null>(null)
@@ -122,21 +141,21 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
 
   // Form state - solo campos que existen en quotations
   const [formData, setFormData] = useState({
-    entity_id: "",
-    entity_name: "",
-    entity_ruc: "",
-    delivery_location: "",
+    entity_id: initialTemplate?.entity_id || "",
+    entity_name: initialTemplate?.entity_name || "",
+    entity_ruc: initialTemplate?.entity_ruc || "",
+    delivery_location: initialTemplate?.delivery_location || "",
     status: "draft",
     valid_until: undefined as Date | undefined,
-    observations: "",
+    observations: initialTemplate?.observations || "",
     // Campos de comisión
-    contact_person: "",
-    commission_percentage: "",
-    commission_notes: "",
+    contact_person: initialTemplate?.contact_person || "",
+    commission_percentage: initialTemplate?.commission_percentage || "",
+    commission_notes: initialTemplate?.commission_notes || "",
   })
 
   // Items state
-  const [items, setItems] = useState<QuotationItem[]>([])
+  const [items, setItems] = useState<QuotationItem[]>(initialTemplate?.items || [])
   const [currentItem, setCurrentItem] = useState<Partial<QuotationItem>>({
     product_id: "",
     product_code: "",
@@ -173,7 +192,13 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
       formKey: "quotation-multi",
       userId: user?.id,
       companyId: selectedCompany?.id,
+      enabled: !initialTemplate,
     })
+
+  const economics = computeQuotationEconomics(
+    items,
+    Number.parseFloat(formData.commission_percentage) || 0,
+  )
 
   useEffect(() => {
     if (!restoredDraft || appliedDraftRef.current) return
@@ -446,6 +471,15 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
       onSubmit={handleSubmit}
       className="space-y-8 pb-8"
     >
+      {initialTemplate && (
+        <div
+          role="status"
+          className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-900 dark:border-indigo-900/60 dark:bg-indigo-950/30 dark:text-indigo-200"
+        >
+          Nueva versión duplicada desde{" "}
+          <strong>{initialTemplate.sourceQuotationNumber || "cotización existente"}</strong>. Se guardará como nuevo borrador con número correlativo.
+        </div>
+      )}
       {hasRestoredDraft && (
         <div
           role="status"
@@ -925,6 +959,71 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
           </CardContent>
         </Card>
       </motion.div>
+
+      {/* Resumen económico y alertas de margen */}
+      {items.length > 0 && (
+        <motion.div variants={itemVariants}>
+          <Card className="border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Calculator className="h-4 w-4 text-emerald-600" /> Resumen económico y alertas
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                  <p className="text-xs text-muted-foreground">Total Oferta</p>
+                  <p className="font-bold">S/ {economics.finalTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                  <p className="text-xs text-muted-foreground">Costo Proveedor</p>
+                  <p className="font-bold">
+                    {economics.supplierTotal > 0
+                      ? `S/ ${economics.supplierTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
+                      : "Sin registrar"}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                  <p className="text-xs text-muted-foreground">Margen Bruto Est.</p>
+                  <p className="font-bold text-emerald-700 dark:text-emerald-400">
+                    {economics.estimatedGrossMargin !== null && economics.estimatedMarginPct !== null
+                      ? `S/ ${economics.estimatedGrossMargin.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.estimatedMarginPct.toFixed(1)}%)`
+                      : "—"}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                  <p className="text-xs text-muted-foreground">Contribución Neta</p>
+                  <p className={cn(
+                    "font-bold",
+                    economics.netMarginPct !== null && economics.netMarginPct < 0
+                      ? "text-red-600 dark:text-red-400"
+                      : economics.netMarginPct !== null && economics.netMarginPct < 10
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-indigo-700 dark:text-indigo-400",
+                  )}>
+                    {economics.netContribution !== null && economics.netMarginPct !== null
+                      ? `S/ ${economics.netContribution.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.netMarginPct.toFixed(1)}%)`
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+              {economics.warnings.length > 0 && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-1"
+                >
+                  {economics.warnings.map((w, idx) => (
+                    <p key={idx} className="flex items-start gap-2">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                      <span>{w}</span>
+                    </p>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+      )}
 
       {/* Footer Actions */}
       <motion.div variants={itemVariants} className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

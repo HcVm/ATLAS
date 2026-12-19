@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase"
 import { getDeliveryStatusLabel, getSaleStatusLabel } from "@/lib/role-capabilities"
+import { evaluateOperationLifecycle, type OperationLifecycleEvaluation } from "@/lib/operation-lifecycle"
 
 export interface GlobalSearchResults {
   sales: Array<{
@@ -84,6 +85,10 @@ export interface OperationDossier {
     warehouse_manager: string | null
     observations: string | null
     owner_name: string | null
+    entity_id?: string | null
+    client_type?: string | null
+    warranty_number?: string | null
+    linked_warranty_number?: string | null
   }
   quotation: {
     id: string
@@ -134,6 +139,8 @@ export interface OperationDossier {
   }>
   timeline: TimelineEntry[]
   nextAction: string
+  attachmentsCount?: number
+  lifecycle?: OperationLifecycleEvaluation
 }
 
 export const EMPTY_SEARCH_RESULTS: GlobalSearchResults = {
@@ -291,9 +298,10 @@ export async function readOperationDossier(
   let saleQuery = supabase
     .from("sales")
     .select(
-      `id, sale_number, sale_date, entity_name, entity_ruc, entity_executing_unit,
+      `id, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
        ocam, exp_siaf, physical_order, quotation_code, sale_status, total_sale,
        final_destination, delivery_start_date, delivery_end_date, warehouse_manager, observations,
+       warranty_number, linked_warranty_number,
        profiles!sales_created_by_fkey(full_name)`,
     )
     .eq("id", saleId)
@@ -352,7 +360,19 @@ export async function readOperationDossier(
       })()
     : Promise.resolve({ data: [], error: null })
 
-  const [itemsRes, deliveriesRes, collectionsRes, vouchersRes, serialsRes, quotationRes] =
+  const entityPromise = (saleRow as any).entity_id
+    ? (() => {
+        let q = supabase
+          .from("sales_entities")
+          .select("id, client_type")
+          .eq("id", (saleRow as any).entity_id)
+          .limit(1)
+        if (signal) q = q.abortSignal(signal)
+        return q
+      })()
+    : Promise.resolve({ data: [], error: null })
+
+  const [itemsRes, deliveriesRes, collectionsRes, vouchersRes, serialsRes, quotationRes, entityRes] =
     await Promise.allSettled([
       itemsQuery,
       deliveriesQuery,
@@ -360,6 +380,7 @@ export async function readOperationDossier(
       vouchersQuery,
       serialsQuery,
       quotationPromise,
+      entityPromise,
     ])
 
   const ownerProfile = Array.isArray((saleRow as any).profiles)
@@ -372,11 +393,32 @@ export async function readOperationDossier(
   const vouchers = unwrap(vouchersRes)
   const serials = unwrap(serialsRes)
   const quotation = unwrap(quotationRes)[0] ?? null
+  const entityRow = unwrap(entityRes)[0] ?? null
+
+  let attachmentsCount = 0
+  if (deliveries.length > 0) {
+    try {
+      const deliveryIds = deliveries.map((d: any) => d.id)
+      let attQuery = supabase
+        .from("delivery_attachments")
+        .select("id, delivery_id")
+        .in("delivery_id", deliveryIds)
+      if (signal) attQuery = attQuery.abortSignal(signal)
+      const { data: attData, error: attError } = await attQuery
+      if (!attError && Array.isArray(attData)) {
+        attachmentsCount = attData.length
+      }
+    } catch {
+      attachmentsCount = 0
+    }
+  }
 
   const sale: OperationDossier["sale"] = {
     id: saleRow.id,
     sale_number: saleRow.sale_number,
     sale_date: saleRow.sale_date,
+    entity_id: (saleRow as any).entity_id ?? null,
+    client_type: (entityRow as any)?.client_type ?? null,
     entity_name: saleRow.entity_name,
     entity_ruc: saleRow.entity_ruc,
     entity_executing_unit: saleRow.entity_executing_unit,
@@ -392,6 +434,8 @@ export async function readOperationDossier(
     delivery_end_date: saleRow.delivery_end_date,
     warehouse_manager: saleRow.warehouse_manager,
     observations: saleRow.observations,
+    warranty_number: (saleRow as any).warranty_number ?? null,
+    linked_warranty_number: (saleRow as any).linked_warranty_number ?? null,
     owner_name: ownerProfile?.full_name ?? null,
   }
 
@@ -464,6 +508,25 @@ export async function readOperationDossier(
   })
 
   const nextAction = computeNextAction({ sale, deliveries, vouchers, collections })
+  const lifecycle = evaluateOperationLifecycle({
+    sale,
+    deliveries,
+    vouchers,
+    collections,
+    attachmentsCount,
+  })
 
-  return { sale, quotation, items, deliveries, collections, vouchers, serials, timeline, nextAction }
+  return {
+    sale,
+    quotation,
+    items,
+    deliveries,
+    collections,
+    vouchers,
+    serials,
+    timeline,
+    nextAction,
+    attachmentsCount,
+    lifecycle,
+  }
 }

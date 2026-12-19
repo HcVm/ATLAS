@@ -38,6 +38,7 @@ import {
   Send,
   FileCheck,
   Printer,
+  Copy,
   X
 } from "lucide-react"
 
@@ -78,7 +79,7 @@ import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 import { createNotification } from "@/lib/notifications"
 
-import MultiProductQuotationForm from "@/components/quotations/multi-product-quotation-form"
+import MultiProductQuotationForm, { type QuotationDuplicateTemplate } from "@/components/quotations/multi-product-quotation-form"
 import MultiProductQuotationEditForm from "@/components/quotations/multi-product-quotation-edit-form"
 import dynamic from "next/dynamic"
 import type { SavedRoute } from "@/components/quotations/route-planner"
@@ -239,6 +240,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 }
 
 export default function QuotationsPage() {
+  const router = useRouter()
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
@@ -248,6 +250,8 @@ export default function QuotationsPage() {
   const selectedYear = validYears.includes(persistedYear) ? persistedYear : fiscalYear()
   const [searchTerm, setSearchTerm] = useState("")
   const [showNewQuotationDialog, setShowNewQuotationDialog] = useState(false)
+  const [duplicateTemplate, setDuplicateTemplate] = useState<QuotationDuplicateTemplate | null>(null)
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null)
   const [editingQuotation, setEditingQuotation] = useState<Quotation | null>(null) // For status change
   const [editingQuotationContent, setEditingQuotationContent] = useState<Quotation | null>(null) // For content edit
   const [showEditStatusDialog, setShowEditStatusDialog] = useState(false)
@@ -284,6 +288,58 @@ export default function QuotationsPage() {
     approvedQuotations: 0,
     totalQuotedAmount: 0,
     averageQuotation: 0,
+  }
+
+  const handleDuplicateQuotation = async (quotation: Quotation) => {
+    setDuplicatingId(quotation.id)
+    try {
+      let sourceItems = quotation.quotation_items ?? []
+      if (sourceItems.length === 0) {
+        const { data, error } = await supabase
+          .from("quotation_items")
+          .select("*")
+          .eq("quotation_id", quotation.id)
+        if (error) throw error
+        sourceItems = (data ?? []) as QuotationItem[]
+      }
+
+      setDuplicateTemplate({
+        sourceQuotationNumber: quotation.quotation_number,
+        entity_id: quotation.entity_id,
+        entity_name: quotation.entity_name,
+        entity_ruc: quotation.entity_ruc,
+        delivery_location: quotation.delivery_location || "",
+        observations: quotation.observations || "",
+        contact_person: quotation.contact_person || "",
+        commission_percentage:
+          quotation.commission_percentage !== null && quotation.commission_percentage !== undefined
+            ? String(quotation.commission_percentage)
+            : "",
+        commission_notes: quotation.commission_notes || "",
+        items: sourceItems.map((item) => ({
+          product_id: item.product_id || "",
+          product_code: item.product_code || "",
+          product_name: item.product_name || "",
+          product_description: item.product_description || "",
+          product_brand: item.product_brand || "",
+          quantity: item.quantity || 1,
+          platform_unit_price_with_tax: item.platform_unit_price_with_tax || 0,
+          platform_total: item.platform_total || 0,
+          supplier_unit_price_with_tax: item.supplier_unit_price_with_tax ?? null,
+          supplier_total: item.supplier_total ?? null,
+          offer_unit_price_with_tax: item.offer_unit_price_with_tax ?? null,
+          offer_total_with_tax: item.offer_total_with_tax ?? null,
+          budget_ceiling_unit_price_with_tax: item.budget_ceiling_unit_price_with_tax ?? null,
+          budget_ceiling_total: item.budget_ceiling_total ?? null,
+          reference_image_url: item.reference_image_url ?? null,
+        })),
+      })
+      setShowNewQuotationDialog(true)
+    } catch (error: any) {
+      toast.error("No se pudo duplicar la cotización: " + (error?.message || "Error inesperado"))
+    } finally {
+      setDuplicatingId(null)
+    }
   }
 
   const getStatusBadge = (status: string) => {
@@ -677,6 +733,27 @@ export default function QuotationsPage() {
                                   </DropdownMenuItem>
                                 )}
 
+                                {canModify && (
+                                  <DropdownMenuItem
+                                    disabled={duplicatingId === quotation.id}
+                                    onClick={() => void handleDuplicateQuotation(quotation)}
+                                  >
+                                    <Copy className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                                    {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
+                                  </DropdownMenuItem>
+                                )}
+
+                                {canModify && quotation.status === "approved" && quotation.quotation_number && (
+                                  <DropdownMenuItem
+                                    onClick={() =>
+                                      router.push(`/sales?fromQuotation=${encodeURIComponent(quotation.quotation_number!)}`)
+                                    }
+                                  >
+                                    <ShoppingCart className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                    Convertir a Venta
+                                  </DropdownMenuItem>
+                                )}
+
                                 <DropdownMenuSeparator />
 
                                 <DropdownMenuSub>
@@ -751,22 +828,37 @@ export default function QuotationsPage() {
       {/* Dialogs */}
 
       {/* New Quotation Dialog */}
-      <Dialog open={showNewQuotationDialog} onOpenChange={setShowNewQuotationDialog}>
+      <Dialog
+        open={showNewQuotationDialog}
+        onOpenChange={(open) => {
+          setShowNewQuotationDialog(open)
+          if (!open) setDuplicateTemplate(null)
+        }}
+      >
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
-            <DialogTitle>Crear Nueva Cotización</DialogTitle>
-            <DialogDescription>Completa todos los campos para crear una nueva cotización</DialogDescription>
+            <DialogTitle>{duplicateTemplate ? "Duplicar Cotización" : "Crear Nueva Cotización"}</DialogTitle>
+            <DialogDescription>
+              {duplicateTemplate
+                ? `Crea una nueva versión a partir de ${duplicateTemplate.sourceQuotationNumber || "la cotización seleccionada"}`
+                : "Completa todos los campos para crear una nueva cotización"}
+            </DialogDescription>
           </DialogHeader>
           {showNewQuotationDialog && (
             <MultiProductQuotationForm
+              initialTemplate={duplicateTemplate}
               onSuccess={() => {
                 setShowNewQuotationDialog(false)
+                setDuplicateTemplate(null)
                 pagination.onChange(1)
                 if (companyId) {
                   refresh()
                 }
               }}
-              onCancel={() => setShowNewQuotationDialog(false)}
+              onCancel={() => {
+                setShowNewQuotationDialog(false)
+                setDuplicateTemplate(null)
+              }}
             />
           )}
         </DialogContent>

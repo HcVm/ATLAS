@@ -24,6 +24,8 @@ import { useCompany } from "@/lib/company-context"
 import { useToast } from "@/hooks/use-toast"
 import * as XLSX from "xlsx"
 import { updateLotStatus as updateLotStatusWithMovement } from "@/lib/lot-serial-generator"
+import { SerialTraceDialog } from "@/components/operations/serial-trace-dialog"
+import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
 import { motion } from "framer-motion"
 
 interface ProductLot {
@@ -82,6 +84,10 @@ export default function LotsAndSerialsPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [expandedLot, setExpandedLot] = useState<string | null>(null)
   const [collapsedSaleGroups, setCollapsedSaleGroups] = useState<Set<string>>(new Set())
+  const [traceTarget, setTraceTarget] = useState<string | null>(null)
+  const [traceOpen, setTraceOpen] = useState(false)
+  const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
+  const [dossierOpen, setDossierOpen] = useState(false)
 
   const [confirmDialog, setConfirmDialog] = useState({
     open: false,
@@ -213,19 +219,26 @@ export default function LotsAndSerialsPage() {
     }
   }
 
-  const filteredLots = useMemo(() => lots.filter((lot) => {
-    if (lot.is_archived) return false
+  const activeCompanyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
 
-    const matchesSearch =
-      lot.lot_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lot.products?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lot.products?.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lot.sales?.sale_number?.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredLots = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase()
+    return lots.filter((lot) => {
+      if (lot.is_archived) return false
 
-    const matchesStatus = statusFilter === "all" || lot.status === statusFilter
+      const matchesSearch =
+        !q ||
+        lot.lot_number.toLowerCase().includes(q) ||
+        lot.products?.name.toLowerCase().includes(q) ||
+        lot.products?.code.toLowerCase().includes(q) ||
+        lot.sales?.sale_number?.toLowerCase().includes(q) ||
+        Boolean(lot.product_serials?.some((s) => s.serial_number.toLowerCase().includes(q)))
 
-    return matchesSearch && matchesStatus
-  }), [lots, searchTerm, statusFilter])
+      const matchesStatus = statusFilter === "all" || lot.status === statusFilter
+
+      return matchesSearch && matchesStatus
+    })
+  }, [lots, searchTerm, statusFilter])
 
   const groupedLots: GroupedLots = useMemo(() => filteredLots.reduce((acc, lot) => {
     const saleKey = lot.sales?.sale_number || "sin-asignar"
@@ -507,6 +520,26 @@ export default function LotsAndSerialsPage() {
                     <SelectItem value="delivered">Entregados</SelectItem>
                   </SelectContent>
                 </Select>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    const target = searchTerm.trim()
+                    if (!target) {
+                      toast({
+                        title: "Ingresa un número de serie",
+                        description: "Escribe o escanea una serie en el buscador para rastrear su trazabilidad posventa.",
+                      })
+                      return
+                    }
+                    setTraceTarget(target)
+                    setTraceOpen(true)
+                  }}
+                  className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/30 h-11"
+                >
+                  <Barcode className="h-4 w-4 mr-2" />
+                  Rastrear Serie
+                </Button>
                 <Button
                   variant="outline"
                   onClick={exportToExcel}
@@ -876,13 +909,18 @@ export default function LotsAndSerialsPage() {
                                               </h4>
                                               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
                                                 {lot.product_serials.map((serial) => (
-                                                  <div
+                                                  <button
+                                                    type="button"
                                                     key={serial.id}
-                                                    className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 font-mono text-xs text-slate-600 dark:text-slate-300 truncate text-center shadow-sm"
-                                                    title={serial.serial_number}
+                                                    onClick={() => {
+                                                      setTraceTarget(serial.id)
+                                                      setTraceOpen(true)
+                                                    }}
+                                                    className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:text-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-500 font-mono text-xs text-slate-600 dark:text-slate-300 truncate text-center shadow-sm transition-colors"
+                                                    title={`Rastrear trazabilidad de ${serial.serial_number}`}
                                                   >
                                                     {serial.serial_number}
-                                                  </div>
+                                                  </button>
                                                 ))}
                                               </div>
                                             </div>
@@ -947,6 +985,23 @@ export default function LotsAndSerialsPage() {
           </AlertDialogContent>
         </AlertDialog>
       )}
+
+      <SerialTraceDialog
+        serialOrId={traceTarget}
+        companyId={activeCompanyId}
+        open={traceOpen}
+        onOpenChange={setTraceOpen}
+        onOpenDossier={(saleId) => {
+          setDossierSaleId(saleId)
+          setDossierOpen(true)
+        }}
+      />
+
+      <OperationDossierDialog
+        saleId={dossierSaleId}
+        open={dossierOpen}
+        onOpenChange={setDossierOpen}
+      />
     </motion.div>
   )
 }

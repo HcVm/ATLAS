@@ -191,6 +191,7 @@ export default function SalesPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const voucherParam = searchParams.get("voucher")
+  const fromQuotationParam = searchParams.get("fromQuotation")
 
   const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id, name: (user as any).company_name } : null
   const companyId = companyToUse?.id
@@ -207,6 +208,7 @@ export default function SalesPage() {
 
   // Dialog States
   const [showNewSaleDialog, setShowNewSaleDialog] = useState(false)
+  const [prefillQuotationCode, setPrefillQuotationCode] = useState<string | null>(null)
   const [editingSale, setEditingSale] = useState<Sale | null>(null)
   const [showEditDialog, setShowEditDialog] = useState(false)
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null)
@@ -285,6 +287,13 @@ export default function SalesPage() {
     void openVoucher(voucherParam)
     return () => controller.abort()
   }, [voucherParam, companyId, user?.id, hasSalesAccess, selectedYear, canViewAllSales, router])
+
+  useEffect(() => {
+    if (!fromQuotationParam || !hasSalesAccess || !canModify) return
+    setPrefillQuotationCode(fromQuotationParam)
+    setShowNewSaleDialog(true)
+    router.replace("/sales", { scroll: false })
+  }, [fromQuotationParam, hasSalesAccess, canModify, router])
 
   const fetchSaleDetails = async (saleId: string) => {
     setLoadingDetails(true)
@@ -1012,22 +1021,35 @@ export default function SalesPage() {
       {/* ... (Dialog implementations using the state variables defined above) ... */}
 
       {/* New Sale Dialog */}
-      <Dialog open={showNewSaleDialog} onOpenChange={setShowNewSaleDialog}>
+      <Dialog
+        open={showNewSaleDialog}
+        onOpenChange={(open) => {
+          setShowNewSaleDialog(open)
+          if (!open) setPrefillQuotationCode(null)
+        }}
+      >
         <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle>Nueva Venta Multi-Producto</DialogTitle>
             <DialogDescription>Registra una nueva venta con múltiples productos</DialogDescription>
           </DialogHeader>
-          <MultiProductSaleForm
-            onSuccess={() => {
-              setShowNewSaleDialog(false)
-              pagination.onChange(1)
-              if (companyToUse?.id) {
-                refresh()
-              }
-            }}
-            onCancel={() => setShowNewSaleDialog(false)}
-          />
+          {showNewSaleDialog && (
+            <MultiProductSaleForm
+              initialQuotationCode={prefillQuotationCode}
+              onSuccess={() => {
+                setShowNewSaleDialog(false)
+                setPrefillQuotationCode(null)
+                pagination.onChange(1)
+                if (companyToUse?.id) {
+                  refresh()
+                }
+              }}
+              onCancel={() => {
+                setShowNewSaleDialog(false)
+                setPrefillQuotationCode(null)
+              }}
+            />
+          )}
         </DialogContent>
       </Dialog>
 

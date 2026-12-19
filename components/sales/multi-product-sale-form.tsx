@@ -43,6 +43,7 @@ interface SaleItem {
 interface MultiProductSaleFormProps {
   onSuccess: () => void
   onCancel?: () => void
+  initialQuotationCode?: string | null
 }
 
 // Función para generar número de venta
@@ -93,11 +94,16 @@ const itemVariants = {
   }
 }
 
-export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProductSaleFormProps) {
+export default function MultiProductSaleForm({
+  onSuccess,
+  onCancel,
+  initialQuotationCode,
+}: MultiProductSaleFormProps) {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const requestId = useRef<string | null>(null)
   const appliedDraftRef = useRef(false)
+  const appliedPrefillRef = useRef<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [searchingQuotation, setSearchingQuotation] = useState(false)
 
@@ -153,6 +159,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       formKey: "sale-multi",
       userId: user?.id,
       companyId: selectedCompany?.id,
+      enabled: !initialQuotationCode,
     })
 
   useEffect(() => {
@@ -232,8 +239,9 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
     })
   }, [items])
 
-  const searchQuotationByCode = async () => {
-    if (!selectedCompany || !formData.quotation_search.trim()) {
+  const loadQuotationByCode = async (rawCode: string) => {
+    const code = rawCode.trim()
+    if (!selectedCompany || !code) {
       toast.error("Ingresa un código de cotización")
       return
     }
@@ -241,12 +249,12 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
     setSearchingQuotation(true)
 
     try {
-      // Primero buscar la cotización base
+      // Buscar la cotización aprobada con su entidad y destino
       const { data: quotationData, error: quotationError } = await supabase
         .from("quotations")
-        .select("id, quotation_number, entity_name, entity_ruc, status")
+        .select("id, quotation_number, entity_id, entity_name, entity_ruc, delivery_location, observations, status")
         .eq("company_id", selectedCompany.id)
-        .eq("quotation_number", formData.quotation_search.trim())
+        .eq("quotation_number", code)
         .eq("status", "approved")
         .single()
 
@@ -259,12 +267,12 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
         return
       }
 
-      // Luego buscar los items de la cotización
+      // Buscar los items de la cotización con fallback de precio de plataforma
       const { data: quotationItems, error: itemsError } = await supabase
         .from("quotation_items")
         .select(`
         product_id, product_code, product_name, product_description, product_brand,
-        quantity, offer_unit_price_with_tax, final_unit_price_with_tax
+        quantity, offer_unit_price_with_tax, final_unit_price_with_tax, platform_unit_price_with_tax
       `)
         .eq("quotation_id", quotationData.id)
 
@@ -273,26 +281,37 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
         throw itemsError
       }
 
-      // Llenar datos del cliente
+      // Llenar datos del cliente y referencia de cotización
       setFormData((prev) => ({
         ...prev,
-        quotation_code: quotationData.quotation_number || "",
+        quotation_search: quotationData.quotation_number || code,
+        quotation_code: quotationData.quotation_number || code,
+        entity_id: quotationData.entity_id || prev.entity_id,
         entity_name: quotationData.entity_name,
         entity_ruc: quotationData.entity_ruc,
+        final_destination: prev.final_destination || quotationData.delivery_location || "",
       }))
 
       // Llenar items de la cotización
       if (quotationItems && quotationItems.length > 0) {
-        const saleItems: SaleItem[] = quotationItems.map((item: any) => ({
-          product_id: item.product_id || "",
-          product_code: item.product_code || "",
-          product_name: item.product_name || "",
-          product_description: item.product_description || "",
-          product_brand: item.product_brand || "",
-          quantity: item.quantity || 1,
-          unit_price_with_tax: item.final_unit_price_with_tax || item.offer_unit_price_with_tax || 0,
-          total_amount: (item.final_unit_price_with_tax || item.offer_unit_price_with_tax || 0) * (item.quantity || 1),
-        }))
+        const saleItems: SaleItem[] = quotationItems.map((item: any) => {
+          const unitPrice =
+            item.final_unit_price_with_tax ||
+            item.offer_unit_price_with_tax ||
+            item.platform_unit_price_with_tax ||
+            0
+          const qty = item.quantity || 1
+          return {
+            product_id: item.product_id || "",
+            product_code: item.product_code || "",
+            product_name: item.product_name || "",
+            product_description: item.product_description || "",
+            product_brand: item.product_brand || "",
+            quantity: qty,
+            unit_price_with_tax: unitPrice,
+            total_amount: unitPrice * qty,
+          }
+        })
 
         setItems(saleItems)
         toast.success(`Cotización encontrada. Se cargaron ${saleItems.length} productos automáticamente`)
@@ -306,6 +325,18 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       setSearchingQuotation(false)
     }
   }
+
+  const searchQuotationByCode = async () => {
+    await loadQuotationByCode(formData.quotation_search)
+  }
+
+  useEffect(() => {
+    if (!initialQuotationCode || !selectedCompany) return
+    const key = `${selectedCompany.id}:${initialQuotationCode}`
+    if (appliedPrefillRef.current === key) return
+    appliedPrefillRef.current = key
+    void loadQuotationByCode(initialQuotationCode)
+  }, [initialQuotationCode, selectedCompany?.id])
 
   const addItem = () => {
     if (!currentItem.product_id || currentItem.quantity === undefined || currentItem.quantity < 0) {
@@ -489,6 +520,14 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       onSubmit={handleSubmit} 
       className="space-y-8 pb-8"
     >
+      {initialQuotationCode && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200"
+        >
+          Prellenando venta desde cotización aprobada <strong>{initialQuotationCode}</strong>. Completa OCAM/SIAF y fechas de entrega antes de guardar.
+        </div>
+      )}
       {hasRestoredDraft && (
         <div
           role="status"
