@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén y Dashboard. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones y Chat. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Validar visualmente los flujos comerciales y de almacén.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Pendiente validar los flujos en navegador.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,9 +25,10 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 456 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 451 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
-5. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+5. En dos sesiones ficticias comprobar recepción en chat y ventana flotante, cambio de sala, archivos, historial de más de 50 mensajes, presencia y avisos después de reconectar. Revisar también derivaciones, semáforo documental, descarga de CSV y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
+6. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -37,6 +38,15 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 2 de Gestión Documental, Asistencia, Notificaciones y Chat
+
+- En ATLASedu se aplicó la migración remota `20261219171208 atlas_edu_activity_reads` con cuatro funciones de lectura e índice para el historial del chat. [SQL local](database/20261219170544_atlas_edu_activity_reads.sql) y [verificación](database/activity-verify.sql). No repetir la migración desde el otro equipo. Las funciones usan permisos del invocador. Se verificaron ocho perfiles de prueba. Sin cambios en las advertencias del asesor de seguridad.
+- Documentos filtra en la base, entrega 9 tarjetas o 10 filas y conserva indicadores anuales, participación histórica y última llegada al departamento. Urgentes ahora filtra los documentos con semáforo rojo del propio departamento.
+- Asistencia obtiene perfiles junto a los registros en lotes de 500. El análisis muestra 25 filas y aplica los filtros de empleado y departamento. El CSV conserva el período completo. El calendario semanal agrupa por día. No se modificaron las marcaciones.
+- Una sola suscripción alimenta la campana. El menú abierto pide una página de 25 avisos y tres contadores en una consulta. Respaldo cada 30 segundos en pestaña visible y al recuperar visibilidad o conexión.
+- La ruta del chat valida la sesión y usa una consulta exclusiva del servidor en lugar de consultas por conversación. El historial muestra primero los últimos 50 mensajes, permite cargar anteriores y descarta respuestas tardías. Se reutiliza el perfil del participante para mensajes en vivo.
+- Se superaron 25 pruebas locales. Con datos ficticios se verificaron 1.012 documentos visibles, 1.003 asistencias, 103 avisos, bajas del chat, eventos duplicados y cambios rápidos de sala. Con administrador y usuario, las cuatro páginas y la API de conversaciones devolvieron HTTP 200. Una conversación sin participación y la consulta privada directa devolvieron 403. Ambas cuentas tenían listados vacíos. Queda pendiente la prueba de extremo a extremo descrita arriba. TypeScript registró 451 errores globales y ninguno en los archivos modificados.
 
 ### 2026-12-19 · main · Fase 2 de Almacén y Dashboard
 

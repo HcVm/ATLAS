@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
+import { readActivity } from "@/lib/activity-reads"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -25,7 +26,7 @@ import {
   ChevronDown,
   Filter
 } from "lucide-react"
-import { format, differenceInDays, isWithinInterval, startOfDay, endOfDay } from "date-fns"
+import { format, differenceInDays, subDays } from "date-fns"
 import { es } from "date-fns/locale"
 import { motion, AnimatePresence } from "framer-motion"
 import { DateRange } from "react-day-picker"
@@ -103,15 +104,11 @@ const getTrafficLightStatus = (createdAt: string, status: string, lastMovementDa
   }
 }
 
-const getLastMovementToCurrentDepartment = (document: any) => {
-  if (!document.document_movements || document.document_movements.length === 0) {
-    return null
-  }
-  const movementsToCurrentDept = document.document_movements
-    .filter((movement: any) => movement.to_department_id === document.current_department_id)
-    .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
-
-  return movementsToCurrentDept.length > 0 ? movementsToCurrentDept[0].created_at : null
+type DocumentPage = {
+  rows: any[]
+  total: number
+  page: number
+  stats: { total: number; pending: number; completed: number; urgent: number }
 }
 
 const containerVariants = {
@@ -133,11 +130,10 @@ export default function DocumentsPage() {
   const { selectedCompany } = useCompany()
 
   // Data States
-  const [documents, setDocuments] = useState<any[]>([])
-  const [departments, setDepartments] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([])
+  const [revision, setRevision] = useState(0)
+  const [result, setResult] = useState<{ key: string; revision: number; data: DocumentPage | null }>()
+  const [search, setSearch] = useState("")
 
   // Filter States
   const [searchTerm, setSearchTerm] = useState("")
@@ -151,7 +147,7 @@ export default function DocumentsPage() {
   const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "title_asc" | "title_desc">("date_desc")
 
   // Pagination State
-  const [currentPage, setCurrentPage] = useState(1)
+  const [cursor, setCursor] = useState({ scope: "", page: 1 })
   const itemsPerPage = viewMode === "grid" ? 9 : 10
 
   // Action States
@@ -165,165 +161,60 @@ export default function DocumentsPage() {
     isDeleting: false,
   })
 
+  const company = (user?.role === "admin" ? selectedCompany?.id : user?.company_id) ?? null
+  const userId = user?.id
   useEffect(() => {
-    if (user) {
-      fetchDocuments()
-      fetchDepartments()
-    }
-  }, [user, selectedCompany, selectedYear])
+    const timer = setTimeout(() => setSearch(searchTerm), 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
 
-  // Reset pagination when filters change
   useEffect(() => {
-    setCurrentPage(1)
-  }, [searchTerm, selectedDepartment, selectedStatus, dateRange, sortBy])
-
-  const fetchDocuments = async (isRefresh = false) => {
-    try {
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-      setError(null)
-
-      let query = supabase
-        .from("documents")
-        .select(`
-          *,
-          profiles!documents_created_by_fkey (
-            id, full_name, email, company_id,
-            departments:departments!profiles_department_id_fkey (id, name)
-          ),
-          departments!documents_current_department_id_fkey (id, name),
-          document_movements!document_movements_document_id_fkey (
-            id, created_at, to_department_id, from_department_id
-          )
-        `)
-        .order("created_at", { ascending: false })
-        .gte("created_at", `${selectedYear}-01-01T00:00:00.000Z`)
-        .lte("created_at", `${selectedYear}-12-31T23:59:59.999Z`)
-
-      // Basic RLS/Company filtering
-      if (user?.role === "admin" && selectedCompany) {
-        query = query.eq("company_id", selectedCompany.id)
-      } else if (user && user.role !== "admin") {
-        // Fetch all documents for the company, then filter client-side for history visibility
-        if (user.company_id) {
-          query = query.eq("company_id", user.company_id)
-        }
-      }
-
-      const { data, error } = await query
-
-      if (error) {
-        // Fallback logic if needed (omitted for brevity, assume similar to original)
-        throw error
-      } else {
-        let filteredData = data || []
-
-        // Client-side historical filter for all non-admin users (including supervisors)
-        if (user && user.role !== "admin" && user.department_id) {
-          filteredData = filteredData.filter((doc) => {
-            if (doc.created_by === user.id) return true
-            if (doc.current_department_id === user.department_id) return true
-            if (doc.document_movements?.length > 0) {
-              return doc.document_movements.some(
-                (m: any) => m.to_department_id === user.department_id || m.from_department_id === user.department_id
-              )
-            }
-            return false
-          })
-        }
-        setDocuments(filteredData)
-      }
-    } catch (error: any) {
-      console.error("Error fetching documents:", error)
-      setError("Error al cargar los documentos: " + error.message)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
-
-  const fetchDepartments = async () => {
-    try {
-      let query = supabase.from("departments").select("*").order("name")
-      if (user?.role === "admin" && selectedCompany) {
-        query = query.eq("company_id", selectedCompany.id)
-      } else if (user && user.role !== "admin" && user.company_id) {
-        query = query.eq("company_id", user.company_id)
-      }
-      const { data } = await query
-      setDepartments(data || [])
-    } catch (error) {
-      console.error("Error fetching departments:", error)
-    }
-  }
-
-  // Derived state for filtering and sorting
-  const filteredAndSortedDocuments = useMemo(() => {
-    let result = documents.filter((doc) => {
-      const matchesSearch =
-        doc.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doc.document_number?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        doc.description?.toLowerCase().includes(searchTerm.toLowerCase())
-
-      const matchesDepartment = selectedDepartment === "all" || doc.current_department_id === selectedDepartment
-      const matchesStatus = selectedStatus === "all" || doc.status === selectedStatus
-
-      let matchesDate = true
-      if (dateRange?.from) {
-        const docDate = new Date(doc.created_at)
-        if (dateRange.to) {
-          matchesDate = isWithinInterval(docDate, {
-            start: startOfDay(dateRange.from),
-            end: endOfDay(dateRange.to)
-          })
-        } else {
-          matchesDate = isWithinInterval(docDate, {
-            start: startOfDay(dateRange.from),
-            end: endOfDay(dateRange.from)
-          })
-        }
-      }
-
-      return matchesSearch && matchesDepartment && matchesStatus && matchesDate
+    setDepartments([])
+    setSelectedDepartment("all")
+    if (!userId) return
+    const controller = new AbortController()
+    let query = supabase.from("departments").select("id,name").order("name")
+    if (company) query = query.eq("company_id", company)
+    query.abortSignal(controller.signal).then(({ data }) => {
+      if (!controller.signal.aborted) setDepartments(data ?? [])
     })
+    return () => controller.abort()
+  }, [userId, company])
 
-    // Sorting
-    result.sort((a, b) => {
-      switch (sortBy) {
-        case "date_asc":
-          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-        case "title_asc":
-          return (a.title || "").localeCompare(b.title || "")
-        case "title_desc":
-          return (b.title || "").localeCompare(a.title || "")
-        case "date_desc":
-        default:
-          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      }
+  const filters = JSON.stringify({
+    search, department: selectedDepartment, status: selectedStatus, sort: sortBy,
+    start: dateRange?.from && format(dateRange.from, "yyyy-MM-dd"),
+    end: dateRange?.from && format(dateRange.to ?? dateRange.from, "yyyy-MM-dd"),
+  })
+  const scope = JSON.stringify([userId, user?.role, user?.department_id, company, selectedYear, filters, itemsPerPage])
+  const page = scope === cursor.scope ? cursor.page : 1
+  const key = JSON.stringify([scope, page])
+  const setCurrentPage = (next: number) => setCursor({ scope, page: next })
+  useEffect(() => setCursor({ scope, page: 1 }), [scope])
+  useEffect(() => {
+    if (!userId) return
+    const controller = new AbortController()
+    readActivity<DocumentPage>("atlas_documents_page", {
+      p_company: company, p_year: Number(selectedYear), p_size: itemsPerPage, p_page: page,
+      p_filter: { ...JSON.parse(filters), urgentBefore: format(subDays(new Date(), 3), "yyyy-MM-dd'T'HH:mm:ss.SSS") },
+    }, controller.signal).then(data => {
+      if (!controller.signal.aborted) setResult({ key, revision, data })
+    }).catch(() => {
+      if (!controller.signal.aborted) setResult({ key, revision, data: null })
     })
-
-    return result
-  }, [documents, searchTerm, selectedDepartment, selectedStatus, dateRange, sortBy])
-
-  // Pagination logic
-  const totalPages = Math.ceil(filteredAndSortedDocuments.length / itemsPerPage)
-  const paginatedDocuments = filteredAndSortedDocuments.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  )
-
-  const stats = {
-    total: documents.length,
-    pending: documents.filter(d => d.status === 'pending').length,
-    inProgress: documents.filter(d => d.status === 'in_progress').length,
-    completed: documents.filter(d => d.status === 'completed').length,
-    urgent: documents.filter(d => {
-      if (d.status === 'completed' || d.status === 'cancelled') return false
-      const lastMovementDate = getLastMovementToCurrentDepartment(d)
-      const trafficLight = getTrafficLightStatus(d.created_at, d.status, lastMovementDate)
-      return trafficLight?.icon === "🔴" && user?.department_id === d.current_department_id
-    }).length
-  }
+    return () => controller.abort()
+  }, [key, revision, company, userId, selectedYear, itemsPerPage, page, filters])
+  const current = result?.key === key ? result : undefined
+  const loading = !current
+  const refreshing = !!current && current.revision !== revision
+  const error = current?.data === null ? "No se pudieron cargar los documentos. Vuelve a actualizar." : null
+  const stats = current?.data?.stats ?? { total: 0, pending: 0, completed: 0, urgent: 0 }
+  const paginatedDocuments = current?.data?.rows ?? []
+  const totalPages = Math.ceil((current?.data?.total ?? 0) / itemsPerPage)
+  const currentPage = current?.data?.page ?? 1
+  const firstPage = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
+  const visiblePages = Array.from({ length: Math.min(5, totalPages) }, (_, i) => firstPage + i)
+  const refresh = () => setRevision(n => n + 1)
 
   const handleDeleteConfirm = async () => {
     if (!deleteDialog.document) return
@@ -332,7 +223,7 @@ export default function DocumentsPage() {
       const { error } = await supabase.from("documents").delete().eq("id", deleteDialog.document.id)
       if (error) throw error
 
-      setDocuments(documents.filter((doc) => doc.id !== deleteDialog.document.id))
+      refresh()
       toast({ title: "Documento eliminado", description: "El documento ha sido eliminado correctamente." })
       setDeleteDialog({ open: false, document: null, isDeleting: false })
     } catch (error: any) {
@@ -376,7 +267,7 @@ export default function DocumentsPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => fetchDocuments(true)} disabled={refreshing} className="rounded-xl">
+          <Button variant="outline" onClick={refresh} disabled={refreshing} className="rounded-xl">
             <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
             Actualizar
           </Button>
@@ -408,7 +299,7 @@ export default function DocumentsPage() {
         ].map((stat, i) => (
           <Card
             key={i}
-            onClick={() => setSelectedStatus(stat.filter === "urgent" ? "pending" : stat.filter)}
+            onClick={() => setSelectedStatus(stat.filter)}
             className={cn(
               "border-none shadow-sm cursor-pointer hover:scale-105 transition-all duration-200",
               stat.isUrgent && stat.value > 0 ? "bg-red-50 dark:bg-red-900/10 ring-2 ring-red-500/20" : "bg-white/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900",
@@ -483,9 +374,9 @@ export default function DocumentsPage() {
             <div className="flex flex-wrap items-center gap-3">
               <Tabs value={selectedStatus} onValueChange={setSelectedStatus} className="w-full md:w-auto">
                 <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 h-11 rounded-xl p-1 w-full md:w-auto overflow-x-auto">
-                  {["all", "pending", "in_progress", "completed"].map(status => (
+                  {["all", "pending", "in_progress", "completed", "urgent"].map(status => (
                     <TabsTrigger key={status} value={status} className="rounded-lg capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-none data-[state=active]:shadow-sm">
-                      {status === "all" ? "Todos" : status === "in_progress" ? "En Progreso" : status === "pending" ? "Pendientes" : "Completados"}
+                      {status === "all" ? "Todos" : status === "in_progress" ? "En Progreso" : status === "pending" ? "Pendientes" : status === "urgent" ? "Urgentes" : "Completados"}
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -556,7 +447,7 @@ export default function DocumentsPage() {
                   </div>
                 ))}
               </div>
-            ) : filteredAndSortedDocuments.length === 0 ? (
+            ) : paginatedDocuments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
                 <div className="p-6 rounded-full bg-slate-50 dark:bg-slate-800/50 mb-4">
                   <FileText className="h-10 w-10 text-slate-300 dark:text-slate-600" />
@@ -605,7 +496,7 @@ export default function DocumentsPage() {
                                   </Badge>
                                 )}
                                 {(() => {
-                                  const tl = getTrafficLightStatus(document.created_at, document.status, getLastMovementToCurrentDepartment(document))
+                                  const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
                                   return tl && user?.department_id === document.current_department_id ? (
                                     <span title={tl.message} className="text-xs">{tl.icon}</span>
                                   ) : null
@@ -682,7 +573,7 @@ export default function DocumentsPage() {
                                   </Badge>
                                 )}
                                 {(() => {
-                                  const tl = getTrafficLightStatus(document.created_at, document.status, getLastMovementToCurrentDepartment(document))
+                                  const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
                                   return tl && user?.department_id === document.current_department_id ? <span title={tl.message}>{tl.icon}</span> : null
                                 })()}
                               </div>
@@ -727,15 +618,19 @@ export default function DocumentsPage() {
             {totalPages > 1 && (
               <div className="py-4 border-t border-slate-100 dark:border-slate-800">
                 <Pagination>
-                  <PaginationContent>
+                  <PaginationContent className="flex-wrap justify-center">
                     <PaginationItem>
                       <PaginationPrevious
-                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
                         className={cn("cursor-pointer", currentPage === 1 && "pointer-events-none opacity-50")}
                       />
                     </PaginationItem>
 
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    {firstPage > 1 && <PaginationItem>
+                      <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(1)}>1</PaginationLink>
+                    </PaginationItem>}
+                    {firstPage > 2 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                    {visiblePages.map((page) => (
                       <PaginationItem key={page}>
                         <PaginationLink
                           onClick={() => setCurrentPage(page)}
@@ -747,9 +642,13 @@ export default function DocumentsPage() {
                       </PaginationItem>
                     ))}
 
+                    {firstPage + 5 < totalPages && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                    {firstPage + 4 < totalPages && <PaginationItem>
+                      <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(totalPages)}>{totalPages}</PaginationLink>
+                    </PaginationItem>}
                     <PaginationItem>
                       <PaginationNext
-                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
                         className={cn("cursor-pointer", currentPage === totalPages && "pointer-events-none opacity-50")}
                       />
                     </PaginationItem>

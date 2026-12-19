@@ -70,6 +70,7 @@ interface ChatContextType {
   selectConversation: (conversation: ChatConversation | null) => void
   sendMessage: (content: string, messageType?: string, file?: File) => Promise<void>
   createConversation: (participantIds: string[], name?: string) => Promise<ChatConversation | null>
+  hasOlderMessages: boolean
   loadMoreMessages: () => Promise<void>
   markAsRead: (conversationId: string) => Promise<void>
   refreshConversations: () => Promise<void>
@@ -91,6 +92,11 @@ export function useChat() {
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
+  return <SessionChat key={user?.id}>{children}</SessionChat>
+}
+
+function SessionChat({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth()
   const [conversations, setConversations] = useState<ChatConversation[]>([])
   const [currentConversation, setCurrentConversation] = useState<ChatConversation | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
@@ -98,7 +104,15 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(false)
   const [isChatOpen, setIsChatOpen] = useState(false)
   const [isWidgetVisible, setIsWidgetVisible] = useState(true)
-  const [unreadTotal, setUnreadTotal] = useState(0)
+  const unreadTotal = conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0)
+  const [hasOlderMessages, setHasOlderMessages] = useState(false)
+  const inboxRequest = useRef<AbortController | null>(null)
+  const historyRequest = useRef<AbortController | null>(null)
+  const seenEvents = useRef(new Set<string>())
+  useEffect(() => () => {
+    inboxRequest.current?.abort()
+    historyRequest.current?.abort()
+  }, [])
 
   const channelRef = useRef<RealtimeChannel | null>(null)
   const presenceChannelRef = useRef<RealtimeChannel | null>(null)
@@ -135,61 +149,48 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   const loadConversations = useCallback(async () => {
     if (!user) return
-
+    inboxRequest.current?.abort()
+    const request = new AbortController()
+    inboxRequest.current = request
     try {
       setIsLoading(true)
-
-      const response = await fetch("/api/chat/conversations")
-
-      if (!response.ok) {
-        throw new Error("Failed to load conversations")
-      }
-
+      const response = await fetch("/api/chat/conversations", { signal: request.signal })
+      if (!response.ok) throw new Error("Failed to load conversations")
       const { conversations: data } = await response.json()
-
-      setConversations(data || [])
-      setUnreadTotal((data || []).reduce((sum: number, c: ChatConversation) => sum + (c.unread_count || 0), 0))
+      if (request.signal.aborted) return
+      conversationsRef.current = data ?? []
+      setConversations(data ?? [])
     } catch (error) {
-      console.error("Error loading conversations:", error)
-      setConversations([])
+      if (!request.signal.aborted) console.error("Error loading conversations:", error)
     } finally {
-      setIsLoading(false)
+      if (!request.signal.aborted) setIsLoading(false)
     }
-  }, [user])
+  }, [user?.id])
 
-  const loadMessages = useCallback(
-    async (conversationId: string, offset = 0) => {
-      if (!user) return
-
-      try {
-        if (offset === 0 && messageCache.has(conversationId)) {
-          const cachedMessages = messageCache.get(conversationId)!
-          setMessages(cachedMessages)
-        }
-
-        const response = await fetch(`/api/chat/messages?conversation_id=${conversationId}&offset=${offset}&limit=50`)
-
-        if (!response.ok) {
-          throw new Error("Failed to load messages")
-        }
-
-        const { messages: data } = await response.json()
-
-        const processedMessages = data || []
-
-        if (offset === 0) {
-          setMessages(processedMessages)
-          messageCache.set(conversationId, processedMessages)
-        } else {
-          setMessages((prev) => [...prev, ...processedMessages])
-          messageCache.set(conversationId, [...processedMessages, ...(messageCache.get(conversationId) || [])])
-        }
-      } catch (error) {
-        console.error("Error loading messages:", error)
-      }
-    },
-    [user],
-  )
+  const loadMessages = useCallback(async (conversationId: string, offset = 0) => {
+    if (offset && historyRequest.current) return false
+    historyRequest.current?.abort()
+    const request = new AbortController()
+    historyRequest.current = request
+    try {
+      const response = await fetch(`/api/chat/messages?conversation_id=${conversationId}&offset=${offset}&limit=50&newest=1`,
+        { signal: request.signal })
+      if (!response.ok) throw new Error("Failed to load messages")
+      const { messages: rows }: { messages: ChatMessage[] } = await response.json()
+      if (request.signal.aborted || currentConversationRef.current?.id !== conversationId) return false
+      setHasOlderMessages(rows.length === 50)
+      setMessages(prev => {
+        const ids = new Set(prev.map(m => m.id))
+        return [...rows.filter(m => !ids.has(m.id)), ...prev]
+      })
+      return true
+    } catch (error) {
+      if (!request.signal.aborted) console.error("Error loading messages:", error)
+      return false
+    } finally {
+      if (historyRequest.current === request) historyRequest.current = null
+    }
+  }, [])
 
   const markAsRead = useCallback(
     async (conversationId: string) => {
@@ -209,26 +210,33 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         }
 
         setConversations((prev) => prev.map((c) => (c.id === conversationId ? { ...c, unread_count: 0 } : c)))
-        setUnreadTotal((prev) => {
-          const conv = conversationsRef.current.find((c) => c.id === conversationId)
-          return Math.max(0, prev - (conv?.unread_count || 0))
-        })
+
       } catch (error) {
         console.error("Error marking as read:", error)
       }
     },
-    [user],
+    [user?.id],
   )
+
+  useEffect(() => {
+    const syncRead = () => {
+      const active = currentConversationRef.current
+      if (!active || document.hidden || (!isChatOpen && window.location.pathname !== "/chat")) return
+      if (conversationsRef.current.some(c => c.id === active.id && c.unread_count)) void markAsRead(active.id)
+    }
+    syncRead()
+    document.addEventListener("visibilitychange", syncRead)
+    return () => document.removeEventListener("visibilitychange", syncRead)
+  }, [isChatOpen, markAsRead])
 
   const selectConversation = useCallback(
     async (conversation: ChatConversation | null) => {
+      historyRequest.current?.abort()
+      currentConversationRef.current = conversation
       setCurrentConversation(conversation)
-      if (conversation) {
-        await loadMessages(conversation.id)
-        await markAsRead(conversation.id)
-      } else {
-        setMessages([])
-      }
+      setHasOlderMessages(false)
+      setMessages([])
+      if (conversation && await loadMessages(conversation.id)) await markAsRead(conversation.id)
     },
     [loadMessages, markAsRead],
   )
@@ -329,40 +337,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
         console.log("[v0] API returned conversation:", conversation.id, "existing:", existing)
 
-        if (existing) {
-          await loadConversations()
-          await new Promise((resolve) => setTimeout(resolve, 200))
-
-          const restoredConv = conversationsRef.current.find((c) => c.id === conversation.id)
-          if (restoredConv) {
-            console.log("[v0] Found restored/existing conversation in state")
-            return restoredConv
-          }
-
-          // Si aún no aparece, puede ser que necesite más tiempo
-          console.warn("[v0] Conversation exists but not yet in state, retrying...")
-          await new Promise((resolve) => setTimeout(resolve, 300))
-          await loadConversations()
-
-          const retryConv = conversationsRef.current.find((c) => c.id === conversation.id)
-          if (retryConv) {
-            console.log("[v0] Found conversation after retry")
-            return retryConv
-          }
-        } else {
-          // Nueva conversación creada
-          await loadConversations()
-          await new Promise((resolve) => setTimeout(resolve, 100))
-
-          const newConv = conversationsRef.current.find((c) => c.id === conversation.id)
-          if (newConv) {
-            console.log("[v0] Found newly created conversation in state")
-            return newConv
-          }
-        }
-
-        console.error("[v0] Could not find conversation after creation")
-        return null
+        await loadConversations()
+        const match = conversationsRef.current.find(c => c.id === conversation.id)
+        if (match) return match
+        await loadConversations()
+        return conversationsRef.current.find(c => c.id === conversation.id) ?? null
       } catch (error) {
         console.error("[v0] Error creating conversation:", error)
         return null
@@ -423,7 +402,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         console.error("Error updating presence:", error)
       }
     },
-    [user],
+    [user?.id],
   )
 
   const updateConversationName = useCallback(
@@ -500,16 +479,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
         setConversations((prev) => prev.filter((c) => c.id !== conversationId))
 
-        messageCache.delete(conversationId)
+
 
         if (currentConversation?.id === conversationId) {
-          setCurrentConversation(null)
-          setMessages([])
-        }
-
-        const conv = conversationsRef.current.find((c) => c.id === conversationId)
-        if (conv?.unread_count) {
-          setUnreadTotal((prev) => Math.max(0, prev - conv.unread_count))
+          await selectConversation(null)
         }
 
         return permanently_deleted
@@ -518,7 +491,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         throw error
       }
     },
-    [user, currentConversation],
+    [user, currentConversation, selectConversation],
   )
 
   useEffect(() => {
@@ -552,60 +525,35 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         async (payload) => {
           const newMessage = payload.new as ChatMessage
 
-          if (newMessage.sender_id !== user.id) {
-            playNotificationSound()
-          }
-
-          const isParticipant = conversationsRef.current.some((c) => c.id === newMessage.conversation_id)
-          if (!isParticipant) {
+          const seen = seenEvents.current
+          if (seen.has(newMessage.id)) return
+          seen.add(newMessage.id)
+          if (seen.size > 500) seen.delete(seen.values().next().value!)
+          const conversation = conversationsRef.current.find(c => c.id === newMessage.conversation_id)
+          if (!conversation) {
             await loadConversations()
             return
           }
-
-          const senderResponse = await fetch(`/api/users/${newMessage.sender_id}`)
-          const senderData = senderResponse.ok ? await senderResponse.json() : null
-
-          const messageWithSender = {
+          const incoming = newMessage.sender_id !== user.id
+          if (incoming) playNotificationSound()
+          const participant = conversation.participants?.find(p => p.user_id === newMessage.sender_id)
+          const message: ChatMessage = {
             ...newMessage,
-            sender: senderData
-              ? {
-                  id: senderData.id,
-                  full_name: senderData.full_name,
-                  avatar_url: senderData.avatar_url,
-                  email: senderData.email,
-                }
-              : undefined,
+            sender: participant && { ...participant, id: participant.user_id },
           }
-
-          if (currentConversationRef.current?.id === newMessage.conversation_id) {
-            setMessages((prev) => [...prev, messageWithSender])
-            messageCache.set(newMessage.conversation_id, [
-              ...(messageCache.get(newMessage.conversation_id) || []),
-              messageWithSender,
-            ])
-            if (isChatOpenRef.current) {
-              await markAsRead(newMessage.conversation_id)
+          const selected = currentConversationRef.current?.id === conversation.id
+          const visible = selected && !document.hidden && (isChatOpenRef.current || window.location.pathname === "/chat")
+          if (selected) {
+            setMessages(prev => prev.some(m => m.id === message.id) ? prev : [...prev, message])
+          }
+          setConversations(prev => prev.map(c => {
+            if (c.id !== conversation.id || c.last_message?.id === message.id) return c
+            return {
+              ...c, last_message_at: message.created_at, last_message: message,
+              unread_count: (c.unread_count || 0) + (incoming && !visible ? 1 : 0),
             }
-          } else {
-            setConversations((prev) =>
-              prev.map((c) =>
-                c.id === newMessage.conversation_id
-                  ? { ...c, unread_count: (c.unread_count || 0) + 1, last_message: messageWithSender }
-                  : c,
-              ),
-            )
-            setUnreadTotal((prev) => prev + 1)
-          }
-
-          setConversations((prev) =>
-            prev
-              .map((c) =>
-                c.id === newMessage.conversation_id
-                  ? { ...c, last_message_at: newMessage.created_at, last_message: messageWithSender }
-                  : c,
-              )
-              .sort((a, b) => new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime()),
-          )
+          }).sort((a, b) => Date.parse(b.last_message_at) - Date.parse(a.last_message_at)))
+          if (visible && incoming) await markAsRead(conversation.id)
         },
       )
       .subscribe()
@@ -648,7 +596,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       presenceChannelRef.current?.unsubscribe()
       updatePresence(false)
     }
-  }, [user, loadConversations, updatePresence, markAsRead, playNotificationSound])
+  }, [user?.id, loadConversations, updatePresence, markAsRead, playNotificationSound])
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -675,6 +623,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     selectConversation,
     sendMessage,
     createConversation,
+    hasOlderMessages,
     loadMoreMessages,
     markAsRead,
     refreshConversations: loadConversations,
@@ -686,5 +635,3 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>
 }
-
-const messageCache = new Map<string, ChatMessage[]>()

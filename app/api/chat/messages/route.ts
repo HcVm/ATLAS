@@ -64,8 +64,10 @@ export async function GET(request: NextRequest) {
       console.log("[v0] Filtering messages created STRICTLY AFTER deletion time (includes milliseconds)")
     }
 
+    const newest = searchParams.get("newest") === "1"
     const { data: messages, error: msgError } = await query
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: !newest })
+      .order("id", { ascending: !newest })
       .range(offset, offset + limit - 1)
 
     if (msgError) {
@@ -75,6 +77,8 @@ export async function GET(request: NextRequest) {
 
     console.log("[v0] Found", messages?.length || 0, "messages after deletion filter for conversation:", conversationId)
 
+    if (!messages?.length) return NextResponse.json({ messages: [] })
+    if (newest) messages.reverse()
     const senderIds = [...new Set(messages?.map((m) => m.sender_id) || [])]
     const { data: profiles, error: profilesError } = await supabaseAdmin
       .from("profiles")

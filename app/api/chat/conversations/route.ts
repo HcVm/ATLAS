@@ -2,6 +2,7 @@
 
 import { type NextRequest, NextResponse } from "next/server"
 import { createAuthenticatedServerClient } from "@/lib/supabase-server"
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 
 // GET: Obtener conversaciones del usuario
@@ -13,127 +14,16 @@ export async function GET(request: NextRequest) {
     error: authError,
   } = await supabase.auth.getUser()
 
-  console.log("[v0] GET conversations - user:", user?.id, "authError:", authError)
 
   if (authError || !user) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   }
 
   try {
-    const { data: participations, error: partError } = await supabaseAdmin
-      .from("chat_participants")
-      .select("conversation_id, last_read_at")
-      .eq("user_id", user.id)
-      .eq("is_active", true)
-
-    console.log("[v0] Found participations:", participations?.length || 0, "error:", partError)
-
-    if (partError) {
-      console.error("[v0] Error fetching participations:", partError)
-      throw partError
-    }
-
-    if (!participations || participations.length === 0) {
-      console.log("[v0] No participations found, returning empty array")
-      return NextResponse.json({ conversations: [] })
-    }
-
-    const conversationIds = participations.map((p) => p.conversation_id)
-    const lastReadMap = new Map(participations.map((p) => [p.conversation_id, p.last_read_at]))
-
-    const { data: deletedConversations } = await supabaseAdmin
-      .from("chat_conversation_deletions")
-      .select("conversation_id")
-      .eq("user_id", user.id)
-      .in("conversation_id", conversationIds)
-
-    const deletedIds = new Set(deletedConversations?.map((d) => d.conversation_id) || [])
-    const activeConversationIds = conversationIds.filter((id) => !deletedIds.has(id))
-
-    if (activeConversationIds.length === 0) {
-      return NextResponse.json({ conversations: [] })
-    }
-
-    const { data: conversations, error: convError } = await supabaseAdmin
-      .from("chat_conversations")
-      .select("*")
-      .in("id", activeConversationIds)
-      .order("last_message_at", { ascending: false })
-
-    console.log("[v0] Found conversations:", conversations?.length || 0, "error:", convError)
-
-    if (convError) {
-      console.error("[v0] Error fetching conversations:", convError)
-      throw convError
-    }
-
-    const processedConversations = await Promise.all(
-      (conversations || []).map(async (conv) => {
-        // Obtener participantes de esta conversación
-        const { data: participants } = await supabaseAdmin
-          .from("chat_participants")
-          .select("user_id")
-          .eq("conversation_id", conv.id)
-          .eq("is_active", true)
-
-        const participantIds = participants?.map((p) => p.user_id) || []
-
-        const { data: profiles } = await supabaseAdmin
-          .from("profiles")
-          .select("id, full_name, avatar_url, email, company_id, companies(name, code, color)")
-          .in("id", participantIds)
-
-        const lastReadAt = lastReadMap.get(conv.id) || conv.created_at
-
-        // Contar mensajes no leídos
-        const { count: unreadCount } = await supabaseAdmin
-          .from("chat_messages")
-          .select("id", { count: "exact", head: true })
-          .eq("conversation_id", conv.id)
-          .neq("sender_id", user.id)
-          .gt("created_at", lastReadAt)
-
-        // Obtener último mensaje
-        const { data: lastMessage } = await supabaseAdmin
-          .from("chat_messages")
-          .select("*")
-          .eq("conversation_id", conv.id)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .maybeSingle()
-
-        let lastMessageWithSender = null
-        if (lastMessage) {
-          const { data: senderProfile } = await supabaseAdmin
-            .from("profiles")
-            .select("id, full_name, avatar_url")
-            .eq("id", lastMessage.sender_id)
-            .single()
-
-          lastMessageWithSender = {
-            ...lastMessage,
-            sender: senderProfile,
-          }
-        }
-
-        return {
-          ...conv,
-          participants:
-            profiles?.map((p) => ({
-              user_id: p.id,
-              full_name: p.full_name,
-              avatar_url: p.avatar_url,
-              email: p.email,
-              company_id: p.company_id,
-              company: p.companies,
-            })) || [],
-          unread_count: unreadCount || 0,
-          last_message: lastMessageWithSender,
-        }
-      }),
-    )
-
-    return NextResponse.json({ conversations: processedConversations })
+    const client: SupabaseClient = supabaseAdmin
+    const { data, error } = await client.rpc("atlas_chat_inbox", { p_user: user.id })
+    if (error) throw error
+    return NextResponse.json({ conversations: data ?? [] })
   } catch (error: any) {
     console.error("[v0] Error in GET conversations:", error)
     return NextResponse.json({ error: error.message }, { status: 500 })

@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
+import { useEffect, useState, useCallback, useRef } from "react"
 import { Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { useRouter } from "next/navigation"
+
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { getUnreadNotificationsCount } from "@/lib/notifications"
@@ -15,68 +15,52 @@ import { supabase } from "@/lib/supabase"
 export function NotificationBadge() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const router = useRouter()
-  const [unreadCount, setUnreadCount] = useState(0)
+  const userId = user?.id
+  const companyId = user?.role === "admin" ? selectedCompany?.id : undefined
+  const scope = JSON.stringify([userId, companyId])
+  const [count, setCount] = useState({ scope, value: 0 })
+  const unreadCount = count.scope === scope ? count.value : 0
+  const setUnreadCount = useCallback((value: number) => setCount({ scope, value }), [scope])
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
-
-  const fetchUnreadCount = useCallback(async () => {
-    if (!user) return
-
-    try {
-      const companyId = user.role === "admin" && selectedCompany ? selectedCompany.id : undefined
-      const count = await getUnreadNotificationsCount(user.id, companyId)
-      setUnreadCount(count)
-    } catch (error) {
-      console.error("Error fetching unread notifications count:", error)
-    }
-  }, [user, selectedCompany])
+  const [revision, setRevision] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const invalidate = useCallback(() => {
+    if (timer.current) return
+    timer.current = setTimeout(() => {
+      timer.current = undefined
+      setRevision(n => n + 1)
+    }, 180)
+  }, [])
 
   useEffect(() => {
-    if (!user) return
-
-    fetchUnreadCount()
-    const interval = setInterval(fetchUnreadCount, 10000) 
-
-    const companyId = user.role === "admin" && selectedCompany ? selectedCompany.id : undefined
-
-    const channel = supabase
-      .channel("notifications-changes")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          const notification = payload.new || payload.old
-
-          if (user.role === "admin" && selectedCompany) {
-            if (notification?.company_id !== selectedCompany.id) {
-              return
-            }
-          }
-
-          fetchUnreadCount()
-        },
-      )
-      .subscribe((status) => {
-      })
-
+    if (!userId) return
+    const channel = supabase.channel("notifications-changes-" + userId)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "notifications", filter: "user_id=eq." + userId,
+      }, invalidate)
+      .subscribe()
+    const sync = () => { if (!document.hidden) invalidate() }
+    document.addEventListener("visibilitychange", sync)
+    window.addEventListener("online", sync)
+    const interval = setInterval(sync, 30000)
     return () => {
       clearInterval(interval)
+      clearTimeout(timer.current)
+      timer.current = undefined
+      document.removeEventListener("visibilitychange", sync)
+      window.removeEventListener("online", sync)
       supabase.removeChannel(channel)
     }
-  }, [user, selectedCompany, fetchUnreadCount])
+  }, [userId, invalidate])
 
   useEffect(() => {
-    if (!isDropdownOpen || !user) return
-
-    const activeInterval = setInterval(fetchUnreadCount, 3000)
-
-    return () => clearInterval(activeInterval)
-  }, [isDropdownOpen, fetchUnreadCount, user])
+    if (!userId || isDropdownOpen) return
+    let current = true
+    getUnreadNotificationsCount(userId, companyId).then(value => {
+      if (current) setUnreadCount(value)
+    })
+    return () => { current = false }
+  }, [userId, companyId, revision, isDropdownOpen, setUnreadCount])
 
   return (
     <DropdownMenu onOpenChange={setIsDropdownOpen}>
@@ -97,8 +81,8 @@ export function NotificationBadge() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80 sm:w-96 p-0" align="end" forceMount>
-        <NotificationDropdown onCountChange={setUnreadCount} />
+      <DropdownMenuContent className="w-80 sm:w-96 p-0" align="end">
+        {isDropdownOpen && <NotificationDropdown key={scope} revision={revision} invalidate={invalidate} onCountChange={setUnreadCount} />}
       </DropdownMenuContent>
     </DropdownMenu>
   )

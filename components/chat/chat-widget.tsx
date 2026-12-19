@@ -51,6 +51,8 @@ export function ChatWidget() {
     conversations,
     currentConversation,
     messages,
+    hasOlderMessages,
+    loadMoreMessages,
     onlineUsers,
     isLoading,
     isChatOpen,
@@ -81,7 +83,7 @@ export function ChatWidget() {
   // Scroll al último mensaje
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages])
+  }, [messages[messages.length - 1]?.id])
 
   // Buscar usuarios
   useEffect(() => {
@@ -573,6 +575,11 @@ export function ChatWidget() {
                 <>
                   <ScrollArea className="flex-1 p-4 relative z-10">
                     <div className="space-y-4">
+                      {hasOlderMessages && (
+                        <Button variant="ghost" size="sm" onClick={loadMoreMessages}>
+                          Cargar mensajes anteriores
+                        </Button>
+                      )}
                       {messages.map((message, index) => {
                         const isOwn = message.sender_id === user.id
                         const showAvatar =

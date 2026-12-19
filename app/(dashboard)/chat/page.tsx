@@ -74,6 +74,8 @@ export default function ChatPage() {
     conversations,
     currentConversation,
     messages,
+    hasOlderMessages,
+    loadMoreMessages,
     onlineUsers,
     isLoading,
     unreadTotal,
@@ -120,7 +122,7 @@ export default function ChatPage() {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }, [messages])
+  }, [messages[messages.length - 1]?.id])
 
   // Buscar usuarios
   useEffect(() => {
@@ -323,14 +325,14 @@ export default function ChatPage() {
   function getConversationName(conv: ChatConversation) {
     if (conv.name) return conv.name
     if (conv.is_group) return `Grupo (${conv.participants.length})`
-    const otherParticipant = conv.participants.find((p) => p.user_id !== user.id)
+    const otherParticipant = conv.participants.find((p) => p.user_id !== user?.id)
     return otherParticipant?.full_name || "Chat"
   }
 
   // Obtener avatar de la conversación
   function getConversationAvatar(conv: ChatConversation) {
     if (conv.is_group) return null
-    const otherParticipant = conv.participants.find((p) => p.user_id !== user.id)
+    const otherParticipant = conv.participants.find((p) => p.user_id !== user?.id)
     return otherParticipant?.avatar_url
   }
 
@@ -474,7 +476,7 @@ export default function ChatPage() {
                 ) : (
                   <div className="space-y-1">
                     {filteredConversations.map((conv) => {
-                      const otherParticipant = conv.participants.find((p) => p.user_id !== user.id)
+                      const otherParticipant = conv.participants.find((p) => p.user_id !== user?.id)
                       const isOnline = otherParticipant ? isUserOnline(otherParticipant.user_id) : false
                       const isSelected = currentConversation?.id === conv.id
 
@@ -693,6 +695,11 @@ export default function ChatPage() {
                         </div>
                       </div>
 
+                      {hasOlderMessages && (
+                        <Button variant="ghost" size="sm" onClick={loadMoreMessages}>
+                          Cargar mensajes anteriores
+                        </Button>
+                      )}
                       {messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
                           <div className="w-24 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-full flex items-center justify-center mb-6 animate-pulse">

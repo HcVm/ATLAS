@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import {
-  getUserNotifications,
+
   markNotificationAsRead,
   deleteNotification,
   markAllNotificationsAsRead,
@@ -20,13 +20,15 @@ import {
 } from "@/lib/notifications"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { supabase } from "@/lib/supabase"
+import { readActivity } from "@/lib/activity-reads"
 
 interface NotificationDropdownProps {
+  revision: number
+  invalidate: () => void
   onCountChange?: (count: number) => void
 }
 
-export function NotificationDropdown({ onCountChange }: NotificationDropdownProps) {
+export function NotificationDropdown({ revision, invalidate, onCountChange }: NotificationDropdownProps) {
   const [notifications, setNotifications] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
@@ -38,102 +40,32 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
 
-  const fetchNotifications = useCallback(
-    async (filter: "all" | "unread" | "read", showLoading = true) => {
-      if (!user) return
-
-      if (showLoading) setLoading(true)
-      try {
-        const companyId = user.role === "admin" && selectedCompany ? selectedCompany.id : undefined
-        const data = await getUserNotifications(user.id, filter, companyId)
-        setNotifications(data)
-
-        // Update counters
-        const all = await getUserNotifications(user.id, "all", companyId)
-        const unread = await getUserNotifications(user.id, "unread", companyId)
-        const read = await getUserNotifications(user.id, "read", companyId)
-
-        const newCounts = {
-          all: all.length,
-          unread: unread.length,
-          read: read.length,
-        }
-
-        setCounts(newCounts)
-        setLastUpdate(new Date())
-
-        // Notify parent component of unread count change
-        if (onCountChange) {
-          onCountChange(newCounts.unread)
-        }
-      } catch (error) {
-        console.error("Error fetching notifications:", error)
-        toast({
-          title: "Error",
-          description: "No se pudieron cargar las notificaciones",
-          variant: "destructive",
-        })
-      } finally {
-        if (showLoading) setLoading(false)
-      }
-    },
-    [user, selectedCompany, toast, onCountChange],
-  )
-
-  // Set up polling and realtime subscription
+  const [page, setPage] = useState(1)
+  const [manual, setManual] = useState(0)
+  const companyId = user?.role === "admin" ? selectedCompany?.id : undefined
+  const userId = user?.id
   useEffect(() => {
-    if (!user) return
-
-    // Initial fetch
-    fetchNotifications(activeTab as "all" | "unread" | "read")
-
-    // Set up frequent polling for better responsiveness
-    const pollingInterval = setInterval(() => {
-      fetchNotifications(activeTab as "all" | "unread" | "read", false)
-    }, 5000) // Every 5 seconds
-
-    // Set up realtime subscription as backup
-    const companyId = user.role === "admin" && selectedCompany ? selectedCompany.id : undefined
-
-    console.log("📋 Setting up realtime notifications dropdown for user:", user.id, "company:", companyId)
-
-    const channel = supabase
-      .channel("notifications-dropdown-changes")
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "notifications",
-          filter: `user_id=eq.${user.id}`,
-        },
-        (payload) => {
-          console.log("📋 Dropdown notification change detected:", payload)
-
-          const notification = payload.new || payload.old
-
-          // For admins, filter by company if one is selected
-          if (user.role === "admin" && selectedCompany) {
-            if (notification?.company_id !== selectedCompany.id) {
-              console.log("📋 Dropdown notification filtered out - different company")
-              return
-            }
-          }
-
-          // Refresh notifications without showing loading
-          fetchNotifications(activeTab as "all" | "unread" | "read", false)
-        },
-      )
-      .subscribe((status) => {
-        console.log("📋 Dropdown realtime subscription status:", status)
-      })
-
-    return () => {
-      clearInterval(pollingInterval)
-      console.log("📋 Cleaning up dropdown realtime subscription")
-      supabase.removeChannel(channel)
-    }
-  }, [user, selectedCompany, activeTab, fetchNotifications])
+    if (!userId) return
+    const controller = new AbortController()
+    readActivity<{ rows: any[]; counts: typeof counts; page: number }>("atlas_notification_page", {
+      p_company: companyId ?? null, p_tab: activeTab, p_page: page,
+    }, controller.signal).then(data => {
+      if (controller.signal.aborted) return
+      setNotifications(data.rows)
+      setCounts(data.counts)
+      setPage(data.page)
+      setLastUpdate(new Date())
+      onCountChange?.(data.counts.unread)
+    }).catch(() => {
+      if (!controller.signal.aborted) toast({ title: "No se pudieron cargar las notificaciones", variant: "destructive" })
+    }).finally(() => {
+      if (!controller.signal.aborted) {
+        setLoading(false)
+        setRefreshing(false)
+      }
+    })
+    return () => controller.abort()
+  }, [userId, companyId, activeTab, page, revision, manual, onCountChange, toast])
 
   const handleMarkAsRead = async (id: string) => {
     try {
@@ -143,9 +75,7 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
         description: "La notificación ha sido marcada como leída",
       })
       // Immediate refresh after action
-      setTimeout(() => {
-        fetchNotifications(activeTab as "all" | "unread" | "read", false)
-      }, 500)
+      invalidate()
     } catch (error) {
       console.error("Error marking notification as read:", error)
       toast({
@@ -164,9 +94,7 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
         description: "La notificación ha sido eliminada",
       })
       // Immediate refresh after action
-      setTimeout(() => {
-        fetchNotifications(activeTab as "all" | "unread" | "read", false)
-      }, 500)
+      invalidate()
     } catch (error) {
       console.error("Error deleting notification:", error)
       toast({
@@ -188,9 +116,7 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
         description: "Todas las notificaciones han sido marcadas como leídas",
       })
       // Immediate refresh after action
-      setTimeout(() => {
-        fetchNotifications(activeTab as "all" | "unread" | "read", false)
-      }, 500)
+      invalidate()
     } catch (error) {
       console.error("Error marking all notifications as read:", error)
       toast({
@@ -201,14 +127,9 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
     }
   }
 
-  const handleRefresh = async () => {
+  const handleRefresh = () => {
     setRefreshing(true)
-    await fetchNotifications(activeTab as "all" | "unread" | "read", false)
-    setRefreshing(false)
-    toast({
-      title: "Notificaciones actualizadas",
-      description: "Las notificaciones se han actualizado correctamente",
-    })
+    setManual(n => n + 1)
   }
 
   const handleNotificationClick = async (notification: any) => {
@@ -286,9 +207,7 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
       }
 
       // Update notifications after marking as read
-      setTimeout(() => {
-        fetchNotifications(activeTab as "all" | "unread" | "read", false)
-      }, 500)
+      invalidate()
     } catch (error) {
       console.error("Error handling notification click:", error)
       toast({
@@ -438,7 +357,7 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
       </div>
       <Separator className="my-2 bg-slate-200 dark:bg-slate-700" />
 
-      <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs defaultValue="all" value={activeTab} onValueChange={tab => { if (tab !== activeTab) { setLoading(true); setPage(1); setActiveTab(tab) } }} className="w-full">
         <TabsList className="mb-2 bg-slate-100 dark:bg-slate-800 w-full grid grid-cols-3 h-8">
           <TabsTrigger
             value="all"
@@ -574,6 +493,15 @@ export function NotificationDropdown({ onCountChange }: NotificationDropdownProp
           </TabsContent>
         ))}
       </Tabs>
+      {counts[activeTab as keyof typeof counts] > 25 && (
+        <div className="flex justify-between items-center mt-2">
+          <Button size="sm" variant="outline" disabled={loading || page === 1}
+            onClick={() => { setLoading(true); setPage(page - 1) }}>Anterior</Button>
+          <span className="text-xs">Página {page}</span>
+          <Button size="sm" variant="outline" disabled={loading || page * 25 >= counts[activeTab as keyof typeof counts]}
+            onClick={() => { setLoading(true); setPage(page + 1) }}>Siguiente</Button>
+        </div>
+      )}
     </div>
   )
 }

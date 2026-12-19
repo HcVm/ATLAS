@@ -1,9 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
-import { supabase } from "@/lib/supabase"
+import { attendancePeriod } from "@/lib/activity-reads"
+import { CommercialPagination } from "@/components/commercial-pagination"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -79,8 +80,14 @@ const COLORS = ["#10b981", "#f59e0b", "#ef4444", "#6b7280"]
 export default function AttendancePage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
+  return <PeriodReport key={JSON.stringify([user?.id, selectedCompany?.id])} userId={user?.id} companyId={selectedCompany?.id} />
+}
+
+function PeriodReport({ userId, companyId }: { userId?: string; companyId?: string }) {
   const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecord[]>([])
-  const [filteredRecords, setFilteredRecords] = useState<AttendanceRecord[]>([])
+  const [page, setPage] = useState(1)
+  const [failed, setFailed] = useState(false)
+  const [revision, setRevision] = useState(0)
   const [stats, setStats] = useState<AttendanceStats>({
     totalEmployees: 0,
     presentToday: 0,
@@ -101,21 +108,18 @@ export default function AttendancePage() {
   const [chartData, setChartData] = useState<any[]>([])
 
   useEffect(() => {
-    if (user && selectedCompany) {
-      loadAttendanceData()
-    }
-  }, [user, selectedCompany, selectedPeriod])
+    if (!companyId || !userId) return
+    const controller = new AbortController()
+    setFailed(false)
+    setPage(1)
+    setSelectedDepartment("all")
+    loadAttendanceData(companyId, controller.signal)
+    return () => controller.abort()
+  }, [userId, companyId, selectedPeriod, revision])
 
-  useEffect(() => {
-    filterRecords()
-  }, [attendanceRecords, selectedDepartment, searchTerm])
-
-  const loadAttendanceData = async () => {
+  const loadAttendanceData = async (companyId: string, signal: AbortSignal) => {
     try {
       setLoading(true)
-
-      const companyId = selectedCompany?.id
-      if (!companyId) return
 
       // Calculate date range based on selected period
       let startDate: Date
@@ -147,52 +151,13 @@ export default function AttendancePage() {
       const startDateStr = format(startDate, "yyyy-MM-dd")
       const endDateStr = format(endDate, "yyyy-MM-dd")
 
-      // Load attendance records first
-      const { data: attendanceData, error: attendanceError } = await supabase
-        .from("attendance")
-        .select("*")
-        .eq("company_id", companyId)
-        .gte("attendance_date", startDateStr)
-        .lte("attendance_date", endDateStr)
-        .order("attendance_date", { ascending: false })
-
-      if (attendanceError) {
-        console.error("Error loading attendance data:", attendanceError)
-        return
-      }
-
-      // Get unique user IDs from attendance records
-      const userIds = [...new Set(attendanceData?.map((record) => record.user_id) || [])]
-
-      // Load user profiles separately using correct column names
-      const { data: profilesData, error: profilesError } = await supabase
-        .from("profiles")
-        .select(`
-          id,
-          full_name,
-          email,
-          role,
-          department_id,
-          departments!profiles_department_id_fkey(name)
-        `)
-        .in("id", userIds)
-        .eq("company_id", companyId)
-
-      if (profilesError) {
-        console.error("Error loading profiles:", profilesError)
-        return
-      }
-
-      // Create a map of id to profile for easy lookup
-      const profilesMap = new Map()
-      profilesData?.forEach((profile) => {
-        profilesMap.set(profile.id, profile)
-      })
-
-      // Combine attendance data with profiles
-      const processedAttendanceData = (attendanceData || []).map((record) => ({
+      const records = await attendancePeriod<AttendanceRecord & { profiles: AttendanceRecord["user_profile"] }>(
+        companyId, startDateStr, endDateStr, signal,
+      )
+      if (signal.aborted) return
+      const processedAttendanceData = records.map(({ profiles, ...record }) => ({
         ...record,
-        user_profile: profilesMap.get(record.user_id) || undefined,
+        user_profile: profiles ?? undefined,
         is_late: record.is_late || false,
         worked_hours: record.worked_hours || 0,
         late_minutes: record.late_minutes || 0,
@@ -204,9 +169,11 @@ export default function AttendancePage() {
       calculateStats(processedAttendanceData)
       generateChartData(processedAttendanceData)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error loading attendance data:", error)
+      setFailed(true)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -295,6 +262,7 @@ export default function AttendancePage() {
           punctualityRate: 0,
         }
       }
+      deptStats[deptName].total++
       if (record.check_in_time) {
         deptStats[deptName].present++
         if (record.is_late) {
@@ -313,15 +281,20 @@ export default function AttendancePage() {
 
   const generateChartData = (records: AttendanceRecord[]) => {
     // Generate daily attendance chart data for the last 7 days
+    const days = new Map<string, { present: number; late: number }>()
+    for (const record of records) {
+      const day = days.get(record.attendance_date) ?? { present: 0, late: 0 }
+      if (record.check_in_time) day.present++
+      if (record.is_late) day.late++
+      days.set(record.attendance_date, day)
+    }
     const last7Days = []
     for (let i = 6; i >= 0; i--) {
       const date = new Date()
       date.setDate(date.getDate() - i)
       const dateStr = format(date, "yyyy-MM-dd")
 
-      const dayRecords = records.filter((record) => record.attendance_date === dateStr)
-      const present = dayRecords.filter((record) => record.check_in_time).length
-      const late = dayRecords.filter((record) => record.is_late).length
+      const { present, late } = days.get(dateStr) ?? { present: 0, late: 0 }
       const onTime = present - late
 
       last7Days.push({
@@ -335,23 +308,16 @@ export default function AttendancePage() {
     setChartData(last7Days)
   }
 
-  const filterRecords = () => {
-    let filtered = attendanceRecords
-
-    if (selectedDepartment !== "all") {
-      filtered = filtered.filter((record) => record.user_profile?.departments?.name === selectedDepartment)
-    }
-
-    if (searchTerm) {
-      filtered = filtered.filter(
-        (record) =>
-          record.user_profile?.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          record.user_profile?.email.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
-    }
-
-    setFilteredRecords(filtered)
-  }
+  const filteredRecords = useMemo(() => {
+    const term = searchTerm.toLowerCase()
+    return attendanceRecords.filter(({ user_profile: profile }) => {
+      const department = profile?.departments?.name || "Sin departamento"
+      return (selectedDepartment === "all" || department === selectedDepartment) &&
+        (!term || profile?.full_name?.toLowerCase().includes(term) || profile?.email?.toLowerCase().includes(term))
+    })
+  }, [attendanceRecords, selectedDepartment, searchTerm])
+  const departments = useMemo(() => Array.from(new Set(attendanceRecords.map(row =>
+    row.user_profile?.departments?.name || "Sin departamento"))).sort(), [attendanceRecords])
 
   const formatTime = (timeString: string | null) => {
     if (!timeString) return "--:--"
@@ -416,6 +382,9 @@ export default function AttendancePage() {
     window.URL.revokeObjectURL(url)
   }
 
+  if (!companyId || !userId) return <p className="p-6">Selecciona una empresa para ver la asistencia.</p>
+  if (failed) return <div role="alert" className="p-6">No se pudo cargar el período.
+    <Button onClick={() => setRevision(n => n + 1)}>Reintentar</Button></div>
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -452,15 +421,15 @@ export default function AttendancePage() {
             </SelectContent>
           </Select>
 
-          <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+          <Select value={selectedDepartment} onValueChange={value => { setSelectedDepartment(value); setPage(1) }}>
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Departamento" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos los departamentos</SelectItem>
-              {departmentStats.map((dept) => (
-                <SelectItem key={dept.department} value={dept.department}>
-                  {dept.department}
+              {departments.map(name => (
+                  <SelectItem key={name} value={name}>
+                    {name}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -472,7 +441,7 @@ export default function AttendancePage() {
               <Input
                 placeholder="Buscar empleado..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
                 className="pl-10"
               />
             </div>
@@ -480,7 +449,7 @@ export default function AttendancePage() {
 
           <Button onClick={exportData} variant="outline">
             <Download className="h-4 w-4 mr-2" />
-            Exportar
+            Exportar período
           </Button>
         </div>
       </div>
@@ -734,11 +703,11 @@ export default function AttendancePage() {
           <Card>
             <CardHeader>
               <CardTitle>Registros de Asistencia</CardTitle>
-              <CardDescription>{attendanceRecords.length} registros encontrados</CardDescription>
+              <CardDescription>{filteredRecords.length} registros encontrados</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {attendanceRecords.map((record) => (
+                {filteredRecords.slice((page - 1) * 25, page * 25).map((record) => (
                   <div
                     key={record.id}
                     className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800"
@@ -827,6 +796,7 @@ export default function AttendancePage() {
                   </div>
                 ))}
               </div>
+              <CommercialPagination page={page} total={filteredRecords.length} onChange={setPage} label="registros" />
             </CardContent>
           </Card>
         </TabsContent>

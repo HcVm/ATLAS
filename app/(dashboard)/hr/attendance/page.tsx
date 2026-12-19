@@ -2,8 +2,8 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Clock, Download, Filter, CalendarCheck, AlertCircle, ChevronLeft, ChevronRight, Calculator, Calendar as CalendarIcon, User } from "lucide-react"
-import { useEffect, useState } from "react"
-import { supabase } from "@/lib/supabase"
+import { useEffect, useState, useMemo } from "react"
+import { attendancePeriod } from "@/lib/activity-reads"
 import { format, parseISO, startOfWeek, endOfWeek, addDays, isSameDay, subWeeks, addWeeks, startOfDay, endOfDay } from "date-fns"
 import { es } from "date-fns/locale"
 import {
@@ -49,53 +49,26 @@ export default function AttendancePage() {
     const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 }) // Monday
     const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 })   // Sunday
 
+    const start = format(weekStart, "yyyy-MM-dd")
+    const end = format(weekEnd, "yyyy-MM-dd")
+    const [failed, setFailed] = useState(false)
+    const [revision, setRevision] = useState(0)
     useEffect(() => {
-        async function fetchAttendance() {
-            try {
-                setLoading(true)
-
-                // Fetch records for the entire week range
-                const { data: attendanceData, error } = await supabase
-                    .from("attendance")
-                    .select("*")
-                    .gte("attendance_date", format(weekStart, "yyyy-MM-dd"))
-                    .lte("attendance_date", format(weekEnd, "yyyy-MM-dd"))
-                    .order("check_in_time", { ascending: true })
-
-                if (error) throw error
-
-                if (!attendanceData || attendanceData.length === 0) {
-                    setAttendance([])
-                    return
-                }
-
-                // Extract unique user IDs
-                const userIds = [...new Set(attendanceData.map(r => r.user_id))]
-
-                // Fetch profiles
-                const { data: profilesData } = await supabase
-                    .from("profiles")
-                    .select("id, full_name, avatar_url, email")
-                    .in("id", userIds)
-
-                const profilesMap = new Map(profilesData?.map(p => [p.id, p]))
-
-                // Merge data
-                const mergedData = attendanceData.map(record => ({
-                    ...record,
-                    profiles: profilesMap.get(record.user_id) || null
-                }))
-
-                setAttendance(mergedData)
-            } catch (error) {
-                console.error("Error fetching attendance:", error)
-            } finally {
-                setLoading(false)
+        const controller = new AbortController()
+        setLoading(true)
+        setFailed(false)
+        setAttendance([])
+        attendancePeriod<AttendanceRecord>(null, start, end, controller.signal).then(rows => {
+            if (!controller.signal.aborted) {
+                setAttendance(rows.sort((a, b) => (a.check_in_time ?? "~").localeCompare(b.check_in_time ?? "~")))
             }
-        }
-
-        fetchAttendance()
-    }, [currentDate]) // Re-fetch when week changes
+        }).catch(() => {
+            if (!controller.signal.aborted) setFailed(true)
+        }).finally(() => {
+            if (!controller.signal.aborted) setLoading(false)
+        })
+        return () => controller.abort()
+    }, [start, end, revision])
 
     const formatTime = (timeString: string | null) => {
         if (!timeString) return "--:--"
@@ -110,13 +83,20 @@ export default function AttendancePage() {
     const weekDays = Array.from({ length: 7 }).map((_, i) => addDays(weekStart, i))
 
     // Filter attendance for the list view (either selected day or all week)
-    const filteredAttendance = selectedDay
-        ? attendance.filter(r => isSameDay(parseISO(r.attendance_date), selectedDay))
-        : attendance
-
-    // Helper to get stats for a specific day
+    const byDay = useMemo(() => {
+        const days = new Map<string, AttendanceRecord[]>()
+        for (const row of attendance) {
+            const list = days.get(row.attendance_date) ?? []
+            list.push(row)
+            days.set(row.attendance_date, list)
+        }
+        return days
+    }, [attendance])
+    if (failed) return <div role="alert">No se pudo cargar la semana.
+        <Button onClick={() => setRevision(n => n + 1)}>Reintentar</Button></div>
+    const filteredAttendance = selectedDay ? byDay.get(format(selectedDay, "yyyy-MM-dd")) ?? [] : attendance
     const getDayStats = (date: Date) => {
-        const records = attendance.filter(r => isSameDay(parseISO(r.attendance_date), date))
+        const records = byDay.get(format(date, "yyyy-MM-dd")) ?? []
         const total = records.length
         const late = records.filter(r => r.is_late).length
         const onTime = total - late
