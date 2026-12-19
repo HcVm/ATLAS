@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y velocidad) y resolución global de errores de TypeScript completadas (`370 → 0` errores, `tsc --noEmit` código 0).** Se estandarizaron `params`/`cookies` de Next.js 15 y se corrigieron múltiples bugs latentes en rutas, formularios y exportaciones. Validado con `next build` (188/188 páginas) y 62/62 pruebas automatizadas. Listo para iniciar **Fase 3 — Usabilidad y experiencia de usuario**. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 completada, TypeScript global en `0` errores (`370 → 0`) y primera entrega integral de Fase 3 (Usabilidad y experiencia de usuario) implementada y verificada.** Se eliminaron los `AuthProvider`/`ThemeProvider` duplicados, se centralizaron capacidades por rol/departamento, se incorporaron el buscador global `Ctrl+K`, el Expediente de Operación unificado, el panel de inicio por función y mejoras de accesibilidad/persistencia en Kanban. Validado con `next build` (188/188), `tsc --noEmit` (0 errores), **68/68** pruebas automatizadas y consultas de solo lectura en ATLASedu. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -14,7 +14,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y veloci
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
 2. **Rendimiento y velocidad** — Optimizaciones de código completadas en todos los módulos planificados de ATLAS (Cobranzas, Ventas, Cotizaciones, Almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, RR. HH., Personal, Departamentos, Usuarios, Entregas, Rutas, Seguimiento, Comprobantes, las 18 páginas de operación/análisis/cuenta y la tanda final de Datos Abiertos, Supervisión/Monitoreo, Almacén interno, Depreciación, Soporte detalle y Operaciones manuales). Validado con 62/62 pruebas automatizadas, benchmark local, build de producción y consultas de solo lectura en ATLASedu. Pendiente únicamente la verificación interactiva en navegador.
-3. Usabilidad y experiencia de usuario.
+3. **Usabilidad y experiencia de usuario** — Primera entrega completa: sesión/tema únicos en `app/layout.tsx`, `lib/role-capabilities.ts`, buscador global `Ctrl+K` multi-entidad (`lib/global-search.ts` + `GlobalCommandPalette`), `OperationDossierDialog` (expediente unificado con línea de tiempo y siguiente acción), `RoleWorkspacePanel` en el inicio y mejoras de accesibilidad/persistencia en Kanban. Pendiente validación interactiva en navegador, borradores persistentes de formularios extensos y flujos móviles de escaneo rápido.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
 6. Compras, proveedores y logística.
@@ -33,7 +33,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y veloci
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: importación Excel por lotes en Datos Abiertos, generación de PDF semanal, alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno. Contrastar la ventana de 1 000 movimientos de Estadísticas con volúmenes grandes antes de cambiar sus límites.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, permisos de supervisor, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, aprobaciones, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
 10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
-11. Iniciar **Fase 3 — Usabilidad y experiencia de usuario** (sesión/tema únicos en layout, expediente unificado de operación, inicio por función y navegación/accesibilidad ágil).
+11. En navegador con sesiones ficticias por rol/departamento, validar `Ctrl+K`, el Expediente de Operación (desde búsqueda y Kanban), el panel de inicio por función, el cambio de estado sin arrastre y la persistencia de vista en Kanban. Siguiente bloque opcional de Fase 3 (borradores persistentes en cotización/venta y escaneo rápido móvil) o avanzar a **Fase 4 — Integración de procesos empresariales**.
 
 ## Al cambiar de equipo
 
@@ -43,6 +43,17 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Fase 2 (Rendimiento y veloci
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 3: Usabilidad, expediente unificado, buscador Ctrl+K e inicio por función
+
+- Siguiendo `docs/AUDITORIA_ATLAS.md` §2, §3 y §5, sin migraciones ni escrituras en ATLASedu, ni cambios en producción o el fork empresarial.
+- **Sesión y tema únicos**: se eliminaron los `AuthProvider` y `ThemeProvider` redundantes de `app/(dashboard)/layout.tsx` y `app/(dashboard)/dashboard-layout-client.tsx`, dejando una única instancia en `app/layout.tsx` (`defaultTheme="system"`, `disableTransitionOnChange`).
+- **Capacidades por rol y departamento (`lib/role-capabilities.ts`)**: normalización sin tildes, perfiles de trabajo (`gerencia`, `comercial`, `logistica`, `cobranza`, `jefatura`, `rrhh_soporte`, `general`), módulos accesibles para navegación rápida y etiquetas legibles en español para estados de venta y entrega (`pending`, `preparing`, `shipped`, `delivered`, `signed_guide`, `cancelled`).
+- **Buscador global `Ctrl+K` y Expediente de Operación (`lib/global-search.ts`, `components/layout/global-command-palette.tsx`, `components/operations/operation-dossier-dialog.tsx`)**: búsqueda paralela con cancelación y sanitización por RUC, entidad, OCAM, SIAF, cotización, guía, serie y documento (tolerante a bloqueos RLS parciales), más expediente unificado con línea de tiempo cronológica, productos, series y siguiente acción sugerida. Integrado en el encabezado global de `dashboard-layout-client.tsx`.
+- **Inicio por función (`components/dashboard/role-workspace-panel.tsx`)**: panel contextual en `app/(dashboard)/dashboard/page.tsx` con cola prioritaria, empresa activa, accesos directos por rol y disparador de búsqueda `Ctrl+K`.
+- **Accesibilidad y persistencia en Kanban (`hooks/use-persisted-state.ts`, `app/(dashboard)/sales/kanban/page.tsx`)**: preferencia `kanban.viewMode` persistida por usuario y empresa, selector accesible **«Mover a:»** siempre visible con foco y sin arrastre obligatorio, etiquetas de estado en texto y acceso directo al Expediente desde detalle y vista lista.
+- **Hallazgo real corregido en ATLASedu**: la verificación de solo lectura detectó que `sales.total_items` no existe (`42703`). `readOperationDossier` ahora calcula `total_items` desde `sale_items`; las **9/9 consultas** respondieron sin errores.
+- **Verificación**: `npm.cmd run build` código `0` (**188/188** páginas), `tsc.cmd --noEmit --incremental false --pretty false` código `0` (**0 errores**), `npm.cmd --prefix tests test` (**68/68** aprobadas, 6 nuevas en `tests/phase3-ux.test.cjs`), `node tests/phase2-benchmark.cjs` código `0` y **5/5** rutas locales HTTP `200` (`/dashboard`, `/sales`, `/sales/kanban`, `/quotations`, `/collections`). Pendiente validación interactiva en navegador (punto 11).
 
 ### 2026-12-19 · main · Resolución total de errores de TypeScript (370 → 0)
 

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
 import { useAuth } from "@/lib/auth-context"
-import { Cog, User, RefreshCw, Building2 } from "lucide-react"
+import { Cog, User, RefreshCw, Building2, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -17,12 +17,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { ThemeProvider } from "@/components/theme-provider"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { NotificationBadge } from "@/components/notifications/notification-badge"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Suspense } from "react"
 import { CompanySelector } from "@/components/layout/company-selector"
+import { GlobalCommandPalette, OPEN_COMMAND_PALETTE_EVENT } from "@/components/layout/global-command-palette"
 
 export default function DashboardLayoutClient({
   children,
@@ -135,9 +135,9 @@ export default function DashboardLayoutClient({
   }
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-      <SidebarProvider>
-        <AppSidebar />
+    <SidebarProvider>
+      <GlobalCommandPalette />
+      <AppSidebar />
         <SidebarInset className="bg-transparent">
           {/* Fondo global con gradiente sutil */}
           <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-100/20 via-slate-50/10 to-transparent dark:from-indigo-900/20 dark:via-slate-900/10 pointer-events-none -z-10" />
@@ -153,6 +153,20 @@ export default function DashboardLayoutClient({
               </div>
             </div>
             <div className="ml-auto flex items-center gap-3 px-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+                aria-label="Abrir búsqueda global (Ctrl+K)"
+                className="h-9 gap-2 rounded-lg border-slate-200/80 bg-white/70 text-slate-500 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-400 dark:hover:text-slate-100 focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <Search className="h-4 w-4" />
+                <span className="hidden lg:inline text-xs">Buscar operación, RUC, OCAM...</span>
+                <kbd className="hidden sm:inline-flex items-center rounded border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                  Ctrl K
+                </kbd>
+              </Button>
               {user.role === "admin" && (
                 <div className="hidden md:flex items-center gap-2 bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-lg border border-slate-200/50 dark:border-slate-700/50">
                   <Building2 className="h-4 w-4 text-slate-500 ml-2" />
@@ -216,6 +230,5 @@ export default function DashboardLayoutClient({
           </div>
         </SidebarInset>
       </SidebarProvider>
-    </ThemeProvider>
   )
 }

@@ -20,6 +20,7 @@ import { AttendanceWidget } from "@/components/attendance/attendance-widget"
 import { UpcomingEventsWidget } from "@/components/calendar/upcoming-events-widget"
 import { DocumentSearchDialog } from "@/components/documents/document-search-dialog"
 import { PhotocheckCard } from "@/components/dashboard/photocheck-card"
+import { RoleWorkspacePanel } from "@/components/dashboard/role-workspace-panel"
 
 export default function DashboardPage() {
   const { user } = useAuth()
@@ -200,6 +201,14 @@ export default function DashboardPage() {
             <span className="hidden sm:inline">{refreshing ? "Actualizando..." : "Actualizar"}</span>
           </Button>
         </div>
+      </motion.div>
+
+      <motion.div variants={itemVariants}>
+        <RoleWorkspacePanel
+          role={user?.role}
+          departmentName={department?.name ?? user?.departments?.name}
+          companyName={selectedCompany?.name}
+        />
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -4,6 +4,9 @@ import { readBoard, readDelivery } from "@/lib/logistics"
 import { CommercialPagination } from "@/components/commercial-pagination"
 import { moveDelivery } from "@/lib/stable-writes"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+import { usePersistedState } from "@/hooks/use-persisted-state"
+import { getDeliveryStatusLabel } from "@/lib/role-capabilities"
+import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
 
 import type React from "react"
 
@@ -42,6 +45,7 @@ import {
   Package2,
   Maximize2,
   FileCheck,
+  FileText,
   History,
   XCircle,
   LayoutGrid,
@@ -177,10 +181,12 @@ const DeliveryDetailsDialog = memo(
     delivery,
     open,
     onClose,
+    onOpenDossier,
   }: {
     delivery: Delivery | null
     open: boolean
     onClose: () => void
+    onOpenDossier?: (saleId: string) => void
   }) => {
     if (!delivery) return null
 
@@ -220,7 +226,21 @@ const DeliveryDetailsDialog = memo(
       <Dialog open={open} onOpenChange={onClose}>
         <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl">
           <DialogHeader>
-            <DialogTitle>Detalles Completos de Entrega</DialogTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
+              <DialogTitle>Detalles Completos de Entrega</DialogTitle>
+              {onOpenDossier && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onOpenDossier(delivery.sale_id)}
+                  className="gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  Ver Expediente
+                </Button>
+              )}
+            </div>
           </DialogHeader>
           <div className="space-y-6">
             <div className="space-y-3">
@@ -364,7 +384,7 @@ const DeliveryDetailsDialog = memo(
                           : ""
                     }
                   >
-                    {delivery.delivery_status}
+                    {getDeliveryStatusLabel(delivery.delivery_status)}
                   </Badge>
                 </div>
                 {delivery.tracking_number && (
@@ -594,11 +614,17 @@ const DeliveryCard = memo(
             )}
           </div>
 
-          {!isDraggable && canEditDeliveryStatus && onMoveCard && (
-            <div className="pt-2 border-t border-slate-100 dark:border-slate-700/50 mt-2">
-              <Label className="text-[10px] text-muted-foreground mb-1 block">Mover a:</Label>
+          {canEditDeliveryStatus && onMoveCard && (
+            <div
+              className="pt-2 border-t border-slate-100 dark:border-slate-700/50 mt-2"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <Label className="text-[10px] text-muted-foreground mb-1 block">
+                Estado: <span className="font-semibold text-foreground">{getDeliveryStatusLabel(delivery.delivery_status)}</span> · Mover a:
+              </Label>
               <Select value={delivery.delivery_status} onValueChange={(value) => onMoveCard(delivery.id, value)}>
-                <SelectTrigger className="h-8 text-xs">
+                <SelectTrigger className="h-8 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500" aria-label="Cambiar estado de entrega">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -643,8 +669,13 @@ export default function SalesKanbanPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const [selectedYear, setSelectedYear] = useState(() => fiscalYear())
-  const [viewMode, setViewMode] = useState<"board" | "list">("board")
   const company = user?.role === "admin" ? selectedCompany?.id : user?.company_id
+  const [viewMode, setViewMode] = usePersistedState<"board" | "list">(
+    "kanban.viewMode",
+    "board",
+    user?.id,
+    company,
+  )
   return <DeliveryBoard key={JSON.stringify([user?.id, user?.role, user?.department_id, company, selectedYear])}
     {...{ selectedYear, setSelectedYear, viewMode, setViewMode }} />
 }
@@ -663,6 +694,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
   const [isDragging, setIsDragging] = useState(false)
   const [moving, setMoving] = useState(false)
   const [viewingDelivery, setViewingDelivery] = useState<Delivery | null>(null)
+  const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [limits, setLimits] = useState<Record<string, number>>({})
   const [opening, setOpening] = useState(false)
@@ -1218,7 +1250,19 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-slate-500 hover:text-indigo-600"
+                            title="Ver expediente de operación"
+                            aria-label="Ver expediente de operación"
+                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            onClick={() => setDossierSaleId(delivery.sale_id)}
+                          >
+                            <FileText className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Editar entrega"
+                            aria-label="Editar entrega"
+                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
                             onClick={() => handleEditDelivery(delivery)}
                           >
                             <Edit className="h-4 w-4" />
@@ -1226,7 +1270,9 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-slate-500 hover:text-indigo-600"
+                            title="Ver detalles"
+                            aria-label="Ver detalles"
+                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
                             onClick={() => handleViewDetails(delivery)}
                           >
                             <Maximize2 className="h-4 w-4" />
@@ -1252,6 +1298,18 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
             delivery={viewingDelivery}
             open={!!viewingDelivery}
             onClose={() => setViewingDelivery(null)}
+            onOpenDossier={(saleId) => {
+              setViewingDelivery(null)
+              setDossierSaleId(saleId)
+            }}
+          />
+
+          <OperationDossierDialog
+            saleId={dossierSaleId}
+            open={!!dossierSaleId}
+            onOpenChange={(open) => {
+              if (!open) setDossierSaleId(null)
+            }}
           />
 
           <Dialog open={!!selectedDelivery} onOpenChange={(open) => !open && setSelectedDelivery(null)}>
