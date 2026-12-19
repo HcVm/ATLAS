@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 18 de diciembre de 2026 en `main`. Fase 1 en validación. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 18 de diciembre de 2026 en `main`. Fase 2 iniciada en Cobranzas. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -12,8 +12,8 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 1 en validación. Usar so
 
 ## Plan de mejoras
 
-1. **Estabilidad e integridad de datos** — en validación. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. Rendimiento y velocidad. Empezar por medir las consultas y paginar los listados que pueden superar el límite de la API.
+1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
+2. **Rendimiento y velocidad** — Cobranzas paginada. Continuar con Ventas y Cotizaciones, midiendo tiempos, filas y volumen por consulta.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -24,8 +24,8 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 1 en validación. Usar so
 ## Próximos pasos
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
-2. Probar desde la interfaz dos altas simultáneas, dos salidas de 7 con saldo 10, reintento de adjuntos, un perfil supervisor y un chat entre cuentas ficticias. Las pruebas de base revierten los cambios y no comprueban el resultado de dos confirmaciones concurrentes.
-3. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase. El análisis global de TypeScript registra 484 errores.
+2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
+3. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase. El último análisis global de TypeScript registró 479 errores.
 
 ## Al cambiar de equipo
 
@@ -35,6 +35,13 @@ Actualizado el 18 de diciembre de 2026 en `main`. Fase 1 en validación. Usar so
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-18 · main · Concurrencia y primera mejora de rendimiento
+
+- Las dos altas paralelas de cada tipo se confirmaron con números distintos. Dos salidas de 7 con saldo 10 dejaron un único movimiento y saldo 3. Tras retirar los registros de prueba se confirmaron los recuentos iniciales de ventas, cotizaciones, movimientos, productos y cobranzas.
+- Se comprobó el acceso al chat con tres perfiles y un supervisor simulado en SQL con reversión. El diálogo de almacén conserva el identificador de cada adjunto al reintentar y comprueba duplicados. Nueve pruebas locales superadas.
+- Migración remota `20261218235908 atlas_edu_collections_page` aplicada solo en ATLASedu. [Archivo de la consulta](database/20261218235657_atlas_edu_collections_page.sql). Respeta RLS, excluye al rol anónimo y limita el detalle a 25 filas. No repetir en el otro equipo.
+- Prueba local con 1.204 cobranzas del ejercicio y 49 páginas. Se verificaron búsquedas, límites de año de Lima, contadores y última página. En ATLASedu ambas consultas devolvieron las mismas tres cobranzas abiertas. Medianas de cinco peticiones tras calentamiento, 172 ms antes y 161 ms después. El JSON pasó de 2.293 a 2.378 bytes por los contadores. Esta muestra no permite generalizar la mejora de latencia.
 
 ### 2026-12-18 · main · Estabilidad, Auth y aislamiento
 

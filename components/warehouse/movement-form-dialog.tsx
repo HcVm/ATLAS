@@ -2,7 +2,8 @@
 
 import type React from "react"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
+import { persistAttachment, type PendingAttachment } from "@/lib/attachment-retry"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -70,7 +71,8 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
   const [entitySuggestions, setEntitySuggestions] = useState<string[]>([])
   const [selectedProductData, setSelectedProductData] = useState<Product | null>(null)
   const [showEntitySuggestions, setShowEntitySuggestions] = useState(false)
-  const [attachments, setAttachments] = useState<Array<{ file: File; type: "factura" | "adjunto" }>>([])
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([])
+  const uploaded = useRef(new Set<string>())
   const [uploadingAttachments, setUploadingAttachments] = useState(false)
   const [savedMovementId, setSavedMovementId] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -141,10 +143,17 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
         .order("destination_entity_name")
 
       console.log("Products fetched:", productsData?.length || 0)
-      setProducts(productsData || [])
+      setProducts((productsData ?? []).map(product => ({
+        ...product,
+        current_stock: product.current_stock ?? 0,
+        minimum_stock: product.minimum_stock ?? 0,
+        unit_of_measure: product.unit_of_measure ?? "",
+        cost_price: product.cost_price ?? 0,
+        sale_price: product.sale_price ?? 0,
+      })))
       setDepartments(departmentsData || [])
 
-      const uniqueEntities = [...new Set(suggestionsData?.map((item) => item.destination_entity_name).filter(Boolean))]
+      const uniqueEntities = [...new Set(suggestionsData?.map((item) => item.destination_entity_name).filter((name): name is string => !!name))]
       setEntitySuggestions(uniqueEntities || [])
     } catch (error) {
       console.error("Error fetching data:", error)
@@ -192,7 +201,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
       return true
     })
 
-    const filesWithType = validFiles.map((file) => ({ file, type: attachmentType }))
+    const filesWithType = validFiles.map((file) => ({ id: crypto.randomUUID(), file, type: attachmentType }))
     setAttachments((prev) => [...prev, ...filesWithType])
   }
 
@@ -206,37 +215,10 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
     setUploadingAttachments(true)
 
     try {
-      for (const { file, type } of attachments) {
-        const fileExt = file.name.split(".").pop()
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-        const filePath = `${user?.id}/${fileName}`
-
-        const { error: uploadError } = await supabase.storage.from("inventory-attachments").upload(filePath, file)
-
-        if (uploadError) {
-          console.error("Upload error:", uploadError)
-          throw uploadError
-        }
-
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("inventory-attachments").getPublicUrl(filePath)
-
-        const { error: dbError } = await supabase.from("inventory_movement_attachments").insert({
-          movement_id: movementId,
-          file_name: file.name,
-          file_url: publicUrl,
-          file_size: file.size,
-          file_type: file.type,
-          attachment_type: type,
-          uploaded_by: user?.id,
-        })
-
-        if (dbError) {
-          console.error("Database error:", dbError)
-          throw dbError
-        }
-        setAttachments(previous => previous.filter(attachment => attachment.file !== file))
+      if (!user?.id) throw new Error("Sesión no disponible")
+      for (const attachment of attachments) {
+        await persistAttachment(supabase, movementId, user.id, attachment, uploaded.current)
+        setAttachments(previous => previous.filter(item => item.id !== attachment.id))
       }
 
       toast({

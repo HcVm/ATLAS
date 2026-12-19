@@ -6,7 +6,7 @@ import { useState, useEffect } from "react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
-import { toast } from "sonner"
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -45,6 +45,15 @@ interface CollectionData {
   }
 }
 
+const PAGE_SIZE = 25
+
+interface CollectionPage {
+  rows: CollectionData[]
+  counts: Record<string, number>
+  page: number
+  total: number
+}
+
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -65,16 +74,18 @@ const itemVariants = {
 export default function CollectionsPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [collections, setCollections] = useState<CollectionData[]>([])
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
+  const [result, setResult] = useState<{ key: string; data: CollectionPage | null }>()
+  const [page, setPage] = useState(1)
+  const [revision, setRevision] = useState(0)
+  const refresh = () => setRevision(value => value + 1)
+  const [search, setSearch] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
   const [selectedCollection, setSelectedCollection] = useState<CollectionData | null>(null)
   const [showDetailsModal, setShowDetailsModal] = useState(false)
   const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
   const isReadOnlyYear = selectedYear === "open"
-    ? isClosedYear(selectedCollection?.sales?.sale_date?.slice(0, 4) ?? "0")
+    ? !selectedCollection?.sales?.sale_date || isClosedYear(fiscalYear(new Date(selectedCollection.sales.sale_date)))
     : isClosedYear(selectedYear)
 
 
@@ -83,65 +94,54 @@ export default function CollectionsPage() {
     user?.role === "supervisor" ||
     ["Contabilidad", "Administración", "Cobranzas", "Ventas"].includes(user?.departments?.name || "")
 
+  const companyId = selectedCompany?.id
+  const key = JSON.stringify([user?.id, companyId, selectedYear, statusFilter, search, page, revision])
+  const current = result?.key === key ? result.data : undefined
+  const loading = Boolean(companyId) && current === undefined
+  const filteredCollections = current?.rows ?? []
+  const total = current?.total ?? 0
+  const currentPage = current?.page ?? 1
+
   useEffect(() => {
-    if (canAccessCollections && selectedCompany?.id) {
-      fetchCollections(false, selectedYear)
-    } else {
-      setLoading(false)
+    const timer = setTimeout(() => {
+      setPage(1)
+      setSearch(searchTerm.trim())
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [searchTerm])
+
+  useEffect(() => {
+    setPage(1)
+    setShowDetailsModal(false)
+    setSelectedCollection(null)
+  }, [companyId, selectedYear])
+
+  useEffect(() => {
+    if (!companyId || !canAccessCollections) return
+    const controller = new AbortController()
+    async function load() {
+      try {
+        const { data, error } = await (supabase as SupabaseClient)
+          .rpc("atlas_collections_page", {
+            p_company: companyId,
+            p_year: selectedYear === "open" ? null : Number(selectedYear),
+            p_status: statusFilter,
+            p_search: search,
+            p_page: page,
+          })
+          .abortSignal(controller.signal)
+        if (controller.signal.aborted) return
+        if (error || !data || !Array.isArray(data.rows)) throw error ?? new Error("Respuesta incorrecta")
+        setResult({ key, data })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error("Error al cargar cobranzas", error)
+        setResult({ key, data: null })
+      }
     }
-  }, [selectedCompany, canAccessCollections, selectedYear])
-
-  const fetchCollections = async (isRefresh = false, year = selectedYear) => {
-    try {
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-
-      let query = supabase
-        .from("collection_tracking")
-        .select(
-          `
-          id,
-          delivery_id,
-          sale_id,
-          collection_status,
-          days_in_current_status,
-          status_start_date,
-          created_at,
-          sales!inner (
-            id,
-            sale_number,
-            entity_name,
-            entity_ruc,
-            total_sale,
-            sale_status,
-            sale_date,
-            created_at,
-            company_id
-          ),
-          deliveries (
-            id,
-            delivery_status,
-            actual_delivery_date
-          )
-        `,
-        )
-        .eq("sales.company_id", selectedCompany?.id)
-
-      query = year === "open"
-        ? query.neq("collection_status", "pagado")
-        : query.gte("sales.sale_date", `${year}-01-01`).lt("sales.sale_date", `${Number(year) + 1}-01-01`)
-      const { data, error } = await query.order("status_start_date", { ascending: false })
-
-      if (error) throw error
-      setCollections(data || [])
-    } catch (error: any) {
-      console.error("Error fetching collections:", error)
-      toast.error("Error al cargar cobranzas: " + error.message)
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
-  }
+    void load()
+    return () => controller.abort()
+  }, [companyId, canAccessCollections, key, selectedYear, statusFilter, search, page])
 
   const getStatusBadge = (status: string, daysInStatus: number) => {
     switch (status) {
@@ -189,17 +189,6 @@ export default function CollectionsPage() {
     }
   }
 
-  const filteredCollections = collections.filter((collection) => {
-    const matchesSearch =
-      collection.sales?.entity_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      collection.sales?.entity_ruc?.includes(searchTerm) ||
-      collection.sales?.sale_number?.includes(searchTerm)
-
-    const matchesFilter = statusFilter === "all" || collection.collection_status === statusFilter
-
-    return matchesSearch && matchesFilter
-  })
-
   if (!canAccessCollections) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
@@ -239,7 +228,10 @@ export default function CollectionsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
+          <Select value={selectedYear} onValueChange={year => {
+            if (year === "open" && statusFilter === "pagado") setStatusFilter("all")
+            setSelectedYear(year)
+          }}>
             <SelectTrigger className="w-[180px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
@@ -250,11 +242,11 @@ export default function CollectionsPage() {
           </Select>
           <Button
             variant="outline"
-            onClick={() => fetchCollections(true, selectedYear)}
-            disabled={refreshing}
+            onClick={refresh}
+            disabled={loading}
             className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Actualizar
           </Button>
         </div>
@@ -268,7 +260,7 @@ export default function CollectionsPage() {
           { label: "Atención", status: "amarillo", color: "amber", icon: AlertCircle },
           { label: "Vencidos", status: "rojo", color: "red", icon: AlertTriangle }
         ].map((stat, i) => {
-          const count = collections.filter((c) => c.collection_status === stat.status).length
+          const count = current?.counts[stat.status] ?? "—"
           return (
             <Card key={i} className={`border-none shadow-sm hover:shadow-md transition-all duration-300 bg-${stat.color}-50/50 dark:bg-${stat.color}-900/10 backdrop-blur-md`}>
               <CardContent className="p-5 flex items-center justify-between">
@@ -301,7 +293,7 @@ export default function CollectionsPage() {
               </div>
               <Select
                 value={statusFilter}
-                onValueChange={setStatusFilter}
+                onValueChange={value => { setPage(1); setStatusFilter(value) }}
               >
                 <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
                   <SelectValue placeholder="Filtrar por estado" />
@@ -312,13 +304,18 @@ export default function CollectionsPage() {
                   <SelectItem value="verde">En Plazo (Verde)</SelectItem>
                   <SelectItem value="amarillo">Atención (Amarillo)</SelectItem>
                   <SelectItem value="rojo">Vencidos (Rojo)</SelectItem>
-                  <SelectItem value="pagado">Pagados</SelectItem>
+                  {selectedYear !== "open" && <SelectItem value="pagado">Pagados</SelectItem>}
                 </SelectContent>
               </Select>
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {loading ? (
+            {current === null ? (
+              <div className="p-8 text-center" role="alert">
+                No se pudieron cargar las cobranzas.
+                <Button variant="outline" className="ml-3" onClick={refresh}>Reintentar</Button>
+              </div>
+            ) : loading ? (
               <div className="p-8 space-y-4">
                 {[...Array(5)].map((_, i) => (
                   <div key={i} className="flex items-center gap-4">
@@ -364,7 +361,7 @@ export default function CollectionsPage() {
                             key={collection.id}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
+                            transition={{ delay: Math.min(index, 5) * 0.03 }}
                             className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0"
                           >
                             <TableCell className="pl-6 py-4">
@@ -427,7 +424,7 @@ export default function CollectionsPage() {
                       key={collection.id}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
+                      transition={{ delay: Math.min(index, 5) * 0.03 }}
                     >
                       <Card
                         className="border border-slate-200 dark:border-slate-800 shadow-sm active:scale-[0.98] transition-transform"
@@ -469,6 +466,15 @@ export default function CollectionsPage() {
                     </motion.div>
                   ))}
                 </div>
+                <nav aria-label="Páginas de cobranzas" className="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-4 text-sm">
+                  <span aria-live="polite">
+                    {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)} de {total} cobranzas
+                  </span>
+                  <div className="flex gap-2">
+                    <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Anterior</Button>
+                    <Button variant="outline" size="sm" disabled={currentPage * PAGE_SIZE >= total} onClick={() => setPage(currentPage + 1)}>Siguiente</Button>
+                  </div>
+                </nav>
               </>
             )}
           </CardContent>
@@ -480,7 +486,7 @@ export default function CollectionsPage() {
           collection={selectedCollection}
           open={showDetailsModal}
           onOpenChange={setShowDetailsModal}
-          onRefresh={() => fetchCollections(false, selectedYear)}
+          onRefresh={refresh}
           readOnly={isReadOnlyYear}
         />
       )}

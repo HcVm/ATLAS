@@ -4,7 +4,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "cd .. && node --test tests/phase1.test.cjs"
+    "test": "cd .. && node --test tests/*.test.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3"

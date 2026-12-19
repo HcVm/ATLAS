@@ -6,13 +6,14 @@ El 18 de diciembre de 2026 se aplicaron las migraciones registradas en [CONTEXTO
 
 - Con Node.js 24 o posterior, ejecutar `npm install --prefix tests --no-package-lock` y `npm --prefix tests test`.
 - En el editor SQL de ATLASedu ejecutar el archivo completo [phase1-verify.sql](../database/phase1-verify.sql), incluido el `rollback`. Requiere los ocho perfiles ficticios y los productos y documentos de ejemplo. Comprueba las políticas con el rol `authenticated` y revierte todas las operaciones.
-- El cliente local puede probar las transacciones con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`. La prueba con dos conexiones independientes se ejecutó en serie. Falta comprobar el resultado de dos confirmaciones simultáneas y los reintentos de archivos antes de cerrar la fase.
+- El cliente local puede probar las transacciones con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`. Dos sesiones autenticadas lanzaron solicitudes en paralelo. Se confirmaron dos ventas y dos cotizaciones con números distintos y líneas completas. Repetir los mismos identificadores no duplicó documentos. Con saldo 10 se confirmó una salida de 7, se rechazó la otra y quedaron 3 unidades. Se retiraron únicamente los datos de esta prueba.
+- [Prueba de chat y supervisor](../database/phase1-chat-verify.sql) simula permisos dentro de una transacción y revierte los cambios. Verifica que un tercero no lea el mensaje. Los reintentos de archivos se comprueban con fallos simulados en [attachments.test.cjs](../tests/attachments.test.cjs). Falta repetir ambos recorridos visualmente en el navegador.
 - El SQL exige la marca de la copia de desarrollo. Verificar también la referencia del proyecto. La marca se podría duplicar en otra copia de la base.
 
 ## Cambios disponibles sin migrar la base
 
 - Ventas, Cotizaciones, Kanban y Cobranzas usan el año de Lima. Se conserva el cierre histórico de 2025. El paso a enero no cierra automáticamente 2026 ni los años posteriores. Las altas se ofrecen en el ejercicio actual.
-- El filtro «Abiertas de todos los años» de Cobranzas excluye las pagadas y respeta la lectura de ejercicios cerrados. Como los listados originales, sigue sujeto al máximo de filas de la API hasta la paginación de la fase 2.
+- El filtro «Abiertas de todos los años» de Cobranzas excluye las pagadas y respeta la lectura de ejercicios cerrados. Desde la fase 2 usa la consulta paginada de ATLASedu con el año de Lima.
 - «Entregas pendientes» cuenta ventas con al menos una entrega abierta. Excluye ventas rechazadas. Una venta sin entregas cuenta como pendiente salvo que esté firmada. Confirmar esta convención con Operaciones.
 - El Kanban comparte la lógica de arrastre y cambio manual. Si falla la cobranza o el historial se avisa y se recarga el tablero. En el modo anterior las escrituras siguen siendo independientes.
 - Los formularios de alta dejan de proponer el número 0001 si falla la lectura del correlativo. Tras un fallo de adjuntos, el diálogo de inventario reintenta solo los archivos pendientes mientras siga abierto.
