@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -28,25 +29,25 @@ import { motion } from "framer-motion"
 interface ProductLot {
   id: string
   lot_number: string
-  product_id: string
+  product_id: string | null
   sale_id: string | null
   quantity: number
-  status: "pending" | "in_inventory" | "delivered"
-  generated_date: string
+  status: string | null
+  generated_date: string | null
   ingress_date: string | null
   delivery_date: string | null
-  is_archived?: boolean
+  is_archived?: boolean | null
   products?: {
     name: string
     code: string
-  }
+  } | null
   sales?: {
-    sale_number: string
-  }
+    sale_number: string | null
+  } | null
   product_serials?: Array<{
     id: string
     serial_number: string
-    status: string
+    status: string | null
   }>
 }
 
@@ -98,11 +99,13 @@ export default function LotsAndSerialsPage() {
     }
   }, [user, selectedCompany])
 
+  const beginLots = useLatestRead()
   const fetchLots = async (companyId: string) => {
+    const signal = beginLots()
     try {
       setLoading(true)
 
-      let allLots: ProductLot[] = []
+      const allLots: ProductLot[] = []
       let offset = 0
       const pageSize = 1000
 
@@ -126,7 +129,10 @@ export default function LotsAndSerialsPage() {
           `)
           .eq("company_id", companyId)
           .order("generated_date", { ascending: false })
+          .order("id")
           .range(offset, offset + pageSize - 1)
+          .abortSignal(signal)
+        if (signal.aborted) return
 
         if (error) {
           console.error("Error fetching lots:", error)
@@ -135,7 +141,7 @@ export default function LotsAndSerialsPage() {
 
         if (!data || data.length === 0) break
 
-        allLots = [...allLots, ...data]
+        allLots.push(...data)
 
         if (data.length < pageSize) break
 
@@ -159,7 +165,7 @@ export default function LotsAndSerialsPage() {
         variant: "destructive",
       })
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -207,7 +213,7 @@ export default function LotsAndSerialsPage() {
     }
   }
 
-  const filteredLots = lots.filter((lot) => {
+  const filteredLots = useMemo(() => lots.filter((lot) => {
     if (lot.is_archived) return false
 
     const matchesSearch =
@@ -219,28 +225,24 @@ export default function LotsAndSerialsPage() {
     const matchesStatus = statusFilter === "all" || lot.status === statusFilter
 
     return matchesSearch && matchesStatus
-  })
+  }), [lots, searchTerm, statusFilter])
 
-  const groupedLots: GroupedLots = filteredLots.reduce((acc, lot) => {
+  const groupedLots: GroupedLots = useMemo(() => filteredLots.reduce((acc, lot) => {
     const saleKey = lot.sales?.sale_number || "sin-asignar"
     if (!acc[saleKey]) {
       acc[saleKey] = []
     }
     acc[saleKey].push(lot)
     return acc
-  }, {} as GroupedLots)
+  }, {} as GroupedLots), [filteredLots])
 
-  const sortedGroupKeys = Object.keys(groupedLots).sort((a, b) => {
-    const aHasDelivered = groupedLots[a].every((lot) => lot.status === "delivered")
-    const bHasDelivered = groupedLots[b].every((lot) => lot.status === "delivered")
+  const sortedGroupKeys = useMemo(() => {
+    const keys = Object.keys(groupedLots)
+    const delivered = new Set(keys.filter(key => groupedLots[key].every(lot => lot.status === "delivered")))
+    return keys.sort((a, b) => Number(delivered.has(a)) - Number(delivered.has(b)) || a.localeCompare(b))
+  }, [groupedLots])
 
-    if (aHasDelivered === bHasDelivered) {
-      return a.localeCompare(b)
-    }
-    return aHasDelivered ? 1 : -1
-  })
-
-  const getStatusBadge = (status: string, isArchived?: boolean) => {
+  const getStatusBadge = (status: string | null, isArchived?: boolean | null) => {
     if (isArchived) {
       return (
         <Badge variant="secondary" className="bg-slate-200 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700">
@@ -312,7 +314,7 @@ export default function LotsAndSerialsPage() {
     return saleLots.every((lot) => lot.status === "delivered")
   }
 
-  const formatDate = (dateString: string): string => {
+  const formatDate = (dateString: string | null): string => {
     if (!dateString) return "N/A"
     try {
       const date = new Date(dateString)

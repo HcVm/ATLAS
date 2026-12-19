@@ -73,23 +73,11 @@ async function getOpenDataStats() {
   const supabase = createServerClient()
 
   try {
-    // 1. Fetch Global Stats
-    const { count: totalCount } = await supabase
-      .from("open_data_entries")
-      .select("*", { count: "exact", head: true })
-
-    // 2. Fetch Configuration (Year)
-    const { data: yearData } = await supabase
-      .from("system_config")
-      .select("value")
-      .eq("key", "current_fiscal_year")
-      .single()
-
-    // 3. Fetch Catalogs
-    const { data: dbCatalogs } = await supabase
-      .from("open_data_catalogs")
-      .select("*")
-      .order("created_at", { ascending: false })
+    const [{ count: totalCount }, { data: yearData }, { data: dbCatalogs }] = await Promise.all([
+      supabase.from("open_data_entries").select("*", { count: "exact", head: true }),
+      supabase.from("system_config").select("value").eq("key", "current_fiscal_year").single(),
+      supabase.from("open_data_catalogs").select("*").order("created_at", { ascending: false }),
+    ])
 
     // Use DB data or Fallback
     const currentYear = yearData?.value || "2026"

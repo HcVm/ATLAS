@@ -1,6 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { readRows } from "@/lib/list-reads"
+import { ProgressiveList } from "@/components/progressive-list"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
@@ -20,38 +23,32 @@ import { RealTimeAlerts } from "@/components/monitoring/real-time-alerts"
 
 interface Employee {
   id: string
-  full_name: string
-  email: string
-  role: string
-  department_id: string
-  avatar_url?: string
+  full_name: string | null
 }
 
 interface TaskBoard {
   id: string
   title: string
-  description: string
-  created_at: string
+  description: string | null
+  created_at: string | null
   user_id: string
-  company_id: string
+  company_id: string | null
   user_profile: {
-    full_name: string
-    email: string
-    role: string
-    company_id: string
-  }
+    full_name: string | null
+    role: string | null
+    company_id: string | null
+    avatar_url: string | null
+  } | null
   tasks: Task[]
 }
 
 interface Task {
   id: string
   title: string
-  description: string
-  status: string
-  priority: string
-  due_time: string
-  estimated_time: number
-  created_at: string
+  status: string | null
+  priority: string | null
+  due_time: string | null
+  created_at: string | null
 }
 
 export default function SupervisionPage() {
@@ -59,7 +56,7 @@ export default function SupervisionPage() {
   const { selectedCompany } = useCompany()
   const [employees, setEmployees] = useState<Employee[]>([])
   const [taskBoards, setTaskBoards] = useState<TaskBoard[]>([])
-  const [filteredBoards, setFilteredBoards] = useState<TaskBoard[]>([])
+  const beginBoards = useLatestRead()
   const [selectedEmployee, setSelectedEmployee] = useState<string>("all")
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
@@ -77,117 +74,53 @@ export default function SupervisionPage() {
   }, [user, selectedCompany])
 
   const loadEmployeesAndBoards = async () => {
+    if (!selectedCompany) return
+    const companyId = selectedCompany.id
+    const signal = beginBoards()
     try {
       setLoading(true)
-
-      console.log("Loading supervision data for company:", selectedCompany?.id)
-
-      const [employeesResult, boardsResult] = await Promise.all([
-        // Load employees from the same company
-        supabase
-          .from("profiles")
-          .select("id, full_name, email, role, department_id")
-          .eq("company_id", selectedCompany?.id)
+      const [employees, boards] = await Promise.all([
+        readRows((from, to) => supabase.from("profiles")
+          .select("id, full_name")
+          .eq("company_id", companyId)
           .in("role", ["user", "supervisor"])
-          .order("full_name"),
-
-        // Enhanced query to get boards either by company_id or by user's company_id
-        supabase
-          .from("task_boards")
+          .order("full_name").order("id").range(from, to).abortSignal(signal)),
+        readRows((from, to) => supabase.from("task_boards")
           .select(`
-            id,
-            title,
-            description,
-            created_at,
-            user_id,
-            company_id,
-            user_profile:profiles!task_boards_user_id_fkey(
-              full_name, 
-              email, 
-              role, 
-              company_id
-            ),
-            tasks!tasks_board_id_fkey(
-              id,
-              title,
-              description,
-              status,
-              priority,
-              due_time,
-              estimated_time,
-              created_at
-            )
+            id, title, description, created_at, user_id, company_id,
+            user_profile:profiles!task_boards_user_id_fkey(full_name, avatar_url, role, company_id),
+            tasks!tasks_board_id_fkey(id, title, status, priority, due_time, created_at)
           `)
-          .order("created_at", { ascending: false }),
+          .or(`company_id.eq.${companyId},company_id.is.null`)
+          .order("created_at", { ascending: false }).order("id")
+          .range(from, to).abortSignal(signal)),
       ])
-
-      const { data: employeesData, error: employeesError } = employeesResult
-      const { data: boardsData, error: boardsError } = boardsResult
-
-      if (employeesError) {
-        console.error("Error loading employees:", employeesError)
-        throw employeesError
-      }
-
-      if (boardsError) {
-        console.error("Error loading boards:", boardsError)
-        throw boardsError
-      }
-
-      console.log("Raw boards loaded:", boardsData?.length)
-      console.log("Sample board data:", boardsData?.[0])
-
-      const filteredBoardsData =
-        boardsData?.filter((board) => {
-          const boardCompanyId = board.company_id || board.user_profile?.company_id
-          const matches = boardCompanyId === selectedCompany?.id
-
-          console.log("[v0] Board filter check:", {
-            boardId: board.id,
-            boardTitle: board.title,
-            boardCompanyId: board.company_id,
-            userCompanyId: board.user_profile?.company_id,
-            selectedCompanyId: selectedCompany?.id,
-            matches,
-          })
-
-          return matches
-        }) || []
-
-      console.log("Loaded employees:", employeesData?.length)
-      console.log("Filtered boards:", filteredBoardsData.length)
-      console.log("Company ID used for filtering:", selectedCompany?.id)
-
-      setEmployees(employeesData || [])
-      setTaskBoards(filteredBoardsData)
-      setFilteredBoards(filteredBoardsData)
+      if (signal.aborted) return
+      setEmployees(employees)
+      // Legacy boards inherit the employee's company only when company_id is null.
+      setTaskBoards(boards.filter(board => (board.company_id ?? board.user_profile?.company_id) === companyId))
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error loading supervision data:", error)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
-  useEffect(() => {
+  const filteredBoards = useMemo(() => {
     let filtered = taskBoards
 
-    console.log("Filtering boards. Total boards:", taskBoards.length)
-    console.log("Selected employee:", selectedEmployee)
-    console.log("Search term:", searchTerm)
-    console.log("Status filter:", statusFilter)
 
     if (selectedEmployee !== "all") {
       filtered = filtered.filter((board) => board.user_id === selectedEmployee)
-      console.log("After employee filter:", filtered.length)
     }
 
     if (searchTerm) {
       filtered = filtered.filter(
         (board) =>
           board.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          board.user_profile.full_name.toLowerCase().includes(searchTerm.toLowerCase()),
+          (board.user_profile?.full_name ?? "Usuario").toLowerCase().includes(searchTerm.toLowerCase()),
       )
-      console.log("After search filter:", filtered.length)
     }
 
     if (statusFilter !== "all") {
@@ -202,7 +135,7 @@ export default function SupervisionPage() {
             return taskStatuses.includes("completed")
           case "overdue":
             return board.tasks.some((task) => {
-              if (!task.due_time || task.status === "completed") return false
+              if (!task.due_time || !task.created_at || task.status === "completed") return false
 
               const now = new Date()
               const taskDate = new Date(task.created_at.split("T")[0])
@@ -216,11 +149,9 @@ export default function SupervisionPage() {
         }
       })
 
-      console.log("After status filter:", filtered.length)
     }
 
-    console.log("Final filtered boards:", filtered.length)
-    setFilteredBoards(filtered)
+    return filtered
   }, [taskBoards, selectedEmployee, searchTerm, statusFilter])
 
   const getTaskStats = (tasks: Task[]) => {
@@ -229,7 +160,7 @@ export default function SupervisionPage() {
     const pending = tasks.filter((task) => task.status === "pending").length
     const inProgress = tasks.filter((task) => task.status === "in_progress").length
     const overdue = tasks.filter((task) => {
-      if (!task.due_time || task.status === "completed") return false
+      if (!task.due_time || !task.created_at || task.status === "completed") return false
 
       // Create date objects in local timezone
       const now = new Date()
@@ -243,7 +174,7 @@ export default function SupervisionPage() {
     return { total, completed, pending, inProgress, overdue }
   }
 
-  const getPriorityColor = (priority: string) => {
+  const getPriorityColor = (priority: string | null) => {
     switch (priority) {
       case "high":
         return "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"
@@ -256,7 +187,7 @@ export default function SupervisionPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string | null) => {
     switch (status) {
       case "completed":
         return "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
@@ -401,7 +332,7 @@ export default function SupervisionPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            {filteredBoards.map((board) => {
+            <ProgressiveList key={JSON.stringify([selectedEmployee, searchTerm, statusFilter, selectedCompany?.id])} rows={filteredBoards}>{(board) => {
               const stats = getTaskStats(board.tasks)
               return (
                 <Card key={board.id} className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 hover:shadow-xl transition-all duration-300 group">
@@ -409,9 +340,9 @@ export default function SupervisionPage() {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-10 w-10 ring-2 ring-white dark:ring-slate-900 shadow-sm">
-                          <AvatarImage src={board.user_profile.avatar_url || "/placeholder.svg"} />
+                          <AvatarImage src={board.user_profile?.avatar_url || "/placeholder.svg"} />
                           <AvatarFallback className="bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-700">
-                            {board.user_profile.full_name
+                            {(board.user_profile?.full_name ?? "Usuario")
                               .split(" ")
                               .map((n) => n[0])
                               .join("")}
@@ -420,12 +351,12 @@ export default function SupervisionPage() {
                         <div>
                           <CardTitle className="text-lg text-slate-800 dark:text-slate-200">{board.title}</CardTitle>
                           <CardDescription className="text-sm">
-                            {board.user_profile.full_name} • {board.user_profile.role}
+                            {(board.user_profile?.full_name ?? "Usuario")} • {board.user_profile?.role}
                           </CardDescription>
                         </div>
                       </div>
                       <Badge variant="outline" className="text-xs bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
-                        {formatDateShort(new Date(board.created_at))}
+                        {board.created_at && formatDateShort(new Date(board.created_at))}
                       </Badge>
                     </div>
                     {board.description && (
@@ -507,7 +438,7 @@ export default function SupervisionPage() {
                   </CardContent>
                 </Card>
               )
-            })}
+            }}</ProgressiveList>
           </div>
 
           {filteredBoards.length === 0 && (

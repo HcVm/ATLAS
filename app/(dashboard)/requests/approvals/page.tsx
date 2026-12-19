@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { ProgressiveList } from "@/components/progressive-list"
+import { groupByKey } from "@/lib/list-reads"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -236,7 +238,7 @@ export default function ApprovalsPage() {
     }
   }
 
-  const filteredRequests = requests.filter((request) => {
+  const filteredRequests = useMemo(() => requests.filter((request) => {
     const matchesSearch =
       request.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
       request.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -244,9 +246,9 @@ export default function ApprovalsPage() {
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
     return matchesSearch && matchesType
-  })
+  }), [requests, searchTerm, typeFilter])
 
-  const filteredHistory = approvalHistory.filter((request) => {
+  const filteredHistory = useMemo(() => approvalHistory.filter((request) => {
     const matchesSearch =
       request.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
       request.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -254,13 +256,10 @@ export default function ApprovalsPage() {
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
     return matchesSearch && matchesType
-  })
+  }), [approvalHistory, searchTerm, typeFilter])
 
-  const getRequestsByStatus = (status: string) => {
-    const upperStatus = status.toUpperCase()
-    const filtered = filteredRequests.filter((req) => req.status === upperStatus)
-    return filtered
-  }
+  const byStatus = useMemo(() => groupByKey(filteredRequests, (req): string => req.status), [filteredRequests])
+  const getRequestsByStatus = (status: string) => byStatus.get(status.toUpperCase()) ?? []
 
   const handleApprovalAction = (request: Request, action: "approve" | "reject") => {
     setSelectedRequest(request)
@@ -652,9 +651,9 @@ export default function ApprovalsPage() {
                 </motion.div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {getRequestsByStatus(status).map((request) => (
+                  <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={getRequestsByStatus(status)}>{(request) => (
                     <RequestCard key={request.id} request={request} />
-                  ))}
+                  )}</ProgressiveList>
                 </div>
               )}
             </TabsContent>
@@ -683,9 +682,9 @@ export default function ApprovalsPage() {
                 </Card>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {filteredHistory.map((request) => (
+                  <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={filteredHistory}>{(request) => (
                     <RequestCard key={request.id} request={request} />
-                  ))}
+                  )}</ProgressiveList>
                 </div>
               )}
             </TabsContent>

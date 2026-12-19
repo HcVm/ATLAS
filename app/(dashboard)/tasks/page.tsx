@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useAuth } from "@/lib/auth-context"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
@@ -351,28 +353,30 @@ export default function TasksPage() {
     }
   }
 
+  const beginBoards = useLatestRead()
+  const beginTasks = useLatestRead()
   const loadBoards = async () => {
+    const signal = beginBoards()
     try {
       setLoading(true)
 
-      let query = supabase
-        .from("task_boards")
-        .select(`
-          *,
-          user_profile:profiles!task_boards_user_id_fkey(full_name, email)
-        `)
-        .eq("board_date", selectedDate)
-        .order("created_at", { ascending: false })
+      const data = await readRows((from, to) => {
+        let query = supabase
+          .from("task_boards")
+          .select(`
+            *,
+            user_profile:profiles!task_boards_user_id_fkey(full_name, email)
+          `)
+          .eq("board_date", selectedDate)
+          .order("created_at", { ascending: false })
 
-      if (viewMode === "my") {
-        query = query.eq("user_id", user?.id)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-
-      setBoards(data || [])
+        if (viewMode === "my") {
+          query = query.eq("user_id", user?.id)
+        }
+        return query.order("id").range(from, to).abortSignal(signal)
+      })
+      if (signal.aborted) return
+      setBoards(data)
 
       if (data && data.length > 0) {
         setCurrentBoard(data[0])
@@ -381,6 +385,7 @@ export default function TasksPage() {
         setTasks([])
       }
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error loading boards:", error)
       toast({
         title: "Error",
@@ -388,29 +393,21 @@ export default function TasksPage() {
         variant: "destructive",
       })
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
   const loadTasks = async (boardId: string) => {
+    const signal = beginTasks()
     try {
-      const { data, error } = await supabase
-        .from("tasks")
-        .select(`
-          *,
-          migrated_from_board,
-          migrated_from_date,
-          migrated_at,
-          migrated_to_date,
-          migrated_to_board
-        `)
+      const data = await readRows((from, to) => supabase.from("tasks")
+        .select("*")
         .eq("board_id", boardId)
-        .order("position", { ascending: true })
-
-      if (error) throw error
-
-      setTasks(data || [])
+        .order("position").order("id")
+        .range(from, to).abortSignal(signal))
+      if (!signal.aborted) setTasks(data)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error loading tasks:", error)
       toast({
         title: "Error",
@@ -560,26 +557,27 @@ export default function TasksPage() {
     }
   }
 
-  const calculateBoardProgress = (boardTasks: Task[]) => {
-    if (boardTasks.length === 0) return 0
-    const completedTasks = boardTasks.filter((task) => task.status === "completed").length
-    return Math.round((completedTasks / boardTasks.length) * 100)
-  }
-
-  const getBoardStats = (boardTasks: Task[]) => {
-    const total = boardTasks.length
-    const completed = boardTasks.filter((t) => t.status === "completed").length
-    const inProgress = boardTasks.filter((t) => t.status === "in_progress").length
-    const pending = boardTasks.filter((t) => t.status === "pending").length
-    const urgent = boardTasks.filter((t) => t.priority === "urgent").length
-
-    return { total, completed, inProgress, pending, urgent }
-  }
+  const { boardStats, boardProgress, tasksByStatus } = useMemo(() => {
+    const rows = currentBoard ? tasks : []
+    const stats = { total: rows.length, completed: 0, inProgress: 0, pending: 0 }
+    const groups = { pending: [] as Task[], in_progress: [] as Task[], completed: [] as Task[] }
+    for (const task of rows) {
+      switch (task.status) {
+        case "pending": stats.pending++; groups.pending.push(task); break
+        case "migrated": groups.pending.push(task); break
+        case "in_progress": stats.inProgress++; groups.in_progress.push(task); break
+        case "completed": stats.completed++; groups.completed.push(task); break
+        case "cancelled": groups.completed.push(task); break
+      }
+    }
+    const progress = stats.total ? Math.round(stats.completed / stats.total * 100) : 0
+    return { boardStats: stats, boardProgress: progress, tasksByStatus: groups }
+  }, [currentBoard, tasks])
 
   const todayBoard = boards.find((board) => board.board_date === getCurrentDatePeru() && board.user_id === user?.id)
   const needsTodayBoard = viewMode === "my" && selectedDate === getCurrentDatePeru() && !todayBoard
 
-  const currentBoardTasks = currentBoard ? tasks : []
+
 
   const onDragEnd = async (result: DropResult) => {
     const { destination, source, draggableId } = result
@@ -619,11 +617,7 @@ export default function TasksPage() {
     }
   }
 
-  const tasksByStatus = {
-    pending: currentBoardTasks.filter(t => t.status === "pending" || t.status === "migrated"),
-    in_progress: currentBoardTasks.filter(t => t.status === "in_progress"),
-    completed: currentBoardTasks.filter(t => t.status === "completed" || t.status === "cancelled"),
-  }
+
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -658,8 +652,7 @@ export default function TasksPage() {
     )
   }
 
-  const boardStats = getBoardStats(currentBoardTasks)
-  const boardProgress = calculateBoardProgress(currentBoardTasks)
+
 
   return (
     <motion.div
@@ -793,7 +786,7 @@ export default function TasksPage() {
                   boards.map((board) => {
                     const boardTasks = board.id === currentBoard?.id ? tasks : []
                     const isActive = currentBoard?.id === board.id
-                    const progress = isActive ? calculateBoardProgress(tasks) : 0
+                    const progress = isActive ? boardProgress : 0
 
                     return (
                       <motion.div
@@ -847,7 +840,7 @@ export default function TasksPage() {
                               />
                             </div>
                             <div className="flex justify-between text-xs text-slate-500">
-                              <span>{tasks.filter((t) => t.status === "completed").length} completadas</span>
+                              <span>{boardStats.completed} completadas</span>
                               <span>{tasks.length} total</span>
                             </div>
                           </div>

@@ -79,19 +79,14 @@ export default function ProfilePage() {
     if (!user) return
 
     try {
-      const [documentsRes, movementsRes] = await Promise.all([
+      const [documentsRes, movementsRes, departmentRes] = await Promise.all([
         supabase.from("documents").select("id", { count: "exact", head: true }).eq("created_by", user.id),
         supabase.from("document_movements").select("id", { count: "exact", head: true }).eq("moved_by", user.id),
+        user.department_id
+          ? supabase.from("documents").select("id", { count: "exact", head: true }).eq("current_department_id", user.department_id)
+          : null,
       ])
-
-      let departmentDocsCount = 0
-      if (user.department_id) {
-        const { count } = await supabase
-          .from("documents")
-          .select("id", { count: "exact", head: true })
-          .eq("current_department_id", user.department_id)
-        departmentDocsCount = count || 0
-      }
+      const departmentDocsCount = departmentRes?.count ?? 0
 
       setStats({
         documentsCreated: documentsRes.count || 0,

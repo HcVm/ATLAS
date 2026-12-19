@@ -17,7 +17,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
@@ -63,7 +65,7 @@ interface SalesEntity {
 interface ClientFollowUp {
   client_id: string
   status: string
-  created_at: string
+  created_at: string | null
 }
 
 const statusOrder = {
@@ -143,41 +145,40 @@ export default function CRMPage() {
     }
   }, [companyToUse?.id])
 
+  const beginClients = useLatestRead()
   const fetchClientsAndFollowUps = async () => {
-    if (!companyToUse?.id) return
-
+    const companyId = companyToUse?.id
+    if (!companyId) return
+    const signal = beginClients()
     setLoading(true)
     try {
-      const [clientsResponse, followUpsResponse] = await Promise.all([
-        supabase
-          .from("sales_entities")
-          .select("id, name, ruc, executing_unit, fiscal_address, email, contact_person, client_type, presentation_letter_number")
-          .eq("company_id", companyToUse.id)
-          .order("name", { ascending: true }),
-        supabase
-          .from("client_follow_ups")
-          .select("client_id, status, created_at")
-          .eq("company_id", companyToUse.id)
-          .order("created_at", { ascending: false }),
-      ])
-
-      if (clientsResponse.error) throw clientsResponse.error
-      if (followUpsResponse.error) throw followUpsResponse.error
-
-      setClients(clientsResponse.data || [])
-
-      // Build a map of the latest follow-up for each client
+      // The embedded limit applies per client, including clients without follow-ups.
+      const data = await readRows((from, to) => supabase
+        .from("sales_entities")
+        .select(`
+          id, name, ruc, executing_unit, fiscal_address, email, contact_person, client_type, presentation_letter_number,
+          latest:client_follow_ups!client_follow_ups_client_id_fkey(client_id, status, created_at)
+        `)
+        .eq("company_id", companyId)
+        .eq("latest.company_id", companyId)
+        .order("name").order("id")
+        .order("created_at", { ascending: false, referencedTable: "latest" })
+        .order("id", { ascending: false, referencedTable: "latest" })
+        .limit(1, { referencedTable: "latest" })
+        .range(from, to).abortSignal(signal))
+      if (signal.aborted) return
       const followUpMap: Record<string, ClientFollowUp> = {}
-      ;(followUpsResponse.data || []).forEach((followUp) => {
-        if (!followUpMap[followUp.client_id]) {
-          followUpMap[followUp.client_id] = followUp
-        }
+      const clients = data.map(({ latest, ...client }) => {
+        if (latest?.[0]) followUpMap[client.id] = latest[0]
+        return client
       })
+      setClients(clients)
       setFollowUps(followUpMap)
     } catch (error: any) {
+      if (signal.aborted) return
       toast.error("Error al cargar clientes: " + error.message)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -307,7 +308,7 @@ export default function CRMPage() {
     }
   }
 
-  const filteredClients = clients.filter(
+  const filteredClients = useMemo(() => clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       client.ruc.includes(searchTerm) ||
@@ -315,9 +316,9 @@ export default function CRMPage() {
       (client.fiscal_address && client.fiscal_address.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (client.email && client.email.toLowerCase().includes(searchTerm.toLowerCase())) ||
       (client.contact_person && client.contact_person.toLowerCase().includes(searchTerm.toLowerCase())),
-  )
+  ), [clients, searchTerm])
 
-  const groupedClients = filteredClients.reduce(
+  const groupedClients = useMemo(() => filteredClients.reduce(
     (acc, client) => {
       let status = followUps[client.id]?.status || "por_contactar"
       status = status.toLowerCase()
@@ -347,7 +348,7 @@ export default function CRMPage() {
       return acc
     },
     {} as Record<string, SalesEntity[]>,
-  )
+  ), [filteredClients, followUps])
 
   if (!canManageClients) {
     return (

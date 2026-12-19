@@ -1,6 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
+import { ProgressiveList } from "@/components/progressive-list"
+import { readRows, countBy } from "@/lib/list-reads"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -146,34 +149,29 @@ export default function RequestsPage() {
     }
   }, [user])
 
+  const beginRead = useLatestRead()
   const fetchRequests = async () => {
+    const signal = beginRead()
     try {
       setLoading(true)
       setError(null)
 
-      const { data, error } = await supabase
+      const data = await readRows((from, to) => supabase
         .from("employee_requests")
-        .select(`
-          *,
-          profiles!employee_requests_user_id_fkey (
-            full_name
-          )
-        `)
+        .select("*, profiles!employee_requests_user_id_fkey(full_name)")
         .eq("user_id", user?.id)
-        .order("created_at", { ascending: false })
-
-      if (error) throw error
-
-      setRequests(data || [])
+        .order("created_at", { ascending: false }).order("id").range(from, to).abortSignal(signal))
+      if (!signal.aborted) setRequests(data)
     } catch (err: any) {
+      if (signal.aborted) return
       console.error("Error fetching requests:", err)
       setError(err.message || "Error al cargar las solicitudes")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
-  const filteredRequests = requests.filter((request) => {
+  const filteredRequests = useMemo(() => requests.filter((request) => {
     const matchesSearch =
       (request.subject?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
       (request.description?.toLowerCase() || "").includes(searchTerm.toLowerCase())
@@ -181,11 +179,9 @@ export default function RequestsPage() {
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
     return matchesSearch && matchesStatus && matchesType
-  })
+  }), [requests, searchTerm, statusFilter, typeFilter])
 
-  const getRequestsByStatus = (status: string) => {
-    return filteredRequests.filter((req) => req.status === status)
-  }
+  const totals = useMemo(() => countBy(filteredRequests, req => req.status), [filteredRequests])
 
   const isExpired = (expiresAt: string | null) => {
     if (!expiresAt) return false
@@ -355,7 +351,7 @@ export default function RequestsPage() {
                 <div>
                   <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
-                    {getRequestsByStatus(stat.status).length}
+                    {totals.get(stat.status) ?? 0}
                   </p>
                 </div>
                 <div className={`p-3 rounded-xl ${stat.bg}`}>
@@ -448,9 +444,9 @@ export default function RequestsPage() {
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredRequests.map((request) => (
+            <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter])} rows={filteredRequests}>{(request) => (
               <RequestCard key={request.id} request={request} />
-            ))}
+            )}</ProgressiveList>
           </div>
         )}
       </AnimatePresence>

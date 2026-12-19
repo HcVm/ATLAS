@@ -1,6 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
+import { ProgressiveList } from "@/components/progressive-list"
+import { readRows } from "@/lib/list-reads"
 import { Plus, Search, Ticket, Clock, CheckCircle, XCircle, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -22,20 +25,14 @@ interface SupportTicket {
   ticket_number: string
   title: string
   description: string
-  status: "open" | "in_progress" | "resolved" | "closed"
-  priority: "low" | "medium" | "high" | "urgent"
-  category: "hardware" | "software" | "network" | "email" | "system" | "other"
+  status: string
+  priority: string
+  category: string
   created_by: string
-  assigned_to?: string
-  company_id: string
-  created_at: string
-  updated_at: string
-  profiles?: {
-    full_name: string
-  }
-  assigned_profile?: {
-    full_name: string
-  }
+  assigned_to: string | null
+  created_at: string | null
+  profiles: { full_name: string | null } | null
+  assigned_profile: { full_name: string | null } | null
 }
 
 const statusConfig = {
@@ -98,7 +95,9 @@ export default function SupportPage() {
     }
   }, [user, selectedCompany])
 
+  const beginRead = useLatestRead()
   const fetchTickets = async () => {
+    const signal = beginRead()
     try {
       setLoading(true)
 
@@ -109,48 +108,38 @@ export default function SupportPage() {
         return
       }
 
-      console.log("Fetching tickets for company:", companyId)
-      console.log("User can view all:", canViewAllTickets)
+      const data = await readRows((from, to) => {
+        let query = supabase
+          .from("support_tickets")
+          .select(`
+            id, title, description, ticket_number, status, priority, category, created_by, assigned_to, created_at,
+            profiles!support_tickets_created_by_fkey (
+              full_name
+            ),
+            assigned_profile:profiles!support_tickets_assigned_to_fkey (
+              full_name
+            )
+          `)
+          .eq("company_id", companyId)
+          .order("created_at", { ascending: false })
 
-      // Consulta directa simple - sin RPC complicadas
-      let query = supabase
-        .from("support_tickets")
-        .select(`
-          *,
-          profiles!support_tickets_created_by_fkey (
-            full_name
-          ),
-          assigned_profile:profiles!support_tickets_assigned_to_fkey (
-            full_name
-          )
-        `)
-        .eq("company_id", companyId)
-        .order("created_at", { ascending: false })
-
-      // Si no puede ver todos, filtrar solo los suyos
-      if (!canViewAllTickets) {
-        query = query.or(`created_by.eq.${user?.id},assigned_to.eq.${user?.id}`)
-      }
-
-      const { data, error } = await query
-
-      if (error) {
-        console.error("Error fetching tickets:", error)
-        toast.error("Error al cargar los tickets")
-        return
-      }
-
-      console.log("Tickets fetched:", data?.length || 0)
-      setTickets(data || [])
+        // Si no puede ver todos, filtrar solo los suyos
+        if (!canViewAllTickets) {
+          query = query.or(`created_by.eq.${user?.id},assigned_to.eq.${user?.id}`)
+        }
+        return query.order("id").range(from, to).abortSignal(signal)
+      })
+      if (!signal.aborted) setTickets(data)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error:", error)
       toast.error("Error al cargar los tickets")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
-  const filteredTickets = tickets.filter((ticket) => {
+  const filteredTickets = useMemo(() => tickets.filter((ticket) => {
     const matchesSearch =
       ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       ticket.ticket_number.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -168,20 +157,17 @@ export default function SupportPage() {
     }
 
     return matchesSearch && matchesStatus && matchesPriority && matchesCategory && matchesTab
-  })
+  }), [tickets, searchTerm, statusFilter, priorityFilter, categoryFilter, activeTab, user?.id, canViewAllTickets])
 
-  const getTicketStats = () => {
-    const stats = {
-      total: tickets.length,
-      open: tickets.filter((t) => t.status === "open").length,
-      in_progress: tickets.filter((t) => t.status === "in_progress").length,
-      resolved: tickets.filter((t) => t.status === "resolved").length,
-      my_tickets: tickets.filter((t) => t.created_by === user?.id).length,
+  const stats = useMemo(() => {
+    const result = { total: tickets.length, open: 0, in_progress: 0, resolved: 0, my_tickets: 0 }
+    for (const ticket of tickets) {
+      const { status } = ticket
+      if (status === "open" || status === "in_progress" || status === "resolved") result[status]++
+      if (ticket.created_by === user?.id) result.my_tickets++
     }
-    return stats
-  }
-
-  const stats = getTicketStats()
+    return result
+  }, [tickets, user?.id])
 
   if (loading) {
     return (
@@ -363,8 +349,11 @@ export default function SupportPage() {
               </Card>
             ) : (
               <div className="grid gap-4">
-                {filteredTickets.map((ticket) => {
-                  const StatusIcon = statusConfig[ticket.status].icon
+                <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, priorityFilter, categoryFilter, activeTab, user?.id, canViewAllTickets])} rows={filteredTickets}>{(ticket) => {
+                  const status = statusConfig[ticket.status as keyof typeof statusConfig]
+                  const priority = priorityConfig[ticket.priority as keyof typeof priorityConfig]
+                  const category = categoryConfig[ticket.category as keyof typeof categoryConfig]
+                  const StatusIcon = status?.icon ?? Ticket
                   return (
                     <Card key={ticket.id} className="hover:shadow-xl transition-all duration-300 border-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden group">
                       <CardHeader>
@@ -384,11 +373,11 @@ export default function SupportPage() {
                           </div>
                           <div className="flex flex-col items-end gap-2">
                             <div className="flex items-center gap-2">
-                              <Badge className={`${priorityConfig[ticket.priority].color} text-white border-none shadow-sm`}>
-                                {priorityConfig[ticket.priority].label}
+                              <Badge className={`${priority?.color ?? "bg-slate-500"} text-white border-none shadow-sm`}>
+                                {priority?.label ?? ticket.priority}
                               </Badge>
                               <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                {categoryConfig[ticket.category].label}
+                                {category?.label ?? ticket.category}
                               </Badge>
                             </div>
                           </div>
@@ -403,13 +392,13 @@ export default function SupportPage() {
                                 ticket.status === 'in_progress' ? 'text-yellow-500' :
                                 ticket.status === 'resolved' ? 'text-green-500' : 'text-slate-500'
                               }`} />
-                              <span className="font-medium text-slate-700 dark:text-slate-300">{statusConfig[ticket.status].label}</span>
+                              <span className="font-medium text-slate-700 dark:text-slate-300">{status?.label ?? ticket.status}</span>
                             </div>
                             <span>Por: <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.profiles?.full_name || "Usuario"}</span></span>
                             {ticket.assigned_profile && <span>Asignado a: <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.assigned_profile.full_name}</span></span>}
                           </div>
                           <div className="text-sm text-muted-foreground font-medium">
-                            {formatDistanceToNow(new Date(ticket.created_at), {
+                            {ticket.created_at && formatDistanceToNow(new Date(ticket.created_at), {
                               addSuffix: true,
                               locale: es,
                             })}
@@ -418,7 +407,7 @@ export default function SupportPage() {
                       </CardContent>
                     </Card>
                   )
-                })}
+                }}</ProgressiveList>
               </div>
             )}
           </TabsContent>

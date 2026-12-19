@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
@@ -127,32 +128,31 @@ export default function FixedAssetsPage() {
     }
   }, [companyId, selectedAccount, statusFilter, selectedYear])
 
+  const beginAssets = useLatestRead()
   const fetchData = async () => {
+    const signal = beginAssets()
     try {
       setLoading(true)
-
-      // Fetch accounts
-      const accountsResponse = await fetch(`/api/fixed-assets/accounts?companyId=${companyId}`)
-      if (accountsResponse.ok) {
-        const accountsData = await accountsResponse.json()
-        setAccounts(accountsData)
-      }
-
-      // Fetch assets
       let url = `/api/fixed-assets?companyId=${companyId}&year=${selectedYear}`
       if (selectedAccount !== "all") url += `&accountId=${selectedAccount}`
       if (statusFilter !== "all") url += `&status=${statusFilter}`
-
-      const assetsResponse = await fetch(url)
-      if (assetsResponse.ok) {
-        const assetsData = await assetsResponse.json()
-        setAssets(assetsData)
-      }
+      const [accountsResponse, assetsResponse] = await Promise.all([
+        fetch(`/api/fixed-assets/accounts?companyId=${companyId}`, { signal }),
+        fetch(url, { signal }),
+      ])
+      const [accountsData, assetsData] = await Promise.all([
+        accountsResponse.ok ? accountsResponse.json() : null,
+        assetsResponse.ok ? assetsResponse.json() : null,
+      ])
+      if (signal.aborted) return
+      if (accountsData) setAccounts(accountsData)
+      if (assetsData) setAssets(assetsData)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching data:", error)
       toast.error("Error al cargar los datos")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

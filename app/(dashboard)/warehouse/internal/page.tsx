@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
+import { readRows } from "@/lib/list-reads"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -123,15 +125,13 @@ export default function InternalWarehousePage() {
     }
   }, [user?.company_id, page, debouncedSearchTerm])
 
-  // Cache for products pages
-  const productsCache = useRef<Map<number, InternalProduct[]>>(new Map())
-
-  // Helper function to fetch products for a specific page
+  // Keep the unfiltered count with its page, independent of the last search.
+  const productsCache = useRef(new Map<string, { data: InternalProduct[]; count: number | null }>())
+  const pageKey = (number: number) => `${user?.company_id}:${number}`
   const getProductsForPage = async (pageNumber: number) => {
-    // Check cache first
-    if (productsCache.current.has(pageNumber) && !debouncedSearchTerm) {
-      return { data: productsCache.current.get(pageNumber), count: totalProductsCount }
-    }
+    const key = pageKey(pageNumber)
+    const cached = productsCache.current.get(key)
+    if (cached && !debouncedSearchTerm) return cached
 
     let query = supabase
       .from("internal_products")
@@ -144,7 +144,7 @@ export default function InternalWarehousePage() {
       `, { count: 'exact' })
       .eq("company_id", user?.company_id ?? "")
       .eq("is_active", true)
-      .order("name")
+      .order("name").order("id")
 
     if (debouncedSearchTerm) {
       query = query.or(`name.ilike.%${debouncedSearchTerm}%,code.ilike.%${debouncedSearchTerm}%`)
@@ -165,20 +165,15 @@ export default function InternalWarehousePage() {
     const productStockMap = new Map<string, number>()
 
     if (serializedProductIds.length > 0) {
-      const { data: serialsData, error: serialsError } = await supabase
+      const serials = await readRows((from, to) => supabase
         .from("internal_product_serials")
         .select("product_id")
         .in("product_id", serializedProductIds)
         .eq("status", "in_stock")
         .eq("company_id", user?.company_id ?? "")
-
-      if (serialsError) {
-        console.error("Error fetching serials:", serialsError)
-      } else {
-        serialsData?.forEach(serial => {
-          const currentCount = productStockMap.get(serial.product_id) || 0
-          productStockMap.set(serial.product_id, currentCount + 1)
-        })
+        .order("id").range(from, to))
+      for (const serial of serials) {
+        productStockMap.set(serial.product_id, (productStockMap.get(serial.product_id) ?? 0) + 1)
       }
     }
 
@@ -202,7 +197,7 @@ export default function InternalWarehousePage() {
 
     // Update cache if safely possible (e.g. no search term to keep consistent pagination)
     if (!debouncedSearchTerm) {
-      productsCache.current.set(pageNumber, validProducts)
+      productsCache.current.set(key, { data: validProducts, count })
     }
 
     return { data: validProducts, count }
@@ -212,30 +207,24 @@ export default function InternalWarehousePage() {
   useEffect(() => {
     if (user?.company_id && !debouncedSearchTerm && page < totalPages) {
       const nextPage = page + 1
-      if (!productsCache.current.has(nextPage)) {
+      if (!productsCache.current.has(pageKey(nextPage))) {
         getProductsForPage(nextPage).catch(err => console.error("Prefetch error:", err))
       }
     }
   }, [page, user?.company_id, totalPages, debouncedSearchTerm])
 
 
+  const beginWarehouse = useLatestRead()
   const fetchData = async () => {
+    const signal = beginWarehouse()
     try {
       setLoading(true)
-
-      // 1. Fetch Products (from cache or DB)
-      const { data: productsWithAggregatedStock, count } = await getProductsForPage(page)
-
-      // 2. Fetch Aggregated Data (Stats & Alerts)
-      // Only fetch if stats are empty to save bandwidth, or always fetch if real-time important. 
-      // Keeping original logic but optimized: fetch only if needed or parallellize.
-      // Let's run movements and stats in parallel with products for speed
-
-      const statsPromise = supabase
+      const statsPromise = readRows((from, to) => supabase
         .from("internal_products")
         .select("id, name, code, unit_of_measure, current_stock, minimum_stock, cost_price, is_serialized")
         .eq("company_id", user?.company_id ?? "")
         .eq("is_active", true)
+        .order("id").range(from, to).abortSignal(signal))
 
       const movementsPromise = supabase
         .from("internal_inventory_movements")
@@ -253,12 +242,11 @@ export default function InternalWarehousePage() {
         .order("created_at", { ascending: false })
         .limit(10)
 
-      const [statsResult, movementsResult] = await Promise.all([statsPromise, movementsPromise])
-
-      if (statsResult.error) throw statsResult.error
+      const [{ data: productsWithAggregatedStock, count }, allProductsBasic, movementsResult] = await Promise.all([
+        getProductsForPage(page), statsPromise, movementsPromise.abortSignal(signal),
+      ])
+      if (signal.aborted) return
       if (movementsResult.error) throw movementsResult.error
-
-      const allProductsBasic = statsResult.data
       const movementsData = movementsResult.data
 
       const lowStockProducts = (allProductsBasic || []).filter((p) => (p.current_stock || 0) <= (p.minimum_stock || 0))
@@ -277,10 +265,11 @@ export default function InternalWarehousePage() {
         recentMovements: movementsData?.length || 0,
       })
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching data:", error)
       toast.error("Error al cargar los datos del almacén interno")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

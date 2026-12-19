@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, Recursos Humanos, Personal, Departamentos, Usuarios, Entregas, Rutas, Seguimiento y Comprobantes. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, Recursos Humanos, Personal, Departamentos, Usuarios, Entregas, Rutas, Seguimiento y Comprobantes. La última tanda abarca 18 páginas de operación, análisis, almacén interno y cuenta. La fase sigue abierta. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Panel de RR. HH. consolidado y directorios de Personal, Departamentos y Usuarios paginados. Entregas por lotes, seguimiento por pestaña, cálculo único de rutas y revisión de comprobantes con control de concurrencia. Pendiente validar los flujos en navegador.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Panel de RR. HH. consolidado y directorios de Personal, Departamentos y Usuarios paginados. Entregas por lotes, seguimiento por pestaña, cálculo único de rutas y revisión de comprobantes con control de concurrencia. CRM consulta el último seguimiento por cliente. Soporte, Noticias, Solicitudes y Supervisión muestran tarjetas por bloques. Estadísticas, Calendario, Tareas y Reclutamiento reutilizan agrupaciones. Ver también Almacén interno, Datos Abiertos, Perfil y Configuración en la bitácora. Pendiente validar los flujos en navegador.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,12 +25,14 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 405 errores, incluidos tipos de los generadores de PDF y la edición de Cotizaciones.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 383 errores, incluidos tipos de los generadores de PDF y la edición de Cotizaciones.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
 5. En dos sesiones ficticias comprobar recepción en chat y ventana flotante, cambio de sala, archivos, historial de más de 50 mensajes, presencia y avisos después de reconectar. Revisar también derivaciones, semáforo documental, descarga de CSV y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
 6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, el expediente con más de 25 archivos, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
 7. Probar en ATLASedu con datos ficticios el arrastre y edición de entregas, adjuntos múltiples, vínculos, notas, etiquetas por lote, avisos y doble aprobación o rechazo desde dos sesiones. Configurar `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` localmente para comprobar cálculo y guardado de rutas reales.
-8. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+8. Continuar la fase 2 con los análisis, alertas, rankings e importaciones de Datos Abiertos, la ficha individual y los paneles de Supervisión, Productos y Movimientos internos y Depreciación. Revisar también la generación de cartas en Operaciones manuales y las consultas de detalle y comentarios de Soporte. Estadísticas conserva la ventana de 1 000 movimientos de inventario. Contrastar los agregados con conjuntos grandes antes de cambiar sus límites.
+9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, permisos de supervisor, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, aprobaciones, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
+10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -40,6 +42,17 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 2 en 18 páginas
+
+- Se revisaron las rutas del dashboard frente a la bitácora. Se priorizaron historiales completos, consultas por registro y filtros repetidos. No se aplicaron migraciones ni se escribieron datos de negocio. Se usaron sesiones temporales de ATLASedu.
+- CRM trae como máximo un seguimiento por cliente, con filtro de empresa. Estadísticas ejecuta seis lecturas independientes en paralelo, reduce columnas y cuenta por clave. Datos Abiertos solapa las consultas iniciales de la portada.
+- Tareas conserva la distinción entre tareas migradas, canceladas y completadas. Supervisión filtra por empresa y conserva el caso de tableros sin empresa que heredan la del perfil. Calendario agrupa por día local. Reclutamiento carga vacantes y postulaciones en paralelo.
+- Soporte, Noticias, Solicitudes personales, Administración de solicitudes, Aprobaciones y Supervisión renderizan 24 tarjetas por bloque después de filtrar. Los contadores abarcan toda la lista recibida. Las lecturas paginadas usan orden estable y varias pantallas cancelan la consulta anterior.
+- Almacén interno separa páginas de caché por empresa y conserva el total sin filtro. Equipos por departamento agrupa hasta 80 productos por consulta de series. Activos fijos carga cuentas y activos en paralelo. Lotes y series reutiliza filtros y orden de grupos.
+- Perfil paraleliza conteos. En Configuración, la exportación consultaba una tabla inexistente (HTTP 404). Ahora usa `document_movements.moved_by` y pagina cada colección. Conserva las siete claves del JSON y evita descargar resultados parciales ante errores.
+- `npm --prefix tests test` pasó 51 de 51 pruebas, 8 nuevas. Con 161 productos y 1 288 series simuladas, se hicieron 5 lecturas de series frente a 161, sin duplicados. TypeScript global bajó de 405 a 383 diagnósticos y sigue pendiente.
+- Se verificaron 18 rutas locales con HTTP 200 para administrador y usuario, además de la exportación en memoria de cada perfil y sus filtros de autor. Coincidieron los clientes del CRM (12 y 0). La muestra carecía de seguimientos, tableros y equipos. Las respuestas HTTP no prueban la interacción. Retomar los puntos 8 y 9.
 
 ### 2026-12-19 · main · Fase 2 de Entregas, Rutas, Seguimiento y Comprobantes
 

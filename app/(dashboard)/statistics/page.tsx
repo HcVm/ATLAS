@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { countBy } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import {
@@ -231,7 +233,9 @@ export default function StatisticsPage() {
     }
   }, [user, selectedCompany])
 
+  const beginStats = useLatestRead()
   const fetchStatistics = async (isRefresh = false) => {
+    const signal = beginStats()
     if (isRefresh) {
       setRefreshing(true)
     } else {
@@ -240,16 +244,16 @@ export default function StatisticsPage() {
 
     try {
       let departmentsQuery = supabase.from("departments").select(`
-        id, name, color, company_id,
+        id, name, color,
         companies!departments_company_id_fkey (name)
       `)
       if (selectedCompany) {
         departmentsQuery = departmentsQuery.eq("company_id", selectedCompany.id)
       }
-      const { data: departments } = await departmentsQuery
+
 
       let documentsQuery = supabase.from("documents").select(`
-        id, current_department_id, status, created_at, company_id, created_by
+        current_department_id, status, created_at
       `)
 
       if (selectedCompany) {
@@ -259,38 +263,20 @@ export default function StatisticsPage() {
         documentsQuery = documentsQuery.or(`created_by.eq.${user.id},current_department_id.eq.${user.department_id}`)
       }
 
-      const { data: documents } = await documentsQuery
+      const movementsQuery = supabase.from("document_movements").select("to_department_id, created_at")
 
-      let movements: any[] = []
-      try {
-        let movementsQuery = supabase.from("document_movements").select(`
-          id, to_department_id, created_at, company_id,
-          departments!document_movements_to_department_id_fkey (
-            name, color,
-            companies!departments_company_id_fkey (name)
-          )
-        `)
-
-        if (selectedCompany) {
-          movementsQuery = movementsQuery.eq("company_id", selectedCompany.id)
-        }
-
-        const { data: movementsData } = await movementsQuery
-        movements = movementsData || []
-      } catch (error) {
-        console.warn("Failed to fetch document movements:", error)
-      }
+      if (selectedCompany) movementsQuery.eq("company_id", selectedCompany.id)
 
       let usersCountQuery = supabase.from("profiles").select("*", { count: "exact", head: true })
       if (selectedCompany) {
         usersCountQuery = usersCountQuery.eq("company_id", selectedCompany.id)
       }
-      const { count: totalUsers } = await usersCountQuery
+
 
       let productsQuery = supabase
         .from("products")
         .select(`
-      id, name, code, current_stock, minimum_stock, cost_price, sale_price, company_id,
+          name, code, current_stock, minimum_stock, cost_price, sale_price,
       brands (name, color),
       product_categories (name, color)
     `)
@@ -300,29 +286,27 @@ export default function StatisticsPage() {
         productsQuery = productsQuery.eq("company_id", selectedCompany.id)
       }
 
-      const { data: products } = await productsQuery
+      const fullQuery = supabase.from("inventory_movements")
+        .select("movement_type, movement_date, created_at, product_id, products(name)")
+        .order("created_at", { ascending: false })
+        .limit(1000)
+      if (selectedCompany) fullQuery.eq("company_id", selectedCompany.id)
 
-      let inventoryMovements: any[] = []
-      try {
-        let fullQuery = supabase
-          .from("inventory_movements")
-          .select(`
-            id, movement_type, quantity, total_amount, movement_date, created_at, 
-            company_id, product_id, created_by,
-            products (name, code)
-          `)
-          .order("created_at", { ascending: false })
-          .limit(1000)
-
-        if (selectedCompany) {
-          fullQuery = fullQuery.eq("company_id", selectedCompany.id)
-        }
-
-        const { data: fullData } = await fullQuery
-        inventoryMovements = fullData || []
-      } catch (error) {
-        console.warn("Inventory query failed:", error)
-      }
+      const [deptResult, docResult, moveResult, userResult, productResult, inventoryResult] = await Promise.all([
+        departmentsQuery.abortSignal(signal),
+        documentsQuery.abortSignal(signal),
+        movementsQuery.abortSignal(signal),
+        usersCountQuery.abortSignal(signal),
+        productsQuery.abortSignal(signal),
+        fullQuery.abortSignal(signal),
+      ])
+      if (signal.aborted) return
+      const departments = deptResult.data
+      const documents = docResult.data
+      const movements = moveResult.data ?? []
+      const totalUsers = userResult.count
+      const products = productResult.data
+      const inventoryMovements = inventoryResult.data ?? []
 
       const processedStats = processStatistics(documents || [], movements, departments || [], totalUsers || 0)
       setStats(processedStats)
@@ -333,6 +317,7 @@ export default function StatisticsPage() {
     } catch (error) {
       console.error("Error fetching statistics:", error)
     } finally {
+      if (signal.aborted) return
       setLoading(false)
       setRefreshing(false)
     }
@@ -347,9 +332,18 @@ export default function StatisticsPage() {
     
     const modernColors = ["#3B82F6", "#8B5CF6", "#10B981", "#F59E0B", "#EC4899", "#06B6D4", "#84CC16", "#EF4444"]
 
+    const docsByDept = countBy(documents, doc => doc.current_department_id)
+    const movesByDept = countBy(movements, mov => mov.to_department_id)
+    const docsByDate = countBy(documents, doc => doc.created_at?.slice(0, 10))
+    const movesByDate = countBy(movements, mov => mov.created_at?.slice(0, 10))
+    const docsByMonth = countBy(documents, doc => {
+      const date = new Date(doc.created_at)
+      return date.getFullYear() * 12 + date.getMonth()
+    })
+
     const documentsByDepartment = departments
       .map((dept, index) => {
-        const count = documents.filter((doc) => doc.current_department_id === dept.id).length
+        const count = docsByDept.get(dept.id) ?? 0
         const companyName = dept.companies?.name
         const displayName = selectedCompany ? dept.name : dept.name
         const fullName = selectedCompany ? dept.name : `${dept.name} (${companyName || "Sin empresa"})`
@@ -414,10 +408,7 @@ export default function StatisticsPage() {
     }
 
     const documentsByMonth = months.map((monthData) => {
-      const count = documents.filter((doc) => {
-        const docDate = new Date(doc.created_at)
-        return docDate.getMonth() === monthData.month && docDate.getFullYear() === monthData.year
-      }).length
+      const count = docsByMonth.get(monthData.year * 12 + monthData.month) ?? 0
       return {
         name: monthData.name,
         value: count,
@@ -427,7 +418,7 @@ export default function StatisticsPage() {
 
     const movementsByDepartment = departments
       .map((dept, index) => {
-        const count = movements.filter((mov) => mov.to_department_id === dept.id).length
+        const count = movesByDept.get(dept.id) ?? 0
         const companyName = dept.companies?.name
         const displayName = selectedCompany ? dept.name : dept.name
         const fullName = selectedCompany ? dept.name : `${dept.name} (${companyName || "Sin empresa"})`
@@ -449,8 +440,8 @@ export default function StatisticsPage() {
       date.setDate(date.getDate() - i)
       const dateStr = date.toISOString().split("T")[0]
 
-      const docsCount = documents.filter((doc) => doc.created_at.startsWith(dateStr)).length
-      const movCount = movements.filter((mov) => mov.created_at.startsWith(dateStr)).length
+      const docsCount = docsByDate.get(dateStr) ?? 0
+      const movCount = movesByDate.get(dateStr) ?? 0
 
       recentActivity.push({
         date: date.toLocaleDateString("es-ES", { weekday: "short", day: "numeric" }),

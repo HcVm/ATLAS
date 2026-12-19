@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { ProgressiveList } from "@/components/progressive-list"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -305,7 +306,7 @@ export default function AdminRequestsPage() {
     }
   }
 
-  const filteredRequests = requests.filter((request) => {
+  const filteredRequests = useMemo(() => requests.filter((request) => {
     const matchesSearch =
       (request.requester_name?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
       (request.reason?.toLowerCase() || "").includes(searchTerm.toLowerCase())
@@ -315,7 +316,7 @@ export default function AdminRequestsPage() {
     const matchesDepartment = departmentFilter === "all" || request.department_name === departmentFilter
 
     return matchesSearch && matchesStatus && matchesType && matchesDepartment
-  })
+  }), [requests, searchTerm, statusFilter, typeFilter, departmentFilter])
 
   const getPriorityBadgeVariant = (priority: string) => {
     switch (priority) {
@@ -610,7 +611,7 @@ export default function AdminRequestsPage() {
               </Card>
             ) : (
               <AnimatePresence>
-                {filteredRequests.map((request, index) => {
+                <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter, departmentFilter])} rows={filteredRequests}>{(request, index) => {
                   const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.ingresada
                   const StatusIcon = statusConfig.icon
                   const typeConfig = REQUEST_TYPES_CONFIG[request.request_type as keyof typeof REQUEST_TYPES_CONFIG]
@@ -703,7 +704,7 @@ export default function AdminRequestsPage() {
                       </Card>
                     </motion.div>
                   )
-                })}
+                }}</ProgressiveList>
               </AnimatePresence>
             )}
           </div>

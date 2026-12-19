@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { readRows, groupByKey } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import {
   format,
   startOfMonth,
@@ -87,16 +89,13 @@ export default function CalendarPage() {
   const [filterCategory, setFilterCategory] = useState<string[]>(Object.keys(eventCategoryLabels))
   const [direction, setDirection] = useState(0)
 
-  const firstDayOfMonth = startOfMonth(currentMonth)
-  const lastDayOfMonth = endOfMonth(currentMonth)
-
   const daysInMonth = useMemo(() => {
-    const startDay = new Date(firstDayOfMonth)
-    startDay.setDate(startDay.getDate() - startDay.getDay()) // Go back to the first Sunday
-    const endDay = new Date(lastDayOfMonth)
+    const startDay = startOfMonth(currentMonth)
+    startDay.setDate(startDay.getDate() - startDay.getDay())
+    const endDay = endOfMonth(currentMonth)
     endDay.setDate(endDay.getDate() + (6 - endDay.getDay())) // Go forward to the last Saturday
     return eachDayOfInterval({ start: startDay, end: endDay })
-  }, [firstDayOfMonth, lastDayOfMonth])
+  }, [currentMonth])
 
   useEffect(() => {
     if (user) {
@@ -110,29 +109,31 @@ export default function CalendarPage() {
     }
   }, [user, events])
 
+  const beginEvents = useLatestRead()
   const fetchEvents = async () => {
+    const signal = beginEvents()
     setLoading(true)
     try {
-      let query = supabase
-        .from("calendar_events")
-        .select("*")
-        .eq("user_id", user?.id!)
-        .gte("event_date", format(daysInMonth[0], "yyyy-MM-dd"))
-        .lte("event_date", format(daysInMonth[daysInMonth.length - 1], "yyyy-MM-dd"))
-        .order("event_date", { ascending: true })
-        .order("created_at", { ascending: true })
+      const data = await readRows((from, to) => {
+        let query = supabase
+          .from("calendar_events")
+          .select("*")
+          .eq("user_id", user?.id!)
+          .gte("event_date", format(daysInMonth[0], "yyyy-MM-dd"))
+          .lte("event_date", format(daysInMonth[daysInMonth.length - 1], "yyyy-MM-dd"))
+          .order("event_date", { ascending: true })
+          .order("created_at", { ascending: true })
 
-      if (user?.role === "admin" && selectedCompany) {
-        query = query.eq("company_id", selectedCompany.id)
-      } else if (user?.company_id) {
-        query = query.eq("company_id", user.company_id)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-      setEvents(data || [])
+        if (user?.role === "admin" && selectedCompany) {
+          query = query.eq("company_id", selectedCompany.id)
+        } else if (user?.company_id) {
+          query = query.eq("company_id", user.company_id)
+        }
+        return query.order("id").range(from, to).abortSignal(signal)
+      })
+      if (!signal.aborted) setEvents(data)
     } catch (error: any) {
+      if (signal.aborted) return
       console.error("Error fetching calendar events:", error.message)
       toast({
         title: "Error",
@@ -140,7 +141,7 @@ export default function CalendarPage() {
         variant: "destructive",
       })
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -313,13 +314,14 @@ export default function CalendarPage() {
     setCurrentMonth(val > 0 ? addMonths(currentMonth, 1) : subMonths(currentMonth, 1))
   }
 
-  const filteredEvents = useMemo(() => {
-    return events.filter((event) => {
+  const eventsByDay = useMemo(() => {
+    const filtered = events.filter((event) => {
       const eventImportance = event.is_completed ? "completed" : event.importance
       const eventCategory = event.category || "personal" // Default to 'personal' if null
 
       return filterImportance.includes(eventImportance) && filterCategory.includes(eventCategory)
     })
+    return groupByKey(filtered, event => parseDateStringAsLocal(event.event_date).getTime())
   }, [events, filterImportance, filterCategory])
 
   const variants = {
@@ -561,9 +563,7 @@ export default function CalendarPage() {
                   className="grid grid-cols-7 gap-3"
                 >
                   {daysInMonth.map((day, index) => {
-                    const dayEvents = filteredEvents.filter((event) =>
-                      isSameDay(parseDateStringAsLocal(event.event_date), day),
-                    )
+                  const dayEvents = eventsByDay.get(day.getTime()) ?? []
                     const isCurrentMonth = isSameMonth(day, currentMonth)
                     const isTodayDate = isToday(day)
 

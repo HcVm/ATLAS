@@ -1,6 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { useLatestRead } from "@/lib/use-latest-read"
+import { ProgressiveList } from "@/components/progressive-list"
+import { readRows } from "@/lib/list-reads"
 import { Plus, Search, Newspaper, Edit, Trash2, Eye, Calendar, User, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -44,33 +47,35 @@ export default function NewsPage() {
     }
   }, [user, selectedCompany])
 
+  const beginRead = useLatestRead()
   const fetchNews = async () => {
+    const signal = beginRead()
     try {
-      let query = supabase
-        .from("news")
-        .select(`
-          *,
-          profiles!news_created_by_fkey (full_name)
-        `)
-        .order("created_at", { ascending: false })
+      const data = await readRows((from, to) => {
+        let query = supabase
+          .from("news")
+          .select(`
+            *,
+            profiles!news_created_by_fkey (full_name)
+          `)
+          .order("created_at", { ascending: false })
 
-      // Filtrar por empresa seleccionada si el usuario es admin
-      if (user?.role === "admin" && selectedCompany) {
-        query = query.eq("company_id", selectedCompany.id)
-      }
-      // Si no es admin, aplicar filtros normales de permisos
-      else if (user && user.role !== "admin" && user.company_id) {
-        query = query.eq("company_id", user.company_id)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-      setNews(data || [])
+        // Filtrar por empresa seleccionada si el usuario es admin
+        if (user?.role === "admin" && selectedCompany) {
+          query = query.eq("company_id", selectedCompany.id)
+        }
+        // Si no es admin, aplicar filtros normales de permisos
+        else if (user && user.role !== "admin" && user.company_id) {
+          query = query.eq("company_id", user.company_id)
+        }
+        return query.order("id").range(from, to).abortSignal(signal)
+      })
+      if (!signal.aborted) setNews(data)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching news:", error)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -171,11 +176,11 @@ export default function NewsPage() {
     }
   }
 
-  const filteredNews = news.filter(
+  const filteredNews = useMemo(() => news.filter(
     (item) =>
       item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.content.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  ), [news, searchTerm])
 
   if (user?.role !== "admin" && user?.role !== "supervisor") {
     return (
@@ -249,7 +254,7 @@ export default function NewsPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-              {filteredNews.map((item) => (
+              <ProgressiveList key={JSON.stringify([searchTerm])} rows={filteredNews}>{(item) => (
                 <div key={item.id} className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
                   {/* Image Area */}
                   <div className="relative h-48 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -342,7 +347,7 @@ export default function NewsPage() {
                     </div>
                   </div>
                 </div>
-              ))}
+              )}</ProgressiveList>
             </div>
           )}
         </CardContent>

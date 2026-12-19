@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { readEquipment } from "@/lib/department-equipment"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
@@ -41,7 +43,7 @@ import { motion } from "framer-motion"
 interface Department {
   id: string
   name: string
-  color?: string
+  color?: string | null
 }
 
 interface Equipment {
@@ -55,7 +57,7 @@ interface Equipment {
   is_serialized: boolean
   internal_product_categories?: {
     name: string
-    color: string
+    color: string | null
   }
 }
 
@@ -119,7 +121,7 @@ interface Workstation {
 interface DepartmentStats {
   id: string
   name: string
-  color?: string
+  color?: string | null
   count: number
   furnitureCount: number
   equipmentCount: number
@@ -555,94 +557,22 @@ export default function EquipmentByDepartmentPage() {
     }
   }, [companyId])
 
+  const beginEquipment = useLatestRead()
   const fetchData = async () => {
+    if (!companyId) return
+    const signal = beginEquipment()
     try {
       setLoading(true)
-
-      const { data: deptsData, error: deptsError } = await supabase
-        .from("departments")
-        .select("id, name, color")
-        .eq("company_id", companyId)
-        .order("name")
-
-      if (deptsError) throw deptsError
-
-      const { data: productsData, error: productsError } = await supabase
-        .from("internal_products")
-        .select(
-          `
-          *,
-          internal_product_categories (
-            name,
-            color
-          )
-        `,
-        )
-        .eq("company_id", companyId)
-        .eq("is_active", true)
-        .order("name")
-
-      if (productsError) throw productsError
-
-      const relevantProducts = (productsData || []).filter((product) => {
-        const categoryName = product.internal_product_categories?.name?.toLowerCase() || ""
-        return (
-          categoryName.includes("mobiliario") ||
-          categoryName.includes("tecnolog") ||
-          categoryName.includes("equipo") ||
-          categoryName.includes("oficina") ||
-          categoryName.includes("computo") ||
-          categoryName.includes("cómputo")
-        )
-      })
-
-      const equipmentWithSerials = await Promise.all(
-        relevantProducts.map(async (product) => {
-          if (product.is_serialized) {
-            const { data: serialsData } = await supabase
-              .from("internal_product_serials")
-              .select("id, serial_number, status, current_location, condition")
-              .eq("product_id", product.id)
-              .eq("company_id", companyId)
-              .or("status.eq.in_stock,status.eq.out_of_stock")
-              .order("created_at")
-
-            return (serialsData || []).map((serial) => ({
-              id: serial.id,
-              name: product.name,
-              code: product.code,
-              serial_number: serial.serial_number,
-              current_location: serial.current_location,
-              cost_price: product.cost_price,
-              condition: serial.condition,
-              is_serialized: true,
-              internal_product_categories: product.internal_product_categories,
-              equipmentType: detectEquipmentType(product.name),
-              status: serial.status,
-            }))
-          }
-          return []
-        }),
-      )
-
-      const flatEquipment = equipmentWithSerials.flat()
-
-      const enrichedEquipment = flatEquipment.map((eq) => {
-        const dept = deptsData?.find((d) => d.id === eq.current_location)
-        return {
-          ...eq,
-          departmentId: eq.current_location,
-          departmentName: dept?.name || eq.current_location || "Sin asignar",
-        }
-      })
-
-      setEquipment(enrichedEquipment)
-      setDepartments(deptsData || [])
+      const { equipment, departments } = await readEquipment(companyId, signal)
+      if (signal.aborted) return
+      setEquipment(equipment.map(item => ({ ...item, equipmentType: detectEquipmentType(item.name) })))
+      setDepartments(departments)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching data:", error)
       toast.error("Error al cargar los datos")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { groupByKey, readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { motion, AnimatePresence } from "framer-motion"
 import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd"
 import {
@@ -131,47 +133,29 @@ export default function RecruitmentPage() {
         fetchData()
     }, [])
 
+    const beginRecruitment = useLatestRead()
     async function fetchData() {
+        const signal = beginRecruitment()
         try {
             setLoading(true)
 
-            // 1. Fetch Job Postings
-            const { data: jobsData, error: jobsError } = await supabase
-                .from('job_postings')
-                .select(`
-                    *,
-                    departments:department_id(name)
-                `)
-                .order('created_at', { ascending: false })
-
-            if (jobsError) throw jobsError
-
-            // 2. Fetch Candidates with Application info
-            // We need to join candidates with job_applications
-            const { data: applicationsData, error: appsError } = await supabase
-                .from('job_applications')
-                .select(`
-                    id,
-                    stage,
-                    rating,
-                    applied_at,
-                    candidates:candidate_id (
-                        id,
-                        first_name,
-                        last_name,
-                        email,
-                        phone,
-                        avatar_url
-                    ),
-                    job_postings:job_id (
-                        title
-                    )
-                `)
-
-            if (appsError) throw appsError
-
-            // Transform applications to flat candidate structure for the board
-            // Transform applications to flat candidate structure for the board
+            const [jobsData, applicationsData] = await Promise.all([
+                readRows((from, to) => supabase
+                    .from('job_postings')
+                    .select('*, departments:department_id(name)')
+                    .order('created_at', { ascending: false }).order('id')
+                    .range(from, to).abortSignal(signal)),
+                readRows((from, to) => supabase
+                    .from('job_applications')
+                    .select(`
+                        id, stage, rating, applied_at,
+                        candidates:candidate_id (id, first_name, last_name, email, phone, avatar_url),
+                        job_postings:job_id (title)
+                    `)
+                    .order('applied_at', { ascending: false }).order('id')
+                    .range(from, to).abortSignal(signal)),
+            ])
+            if (signal.aborted) return
             const flatCandidates: Candidate[] = (applicationsData || []).map(app => ({
                 id: app.id,
                 first_name: app.candidates?.first_name || '',
@@ -191,6 +175,7 @@ export default function RecruitmentPage() {
             setCandidates(flatCandidates)
 
         } catch (error) {
+            if (signal.aborted) return
             console.error('Error fetching recruitment data:', error)
             toast({
                 title: "Error",
@@ -198,21 +183,17 @@ export default function RecruitmentPage() {
                 variant: "destructive"
             })
         } finally {
-            setLoading(false)
+            if (!signal.aborted) setLoading(false)
         }
     }
 
-    const getFilteredCandidates = () => {
-        return candidates.filter(c => {
-            const matchesSearch =
-                `${c.first_name} ${c.last_name}`.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                c.job_title?.toLowerCase().includes(searchQuery.toLowerCase())
-
-            // Note: selectedJob filter would require us to store job_id in candidate object
-            // I'll skip that for this immediate step or add it if easy.
-            return matchesSearch
-        })
-    }
+    const candidatesByStage = useMemo(() => {
+        const term = searchQuery.toLowerCase()
+        const filtered = candidates.filter(c =>
+            `${c.first_name} ${c.last_name}`.toLowerCase().includes(term) ||
+            c.job_title?.toLowerCase().includes(term))
+        return groupByKey(filtered, c => c.stage)
+    }, [candidates, searchQuery])
 
     const onDragEnd = async (result: DropResult) => {
         const { source, destination, draggableId } = result
@@ -418,7 +399,7 @@ export default function RecruitmentPage() {
                             <DragDropContext onDragEnd={onDragEnd}>
                                 <div className="flex gap-6 min-w-[1200px] h-full">
                                     {COLUMNS.map(column => {
-                                        const columnCandidates = getFilteredCandidates().filter(c => c.stage === column.id)
+                                        const columnCandidates = candidatesByStage.get(column.id) ?? []
 
                                         return (
                                             <div key={column.id} className="flex-1 min-w-[280px] flex flex-col h-full rounded-2xl bg-slate-50/50 border border-slate-200/60 backdrop-blur-sm">

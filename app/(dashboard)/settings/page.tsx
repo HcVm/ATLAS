@@ -41,6 +41,7 @@ import { useTheme } from "next-themes"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { toast } from "sonner"
+import { readPersonalExport } from "@/lib/personal-export"
 import { supabase } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
@@ -111,51 +112,7 @@ export default function SettingsPage() {
 
     setIsExporting(true)
     try {
-      // Recopilar todos los datos del usuario
-      const userData = {
-        profile: null,
-        documents: [],
-        movements: [],
-        sales: [],
-        quotations: [],
-        support_tickets: [],
-        notifications: [],
-      }
-
-      // Obtener perfil del usuario
-      const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
-
-      userData.profile = profile
-
-      // Obtener documentos creados por el usuario
-      const { data: documents } = await supabase.from("documents").select("*").eq("created_by", user.id)
-
-      userData.documents = documents || []
-
-      // Obtener movimientos del usuario
-      const { data: movements } = await supabase.from("movements").select("*").eq("created_by", user.id)
-
-      userData.movements = movements || []
-
-      // Obtener ventas del usuario
-      const { data: sales } = await supabase.from("sales").select("*").eq("created_by", user.id)
-
-      userData.sales = sales || []
-
-      // Obtener cotizaciones del usuario
-      const { data: quotations } = await supabase.from("quotations").select("*").eq("created_by", user.id)
-
-      userData.quotations = quotations || []
-
-      // Obtener tickets de soporte del usuario
-      const { data: tickets } = await supabase.from("support_tickets").select("*").eq("created_by", user.id)
-
-      userData.support_tickets = tickets || []
-
-      // Obtener notificaciones del usuario
-      const { data: notifications } = await supabase.from("notifications").select("*").eq("user_id", user.id)
-
-      userData.notifications = notifications || []
+      const userData = await readPersonalExport(user.id)
 
       // Crear archivo JSON para descarga
       const dataStr = JSON.stringify(userData, null, 2)
