@@ -25,12 +25,14 @@ import {
   Package,
   Receipt,
   ShieldCheck,
+  TrendingUp,
   Truck,
   User,
 } from "lucide-react"
 import { readOperationDossier, type OperationDossier, type TimelineEntry } from "@/lib/global-search"
 import { getSaleStatusLabel } from "@/lib/role-capabilities"
 import type { OperationBlockKind } from "@/lib/operation-lifecycle"
+import { COST_SOURCE_LABELS } from "@/lib/profitability"
 
 interface OperationDossierDialogProps {
   saleId: string | null
@@ -293,6 +295,76 @@ export function OperationDossierDialog({
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+
+            {/* Profitability & Financing Summary */}
+            {dossier.profitability && !dossier.profitability.isCancelled && (
+              <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/40">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold flex items-center gap-2">
+                    <TrendingUp className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    Rentabilidad y Costo Financiero
+                  </h3>
+                  <Badge variant="outline" className="text-[11px]">
+                    Fuente costo: {COST_SOURCE_LABELS[dossier.profitability.costSource]}
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                    <p className="text-muted-foreground">Costo Mercancía</p>
+                    <p className="font-semibold text-sm">
+                      {dossier.profitability.hasCompleteCost
+                        ? `S/ ${dossier.profitability.realizedCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
+                        : "Incompleto"}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                    <p className="text-muted-foreground">Comisión</p>
+                    <p className="font-semibold text-sm">
+                      S/ {dossier.profitability.commissionAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                    <p className="text-muted-foreground">
+                      Costo Financ. ({dossier.profitability.collectionDays}d)
+                    </p>
+                    <p className="font-semibold text-sm">
+                      S/ {dossier.profitability.financingCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                  <div className="col-span-2 sm:col-span-3 rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <p className="text-muted-foreground">Contribución Neta Estimada</p>
+                      <p
+                        className={`font-bold text-sm ${
+                          !dossier.profitability.hasCompleteCost
+                            ? "text-amber-600 dark:text-amber-400"
+                            : dossier.profitability.belowTargetMargin
+                              ? "text-red-600 dark:text-red-400"
+                              : "text-emerald-700 dark:text-emerald-400"
+                        }`}
+                      >
+                        {dossier.profitability.netContribution !== null && dossier.profitability.netMarginPct !== null
+                          ? `S/ ${dossier.profitability.netContribution.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${dossier.profitability.netMarginPct.toFixed(1)}%)`
+                          : "Faltan costos de producto/proveedor para calcular margen"}
+                      </p>
+                    </div>
+                    {dossier.profitability.marginVarianceVsQuote !== null && (
+                      <Badge
+                        variant="outline"
+                        className={
+                          dossier.profitability.marginVarianceVsQuote >= 0
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300"
+                            : "border-red-200 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/30 dark:text-red-300"
+                        }
+                      >
+                        vs Cotizado: {dossier.profitability.marginVarianceVsQuote >= 0 ? "+" : ""}
+                        S/ {dossier.profitability.marginVarianceVsQuote.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 

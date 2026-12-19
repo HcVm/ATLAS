@@ -133,6 +133,7 @@ export interface CommercialPermissions {
   canEditDeliveryStatus: boolean
   canAccessManualOps: boolean
   canAccessCrm: boolean
+  canAccessFinance: boolean
 }
 
 export function getCommercialPermissions(
@@ -188,6 +189,17 @@ export function getCommercialPermissions(
     ])
   const canEditDeliveryStatus =
     isAdminOrSupervisor || matchesExactDepartment(dept, ["ventas"])
+  const canAccessFinance =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "administracion",
+      "contabilidad",
+      "finanzas",
+      "gerencia",
+      "cobranzas",
+      "cobranza",
+      "jefatura de ventas",
+    ])
 
   return {
     isAdminOrSupervisor,
@@ -203,6 +215,7 @@ export function getCommercialPermissions(
     canEditDeliveryStatus,
     canAccessManualOps: hasSalesAccess,
     canAccessCrm: hasQuotationsAccess,
+    canAccessFinance,
   }
 }
 
@@ -258,11 +271,11 @@ const WORKSPACES: Record<WorkspaceProfile, WorkspaceSummary> = {
     focusQueue: "Prioriza excepciones, cartera abierta y entregas críticas de la empresa activa.",
     actions: [
       { id: "sales", label: "Ventas y Pedidos", description: "Seguimiento anual y comprobantes", href: "/sales", keywords: ["ventas", "pedidos", "ocam", "siaf"] },
+      { id: "finance", label: "Rentabilidad y Finanzas", description: "Margen real, cartera y flujo de caja", href: "/finance", keywords: ["finanzas", "rentabilidad", "margen", "cartera", "flujo de caja"] },
       { id: "kanban", label: "Tablero de Entregas", description: "Estado operativo y guías firmadas", href: "/sales/kanban", keywords: ["entregas", "kanban", "despacho", "guia"] },
       { id: "collections", label: "Cobranzas", description: "Cartera abierta de todos los años", href: "/collections", keywords: ["cobranza", "pagos", "cartera", "abono"] },
       { id: "statistics", label: "Estadísticas", description: "Indicadores y tendencias del periodo", href: "/statistics", keywords: ["estadisticas", "kpi", "reportes"] },
       { id: "open-data", label: "Datos Abiertos", description: "Oportunidades y alertas de marca", href: "/open-data", keywords: ["datos abiertos", "peru compras", "rankings"] },
-      { id: "supervision", label: "Supervisión", description: "Tableros y avance del equipo", href: "/supervision", keywords: ["supervision", "equipo", "tareas"] },
     ],
   },
   comercial: {
@@ -300,6 +313,7 @@ const WORKSPACES: Record<WorkspaceProfile, WorkspaceSummary> = {
     focusQueue: "Prioriza guías firmadas pendientes de cobro, abonos y documentación faltante.",
     actions: [
       { id: "collections", label: "Cobranzas", description: "Abiertas de todos los ejercicios", href: "/collections", keywords: ["cobranza", "cartera", "pagos"] },
+      { id: "finance", label: "Rentabilidad y Finanzas", description: "Bloqueo documental, mora y margen", href: "/finance", keywords: ["finanzas", "rentabilidad", "margen", "cartera", "dso"] },
       { id: "sales", label: "Ventas y Comprobantes", description: "Revisión de vouchers y facturas", href: "/sales", keywords: ["ventas", "comprobantes", "vouchers"] },
       { id: "documents", label: "Documentos", description: "Seguimiento y semáforo por área", href: "/documents", keywords: ["documentos", "tramites"] },
       { id: "kanban", label: "Guías Firmadas", description: "Entregas listas para cobro", href: "/sales/kanban", keywords: ["guias", "firmada", "entregas"] },
@@ -374,6 +388,7 @@ export function getAccessibleModules(
     isAdmin ||
     isSupervisor ||
     ["recursos humanos", "rrhh", "administracion"].some((d) => dept.includes(d))
+  const canFinance = getCommercialPermissions(role, departmentName).canAccessFinance
 
   const modules: QuickAction[] = [
     { id: "mod-dashboard", label: "Inicio", description: "Panel principal y resumen", href: "/dashboard", keywords: ["inicio", "dashboard", "home"] },
@@ -407,6 +422,16 @@ export function getAccessibleModules(
       { id: "mod-lots", label: "Lotes y Series", description: "Trazabilidad de series", href: "/warehouse/lots-serials", keywords: ["lotes", "series"] },
       { id: "mod-internal-wh", label: "Almacén Interno", description: "Equipos y activos fijos", href: "/warehouse/internal", keywords: ["almacen interno", "activos"] },
     )
+  }
+
+  if (canFinance) {
+    modules.push({
+      id: "mod-finance",
+      label: "Rentabilidad y Finanzas",
+      description: "Margen real vs cotizado, cartera y flujo de caja",
+      href: "/finance",
+      keywords: ["finanzas", "rentabilidad", "margen", "cartera", "flujo de caja", "dso"],
+    })
   }
 
   if (canHR) {

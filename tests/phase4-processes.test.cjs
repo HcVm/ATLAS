@@ -8,6 +8,9 @@ const margin = load("lib/quotation-margin.ts")
 const lifecycle = load("lib/operation-lifecycle.ts", {
   "@/lib/role-capabilities": capabilities,
 })
+const profitability = load("lib/profitability.ts", {
+  "@/lib/operation-lifecycle": lifecycle,
+})
 
 test("computeQuotationEconomics calcula márgenes, comisión sin IGV y alertas", () => {
   const healthy = margin.computeQuotationEconomics(
@@ -247,6 +250,7 @@ test("readSerialTraceability reúne lote, venta, garantía, entrega y tickets to
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
     "@/lib/operation-lifecycle": lifecycle,
+    "@/lib/profitability": profitability,
   })
   const traceMod = load("lib/serial-traceability.ts", {
     "@/lib/supabase": { supabase: db },
@@ -316,6 +320,7 @@ test("readOperationDossier enriquece con lifecycle, client_type y garantías", a
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
     "@/lib/operation-lifecycle": lifecycle,
+    "@/lib/profitability": profitability,
   })
 
   const dossier = await readOperationDossier("s1")

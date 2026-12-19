@@ -7,6 +7,9 @@ const capabilities = load("lib/role-capabilities.ts")
 const lifecycle = load("lib/operation-lifecycle.ts", {
   "@/lib/role-capabilities": capabilities,
 })
+const profitability = load("lib/profitability.ts", {
+  "@/lib/operation-lifecycle": lifecycle,
+})
 
 test("Layout monta AuthProvider y ThemeProvider una sola vez en app/layout.tsx", () => {
   const root = readFileSync("app/layout.tsx", "utf8")
@@ -90,6 +93,7 @@ test("searchGlobalOperations sanitiza, filtra por empresa y tolera bloqueos parc
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
     "@/lib/operation-lifecycle": lifecycle,
+    "@/lib/profitability": profitability,
   })
 
   assert.equal(search.sanitizeSearchTerm("  OCAM,%123()  "), "OCAM 123")
@@ -145,6 +149,7 @@ test("readOperationDossier ordena la línea de tiempo y calcula la siguiente acc
     "@/lib/supabase": { supabase: db },
     "@/lib/role-capabilities": capabilities,
     "@/lib/operation-lifecycle": lifecycle,
+    "@/lib/profitability": profitability,
   })
 
   const dossier = await readOperationDossier("s1")

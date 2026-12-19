@@ -405,6 +405,13 @@ const menuSections = {
     color: "text-purple-500",
     items: [
       {
+        title: "Rentabilidad y Finanzas",
+        url: "/finance",
+        icon: DollarSign,
+        roles: ["admin", "supervisor", "user"],
+        departments: ["administración", "administracion", "contabilidad", "finanzas", "gerencia", "cobranzas", "jefatura de ventas"],
+      },
+      {
         title: "Estadísticas",
         url: "/statistics",
         icon: BarChart3,

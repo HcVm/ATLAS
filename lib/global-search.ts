@@ -1,6 +1,12 @@
 import { supabase } from "@/lib/supabase"
 import { getDeliveryStatusLabel, getSaleStatusLabel } from "@/lib/role-capabilities"
 import { evaluateOperationLifecycle, type OperationLifecycleEvaluation } from "@/lib/operation-lifecycle"
+import {
+  computeOperationProfitability,
+  DEFAULT_FINANCIAL_ASSUMPTIONS,
+  type OperationProfitability,
+  type ProductCostReference,
+} from "@/lib/profitability"
 
 export interface GlobalSearchResults {
   sales: Array<{
@@ -99,6 +105,7 @@ export interface OperationDossier {
   } | null
   items: Array<{
     id: string
+    product_id?: string | null
     product_code: string
     product_name: string
     product_brand: string | null
@@ -141,6 +148,7 @@ export interface OperationDossier {
   nextAction: string
   attachmentsCount?: number
   lifecycle?: OperationLifecycleEvaluation
+  profitability?: OperationProfitability
 }
 
 export const EMPTY_SEARCH_RESULTS: GlobalSearchResults = {
@@ -314,7 +322,7 @@ export async function readOperationDossier(
 
   let itemsQuery = supabase
     .from("sale_items")
-    .select("id, product_code, product_name, product_brand, quantity, unit_price_with_tax, total_amount")
+    .select("id, product_id, product_code, product_name, product_brand, quantity, unit_price_with_tax, total_amount")
     .eq("sale_id", saleId)
     .order("product_name")
   if (signal) itemsQuery = itemsQuery.abortSignal(signal)
@@ -352,7 +360,7 @@ export async function readOperationDossier(
     ? (() => {
         let q = supabase
           .from("quotations")
-          .select("id, quotation_number, status, quotation_date, valid_until")
+          .select("id, quotation_number, status, quotation_date, valid_until, commission_percentage, commission_amount, commission_base_amount, route_distance_km")
           .eq("quotation_number", saleRow.quotation_code)
           .limit(1)
         if (signal) q = q.abortSignal(signal)
@@ -412,6 +420,73 @@ export async function readOperationDossier(
       attachmentsCount = 0
     }
   }
+
+  // Costos y datos de cotización para calcular rentabilidad real vs cotizada en el expediente
+  const productIds = Array.from(
+    new Set(items.map((i: any) => i.product_id).filter(Boolean) as string[]),
+  )
+  const [productsRes, entryMovRes, quoteItemsRes] = await Promise.allSettled([
+    productIds.length > 0
+      ? (() => {
+          let q = supabase.from("products").select("id, code, cost_price").in("id", productIds)
+          if (signal) q = q.abortSignal(signal)
+          return q
+        })()
+      : Promise.resolve({ data: [], error: null }),
+    productIds.length > 0
+      ? (() => {
+          let q = supabase
+            .from("inventory_movements")
+            .select("product_id, entry_price, unit_cost, movement_date, created_at")
+            .eq("movement_type", "entrada")
+            .in("product_id", productIds)
+            .order("movement_date", { ascending: false })
+            .order("created_at", { ascending: false })
+            .limit(50)
+          if (signal) q = q.abortSignal(signal)
+          return q
+        })()
+      : Promise.resolve({ data: [], error: null }),
+    quotation?.id
+      ? (() => {
+          let q = supabase
+            .from("quotation_items")
+            .select("id, quotation_id, product_id, product_code, quantity, platform_total, offer_total_with_tax, supplier_unit_price_with_tax, supplier_total")
+            .eq("quotation_id", quotation.id)
+          if (signal) q = q.abortSignal(signal)
+          return q
+        })()
+      : Promise.resolve({ data: [], error: null }),
+  ])
+
+  const costMap = new Map<string, ProductCostReference>()
+  const costByCode = new Map<string, ProductCostReference>()
+  for (const p of unwrap(productsRes)) {
+    const cost = typeof (p as any).cost_price === "number" && (p as any).cost_price > 0 ? (p as any).cost_price : null
+    const ref: ProductCostReference = {
+      productId: (p as any).id,
+      code: (p as any).code ?? null,
+      catalogCost: cost,
+      latestEntryCost: null,
+    }
+    costMap.set(ref.productId, ref)
+    if (ref.code) costByCode.set(ref.code.trim().toUpperCase(), ref)
+  }
+  for (const mov of unwrap(entryMovRes)) {
+    const pid = (mov as any).product_id
+    if (!pid) continue
+    const ePrice = typeof (mov as any).entry_price === "number" && (mov as any).entry_price > 0 ? (mov as any).entry_price : 0
+    const uCost = typeof (mov as any).unit_cost === "number" && (mov as any).unit_cost > 0 ? (mov as any).unit_cost : 0
+    const unit = ePrice > 0 ? ePrice : uCost
+    if (unit <= 0) continue
+    const existing = costMap.get(pid)
+    if (!existing) {
+      costMap.set(pid, { productId: pid, code: null, catalogCost: null, latestEntryCost: unit })
+    } else if (existing.latestEntryCost === null) {
+      existing.latestEntryCost = unit
+    }
+  }
+  const qItems = unwrap(quoteItemsRes)
 
   const sale: OperationDossier["sale"] = {
     id: saleRow.id,
@@ -515,6 +590,30 @@ export async function readOperationDossier(
     collections,
     attachmentsCount,
   })
+  const profitability = computeOperationProfitability(
+    {
+      sale,
+      items,
+      quotation: quotation
+        ? {
+            id: quotation.id,
+            quotation_number: quotation.quotation_number,
+            commission_percentage: (quotation as any).commission_percentage ?? null,
+            commission_amount: (quotation as any).commission_amount ?? null,
+            commission_base_amount: (quotation as any).commission_base_amount ?? null,
+            route_distance_km: (quotation as any).route_distance_km ?? null,
+            items: qItems,
+          }
+        : null,
+      deliveries,
+      vouchers,
+      collections,
+      costMap,
+      costByCode,
+      attachmentsCount,
+    },
+    DEFAULT_FINANCIAL_ASSUMPTIONS,
+  )
 
   return {
     sale,
@@ -528,5 +627,6 @@ export async function readOperationDossier(
     nextAction,
     attachmentsCount,
     lifecycle,
+    profitability,
   }
 }
