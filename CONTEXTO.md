@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones y Chat. Usar solo el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, Cotizaciones, Inventario, Movimientos de almacén, Dashboard, Gestión Documental, Asistencia, Notificaciones, Chat, Recursos Humanos, Personal, Departamentos y Usuarios. Usar solo el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos. Usar únicamente datos y archivos ficticios. El equipo anterior informó de ocho usuarios ficticios y una prueba de inicio de sesión satisfactoria.
@@ -13,7 +13,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 ## Plan de mejoras
 
 1. Estabilidad e integridad de datos. Concurrencia verificada y pruebas de interfaz pendientes. Ver [pruebas y activación](docs/FASE_1_ESTABILIDAD.md).
-2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Pendiente validar los flujos en navegador.
+2. **Rendimiento y velocidad** — Cobranzas, Ventas, Cotizaciones, Productos y Movimientos paginados. Resúmenes de Almacén y Dashboard consolidados. Bandejas de documentos y notificaciones paginadas, asistencia por lotes y conversaciones consolidadas. Panel de RR. HH. consolidado y directorios de Personal, Departamentos y Usuarios paginados. Pendiente validar los flujos en navegador.
 3. Usabilidad y experiencia de usuario.
 4. Integración de procesos empresariales.
 5. Rentabilidad y gestión financiera.
@@ -25,10 +25,11 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
 2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real, supervisor y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 451 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
+3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa. El último análisis global de TypeScript registró 449 errores, incluidos tipos de los generadores de PDF, la edición y la actualización de rutas de Cotizaciones.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
 5. En dos sesiones ficticias comprobar recepción en chat y ventana flotante, cambio de sala, archivos, historial de más de 50 mensajes, presencia y avisos después de reconectar. Revisar también derivaciones, semáforo documental, descarga de CSV y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
-6. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, el expediente con más de 25 archivos, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
+7. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles. Mantener solo datos de prueba. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 
 ## Al cambiar de equipo
 
@@ -38,6 +39,14 @@ Actualizado el 19 de diciembre de 2026 en `main`. Fase 2 en Cobranzas, Ventas, C
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Fase 2 de RR. HH., Personal, Departamentos y Usuarios
+
+- Aplicada en ATLASedu la migración remota `20261219172320 atlas_edu_people_reads`. [SQL local](database/20261219171925_atlas_edu_people_reads.sql) y [comprobación](database/people-verify.sql). No repetir desde el otro equipo. Cuatro funciones de lectura con permisos del invocador, sin acceso anónimo, e índices para miembros de departamentos y archivos de personal. Se verificaron ocho perfiles de prueba y las advertencias del asesor de seguridad no cambiaron.
+- El panel conserva el alcance general permitido por RLS y el recuento previo de perfiles. La asistencia de los últimos cinco días usa el calendario de Lima y se incluyen los cinco documentos recientes. El directorio de Personal mantiene la asignación por departamento. Datos bancarios, salario y campos privados de la ficha se solicitan al abrirla. Archivos y directorios se paginan de 25 en 25.
+- Departamentos agrupa miembros y conserva el total filtrado por empresa. Usuarios mantiene el acceso de administración y soporte. Las comprobaciones previas al borrado ahora se ejecutan en paralelo, consultan `documents.current_department_id` para departamentos e interrumpen la operación ante un fallo de lectura. No se ejecutaron borrados ni cambios de contraseña.
+- Medianas de tres mediciones de API después del calentamiento en una sesión de administrador ficticio. Panel de RR. HH. con ocho perfiles, 4 solicitudes a 1 y 1.229 a 307 ms. Personal con cuatro empleados, 2 a 1 y 612 a 254 ms. Departamentos con ocho áreas, 9 a 1 y 1.022 a 288 ms. Usuarios con cuatro perfiles, 1 a 1 y 309 a 307 ms. Es una muestra pequeña del listado inicial.
+- Pasaron 34 pruebas locales. Se comprobaron 1.204 usuarios de una empresa, 1.203 empleados con departamento, 52 departamentos en esa empresa, aislamiento de respuestas tardías y controles de vínculos simulados. Las cinco rutas locales devolvieron HTTP 200 con administrador y usuario. Las consultas administrativas no devolvieron datos al usuario común. TypeScript registró 449 errores globales y ninguno en los archivos modificados. Sigue pendiente la validación manual indicada arriba.
 
 ### 2026-12-19 · main · Fase 2 de Gestión Documental, Asistencia, Notificaciones y Chat
 

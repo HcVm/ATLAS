@@ -13,6 +13,9 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 import { useState, useEffect } from "react"
+import { CommercialPagination } from "@/components/commercial-pagination"
+import { useDirectory } from "@/hooks/use-people"
+import { checkPeopleLinks } from "@/lib/people-links"
 import { Plus, Search, Building2, Edit, Trash2, Users, Home, AlertCircle, MoreHorizontal, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -33,8 +36,7 @@ import { useCompany } from "@/lib/company-context"
 
 export default function DepartmentsPage() {
   const { user } = useAuth()
-  const [departments, setDepartments] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+
   const [searchTerm, setSearchTerm] = useState("")
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean
@@ -52,61 +54,16 @@ export default function DepartmentsPage() {
   const isGeneralView = !selectedCompany || selectedCompany.code === "general" || !selectedCompany.id
   const canCreateDepartment = !isGeneralView && selectedCompany?.id
 
-  useEffect(() => {
-    if (user && user.role === "admin") {
-      fetchDepartments()
-    }
-  }, [user, selectedCompany])
-
-  const fetchDepartments = async () => {
-    try {
-      setLoading(true)
-      const currentCompanyId = selectedCompany?.id
-
-      let query = supabase.from("departments").select(`
-      *,
-      companies!departments_company_id_fkey(
-        id,
-        name,
-        code
-      )
-    `)
-
-      if (currentCompanyId && !isGeneralView) {
-        query = query.eq("company_id", currentCompanyId)
-      }
-
-      const { data: departmentsData, error: deptError } = await query.order("name")
-      if (deptError) throw deptError
-
-      const departmentsWithCounts = await Promise.all(
-        (departmentsData || []).map(async (dept) => {
-          let countQuery = supabase
-            .from("profiles")
-            .select("*", { count: "exact", head: true })
-            .eq("department_id", dept.id)
-
-          if (currentCompanyId && !isGeneralView) {
-            countQuery = countQuery.eq("company_id", currentCompanyId)
-          }
-
-          const { count, error: countError } = await countQuery
-
-          if (countError) {
-            console.error(`Error counting users for department ${dept.id}:`, countError)
-            return { ...dept, userCount: 0 }
-          }
-          return { ...dept, userCount: count || 0 }
-        }),
-      )
-
-      setDepartments(departmentsWithCounts)
-    } catch (error) {
-      console.error("Error fetching departments:", error)
-    } finally {
-      setLoading(false)
-    }
+  type Department = {
+    id: string; name: string; description: string | null; color: string; created_at: string
+    userCount: number; groupTotal: number; companies: { id: string; name: string; code: string } | null
   }
+  const { rows: filteredDepartments, pagination, loading, failed, refresh: fetchDepartments } =
+    useDirectory<Department>("departments", user?.role === "admin" ? user.id : undefined,
+      isGeneralView ? null : selectedCompany?.id, searchTerm)
+  useEffect(() => {
+    setDeleteDialog({ open: false, department: null, isDeleting: false })
+  }, [user?.id, selectedCompany?.id])
 
   const handleCreateDepartment = () => {
     if (!canCreateDepartment) {
@@ -134,13 +91,8 @@ export default function DepartmentsPage() {
     try {
       setDeleteDialog((prev) => ({ ...prev, isDeleting: true }))
 
-      const { data: users } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("department_id", deleteDialog.department.id)
-        .limit(1)
-
-      if (users && users.length > 0) {
+      const { hasDocuments, hasRelated } = await checkPeopleLinks("department", deleteDialog.department.id)
+      if (hasRelated) {
         toast({
           title: "No se puede eliminar",
           description: "Este departamento tiene usuarios asignados. Reasigna o elimina los usuarios primero.",
@@ -150,13 +102,7 @@ export default function DepartmentsPage() {
         return
       }
 
-      const { data: documents } = await supabase
-        .from("documents")
-        .select("id")
-        .eq("department_id", deleteDialog.department.id)
-        .limit(1)
-
-      if (documents && documents.length > 0) {
+      if (hasDocuments) {
         toast({
           title: "No se puede eliminar",
           description: "Este departamento tiene documentos asociados. Reasigna o elimina los documentos primero.",
@@ -169,7 +115,7 @@ export default function DepartmentsPage() {
       const { error } = await supabase.from("departments").delete().eq("id", deleteDialog.department.id)
       if (error) throw error
 
-      setDepartments(departments.filter((dept) => dept.id !== deleteDialog.department.id))
+      fetchDepartments()
       toast({
         title: "Departamento eliminado",
         description: "El departamento ha sido eliminado correctamente.",
@@ -187,11 +133,6 @@ export default function DepartmentsPage() {
     }
   }
 
-  const filteredDepartments = departments.filter(
-    (dept) =>
-      dept.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (dept.description && dept.description.toLowerCase().includes(searchTerm.toLowerCase())),
-  )
 
   // Group departments by company
   const groupedDepartments = filteredDepartments.reduce((acc, dept) => {
@@ -208,7 +149,7 @@ export default function DepartmentsPage() {
     }
     acc[companyId].departments.push(dept)
     return acc
-  }, {} as Record<string, { name: string, code?: string, departments: any[] }>)
+  }, {} as Record<string, { name: string, code?: string, departments: Department[] }>)
 
   const sortedCompanyIds = Object.keys(groupedDepartments).sort((a, b) => {
     // Put "Sin Empresa" at the end
@@ -326,7 +267,10 @@ export default function DepartmentsPage() {
             </div>
           </div>
 
-          {loading ? (
+          {failed ? (
+            <div role="alert" className="p-6">No se pudieron cargar los departamentos.
+              <Button onClick={fetchDepartments}>Reintentar</Button></div>
+          ) : loading ? (
             <div className="text-center py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto"></div>
               <p className="mt-4 text-slate-500 dark:text-slate-400 animate-pulse">Cargando departamentos...</p>
@@ -361,7 +305,7 @@ export default function DepartmentsPage() {
                            <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                              {group.name}
                              <Badge variant="secondary" className="text-xs font-normal bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                                {group.departments.length}
+                                {group.departments[0].groupTotal}
                              </Badge>
                            </h3>
                            {group.code && <p className="text-xs text-slate-400 font-mono">{group.code}</p>}
@@ -553,6 +497,7 @@ export default function DepartmentsPage() {
         </CardContent>
       </Card>
 
+      <CommercialPagination {...pagination} label="departamentos" />
       <DeleteConfirmationDialog
         open={deleteDialog.open}
         onOpenChange={(open) => setDeleteDialog((prev) => ({ ...prev, open }))}

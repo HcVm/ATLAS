@@ -1,5 +1,7 @@
 "use client"
 
+import { CommercialPagination } from "@/components/commercial-pagination"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, ArrowLeft, X } from "lucide-react"
 import { useEffect, useState, useRef, use } from "react"
@@ -128,61 +130,59 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
 
     const [deletingId, setDeletingId] = useState<string | null>(null)
 
+    const [page, setPage] = useState(1)
+    const [total, setTotal] = useState(0)
+    const [revision, setRevision] = useState(0)
+    const [failed, setFailed] = useState(false)
+    const [loadingFiles, setLoadingFiles] = useState(true)
+    const userId = user?.id
+
     useEffect(() => {
-        fetchEmployeeAndDocuments()
-    }, [id])
-
-    async function fetchEmployeeAndDocuments() {
-        try {
-            setIsLoading(true)
-
-            // Fetch employee basic info
-            const { data: empData, error: empError } = await supabase
-                .from("profiles")
-                .select(`
-                    id,
-                    full_name,
-                    email,
-                    avatar_url,
-                    role,
-                    departments:departments!profiles_department_id_fkey (name),
-                    hr_employee_details (job_title)
-                `)
-                .eq("id", id)
-                .single()
-
-            if (empError) throw empError
-
-            const formattedEmployee = {
-                ...empData,
-                departments: Array.isArray(empData.departments) ? empData.departments[0] : empData.departments,
-                hr_employee_details: Array.isArray(empData.hr_employee_details) ? empData.hr_employee_details[0] : empData.hr_employee_details
-            } as EmployeeProfile
-
-            setEmployee(formattedEmployee)
-
-            // Fetch documents
-            const { data: docData, error: docError } = await supabase
-                .from("hr_documents")
-                .select("*")
-                .eq("profile_id", id)
-                .order("created_at", { ascending: false })
-
-            if (docError) throw docError
-
-            setDocuments(docData || [])
-
-        } catch (error) {
-            console.error("Error fetching data:", error)
-            toast({
-                title: "Error",
-                description: "No se pudo cargar la información.",
-                variant: "destructive"
-            })
-        } finally {
+        const controller = new AbortController()
+        setPage(1)
+        setEmployee(null)
+        setIsLoading(true)
+        setFailed(false)
+        supabase.from("profiles").select(`
+            id, full_name, email, avatar_url, role,
+            departments!profiles_department_id_fkey(name),
+            hr_employee_details(job_title)
+        `).eq("id", id).abortSignal(controller.signal).single().then(({ data, error }) => {
+            if (controller.signal.aborted) return
+            if (error || !data) setFailed(true)
+            else setEmployee({
+                ...data,
+                departments: Array.isArray(data.departments) ? data.departments[0] : data.departments,
+                hr_employee_details: Array.isArray(data.hr_employee_details) ? data.hr_employee_details[0] : data.hr_employee_details,
+            } as EmployeeProfile)
             setIsLoading(false)
-        }
-    }
+        })
+        return () => controller.abort()
+    }, [id, userId])
+
+    useEffect(() => {
+        const controller = new AbortController()
+        setLoadingFiles(true)
+        const start = (page - 1) * 25
+        supabase.from("hr_documents")
+            .select("id,name,document_type,file_url,created_at", { count: "exact" })
+            .eq("profile_id", id)
+            .order("created_at", { ascending: false }).order("id", { ascending: false })
+            .range(start, start + 24).abortSignal(controller.signal).then(({ data, count, error }) => {
+                if (controller.signal.aborted) return
+                if (error || count == null) {
+                    setFailed(true)
+                } else if (page > 1 && start >= count) {
+                    setPage(Math.max(1, Math.ceil(count / 25)))
+                    return
+                } else {
+                    setTotal(count)
+                    setDocuments(data ?? [])
+                }
+                setLoadingFiles(false)
+            })
+        return () => controller.abort()
+    }, [id, userId, page, revision])
 
     const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -239,7 +239,8 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
             toast({ title: "Documento subido correctamente" })
             setIsUploadModalOpen(false)
             resetUploadForm()
-            fetchEmployeeAndDocuments()
+            setPage(1)
+            setRevision(n => n + 1)
 
         } catch (error: any) {
             console.error("Upload error:", error)
@@ -267,7 +268,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
             if (dbError) throw dbError
 
             toast({ description: "Documento eliminado." })
-            setDocuments(documents.filter(d => d.id !== docId))
+            setRevision(n => n + 1)
 
         } catch (error) {
             console.error("Delete error:", error)
@@ -316,7 +317,9 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
         return colors[value] || colors.default
     }
 
-    if (isLoading) {
+    if (failed) return <div role="alert" className="p-6">No se pudo cargar el expediente.
+        <Button onClick={() => window.location.reload()}>Reintentar</Button></div>
+    if (isLoading || loadingFiles) {
         return <div className="flex h-screen items-center justify-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
         </div>
@@ -451,7 +454,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                 </CardDescription>
                             </div>
                             <Badge variant="secondary" className="px-3 py-1 text-xs">
-                                {documents.length} Archivos
+                                {total} Archivos
                             </Badge>
                         </div>
                     </CardHeader>
@@ -562,6 +565,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                 </div>
                             )}
                         </AnimatePresence>
+                        <CommercialPagination page={page} total={total} onChange={setPage} label="archivos" />
                     </CardContent>
                 </Card>
             </motion.div>

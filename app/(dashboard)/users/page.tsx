@@ -2,6 +2,9 @@
 
 import { DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react"
+import { CommercialPagination } from "@/components/commercial-pagination"
+import { useDirectory } from "@/hooks/use-people"
+import { checkPeopleLinks } from "@/lib/people-links"
 import { Search, Filter, User, Edit, Trash2, Users, Mail, Calendar, Building2, MoreHorizontal, LayoutGrid, List, KeyRound } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -37,8 +40,7 @@ import {
 export default function UsersPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [users, setUsers] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+
   const [searchTerm, setSearchTerm] = useState("")
   const [viewMode, setViewMode] = useState<"table" | "grid">("grid")
   const [deleteDialog, setDeleteDialog] = useState<{
@@ -66,56 +68,17 @@ export default function UsersPage() {
 
   const router = useRouter()
 
+  const allowed = user?.role === "admin" || (user?.role as string) === "support"
+  const { rows: filteredUsers, pagination, loading, failed, refresh: fetchUsers } = useDirectory<{
+    id: string; full_name: string; email: string; avatar_url: string | null; role: string; created_at: string
+    departments: { name: string } | null
+    companies: { id: string; name: string; code: string; color: string } | null
+  }>("users", allowed ? user?.id : undefined, selectedCompany?.id, searchTerm)
   useEffect(() => {
-    // Modified to allow support role as well
-    if (user && (user.role === "admin" || (user.role as string) === "support")) {
-      fetchUsers()
-    }
-  }, [user, selectedCompany])
-
-  // ... (fetchUsers and badges remain unchanged, user view_file if needed but I'm skipping to handlers) ...
-
-  // Need to use view_file to skip unchanged block, but tool only supports replace.
-  // I will rely on context from previous turns. 
-  // Wait, I cannot skip large chunks in replace_file_content properly if I don't provide them.
-  // I will just add the handlers AFTER the badges/fetch logic, finding where `handlePasswordReset` WAS.
-
-  // Let's assume lines ~154 is where handleDeleteConfirm ends.
-
-
-  const fetchUsers = async () => {
-    try {
-      setLoading(true)
-      let query = supabase
-        .from("profiles")
-        .select(`
-          *,
-          departments!profiles_department_id_fkey (name),
-          companies!profiles_company_id_fkey (id, name, code, color)
-        `)
-        .order("created_at", { ascending: false })
-
-      if (selectedCompany) {
-        query = query.eq("company_id", selectedCompany.id)
-      }
-
-      const { data, error } = await query
-
-      if (error) {
-        toast({
-          title: "Error al cargar usuarios",
-          description: error.message,
-          variant: "destructive",
-        })
-        throw error
-      }
-      setUsers(data || [])
-    } catch (error) {
-      console.error("Error fetching users:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
+    setDeleteDialog({ open: false, user: null, isDeleting: false })
+    setConfirmResetDialog({ open: false, company: null, userId: null })
+    setResetResult(null)
+  }, [user?.id, selectedCompany?.id])
 
   const getRoleBadge = (role: string) => {
     switch (role) {
@@ -162,15 +125,14 @@ export default function UsersPage() {
     try {
       setDeleteDialog((prev) => ({ ...prev, isDeleting: true }))
 
-      const { data: documents } = await supabase.from("documents").select("id").eq("created_by", deleteDialog.user.id).limit(1)
-      if (documents && documents.length > 0) {
+      const { hasDocuments, hasRelated } = await checkPeopleLinks("user", deleteDialog.user.id)
+      if (hasDocuments) {
         toast({ title: "No se puede eliminar", description: "Este usuario tiene documentos asociados. Transfiere o elimina los documentos primero.", variant: "destructive" })
         setDeleteDialog((prev) => ({ ...prev, isDeleting: false }))
         return
       }
 
-      const { data: movements } = await supabase.from("document_movements").select("id").eq("moved_by", deleteDialog.user.id).limit(1)
-      if (movements && movements.length > 0) {
+      if (hasRelated) {
         toast({ title: "No se puede eliminar", description: "Este usuario tiene movimientos de documentos asociados.", variant: "destructive" })
         setDeleteDialog((prev) => ({ ...prev, isDeleting: false }))
         return
@@ -179,7 +141,7 @@ export default function UsersPage() {
       const { error } = await supabase.from("profiles").delete().eq("id", deleteDialog.user.id)
       if (error) throw error
 
-      setUsers(users.filter((u) => u.id !== deleteDialog.user.id))
+      fetchUsers()
       toast({ title: "Usuario eliminado", description: "El usuario ha sido eliminado correctamente." })
       setDeleteDialog({ open: false, user: null, isDeleting: false })
     } catch (error: any) {
@@ -232,14 +194,6 @@ export default function UsersPage() {
     }
   }
 
-  const filteredUsers = users.filter(
-    (user) =>
-      user.full_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.departments?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.companies?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.companies?.code?.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
 
   // Allow admin AND support
   if (user?.role !== "admin" && (user?.role as string) !== "support") {
@@ -314,7 +268,10 @@ export default function UsersPage() {
             </div>
           </div>
 
-          {loading ? (
+          {failed ? (
+            <div role="alert" className="p-6">No se pudieron cargar los usuarios.
+              <Button onClick={fetchUsers}>Reintentar</Button></div>
+          ) : loading ? (
             <div className="text-center py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto"></div>
               <p className="mt-4 text-slate-500 dark:text-slate-400 animate-pulse">Cargando usuarios...</p>
@@ -597,6 +554,7 @@ export default function UsersPage() {
         </CardContent>
       </Card>
 
+      <CommercialPagination {...pagination} label="usuarios" />
       <DeleteConfirmationDialog
         open={deleteDialog.open}
         onOpenChange={(open) => setDeleteDialog((prev) => ({ ...prev, open }))}

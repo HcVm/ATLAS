@@ -2,121 +2,32 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, FileText, Calendar, Clock, Briefcase, ArrowRight, Upload, UserPlus, AlertCircle, CheckCircle, Clock as ClockIcon } from "lucide-react"
-import { useEffect, useState } from "react"
-import { supabase } from "@/lib/supabase"
+import { useAuth } from "@/lib/auth-context"
+import { useHrSummary } from "@/hooks/use-people"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import { format, subDays } from "date-fns"
+import { format, parseISO } from "date-fns"
 import { es } from "date-fns/locale"
 // Recharts imports for visual data
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 
-type RecentDocument = {
-    id: string
-    name: string
-    created_at: string
-    profiles: {
-        full_name: string
-    } | null
-}
-
-type AttendanceStat = {
-    name: string
-    present: number
-    late: number
-}
 
 export default function HumanResourcesPage() {
     const router = useRouter()
-    const [stats, setStats] = useState({
-        activeEmployees: 0,
-        presentToday: 0,
-        lateToday: 0,
-        recentDocsCount: 0
-    })
-
-    const [recentDocuments, setRecentDocuments] = useState<RecentDocument[]>([])
-    const [attendanceData, setAttendanceData] = useState<AttendanceStat[]>([])
-    const [loading, setLoading] = useState(true)
-
-    useEffect(() => {
-        async function fetchDashboardData() {
-            try {
-                setLoading(true)
-
-                // 1. Employee Count
-                const { count: activeEmployeesCount } = await supabase
-                    .from("profiles")
-                    .select("id", { count: 'exact', head: true })
-
-                // 2. Attendance Today
-                const todayStr = new Date().toISOString().split('T')[0]
-                const { data: todayAttendance } = await supabase
-                    .from("attendance")
-                    .select("id, is_late")
-                    .eq("attendance_date", todayStr)
-
-                const presentCount = todayAttendance?.length || 0
-                const lateCount = todayAttendance?.filter(r => r.is_late).length || 0
-
-                // 3. Recent Documents (Last 5 with Uploader Name)
-                const { data: docs } = await supabase
-                    .from("hr_documents")
-                    .select(`
-                        id, 
-                        name, 
-                        created_at,
-                        profiles:profile_id (full_name)
-                    `)
-                    .order('created_at', { ascending: false })
-                    .limit(5)
-
-                // 4. Attendance Trends (Last 5 days)
-                const last5Days = Array.from({ length: 5 }, (_, i) => {
-                    const d = subDays(new Date(), 4 - i)
-                    return d.toISOString().split('T')[0]
-                })
-
-                const { data: trendData } = await supabase
-                    .from("attendance")
-                    .select("attendance_date, is_late")
-                    .gte("attendance_date", last5Days[0])
-                    .lte("attendance_date", last5Days[4])
-
-                const chartData = last5Days.map(date => {
-                    const dayRecords = trendData?.filter(r => r.attendance_date === date) || []
-                    return {
-                        name: format(new Date(date), 'EEE', { locale: es }), // Lun, Mar...
-                        present: dayRecords.length,
-                        late: dayRecords.filter(r => r.is_late).length
-                    }
-                })
-
-                setStats({
-                    activeEmployees: activeEmployeesCount || 0,
-                    presentToday: presentCount,
-                    lateToday: lateCount,
-                    recentDocsCount: docs?.length || 0 // Just showing total loaded here for now
-                })
-
-                // Fix types for profiles join
-                const formattedDocs = (docs || []).map(d => ({
-                    ...d,
-                    profiles: Array.isArray(d.profiles) ? d.profiles[0] : d.profiles
-                })) as RecentDocument[]
-
-                setRecentDocuments(formattedDocs)
-                setAttendanceData(chartData)
-
-            } catch (error) {
-                console.error("Error fetching dashboard data:", error)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        fetchDashboardData()
-    }, [])
+    const { user } = useAuth()
+    const { data, loading, failed, refresh } = useHrSummary(user?.id)
+    const recentDocuments = data?.documents ?? []
+    const attendanceData = (data?.days ?? []).map(day => ({
+        ...day, name: format(parseISO(day.date), "EEE", { locale: es }),
+    }))
+    const today = attendanceData[attendanceData.length - 1]
+    const stats = {
+        activeEmployees: data?.activeEmployees ?? 0,
+        presentToday: today?.present ?? 0,
+        lateToday: today?.late ?? 0,
+    }
+    if (failed) return <div className="p-6" role="alert">No se pudo cargar el panel.
+        <Button onClick={refresh}>Reintentar</Button></div>
 
     return (
         <div className="space-y-6 p-6 max-w-[1600px] mx-auto">

@@ -3,6 +3,8 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, LayoutGrid, List } from "lucide-react"
 import { useEffect, useState, useRef } from "react"
+import { CommercialPagination } from "@/components/commercial-pagination"
+import { useDirectory } from "@/hooks/use-people"
 import { supabase } from "@/lib/supabase"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -98,19 +100,14 @@ type EmployeeProfile = {
     } | null
 }
 
-type HrDocument = {
-    id: string
-    name: string
-    document_type: string
-    file_url: string
-    created_at: string | null
+type EmployeeRow = Omit<EmployeeProfile, "hr_employee_details"> & {
+    hr_employee_details: Pick<NonNullable<EmployeeProfile["hr_employee_details"]>, "status" | "job_title" | "start_date">
 }
 
 export default function PersonnelPage() {
     const { selectedCompany } = useCompany()
     const { user } = useAuth()
-    const [employees, setEmployees] = useState<EmployeeProfile[]>([])
-    const [loading, setLoading] = useState(true)
+
     const [searchTerm, setSearchTerm] = useState("")
     const [selectedEmployee, setSelectedEmployee] = useState<EmployeeProfile | null>(null)
     const [isSheetOpen, setIsSheetOpen] = useState(false)
@@ -121,11 +118,11 @@ export default function PersonnelPage() {
     const [viewMode, setViewMode] = useState<"grid" | "list">("grid")
     const [statusFilter, setStatusFilter] = useState<string>("all")
 
-    // Documents state
-    const [documents, setDocuments] = useState<HrDocument[]>([])
-    const [isLoadingDocuments, setIsLoadingDocuments] = useState(false)
-    const [isUploading, setIsUploading] = useState(false)
-    const fileInputRef = useRef<HTMLInputElement>(null)
+    const { data, rows: filteredEmployees, loading, failed, refresh: fetchEmployees, pagination } =
+        useDirectory<EmployeeRow>("personnel", selectedCompany ? user?.id : undefined, selectedCompany?.id, searchTerm, statusFilter)
+    const stats = data?.stats ?? { total: 0, active: 0, onLeave: 0, terminated: 0 }
+    const detail = useRef<AbortController | null>(null)
+    const [opening, setOpening] = useState(false)
 
     // Form states for editing
     const [formData, setFormData] = useState({
@@ -150,240 +147,51 @@ export default function PersonnelPage() {
     })
 
     useEffect(() => {
-        if (selectedCompany) {
-            fetchEmployees()
-        }
-    }, [selectedCompany])
+        setIsSheetOpen(false)
+        setSelectedEmployee(null)
+        setOpening(false)
+        return () => detail.current?.abort()
+    }, [user?.id, selectedCompany?.id])
 
-    // Fetch documents when selectedEmployee changes
-    useEffect(() => {
-        if (selectedEmployee && isSheetOpen) {
-            fetchDocuments(selectedEmployee.id)
-        }
-    }, [selectedEmployee, isSheetOpen])
-
-    async function fetchDocuments(employeeId: string) {
-        setIsLoadingDocuments(true)
-        try {
-            const { data, error } = await supabase
-                .from("hr_documents")
-                .select("*")
-                .eq("profile_id", employeeId)
-                .order("created_at", { ascending: false })
-
-            if (error) throw error
-            setDocuments(data || [])
-        } catch (error) {
-            console.error("Error fetching documents:", error)
-            toast({
-                title: "Error",
-                description: "No se pudieron cargar los documentos.",
-                variant: "destructive"
-            })
-        } finally {
-            setIsLoadingDocuments(false)
-        }
-    }
-
-    async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-        const file = e.target.files?.[0]
-        if (!file || !selectedEmployee) return
-
-        setIsUploading(true)
-        try {
-            // 1. Upload to Supabase Storage
-            const fileExt = file.name.split('.').pop()
-            const fileName = `${selectedEmployee.id}/${Date.now()}.${fileExt}`
-            const filePath = `${fileName}`
-
-            const { error: uploadError } = await supabase.storage
-                .from('hr-documents')
-                .upload(filePath, file)
-
-            if (uploadError) throw uploadError
-
-            // 2. Get Public URL (or signed URL if private, but we store the relative path or signed url?)
-            // Usually we store the path and generate signed URL on fly, OR store the public URL.
-            // As per schema "file_url text not null", let's store the full path or public URL.
-            // Since it's likely a private bucket, "file_url" might be misleading if it implies public access.
-            // For now, let's store the Storage Path so we can create signed URLs later, 
-            // OR if the user intends it to be public, we use public URL.
-            // Given "hr-documents" is private, we should store the Path.
-
-            // Let's assume we store the key/path.
-
-            // 3. Insert metadata record
-            const { error: dbError } = await supabase
-                .from("hr_documents")
-                .insert({
-                    profile_id: selectedEmployee.id,
-                    name: file.name,
-                    document_type: file.type,
-                    file_url: filePath, // Storing the path for retrieval
-                    created_by: user?.id
-                })
-
-            if (dbError) throw dbError
-
-            toast({
-                title: "Éxito",
-                description: "Documento subido correctamente."
-            })
-
-            fetchDocuments(selectedEmployee.id)
-
-        } catch (error: any) {
-            console.error("Error uploading document:", error)
-            toast({
-                title: "Error",
-                description: error.message || "No se pudo subir el documento.",
-                variant: "destructive"
-            })
-        } finally {
-            setIsUploading(false)
-            if (fileInputRef.current) {
-                fileInputRef.current.value = ""
-            }
-        }
-    }
-
-    async function handleDeleteDocument(docId: string, filePath: string) {
-        try {
-            // 1. Delete from Storage
-            const { error: storageError } = await supabase.storage
-                .from('hr-documents')
-                .remove([filePath])
-
-            if (storageError) {
-                console.error("Storage delete error:", storageError)
-                // Start by deleting DB record anyway if file is not found?
-                // No, better to warn. But for now if it fails, maybe file didn't exist.
-            }
-
-            // 2. Delete from DB
-            const { error: dbError } = await supabase
-                .from("hr_documents")
-                .delete()
-                .eq("id", docId)
-
-            if (dbError) throw dbError
-
-            toast({ description: "Documento eliminado." })
-            if (selectedEmployee) fetchDocuments(selectedEmployee.id)
-
-        } catch (error) {
-            console.error("Error deleting document:", error)
-            toast({
-                title: "Error",
-                description: "No se pudo eliminar el documento.",
-                variant: "destructive"
-            })
-        }
-    }
-
-    async function handleViewDocument(filePath: string) {
-        try {
-            const { data, error } = await supabase.storage
-                .from('hr-documents')
-                .createSignedUrl(filePath, 60 * 60) // 1 hour validity
-
-            if (error) throw error
-
-            window.open(data.signedUrl, '_blank')
-        } catch (error) {
-            console.error("Error access document:", error)
-            toast({
-                title: "Error",
-                description: "No se pudo abrir el documento.",
-                variant: "destructive"
-            })
-        }
-    }
-
-    async function fetchEmployees() {
+    const handleOpenSheet = async (row: EmployeeRow, editMode = false) => {
         if (!selectedCompany) return
-
+        detail.current?.abort()
+        const controller = new AbortController()
+        detail.current = controller
+        setOpening(true)
         try {
-            setLoading(true)
-
-            const { data: departments, error: deptError } = await supabase
-                .from("departments")
-                .select("id")
-                .eq("company_id", selectedCompany.id)
-
-            if (deptError) throw deptError
-
-            const departmentIds = departments.map(d => d.id)
-
-            let query = supabase
+            const { data: profile, error } = await supabase
                 .from("profiles")
                 .select(`
-                    id,
-                    full_name,
-                    email,
-                    avatar_url,
-                    phone,
-                    role,
-                    department_id,
-                    departments!profiles_department_id_fkey (
-                        name,
-                        company_id
-                    ),
-                    hr_employee_details (
-                        job_title,
-                        status,
-                        start_date,
-                        document_type,
-                        document_number,
-                        birth_date,
-                        personal_email,
-                        address,
-                        phone_secondary,
-                        emergency_contact_name,
-                        emergency_contact_phone,
-                        contract_type,
-                        end_date,
-                        salary_amount,
-                        salary_currency,
-                        bank_name,
-                        bank_account_number
+                    id, full_name, email, avatar_url, phone, role, department_id,
+                    departments!profiles_department_id_fkey!inner(name, company_id),
+                    hr_employee_details(
+                        job_title, status, start_date, document_type, document_number, birth_date,
+                        personal_email, address, phone_secondary, emergency_contact_name, emergency_contact_phone,
+                        contract_type, end_date, salary_amount, salary_currency, bank_name, bank_account_number
                     )
                 `)
-                .order("full_name")
-
-            if (departmentIds.length > 0) {
-                query = query.in('department_id', departmentIds)
-            } else {
-                setEmployees([])
-                setLoading(false)
-                return
-            }
-
-            const { data, error } = await query
-
-            if (error) throw error
-
-            const formattedData = (data as any[]).map(item => ({
-                ...item,
-                hr_employee_details: Array.isArray(item.hr_employee_details)
-                    ? item.hr_employee_details[0]
-                    : item.hr_employee_details
-            }))
-
-            setEmployees(formattedData)
-        } catch (error) {
-            console.error("Error fetching employees:", error)
-            toast({
-                title: "Error",
-                description: "No se pudo cargar la lista de empleados.",
-                variant: "destructive",
+                .eq("id", row.id)
+                .eq("departments.company_id", selectedCompany.id)
+                .abortSignal(controller.signal)
+                .single()
+            if (controller.signal.aborted) return
+            if (error || !profile) throw error
+            const details = profile.hr_employee_details
+            showEmployee({
+                ...profile,
+                hr_employee_details: Array.isArray(details) ? details[0] : details,
+            } as EmployeeProfile, editMode)
+        } catch {
+            if (!controller.signal.aborted) toast({
+                title: "No se pudo abrir la ficha del empleado", variant: "destructive",
             })
         } finally {
-            setLoading(false)
+            if (!controller.signal.aborted) setOpening(false)
         }
     }
 
-    const handleOpenSheet = (employee: EmployeeProfile, editMode = false) => {
+    const showEmployee = (employee: EmployeeProfile, editMode: boolean) => {
         setSelectedEmployee(employee)
         setFormData({
             job_title: employee.hr_employee_details?.job_title || "",
@@ -463,24 +271,7 @@ export default function PersonnelPage() {
         }
     }
 
-    const filteredEmployees = employees.filter(employee => {
-        const matchesSearch =
-            employee.full_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            employee.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (employee.departments?.name && employee.departments.name.toLowerCase().includes(searchTerm.toLowerCase()))
 
-        const status = employee.hr_employee_details?.status || "active"
-        const matchesStatus = statusFilter === "all" || status === statusFilter
-
-        return matchesSearch && matchesStatus
-    })
-
-    const stats = {
-        total: employees.length,
-        active: employees.filter(e => (e.hr_employee_details?.status || 'active') === 'active').length,
-        onLeave: employees.filter(e => e.hr_employee_details?.status === 'on_leave').length,
-        terminated: employees.filter(e => e.hr_employee_details?.status === 'terminated').length
-    }
 
     if (!selectedCompany) {
         return (
@@ -617,7 +408,9 @@ export default function PersonnelPage() {
 
             {/* Main Content */}
             <AnimatePresence mode="wait">
-                {loading ? (
+                {failed ? (
+                    <div key="error" role="alert">No se pudo cargar el directorio. <Button onClick={fetchEmployees}>Reintentar</Button></div>
+                ) : loading ? (
                     <motion.div
                         key="loader"
                         initial={{ opacity: 0 }}
@@ -786,7 +579,7 @@ export default function PersonnelPage() {
                             <CardHeader className="py-4">
                                 <div className="flex justify-between items-center">
                                     <CardTitle className="text-base">Vista Detallada</CardTitle>
-                                    <span className="text-xs text-muted-foreground">{filteredEmployees.length} registros</span>
+                                    <span className="text-xs text-muted-foreground">{pagination.total} registros</span>
                                 </div>
                             </CardHeader>
                             <CardContent className="p-0">
@@ -891,7 +684,8 @@ export default function PersonnelPage() {
                 )}
             </AnimatePresence>
 
-            {/* Employee Detail Sheet */}
+            <CommercialPagination {...pagination} label="empleados" />
+            {opening && <p role="status" className="fixed bottom-5 left-5 bg-card shadow-md rounded-lg p-3">Cargando ficha…</p>}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetContent className="sm:max-w-xl overflow-y-auto">
                     {selectedEmployee && (
