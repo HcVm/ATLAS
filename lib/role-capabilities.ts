@@ -135,6 +135,7 @@ export interface CommercialPermissions {
   canAccessCrm: boolean
   canAccessFinance: boolean
   canAccessSupplyChain: boolean
+  canAccessCommercialIntelligence: boolean
 }
 
 export function getCommercialPermissions(
@@ -215,6 +216,18 @@ export function getCommercialPermissions(
       "acuerdos marco",
       "acuerdos",
     ])
+  const canAccessCommercialIntelligence =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "ventas",
+      "administracion",
+      "operaciones",
+      "jefatura de ventas",
+      "acuerdos marco",
+      "acuerdos",
+      "gerencia",
+      "contabilidad",
+    ])
 
   return {
     isAdminOrSupervisor,
@@ -232,6 +245,7 @@ export function getCommercialPermissions(
     canAccessCrm: hasQuotationsAccess,
     canAccessFinance,
     canAccessSupplyChain,
+    canAccessCommercialIntelligence,
   }
 }
 
@@ -301,6 +315,7 @@ const WORKSPACES: Record<WorkspaceProfile, WorkspaceSummary> = {
     focusQueue: "Atiende cotizaciones activas, oportunidades de Perú Compras y clientes sin seguimiento.",
     actions: [
       { id: "quotations", label: "Cotizaciones", description: "Prepara, duplica y genera PDFs", href: "/quotations", keywords: ["cotizaciones", "proforma", "pdf"] },
+      { id: "intelligence", label: "Inteligencia Comercial", description: "Win rate, embudo y precios Perú Compras", href: "/sales/intelligence", keywords: ["inteligencia", "conversion", "win rate", "embudo", "precios", "mercado"] },
       { id: "crm", label: "CRM de Clientes", description: "Último seguimiento y cartas", href: "/sales/crm", keywords: ["crm", "clientes", "entidades", "seguimiento"] },
       { id: "sales", label: "Mis Ventas", description: "Pedidos confirmados y comprobantes", href: "/sales", keywords: ["ventas", "pedidos", "ocam"] },
       { id: "kanban", label: "Despachos", description: "Estado de entrega de tus pedidos", href: "/sales/kanban", keywords: ["despachos", "entregas", "kanban"] },
@@ -407,6 +422,7 @@ export function getAccessibleModules(
     ["recursos humanos", "rrhh", "administracion"].some((d) => dept.includes(d))
   const canFinance = getCommercialPermissions(role, departmentName).canAccessFinance
   const canSupplyChain = getCommercialPermissions(role, departmentName).canAccessSupplyChain
+  const canCommercialIntelligence = getCommercialPermissions(role, departmentName).canAccessCommercialIntelligence
 
   const modules: QuickAction[] = [
     { id: "mod-dashboard", label: "Inicio", description: "Panel principal y resumen", href: "/dashboard", keywords: ["inicio", "dashboard", "home"] },
@@ -420,6 +436,16 @@ export function getAccessibleModules(
     { id: "mod-chat", label: "Chat Interno", description: "Mensajes del equipo", href: "/chat", keywords: ["chat", "mensajes"] },
     { id: "mod-notifications", label: "Notificaciones", description: "Centro de avisos", href: "/notifications", keywords: ["notificaciones", "avisos"] },
   ]
+
+  if (canSales || canCommercialIntelligence) {
+    modules.push({
+      id: "mod-sales-intelligence",
+      label: "Inteligencia Comercial",
+      description: "Embudo de conversión, win rate, CRM y precios Perú Compras",
+      href: "/sales/intelligence",
+      keywords: ["inteligencia", "conversion", "win rate", "embudo", "precios", "mercado", "oportunidades", "crm"],
+    })
+  }
 
   if (canSales) {
     modules.push(

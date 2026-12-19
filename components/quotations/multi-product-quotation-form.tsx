@@ -5,6 +5,8 @@ import { fiscalYear } from "@/lib/fiscal-year"
 import { atomicWrites, saveOrder } from "@/lib/stable-writes"
 import { useFormDraft } from "@/hooks/use-form-draft"
 import { computeQuotationEconomics } from "@/lib/quotation-margin"
+import type { MarketPriceBenchmark } from "@/lib/commercial-intelligence"
+import { readMarketPriceReference } from "@/lib/commercial-intelligence-reads"
 
 import type React from "react"
 
@@ -138,6 +140,8 @@ export default function MultiProductQuotationForm({
   const requestId = useRef<string | null>(null)
   const appliedDraftRef = useRef(false)
   const [loading, setLoading] = useState(false)
+  const [marketRef, setMarketRef] = useState<MarketPriceBenchmark | null>(null)
+  const [loadingMarketRef, setLoadingMarketRef] = useState(false)
 
   // Form state - solo campos que existen en quotations
   const [formData, setFormData] = useState({
@@ -235,7 +239,29 @@ export default function MultiProductQuotationForm({
         items,
       })
     }, 400)
-    return () => clearTimeout(timer)
+    const handleLookupMarketRef = async () => {
+    const term = (currentItem.product_name || currentItem.product_code || "").trim()
+    if (term.length < 2) {
+      toast.info("Selecciona primero un producto para consultar precios de Perú Compras")
+      return
+    }
+    setLoadingMarketRef(true)
+    try {
+      const bench = await readMarketPriceReference({
+        searchTerm: term.split(/\s+/).slice(0, 3).join(" "),
+        brand: currentItem.product_brand || undefined,
+        maxDays: 180,
+      })
+      setMarketRef(bench)
+    } catch {
+      toast.error("No se pudo consultar la referencia de Perú Compras")
+      setMarketRef(null)
+    } finally {
+      setLoadingMarketRef(false)
+    }
+  }
+
+  return () => clearTimeout(timer)
   }, [formData, items, saveDraft])
 
   const handleDiscardDraft = () => {
@@ -463,6 +489,28 @@ export default function MultiProductQuotationForm({
     }
   }
 
+  const handleLookupMarketRef = async () => {
+    const term = (currentItem.product_name || currentItem.product_code || "").trim()
+    if (term.length < 2) {
+      toast.info("Selecciona primero un producto para consultar precios de Perú Compras")
+      return
+    }
+    setLoadingMarketRef(true)
+    try {
+      const bench = await readMarketPriceReference({
+        searchTerm: term.split(/\s+/).slice(0, 3).join(" "),
+        brand: currentItem.product_brand || undefined,
+        maxDays: 180,
+      })
+      setMarketRef(bench)
+    } catch {
+      toast.error("No se pudo consultar la referencia de Perú Compras")
+      setMarketRef(null)
+    } finally {
+      setLoadingMarketRef(false)
+    }
+  }
+
   return (
     <motion.form
       initial="hidden"
@@ -679,6 +727,7 @@ export default function MultiProductQuotationForm({
                         platform_unit_price_with_tax: priceWithTax,
                         reference_image_url: product.image_url || null,
                       }))
+                      setMarketRef(null)
                     }}
                     label="Seleccionar Producto"
                     placeholder="Buscar por nombre o código..."
@@ -704,6 +753,40 @@ export default function MultiProductQuotationForm({
                   />
                 </div>
               </div>
+
+              {currentItem.product_id && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/70 bg-sky-50/50 px-3 py-2 text-xs dark:border-sky-900/50 dark:bg-sky-950/20">
+                  <div className="min-w-0">
+                    {!marketRef ? (
+                      <span className="text-sky-800 dark:text-sky-300">
+                        Consulta el rango referencial de Perú Compras (últimos 180 días) para este producto.
+                      </span>
+                    ) : marketRef.sampleSize === 0 ? (
+                      <span className="text-muted-foreground">
+                        Sin órdenes comparables en Perú Compras para los últimos 180 días.
+                      </span>
+                    ) : (
+                      <span className="text-slate-700 dark:text-slate-200">
+                        <strong>Muestra:</strong> {marketRef.sampleSize} órd. ·{" "}
+                        <strong>Mediana:</strong> S/ {marketRef.median?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} ·{" "}
+                        <strong>Rango:</strong> S/ {marketRef.min?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} – S/ {marketRef.max?.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                        {marketRef.latestDate ? ` · Corte: ${marketRef.latestDate.slice(0, 10)}` : ""}
+                        {marketRef.lowSampleWarning ? " (muestra reducida)" : ""}
+                      </span>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleLookupMarketRef}
+                    disabled={loadingMarketRef}
+                    className="h-7 rounded-lg text-xs shrink-0"
+                  >
+                    {loadingMarketRef ? "Consultando..." : "Referencia Perú Compras"}
+                  </Button>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>

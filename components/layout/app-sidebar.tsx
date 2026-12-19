@@ -201,6 +201,23 @@ const menuSections = {
         departments: ["ventas", "administración", "administracion", "operaciones", "jefatura de ventas"],
       },
       {
+        title: "Inteligencia Comercial",
+        url: "/sales/intelligence",
+        icon: BarChart3,
+        roles: ["admin", "supervisor", "user"],
+        departments: [
+          "ventas",
+          "administración",
+          "administracion",
+          "operaciones",
+          "jefatura de ventas",
+          "acuerdos marco",
+          "acuerdos",
+          "gerencia",
+          "contabilidad",
+        ],
+      },
+      {
         title: "Operaciones Manuales",
         url: "/manual-operations",
         icon: Wrench,
