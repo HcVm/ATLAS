@@ -284,6 +284,7 @@ export async function processDataChunk(
   const errors: string[] = []
   let filteredCount = 0
 
+  const columns = Object.entries(columnIndexes)
   for (let i = 0; i < dataRows.length; i++) {
     const row = dataRows[i]
     const globalIndex = chunkIndex * MAX_ROWS_PER_CHUNK + i
@@ -297,7 +298,7 @@ export async function processDataChunk(
       codigo_acuerdo_marco: codigoAcuerdoMarco,
     }
 
-    Object.entries(columnIndexes).forEach(([dbField, excelIndex]) => {
+    for (const [dbField, excelIndex] of columns) {
       const value = row[excelIndex]
 
       if (dbField.includes("fecha")) {
@@ -319,7 +320,7 @@ export async function processDataChunk(
       } else {
         mappedRow[dbField] = isEmptyValue(value) ? "" : value.toString().trim()
       }
-    })
+    }
 
     if (mappedRow.orden_electronica && mappedRow.orden_electronica.toString().endsWith("-0")) {
       filteredCount++

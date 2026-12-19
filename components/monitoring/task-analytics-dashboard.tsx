@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { groupByKey, readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -128,81 +130,41 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
   const [loading, setLoading] = useState(true)
   const [selectedPeriod, setSelectedPeriod] = useState(dateRange)
 
+  const beginAnalytics = useLatestRead()
   useEffect(() => {
+    const signal = beginAnalytics()
     if (selectedCompany?.id) {
-      loadAnalytics()
+      loadAnalytics(selectedCompany.id, signal)
     } else {
       setLoading(false)
       setAnalytics(null)
     }
-  }, [selectedCompany, selectedPeriod, refreshTrigger])
+  }, [selectedCompany?.id, selectedPeriod, refreshTrigger, beginAnalytics])
 
-  const loadAnalytics = async () => {
+  const loadAnalytics = async (companyId: string, signal: AbortSignal) => {
     try {
       setLoading(true)
-
-      console.log("[v0] Loading enhanced analytics for company:", selectedCompany?.id)
-
-      const [employeesResult, boardsResult] = await Promise.all([
-        supabase
-          .from("profiles")
+      const [employeesData, boardsData] = await Promise.all([
+        readRows((from, to) => supabase.from("profiles")
+          .select("id, full_name, role, department_id, departments!profiles_department_id_fkey(name)")
+          .eq("company_id", companyId).in("role", ["user", "supervisor"])
+          .order("full_name").order("id").range(from, to).abortSignal(signal)),
+        readRows((from, to) => supabase.from("task_boards")
           .select(`
-            id, 
-            full_name, 
-            role,
-            department_id,
-            created_at,
-            departments!profiles_department_id_fkey (
-              id,
-              name,
-              color
-            )
+            created_at, user_id, company_id, board_date,
+            user_profile:profiles!task_boards_user_id_fkey(company_id),
+            tasks!tasks_board_id_fkey(id, title, status, priority, due_time, estimated_time, created_at, completed_at)
           `)
-          .eq("company_id", selectedCompany?.id)
-          .in("role", ["user", "supervisor"])
-          .order("full_name"),
-
-        supabase
-          .from("task_boards")
-          .select(`
-            id,
-            title,
-            description,
-            created_at,
-            user_id,
-            company_id,
-            board_date,
-            user_profile:profiles!task_boards_user_id_fkey(
-              full_name, 
-              email, 
-              role, 
-              company_id
-            ),
-            tasks!tasks_board_id_fkey(
-              id,
-              title,
-              description,
-              status,
-              priority,
-              due_time,
-              estimated_time,
-              created_at,
-              completed_at
-            )
-          `)
-          .order("created_at", { ascending: false }),
+          .or(`company_id.eq.${companyId},company_id.is.null`)
+          .order("created_at", { ascending: false }).order("id")
+          .range(from, to).abortSignal(signal)),
       ])
-
-      const { data: employeesData, error: employeesError } = employeesResult
-      const { data: boardsData, error: boardsError } = boardsResult
-
-      if (employeesError) throw employeesError
-      if (boardsError) throw boardsError
+      if (signal.aborted) return
 
       const filteredBoardsData =
         boardsData?.filter((board) => {
           const boardCompanyId = board.company_id || board.user_profile?.company_id
-          return boardCompanyId === selectedCompany?.id
+          return boardCompanyId === companyId
         }) || []
 
       const allTasks =
@@ -225,7 +187,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
       const completedTasks = allTasks.filter((task) => task.status === "completed")
       const overdueTasks = allTasks.filter((task) => {
-        if (!task.due_time || task.status === "completed") return false
+        if (!task.created_at || !task.due_time || task.status === "completed") return false
 
         const now = new Date()
         const taskDate = new Date(task.created_at.split("T")[0])
@@ -241,15 +203,19 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
       const avgCompletionTime =
         completedTasksWithTime.length > 0
           ? completedTasksWithTime.reduce((sum, task) => {
-              const created = new Date(task.created_at)
+              const created = new Date(task.created_at!)
               const completed = new Date(task.completed_at!)
               return sum + (completed.getTime() - created.getTime()) / (1000 * 60 * 60)
             }, 0) / completedTasksWithTime.length
           : 0
 
+      const tasksByUser = groupByKey(allTasks, task => task.user_id)
+      const employeesByDept = groupByKey(employeesData, employee => employee.department_id)
+      const employeesByRole = groupByKey(employeesData, employee => employee.role)
+      const boardsByDate = groupByKey(filteredBoardsData, board => board.board_date)
       const userStats =
-        employeesData?.map((employee) => {
-          const userTasks = allTasks.filter((task) => task.user_id === employee.id)
+        employeesData.map((employee) => {
+          const userTasks = tasksByUser.get(employee.id) ?? []
           const userCompleted = userTasks.filter((task) => task.status === "completed")
           const completionRate = userTasks.length > 0 ? (userCompleted.length / userTasks.length) * 100 : 0
 
@@ -257,7 +223,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
           const userAvgTime =
             userCompletedWithTime.length > 0
               ? userCompletedWithTime.reduce((sum, task) => {
-                  const created = new Date(task.created_at)
+                  const created = new Date(task.created_at!)
                   const completed = new Date(task.completed_at!)
                   return sum + (completed.getTime() - created.getTime()) / (1000 * 60 * 60)
                 }, 0) / userCompletedWithTime.length
@@ -265,8 +231,8 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
           return {
             id: employee.id,
-            name: employee.full_name,
-            role: employee.role,
+            name: employee.full_name ?? "Usuario",
+            role: employee.role ?? "Sin rol",
             department: employee.departments?.name || "Sin departamento",
             completionRate,
             tasksCompleted: userCompleted.length,
@@ -294,8 +260,8 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
       const departments = [...new Set(employeesData?.map((emp) => emp.department_id).filter(Boolean))]
       const departmentStats = departments.map((deptId) => {
-        const deptEmployees = employeesData?.filter((emp) => emp.department_id === deptId) || []
-        const deptTasks = allTasks.filter((task) => deptEmployees.some((emp) => emp.id === task.user_id))
+        const deptEmployees = employeesByDept.get(deptId) ?? []
+        const deptTasks = deptEmployees.flatMap(emp => tasksByUser.get(emp.id) ?? [])
         const deptCompleted = deptTasks.filter((task) => task.status === "completed")
         const completionRate = deptTasks.length > 0 ? (deptCompleted.length / deptTasks.length) * 100 : 0
 
@@ -303,7 +269,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
         const deptAvgTime =
           deptCompletedWithTime.length > 0
             ? deptCompletedWithTime.reduce((sum, task) => {
-                const created = new Date(task.created_at)
+                const created = new Date(task.created_at!)
                 const completed = new Date(task.completed_at!)
                 return sum + (completed.getTime() - created.getTime()) / (1000 * 60 * 60)
               }, 0) / deptCompletedWithTime.length
@@ -318,10 +284,10 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
         }
       })
 
-      const roles = [...new Set(employeesData?.map((emp) => emp.role).filter(Boolean))]
+      const roles = [...new Set(employeesData?.map((emp) => emp.role).filter(role => role != null && role !== undefined))]
       const roleStats = roles.map((role) => {
-        const roleEmployees = employeesData?.filter((emp) => emp.role === role) || []
-        const roleTasks = allTasks.filter((task) => roleEmployees.some((emp) => emp.id === task.user_id))
+        const roleEmployees = employeesByRole.get(role) ?? []
+        const roleTasks = roleEmployees.flatMap(emp => tasksByUser.get(emp.id) ?? [])
         const roleCompleted = roleTasks.filter((task) => task.status === "completed")
         const completionRate = roleTasks.length > 0 ? (roleCompleted.length / roleTasks.length) * 100 : 0
 
@@ -339,7 +305,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
         .slice(-7)
 
       for (const dateStr of uniqueBoardDates) {
-        const dayBoards = filteredBoardsData?.filter((board) => board.board_date === dateStr) || []
+        const dayBoards = boardsByDate.get(dateStr) ?? []
         const dayTasks = dayBoards.flatMap((board) => board.tasks)
 
         const dayTasksCompleted = dayTasks.filter((task) => {
@@ -373,12 +339,14 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
       }
 
       const thisWeekTasks = allTasks.filter((task) => {
+        if (!task.created_at) return false
         const taskDate = new Date(task.created_at)
         const weekAgo = subDays(new Date(), 7)
         return taskDate >= weekAgo
       })
 
       const lastWeekTasks = allTasks.filter((task) => {
+        if (!task.created_at) return false
         const taskDate = new Date(task.created_at)
         const twoWeeksAgo = subDays(new Date(), 14)
         const weekAgo = subDays(new Date(), 7)
@@ -414,10 +382,11 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
         },
       })
     } catch (error) {
+      if (signal.aborted) return
       console.error("[v0] Error loading analytics:", error)
       setAnalytics(null)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

@@ -14,9 +14,9 @@ import { Separator } from "@/components/ui/separator"
 import { Upload, FileSpreadsheet, AlertCircle, CheckCircle, Info, Zap, Database, ArrowLeft, Loader2, RefreshCw } from "lucide-react"
 import Link from "next/link"
 import { toast } from "sonner"
-import * as XLSX from "xlsx"
+
 import { motion, AnimatePresence } from "framer-motion"
-import { COLUMN_MAPPING, REQUIRED_COLUMNS, normalizeString, processDataChunk, MAX_ROWS_PER_CHUNK } from "@/lib/open-data-processing"
+
 
 const ACUERDOS_MARCO = [
   {
@@ -123,7 +123,10 @@ export default function OpenDataUploadPage() {
 
     try {
       // 1. Leer archivo en el cliente
-      const buffer = await file.arrayBuffer()
+      const [buffer, XLSX, processing] = await Promise.all([
+        file.arrayBuffer(), import("xlsx"), import("@/lib/open-data-processing"),
+      ])
+      const { COLUMN_MAPPING, REQUIRED_COLUMNS, normalizeString, processDataChunk, MAX_ROWS_PER_CHUNK } = processing
       const workbook = XLSX.read(buffer, { type: "array" })
       const sheetName = workbook.SheetNames[0]
       const sheet = workbook.Sheets[sheetName]
@@ -134,34 +137,27 @@ export default function OpenDataUploadPage() {
       }
 
       const headers = rawData[5] as string[]
-      const dataRows = rawData.slice(6)
-      const totalRows = dataRows.length
+      const totalRows = rawData.length - 6
 
       setCurrentAction(`Analizando ${totalRows} filas...`)
       setProgress(10)
 
       // 2. Mapear columnas (Lógica extraída de processDataChunk)
       const columnIndexes: { [key: string]: number } = {}
-      const foundColumns: string[] = []
-
-      Object.entries(COLUMN_MAPPING).forEach(([dbField, possibleNames]) => {
-        let found = false
-        for (const possibleName of possibleNames) {
-          const index = headers.findIndex((h) => {
-            if (!h) return false
-            const headerName = h.toString().trim()
-            const searchName = possibleName.trim()
-            if (headerName === searchName) return true
-            return normalizeString(headerName) === normalizeString(searchName)
-          })
-          if (index !== -1) {
-            columnIndexes[dbField] = index
-            foundColumns.push(dbField)
-            found = true
-            break
-          }
-        }
+      const positions = new Map<string, number>()
+      headers.forEach((header, index) => {
+        if (!header) return
+        const key = normalizeString(String(header).trim())
+        if (!positions.has(key)) positions.set(key, index)
       })
+      for (const [field, names] of Object.entries(COLUMN_MAPPING)) {
+        for (const name of names) {
+          const index = positions.get(normalizeString(name.trim()))
+          if (index === undefined) continue
+          columnIndexes[field] = index
+          break
+        }
+      }
 
       const missingRequired = REQUIRED_COLUMNS.filter((col) => !(col in columnIndexes))
       if (missingRequired.length > 0) {
@@ -175,10 +171,7 @@ export default function OpenDataUploadPage() {
 
       // 4. Procesar y subir en chunks
       const trimmedAcuerdoMarco = selectedAcuerdo.trim()
-      const chunks = []
-      for (let i = 0; i < dataRows.length; i += MAX_ROWS_PER_CHUNK) {
-        chunks.push(dataRows.slice(i, i + MAX_ROWS_PER_CHUNK))
-      }
+      const chunkCount = Math.ceil(totalRows / MAX_ROWS_PER_CHUNK)
 
       let totalInserted = 0
       let totalBrandAlerts = 0
@@ -186,9 +179,10 @@ export default function OpenDataUploadPage() {
       let totalProcessed = 0
       const allErrors: string[] = []
 
-      for (let i = 0; i < chunks.length; i++) {
-        const chunk = chunks[i]
-        setCurrentAction(`Procesando lote ${i + 1}/${chunks.length}...`)
+      for (let i = 0; i < chunkCount; i++) {
+        const start = 6 + i * MAX_ROWS_PER_CHUNK
+        const chunk = rawData.slice(start, start + MAX_ROWS_PER_CHUNK)
+        setCurrentAction(`Procesando lote ${i + 1}/${chunkCount}...`)
 
         // Procesar en cliente
         const chunkResult = await processDataChunk(
@@ -227,7 +221,7 @@ export default function OpenDataUploadPage() {
 
         // Actualizar progreso
         // El progreso va del 20% al 100%
-        const progressPercent = 20 + ((i + 1) / chunks.length) * 80
+        const progressPercent = 20 + ((i + 1) / chunkCount) * 80
         setProgress(progressPercent)
 
         // Pequeña pausa para no bloquear la UI
@@ -239,7 +233,7 @@ export default function OpenDataUploadPage() {
         processedRows: totalProcessed,
         insertedRows: totalInserted,
         filteredRows: totalFiltered,
-        chunks: chunks.length,
+        chunks: chunkCount,
         brandAlerts: totalBrandAlerts,
         errors: allErrors,
         processingMethod: "client-side-chunking",

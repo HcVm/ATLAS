@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useState, useCallback, useEffect } from "react"
+import { Suspense, useState, useCallback, useMemo, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
@@ -11,7 +11,7 @@ import { BrandAlertsStats } from "@/components/open-data/brand-alerts-stats"
 import { BrandAlertsTable } from "@/components/open-data/brand-alerts-table"
 import { BrandAlertsRepairButton } from "@/components/open-data/brand-alerts-repair-button"
 import { Badge } from "@/components/ui/badge"
-import { generateBrandAlertsPDF } from "@/lib/brand-alerts-pdf-generator"
+
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { Calendar as CalendarIcon } from "lucide-react"
@@ -55,50 +55,56 @@ export default function BrandAlertsPage() {
   }, [])
 
   // === CARGAR REPORTE ===
-  const fetchReportData = useCallback(async () => {
-    if (selectedBrands.length === 0) {
-      setReportData(null)
-      setTotalOrders(0)
+  useEffect(() => {
+    if (activeTab !== "report") return
+    setReportData(null)
+    setTotalOrders(0)
+    if (!selectedBrands.length) {
+      setLoadingReport(false)
       return
     }
-
+    const controller = new AbortController()
+    const { signal } = controller
     setLoadingReport(true)
-    try {
-      const res = await fetch("/api/brand-alerts/report-pdf", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          brands: selectedBrands,
-          dateRange: {
-            start: dateRange.start ? format(dateRange.start, "yyyy-MM-dd") : null,
-            end: dateRange.end ? format(dateRange.end, "yyyy-MM-dd") : null,
-          },
-        }),
-      })
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/brand-alerts/report-pdf", {
+          method: "POST",
+          signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            brands: selectedBrands,
+            dateRange: {
+              start: dateRange.start ? format(dateRange.start, "yyyy-MM-dd") : null,
+              end: dateRange.end ? format(dateRange.end, "yyyy-MM-dd") : null,
+            },
+          }),
+        })
 
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || "Error al cargar datos")
+        const data = await res.json()
+        if (signal.aborted) return
+        if (!res.ok) throw new Error(data.error || "Error al cargar datos")
 
-      const report = data.data || data
-      setReportData(report)
+        const report = data.data || data
+        setReportData(report)
 
-      const total: number = Object.values(report.frameworks || {}).reduce((sum: number, fw: any) => sum + (fw.totalOrders || 0), 0)
-      setTotalOrders(total)
-    } catch (err: any) {
-      console.error("Error al cargar reporte:", err)
-      alert("Error: " + err.message)
-      setReportData(null)
-      setTotalOrders(0)
-    } finally {
-      setLoadingReport(false)
+        const total: number = Object.values(report.frameworks || {}).reduce((sum: number, fw: any) => sum + (fw.totalOrders || 0), 0)
+        setTotalOrders(total)
+      } catch (err: any) {
+        if (signal.aborted) return
+        console.error("Error al cargar reporte:", err)
+        alert("Error: " + err.message)
+        setReportData(null)
+        setTotalOrders(0)
+      } finally {
+        if (!signal.aborted) setLoadingReport(false)
+      }
+    }, 250)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
     }
-  }, [selectedBrands, dateRange])
-
-  useEffect(() => {
-    if (activeTab === "report") {
-      fetchReportData()
-    }
-  }, [activeTab, selectedBrands, dateRange, fetchReportData])
+  }, [activeTab, selectedBrands, dateRange, refreshTrigger])
 
   // === ABRIR MODAL DE NOTAS (MOTIVOS / ATENCIONES) ===
   const openObservationModal = () => {
@@ -116,10 +122,11 @@ export default function BrandAlertsPage() {
   }
 
   // === GENERAR PDF CON MOTIVOS ===
-  const generatePDFWithMotives = () => {
+  const generatePDFWithMotives = async () => {
     if (!reportData) return
     setIsGeneratingPDF(true)
     try {
+      const { generateBrandAlertsPDF } = await import("@/lib/brand-alerts-pdf-generator")
       generateBrandAlertsPDF({
         ...reportData,
         observationMotives
@@ -131,16 +138,16 @@ export default function BrandAlertsPage() {
     }
   }
 
-  // === FUNCIÓN AUXILIAR: BUSCAR ORDEN POR ALERT ID ===
-  const findOrderByAlertId = (alertId: string, data?: ReportPDFData) => {
-    if (!data) return null
-    for (const fw of Object.values(data.frameworks)) {
-      for (const order of fw.orders) {
-        if (order.alert?.id === alertId) return order
+  const ordersByAlert = useMemo(() => {
+    const orders = new Map<string, ReportPDFData["frameworks"][string]["orders"][number]>()
+    for (const framework of Object.values(reportData?.frameworks ?? {})) {
+      for (const order of framework.orders) {
+        const id = order.alert?.id
+        if (id && !orders.has(id)) orders.set(id, order)
       }
     }
-    return null
-  }
+    return orders
+  }, [reportData])
 
   return (
     <motion.div
@@ -417,7 +424,7 @@ export default function BrandAlertsPage() {
             </CardHeader>
             <CardContent className="space-y-4 p-6">
               {Object.entries(observationMotives).map(([alertId, motive]) => {
-                const order = findOrderByAlertId(alertId, reportData || undefined)
+                const order = ordersByAlert.get(alertId)
                 const isObserved = order?.alert?.status === "observed"
                 const label = isObserved ? "Alerta Observada" : "Alerta Atendida"
                 const placeholder = isObserved

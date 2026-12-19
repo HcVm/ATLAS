@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
 import { Loader2, Calendar } from "lucide-react"
-import { generateCCILetter } from "@/lib/cci-letter-generator"
+
 
 interface ManualCCILetterFormProps {
   onSuccess?: () => void
@@ -53,6 +53,8 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    if (loading) return
+
     // Validaciones
     if (!formData.clientName.trim()) {
       toast.error("Por favor ingresa el nombre del cliente")
@@ -87,6 +89,7 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
       const selectedDate = new Date(year, month - 1, day)
 
       // Generar la carta CCI
+      const { generateCCILetter } = await import("@/lib/cci-letter-generator")
       await generateCCILetter({
         companyName: selectedCompany.name,
         companyRuc: selectedCompany.ruc || "",

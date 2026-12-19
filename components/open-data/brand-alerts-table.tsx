@@ -1,6 +1,8 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { supabase } from "@/lib/supabase"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -88,21 +90,20 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
 
 
 
+  const beginAlerts = useLatestRead()
   const fetchAlerts = async () => {
+    const signal = beginAlerts()
     try {
       setLoading(true)
-      let query = supabase.from("brand_alerts").select("*").order("created_at", { ascending: false })
-
-      if (status) {
-        query = query.eq("status", status)
-      }
-
-      const { data, error } = await query
-
-      if (error) throw error
-
-      setAlerts((data as unknown as BrandAlert[]) || [])
+      const data = await readRows((from, to) => {
+        let query = supabase.from("brand_alerts").select("*")
+        if (status) query = query.eq("status", status)
+        return query.order("created_at", { ascending: false }).order("id")
+          .range(from, to).abortSignal(signal)
+      })
+      if (!signal.aborted) setAlerts(data as unknown as BrandAlert[])
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching brand alerts:", error)
       toast({
         title: "Error",
@@ -110,7 +111,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
         variant: "destructive",
       })
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -136,9 +137,10 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
 
       if (error) throw error
 
-      await fetchAlerts()
-      if (onAlertsUpdated) {
-        onAlertsUpdated()
+      if (onAlertsUpdated && refreshTrigger !== undefined) onAlertsUpdated()
+      else {
+        await fetchAlerts()
+        onAlertsUpdated?.()
       }
       toast({
         title: "Éxito",
@@ -198,12 +200,15 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
     setObservationNotes("")
   }
 
-  const filteredAlerts = alerts.filter(
+  const filteredAlerts = useMemo(() => alerts.filter(
     (alert) =>
       alert.orden_electronica.toLowerCase().includes(searchTerm.toLowerCase()) ||
       alert.acuerdo_marco.toLowerCase().includes(searchTerm.toLowerCase()) ||
       alert.brand_name.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+  ), [alerts, searchTerm])
+
+  const [visible, setVisible] = useState(50)
+  useEffect(() => setVisible(50), [status, searchTerm])
 
   const getBrandBadge = (brandName: string) => {
     const colors = {
@@ -400,7 +405,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredAlerts.map((alert) => (
+              {filteredAlerts.slice(0, visible).map((alert) => (
                 <TableRow key={alert.id}>
                   <TableCell className="font-mono text-sm">{alert.orden_electronica}</TableCell>
                   <TableCell>
@@ -600,6 +605,11 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
               ))}
             </TableBody>
           </Table>
+          {visible < filteredAlerts.length && (
+            <Button variant="outline" className="m-3" onClick={() => setVisible(n => n + 50)}>
+              Mostrar más ({visible} de {filteredAlerts.length})
+            </Button>
+          )}
         </div>
       )}
       <Dialog open={!!observingAlert} onOpenChange={() => setObservingAlert(null)}>

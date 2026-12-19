@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useParams, useRouter } from "next/navigation"
 import { ArrowLeft, MessageSquare, Paperclip, Send, Edit, Save, X, Download, User, Ticket, Calendar, Clock, CheckCircle, XCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -24,24 +26,24 @@ interface SupportTicket {
   ticket_number: string
   title: string
   description: string
-  status: "open" | "in_progress" | "resolved" | "closed"
-  priority: "low" | "medium" | "high" | "urgent"
-  category: "hardware" | "software" | "network" | "email" | "system" | "other"
+  status: string
+  priority: string
+  category: string
   created_by: string
-  assigned_to?: string
+  assigned_to: string | null
   company_id: string
-  created_at: string
-  updated_at: string
-  resolved_at?: string
-  closed_at?: string
+  created_at: string | null
+  updated_at: string | null
+  resolved_at: string | null
+  closed_at: string | null
   profiles?: {
     full_name: string
-    avatar_url?: string
+    avatar_url?: string | null
   }
   assigned_profile?: {
     full_name: string
-    avatar_url?: string
-  }
+    avatar_url?: string | null
+  } | null
 }
 
 interface SupportComment {
@@ -49,24 +51,24 @@ interface SupportComment {
   ticket_id: string
   user_id: string
   content: string
-  is_internal: boolean
-  created_at: string
+  is_internal: boolean | null
+  created_at: string | null
   profiles: {
     full_name: string
-    avatar_url?: string
+    avatar_url?: string | null
   }
 }
 
 interface SupportAttachment {
   id: string
   ticket_id: string
-  comment_id?: string
+  comment_id?: string | null
   file_name: string
   file_url: string
-  file_size?: number
-  file_type?: string
+  file_size?: number | null
+  file_type?: string | null
   uploaded_by: string
-  created_at: string
+  created_at: string | null
   profiles: {
     full_name: string
   }
@@ -76,8 +78,8 @@ interface TechUser {
   id: string
   full_name: string
   email: string
-  avatar_url?: string
-  role?: string
+  avatar_url?: string | null
+  role?: string | null
   department_name?: string
 }
 
@@ -147,38 +149,26 @@ export default function SupportTicketDetailPage() {
     }
   }, [user, ticketId])
 
+  const beginTicket = useLatestRead()
   useEffect(() => {
-    if (user && (selectedCompany || user.company_id)) {
-      fetchTechUsers()
-    }
-  }, [user, selectedCompany])
+    if (!editingStatus || !canManageTicket) return
+    const controller = new AbortController()
+    fetchTechUsers(controller.signal)
+    return () => controller.abort()
+  }, [editingStatus, canManageTicket, selectedCompany?.id, user?.company_id])
 
-  const fetchTechUsers = async () => {
+  const fetchTechUsers = async (signal: AbortSignal) => {
     const companyId = selectedCompany?.id || user?.company_id
     if (!companyId) return
 
     try {
       setTechUsers([])
-      const { data: allUsers, error: usersError } = await supabase
+      const allUsers = await readRows((from, to) => supabase
         .from("profiles")
-        .select(`
-          id, 
-          full_name, 
-          email, 
-          avatar_url, 
-          role,
-          department_id,
-          departments!profiles_department_id_fkey (
-            id,
-            name
-          )
-        `)
+        .select("id, full_name, email, avatar_url, role, departments!profiles_department_id_fkey(name)")
         .eq("company_id", companyId)
-
-      if (usersError) {
-        console.error("❌ Error fetching users:", usersError)
-        return
-      }
+        .order("full_name").order("id").range(from, to).abortSignal(signal))
+      if (signal.aborted) return
 
       const techUsers = (allUsers || []).filter((user) => {
         const isAdmin = user.role === "admin"
@@ -197,6 +187,7 @@ export default function SupportTicketDetailPage() {
 
       setTechUsers(formattedUsers)
     } catch (error) {
+      if (signal.aborted) return
       console.error("💥 Error in fetchTechUsers:", error)
       toast.error("Error al cargar usuarios de tecnología")
     }
@@ -208,6 +199,7 @@ export default function SupportTicketDetailPage() {
       return
     }
 
+    const signal = beginTicket()
     try {
       setLoading(true)
 
@@ -225,8 +217,9 @@ export default function SupportTicketDetailPage() {
           )
         `)
         .eq("id", ticketId)
+        .abortSignal(signal)
         .single()
-
+      if (signal.aborted) return
       if (ticketError) {
         console.error("Error fetching ticket:", ticketError)
         toast.error("Error al cargar el ticket")
@@ -242,41 +235,25 @@ export default function SupportTicketDetailPage() {
         (user?.role === "admin" || user?.departments?.name === "Tecnología") && ticketData.status !== "closed"
       setCanManageTicket(canManage)
 
-      const { data: commentsData, error: commentsError } = await supabase
-        .from("support_comments")
-        .select(`
-          *,
-          profiles (
-            full_name,
-            avatar_url
-          )
-        `)
-        .eq("ticket_id", ticketId)
-        .order("created_at", { ascending: true })
-
-      if (!commentsError) {
-        setComments(commentsData || [])
-      }
-
-      const { data: attachmentsData, error: attachmentsError } = await supabase
-        .from("support_attachments")
-        .select(`
-          *,
-          profiles (
-            full_name
-          )
-        `)
-        .eq("ticket_id", ticketId)
-        .order("created_at", { ascending: true })
-
-      if (!attachmentsError) {
-        setAttachments(attachmentsData || [])
-      }
+      const [comments, attachments] = await Promise.allSettled([
+        readRows((from, to) => supabase.from("support_comments")
+          .select("*, profiles(full_name, avatar_url)").eq("ticket_id", ticketId)
+          .order("created_at").order("id").range(from, to).abortSignal(signal)),
+        readRows((from, to) => supabase.from("support_attachments")
+          .select("*, profiles(full_name)").eq("ticket_id", ticketId)
+          .order("created_at").order("id").range(from, to).abortSignal(signal)),
+      ])
+      if (signal.aborted) return
+      setComments(comments.status === "fulfilled" ? comments.value : [])
+      setAttachments(attachments.status === "fulfilled" ? attachments.value : [])
+      if (comments.status === "rejected") toast.error("No se pudieron cargar los comentarios")
+      if (attachments.status === "rejected") toast.error("No se pudieron cargar los adjuntos")
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error:", error)
       toast.error("Error al cargar los detalles del ticket")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -407,7 +384,9 @@ export default function SupportTicketDetailPage() {
     )
   }
 
-  const StatusIcon = statusConfig[ticket.status].icon
+  const status = statusConfig[ticket.status as keyof typeof statusConfig] ?? { icon: Ticket, color: "bg-slate-500", label: ticket.status }
+  const priority = priorityConfig[ticket.priority as keyof typeof priorityConfig] ?? { color: "bg-slate-500", label: ticket.priority }
+  const StatusIcon = status.icon
 
   return (
     <motion.div 
@@ -435,13 +414,13 @@ export default function SupportTicketDetailPage() {
           </div>
           <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
             Creado por <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.profiles?.full_name}</span> •{" "}
-            {formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true, locale: es })}
+            {ticket.created_at && formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true, locale: es })}
           </p>
         </div>
         
-        <div className={`px-4 py-2 rounded-full flex items-center gap-2 ${statusConfig[ticket.status].color} text-white shadow-lg`}>
+        <div className={`px-4 py-2 rounded-full flex items-center gap-2 ${status.color} text-white shadow-lg`}>
           <StatusIcon className="h-5 w-5" />
-          <span className="font-bold">{statusConfig[ticket.status].label}</span>
+          <span className="font-bold">{status.label}</span>
         </div>
       </motion.div>
 
@@ -481,7 +460,7 @@ export default function SupportTicketDetailPage() {
                             <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{attachment.file_name}</p>
                             <p className="text-xs text-muted-foreground">
                               {attachment.file_size && `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB • `}
-                              Por {attachment.profiles.full_name}
+                              Por {attachment.profiles?.full_name ?? "Usuario"}
                             </p>
                           </div>
                           <Button
@@ -524,9 +503,9 @@ export default function SupportTicketDetailPage() {
                   {comments.map((comment) => (
                     <div key={comment.id} className="flex items-start gap-4 group">
                       <Avatar className="h-10 w-10 border-2 border-white dark:border-slate-700 shadow-sm">
-                        <AvatarImage src={comment.profiles.avatar_url || ""} />
+                        <AvatarImage src={comment.profiles?.avatar_url || ""} />
                         <AvatarFallback>
-                          {comment.profiles.full_name
+                          {(comment.profiles?.full_name ?? "Usuario")
                             .split(" ")
                             .map((n) => n[0])
                             .join("")
@@ -535,9 +514,9 @@ export default function SupportTicketDetailPage() {
                       </Avatar>
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{comment.profiles.full_name}</span>
+                          <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{(comment.profiles?.full_name ?? "Usuario")}</span>
                           <span className="text-xs text-muted-foreground">
-                            {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: es })}
+                            {comment.created_at && formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: es })}
                           </span>
                         </div>
                         <div className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-r-xl rounded-bl-xl border border-slate-100 dark:border-slate-800 shadow-sm">
@@ -680,8 +659,8 @@ export default function SupportTicketDetailPage() {
                   <div className="space-y-4">
                     <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800">
                       <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Estado Actual</span>
-                      <Badge className={`${statusConfig[ticket.status].color} text-white border-none shadow-sm`}>
-                        {statusConfig[ticket.status].label}
+                      <Badge className={`${status.color} text-white border-none shadow-sm`}>
+                        {status.label}
                       </Badge>
                     </div>
 
@@ -715,8 +694,8 @@ export default function SupportTicketDetailPage() {
                 <div>
                   <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Prioridad</span>
                   <div className="mt-1">
-                    <Badge className={`${priorityConfig[ticket.priority].color} text-white border-none shadow-sm`}>
-                      {priorityConfig[ticket.priority].label}
+                    <Badge className={`${priority.color} text-white border-none shadow-sm`}>
+                      {priority.label}
                     </Badge>
                   </div>
                 </div>
@@ -725,7 +704,7 @@ export default function SupportTicketDetailPage() {
                   <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Categoría</span>
                   <div className="mt-1">
                     <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                      {categoryConfig[ticket.category].label}
+                      {categoryConfig[ticket.category as keyof typeof categoryConfig]?.label ?? ticket.category}
                     </Badge>
                   </div>
                 </div>
@@ -795,11 +774,11 @@ export default function SupportTicketDetailPage() {
               <CardContent className="space-y-3">
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-muted-foreground">Creado</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">{new Date(ticket.created_at).toLocaleDateString("es-ES")}</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.created_at && new Date(ticket.created_at).toLocaleDateString("es-ES")}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-muted-foreground">Actualizado</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">{new Date(ticket.updated_at).toLocaleDateString("es-ES")}</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.updated_at && new Date(ticket.updated_at).toLocaleDateString("es-ES")}</span>
                 </div>
                 {ticket.resolved_at && (
                   <div className="flex justify-between items-center text-sm">

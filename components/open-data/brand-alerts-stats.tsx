@@ -51,11 +51,11 @@ export function BrandAlertsStats({ refreshTrigger }: BrandAlertsStatsProps) {
   })
   const [loading, setLoading] = useState(true)
 
-  const fetchStats = async () => {
+  const fetchStats = async (signal: AbortSignal) => {
     try {
-      console.log("Fetching brand alerts stats from API...")
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/brand-alerts`, {
-        cache: "no-store", // Ensure no caching to match preview component
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || ""}/api/brand-alerts`, {
+        cache: "no-store",
+        signal,
       })
       const result = await response.json()
 
@@ -65,46 +65,30 @@ export function BrandAlertsStats({ refreshTrigger }: BrandAlertsStatsProps) {
       }
 
       const alerts: BrandAlert[] = result.data || []
-      console.log("API response for stats:", alerts.length, "alerts")
-
-      const now = new Date()
-      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
-
-      // Calcular estadísticas
-      const totalAlerts = alerts.length
-      const pendingAlerts = alerts.filter((alert) => alert.status === "pending").length
-      const attendedAlerts = alerts.filter((alert) => alert.status === "attended").length
-      const observedAlerts = alerts.filter((alert) => alert.status === "observed").length
-
-      // Alertas recientes (últimos 7 días)
-      const recentAlerts = alerts.filter((alert) => new Date(alert.created_at) >= sevenDaysAgo).length
-
-      // Contar por marca
-      const brandCounts = alerts.reduce((acc: Record<string, number>, alert) => {
-        acc[alert.brand_name] = (acc[alert.brand_name] || 0) + 1
-        return acc
-      }, {})
-
-      const statsResult = {
-        totalAlerts,
-        pendingAlerts,
-        attendedAlerts,
-        observedAlerts,
-        recentAlerts,
-        brandCounts,
+      const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000
+      const summary: StatsData = {
+        totalAlerts: alerts.length, pendingAlerts: 0, attendedAlerts: 0,
+        observedAlerts: 0, recentAlerts: 0, brandCounts: Object.create(null),
       }
-
-      console.log("Brand alerts stats result:", statsResult)
-      setStats(statsResult)
+      for (const alert of alerts) {
+        if (alert.status === "pending") summary.pendingAlerts++
+        if (alert.status === "attended") summary.attendedAlerts++
+        if (alert.status === "observed") summary.observedAlerts++
+        if (Date.parse(alert.created_at) >= cutoff) summary.recentAlerts++
+        summary.brandCounts[alert.brand_name] = (summary.brandCounts[alert.brand_name] ?? 0) + 1
+      }
+      if (!signal.aborted) setStats(summary)
     } catch (error) {
-      console.error("Error in fetchStats:", error)
+      if (!signal.aborted) console.error("Error in fetchStats:", error)
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
   useEffect(() => {
-    fetchStats()
+    const controller = new AbortController()
+    fetchStats(controller.signal)
+    return () => controller.abort()
   }, [refreshTrigger])
 
   if (loading) {

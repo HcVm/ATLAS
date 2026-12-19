@@ -348,6 +348,8 @@ export async function analyzeProductGap(formData: FormData, analysisMode: 'stand
         }
     });
 
+    const systemById = new Map(systemProductsList.map(product => [product.id, product]));
+
     // 4. Fetch Sales Metrics
     // We want to know if these products have even been sold in the public sector.
     const fileCodes = jsonData
@@ -490,7 +492,7 @@ export async function analyzeProductGap(formData: FormData, analysisMode: 'stand
                                 let bestScore = 0;              // Keep for now
 
                                 for (const vMatch of visualMatches) {
-                                    const sysProd = systemProductsList.find(p => p.id === vMatch.id);
+                                    const sysProd = systemById.get(vMatch.id);
                                     if (!sysProd) continue;
 
                                     // Prepare Texts
@@ -665,7 +667,7 @@ export async function analyzeProductGap(formData: FormData, analysisMode: 'stand
                             if (!rpcError && visualMatches && visualMatches.length > 0) {
                                 const vMatch = visualMatches[0];
                                 if (vMatch.similarity > (similarSystemProduct?.similarityScore || 0)) {
-                                    const fullMatch = systemProductsList.find(p => p.id === vMatch.id);
+                                    const fullMatch = systemById.get(vMatch.id);
                                     similarSystemProduct = {
                                         id: vMatch.id,
                                         code: fullMatch?.code || "VISUAL-MATCH",

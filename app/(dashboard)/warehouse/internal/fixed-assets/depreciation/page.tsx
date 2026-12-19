@@ -124,24 +124,26 @@ export default function DepreciationCalculatorPage() {
   }, [selectedYear])
 
   useEffect(() => {
-    if (companyId) {
-      fetchAccounts()
-    }
+    if (!companyId) return
+    const controller = new AbortController()
+    fetchAccounts(controller.signal)
+    return () => controller.abort()
   }, [companyId])
 
-  const fetchAccounts = async () => {
+  const fetchAccounts = async (signal: AbortSignal) => {
     try {
       setLoading(true)
-      const response = await fetch(`/api/fixed-assets/accounts?companyId=${companyId}`)
+      const response = await fetch(`/api/fixed-assets/accounts?companyId=${companyId}`, { signal })
       if (response.ok) {
         const data = await response.json()
-        setAccounts(data)
+        if (!signal.aborted) setAccounts(data)
       }
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching accounts:", error)
       toast.error("Error al cargar las cuentas")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

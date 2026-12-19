@@ -1,6 +1,8 @@
 "use client"
 
 import type React from "react"
+import { readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
@@ -175,20 +177,26 @@ export default function InternalMovementsPage() {
     return departments.find((dept) => dept.id === formData.department_requesting_id)?.name || ""
   }, [formData.department_requesting_id, departments])
 
+  const beginSerials = useLatestRead()
   useEffect(() => {
+    const controller = new AbortController()
+    setInternalProductCategories([])
+    setDepartments([])
     if (selectedCompany?.id) {
       fetchMovements()
-      fetchInternalProductCategories()
-      fetchDepartments()
+      fetchInternalProductCategories(controller.signal)
+      fetchDepartments(controller.signal)
     }
+    return () => controller.abort()
   }, [selectedCompany?.id])
 
   useEffect(() => {
+    const signal = beginSerials()
     if (
       selectedProductModel?.is_serialized &&
       (formData.movement_type === "salida" || formData.movement_type === "ajuste" || formData.movement_type === "baja")
     ) {
-      fetchAvailableSerials(selectedProductModel.id)
+      fetchAvailableSerials(selectedProductModel.id, signal)
     } else {
       setAvailableSerials([])
       setFormData((prev) => ({ ...prev, selected_serials: [] }))
@@ -196,12 +204,14 @@ export default function InternalMovementsPage() {
     if (!selectedProductModel?.is_serialized && formData.quantity === 0) {
       setFormData((prev) => ({ ...prev, quantity: 1 }))
     }
-  }, [formData.movement_type, selectedProductModel?.id, selectedProductModel?.is_serialized])
+  }, [formData.movement_type, selectedProductModel?.id, selectedProductModel?.is_serialized, selectedCompany?.id, beginSerials])
 
+  const beginMovements = useLatestRead()
   const fetchMovements = async () => {
+    const signal = beginMovements()
     try {
       setLoading(true)
-      const { data, error } = await supabase
+      const data = await readRows((from, to) => supabase
         .from("internal_inventory_movements")
         .select(
           `
@@ -218,73 +228,62 @@ export default function InternalMovementsPage() {
         `,
         )
         .eq("company_id", selectedCompany?.id || "")
-        .order("created_at", { ascending: false })
-
-      if (error) throw error
-      setMovements((data as any) || [])
+        .order("created_at", { ascending: false }).order("id").range(from, to).abortSignal(signal))
+      if (!signal.aborted) setMovements(data as any)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching movements:", error)
       toast.error("Error al cargar los movimientos.")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
-  const fetchInternalProductCategories = async () => {
+  const fetchInternalProductCategories = async (signal: AbortSignal) => {
     try {
       const { data, error } = await supabase
         .from("internal_product_categories")
         .select("id, name")
         .eq("company_id", selectedCompany?.id || "")
-        .order("name")
-
+        .order("name").abortSignal(signal)
+      if (signal.aborted) return
       if (error) throw error
       setInternalProductCategories(data || [])
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching internal product categories:", error)
       toast.error("Error al cargar las categorías de productos internos.")
     }
   }
 
-  const fetchDepartments = async () => {
-    if (!selectedCompany?.id) {
-      console.log("No company selected, skipping department fetch.")
-      setDepartments([])
-      return
-    }
+  const fetchDepartments = async (signal: AbortSignal) => {
+    if (!selectedCompany?.id) return
     try {
-      console.log("Fetching departments for company ID:", selectedCompany.id)
-      const { data, error } = await supabase
-        .from("departments")
-        .select("id, name")
-        .eq("company_id", selectedCompany.id)
-        .order("name")
-
-      if (error) {
-        console.error("Supabase error fetching departments:", error)
-        throw error
-      }
-      console.log("Departments fetched:", data)
-      setDepartments(data || [])
+      const { data, error } = await supabase.from("departments").select("id, name")
+        .eq("company_id", selectedCompany.id).order("name").abortSignal(signal)
+      if (signal.aborted) return
+      if (error) throw error
+      setDepartments(data ?? [])
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching departments:", error)
       toast.error("Error al cargar los departamentos.")
     }
   }
 
-  const fetchAvailableSerials = async (productId: string) => {
+  const fetchAvailableSerials = async (productId: string, signal: AbortSignal) => {
     try {
-      const { data, error } = await supabase
+      setAvailableSerials([])
+      const data = await readRows((from, to) => supabase
         .from("internal_product_serials")
         .select("id, serial_number, status, current_location, product_id, condition")
         .eq("product_id", productId)
         .eq("company_id", selectedCompany?.id || "")
         .eq("status", "in_stock")
-        .order("serial_number", { ascending: true })
-
-      if (error) throw error
-      setAvailableSerials((data as any) || [])
+        .order("serial_number").order("id").range(from, to).abortSignal(signal))
+      if (!signal.aborted) setAvailableSerials(data as any)
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching available serials:", error)
       toast.error("Error al cargar los números de serie disponibles.")
     }
@@ -575,9 +574,12 @@ export default function InternalMovementsPage() {
     toast.success("Historial de movimientos exportado exitosamente.")
   }
 
+  const [visible, setVisible] = useState(50)
+  useEffect(() => setVisible(50), [selectedCompany?.id, searchTerm])
   const filteredMovements = useMemo(() => {
+    const search = searchTerm.toLowerCase()
+    if (!search) return movements
     return movements.filter((movement) => {
-      const search = searchTerm.toLowerCase()
       const productName = movement.internal_products?.name?.toLowerCase() || ""
       const productCode = movement.internal_products?.code?.toLowerCase() || ""
       const requestedBy = movement.requested_by?.toLowerCase() || ""
@@ -997,7 +999,7 @@ export default function InternalMovementsPage() {
                   </TableHeader>
                   <TableBody>
                     <AnimatePresence initial={false}>
-                      {filteredMovements.map((movement) => {
+                      {filteredMovements.slice(0, visible).map((movement) => {
                         const movementType = MOVEMENT_TYPES.find((t) => t.value === movement.movement_type)
                         const Icon = movementType?.icon || Package
 
@@ -1160,6 +1162,11 @@ export default function InternalMovementsPage() {
                     </AnimatePresence>
                   </TableBody>
                 </Table>
+                  {visible < filteredMovements.length && (
+                    <Button variant="outline" className="m-3" onClick={() => setVisible(n => n + 50)}>
+                      Mostrar más ({visible} de {filteredMovements.length})
+                    </Button>
+                  )}
               </div>
             )}
           </CardContent>

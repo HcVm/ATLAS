@@ -2,14 +2,14 @@
 
 import { useState, useCallback, useMemo } from "react"
 import { useDropzone } from "react-dropzone"
-import * as XLSX from "xlsx"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Upload, FileSpreadsheet, ChartBar, AlertCircle, CheckCircle2, DollarSign, Package, Loader2, Download } from "lucide-react"
-import jsPDF from "jspdf"
-import autoTable from "jspdf-autotable"
+
 import { useCompany } from "@/lib/company-context"
 import { toast } from "sonner"
+import { weeklyPrices } from "@/lib/weekly-prices"
 import {
     Table,
     TableBody,
@@ -38,29 +38,7 @@ export default function WeeklyAnalysisPage() {
     const [isProcessing, setIsProcessing] = useState(false)
     const [reportData, setReportData] = useState<any | null>(null)
 
-    const detailedProducts = useMemo(() => {
-        if (!reportData?.orders) return []
-        const stats: Record<string, { name: string, prices: number[], count: number, pn: string }> = {}
-
-        reportData.orders.forEach((o: any) => {
-            const key = o.partNumber && o.partNumber !== "N/A" ? o.partNumber : o.product
-            if (!stats[key]) {
-                stats[key] = { name: o.product, prices: [], count: 0, pn: (o.partNumber === "N/A" || !o.partNumber) ? key : o.partNumber }
-            }
-            stats[key].prices.push(o.unitPrice)
-            stats[key].count++
-            if (o.product.length > stats[key].name.length) stats[key].name = o.product
-        })
-
-        return Object.values(stats).map((s) => ({
-            pn: s.pn,
-            name: s.name,
-            count: s.count,
-            min: Math.min(...s.prices),
-            max: Math.max(...s.prices),
-            avg: s.prices.reduce((a, b: number) => a + b, 0) / s.prices.length
-        })).sort((a, b) => b.count - a.count)
-    }, [reportData])
+    const detailedProducts = useMemo(() => weeklyPrices(reportData?.orders ?? []), [reportData])
 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         if (acceptedFiles?.length > 0) {
@@ -84,7 +62,7 @@ export default function WeeklyAnalysisPage() {
 
         setIsProcessing(true)
         try {
-            const arrayBuffer = await file.arrayBuffer()
+      const [arrayBuffer, XLSX] = await Promise.all([file.arrayBuffer(), import("xlsx")])
             const workbook = XLSX.read(arrayBuffer)
             const worksheetName = workbook.SheetNames[0]
             const worksheet = workbook.Sheets[worksheetName]
@@ -372,10 +350,25 @@ export default function WeeklyAnalysisPage() {
         return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(val)
     }
 
+    const [generatingPDF, setGeneratingPDF] = useState(false)
     const generatePDF = async () => {
+        if (!reportData || generatingPDF) return
+        setGeneratingPDF(true)
+        try {
+            await savePDF()
+        } catch {
+            toast.error("No se pudo generar el PDF. Vuelve a intentarlo.")
+        } finally {
+            setGeneratingPDF(false)
+        }
+    }
+
+    const savePDF = async () => {
         if (!reportData) return
 
-        // Landscape Orientation for better table width
+        const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+            import("jspdf"), import("jspdf-autotable"),
+        ])
         const doc = new jsPDF('l', 'mm', 'a4')
         const today = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         const pageWidth = doc.internal.pageSize.width
@@ -601,40 +594,14 @@ export default function WeeklyAnalysisPage() {
         doc.setTextColor(15, 23, 42)
         doc.text("Análisis de Precios por Producto", 14, 20)
 
-        const productStats: Record<string, { name: string, prices: number[], count: number }> = {}
-
-        reportData.orders.forEach((o: any) => {
-            // Group primarily by Part Number, fallback to Product Name if PN is missing
-            const key = o.partNumber && o.partNumber !== "N/A" ? o.partNumber : o.product
-
-            if (!productStats[key]) {
-                productStats[key] = { name: o.product, prices: [], count: 0 }
-            }
-            productStats[key].prices.push(o.unitPrice)
-            productStats[key].count++
-            // Keep the longest name found for this key to avoid truncated versions
-            if (o.product.length > productStats[key].name.length) {
-                productStats[key].name = o.product
-            }
-        })
-
-        const productTableData = Object.entries(productStats).map(([key, stats]) => {
-            const min = Math.min(...stats.prices)
-            const max = Math.max(...stats.prices)
-            const avg = stats.prices.reduce((a, b) => a + b, 0) / stats.prices.length
-
-            // If key is part number (doesn't match name), display it. Otherwise N/A.
-            const partNumberDisp = key !== stats.name ? key : "N/A"
-
-            return [
-                partNumberDisp,
-                stats.name,
-                formatCurrency(min),
-                formatCurrency(max),
-                formatCurrency(avg),
-                stats.count
-            ]
-        }).sort((a: any, b: any) => b[5] - a[5]) // Sort by quantity (desc)
+        const productTableData = detailedProducts.map(({ pn, name, min, max, avg, count }) => [
+            pn !== name ? pn : "N/A",
+            name,
+            formatCurrency(min),
+            formatCurrency(max),
+            formatCurrency(avg),
+            count,
+        ])
 
         autoTable(doc, {
             startY: 25,
@@ -697,7 +664,7 @@ export default function WeeklyAnalysisPage() {
 
             {reportData && (
                 <div className="flex justify-end">
-                    <Button onClick={generatePDF} className="bg-red-600 hover:bg-red-700 text-white">
+                    <Button disabled={generatingPDF} onClick={generatePDF} className="bg-red-600 hover:bg-red-700 text-white">
                         <Download className="mr-2 h-4 w-4" />
                         Descargar Informe PDF
                     </Button>

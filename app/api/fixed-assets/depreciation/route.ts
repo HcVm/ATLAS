@@ -35,12 +35,7 @@ function getDepreciableDaysInMonth(
   const acqMonth = acquisitionDate.getMonth() + 1 // getMonth() es 0-indexed
   const acqDay = acquisitionDate.getDate()
 
-  console.log("[v0] getDepreciableDaysInMonth called:")
-  console.log("[v0] - acquisitionDate raw:", acquisitionDate)
-  console.log("[v0] - acquisitionDate ISO:", acquisitionDate.toISOString())
-  console.log("[v0] - acqYear:", acqYear, "acqMonth:", acqMonth, "acqDay:", acqDay)
-  console.log("[v0] - period year:", year, "period month:", month)
-  console.log("[v0] - totalDaysInMonth:", totalDaysInMonth)
+
 
   // Si el año/mes de adquisición es el mismo que el período, calcular días restantes
   if (acqYear === year && acqMonth === month) {
@@ -48,19 +43,12 @@ function getDepreciableDaysInMonth(
     // Ejemplo: día 22 de agosto (31 días) = 31 - 22 + 1 = 10 días (22,23,24,25,26,27,28,29,30,31)
     const daysRemaining = totalDaysInMonth - acqDay + 1
 
-    console.log(
-      "[v0] - First month calculation: totalDaysInMonth - acqDay + 1 =",
-      totalDaysInMonth,
-      "-",
-      acqDay,
-      "+ 1 =",
-      daysRemaining,
-    )
+
 
     return { days: daysRemaining, isFirstMonth: true, totalDaysInMonth }
   }
 
-  console.log("[v0] - Not first month, using full month days:", totalDaysInMonth)
+
   return { days: totalDaysInMonth, isFirstMonth: false, totalDaysInMonth }
 }
 
@@ -106,7 +94,7 @@ export async function POST(request: NextRequest) {
     let assetsQuery = supabase
       .from("fixed_assets")
       .select(`
-        *,
+        id, name, acquisition_date, acquisition_cost, salvage_value, depreciation_rate, book_value,
         fixed_asset_accounts (
           depreciation_calculation_method
         )
@@ -153,36 +141,41 @@ export async function POST(request: NextRequest) {
           continue
         }
 
-        // Verificar si ya existe registro para este período
-        const { data: existingRecord } = await supabase
+        // Consultar el saldo justo antes de cada cálculo. Solo los períodos
+        // retroactivos pueden tener un registro oculto por otro más reciente.
+        const { data: lastRecord, error: balanceError } = await supabase
           .from("depreciation_records")
-          .select("id")
-          .eq("fixed_asset_id", asset.id)
-          .eq("year", year)
-          .eq("month", month)
-          .single()
-
-        if (existingRecord) {
-          errors.push({ asset_id: asset.id, asset_name: asset.name, error: "Ya existe registro para este período" })
-          continue
-        }
-
-        // Obtener el último registro de depreciación
-        const { data: lastRecord } = await supabase
-          .from("depreciation_records")
-          .select("*")
+          .select("year, month, accumulated_depreciation, closing_balance")
           .eq("fixed_asset_id", asset.id)
           .order("year", { ascending: false })
           .order("month", { ascending: false })
           .limit(1)
-          .single()
+          .maybeSingle()
+
+        if (balanceError) throw balanceError
+        const period = Number(year) * 12 + Number(month)
+        const latest = lastRecord ? lastRecord.year * 12 + lastRecord.month : null
+        let exists = latest === period
+        if (latest !== null && latest > period) {
+          const { data, error } = await supabase.from("depreciation_records")
+            .select("id").eq("fixed_asset_id", asset.id).eq("year", year).eq("month", month)
+            .limit(1).maybeSingle()
+          if (error) throw error
+          exists = !!data
+        }
+        if (exists) {
+          errors.push({ asset_id: asset.id, asset_name: asset.name, error: "Ya existe registro para este período" })
+          continue
+        }
 
         // Calcular depreciación
         const depreciableBase = asset.acquisition_cost - (asset.salvage_value || 0)
         const annualDepreciation = depreciableBase * (asset.depreciation_rate / 100)
 
-        const methodToUse =
-          calculation_method || asset.fixed_asset_accounts?.depreciation_calculation_method || "monthly"
+        const account = Array.isArray(asset.fixed_asset_accounts)
+          ? asset.fixed_asset_accounts[0]
+          : asset.fixed_asset_accounts
+        const methodToUse = calculation_method || account?.depreciation_calculation_method || "monthly"
 
         let monthlyDepreciation: number
         let actualDaysUsed: number = daysInMonth
@@ -229,7 +222,7 @@ export async function POST(request: NextRequest) {
           : `Método: ${methodToUse === "daily" ? `Diario (${actualDaysUsed} días)` : "Mensual (/12)"}`
 
         // Insertar registro de depreciación
-        const { data: newRecord, error: insertError } = await supabase
+        const { error: insertError } = await supabase
           .from("depreciation_records")
           .insert({
             fixed_asset_id: asset.id,
@@ -243,7 +236,7 @@ export async function POST(request: NextRequest) {
             calculated_by: user.id,
             notes: noteText,
           })
-          .select()
+          .select("id")
           .single()
 
         if (insertError) {

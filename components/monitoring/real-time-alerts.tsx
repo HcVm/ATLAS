@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { groupByKey, readRows } from "@/lib/list-reads"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,7 +21,7 @@ interface Alert {
   employee?: {
     id: string
     name: string
-    avatar_url?: string
+    avatar_url?: string | null
   }
   data?: any
   created_at: string
@@ -36,78 +38,38 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
   const [loading, setLoading] = useState(true)
   const [dismissedAlerts, setDismissedAlerts] = useState<Set<string>>(new Set())
 
+  const beginAlerts = useLatestRead()
   useEffect(() => {
+    const signal = beginAlerts()
     if (selectedCompany?.id) {
-      generateAlerts()
+      generateAlerts(selectedCompany.id, signal)
     } else {
       setLoading(false)
       setAlerts([])
     }
-  }, [selectedCompany, refreshTrigger])
+  }, [selectedCompany?.id, refreshTrigger, beginAlerts])
 
-  const generateAlerts = async () => {
+  const generateAlerts = async (companyId: string, signal: AbortSignal) => {
     try {
       setLoading(true)
       const generatedAlerts: Alert[] = []
-
-      console.log("[v0] Generating alerts for company:", selectedCompany?.id)
-
-      const { data: employees, error: employeesError } = await supabase
-        .from("profiles")
-        .select("id, full_name, avatar_url")
-        .eq("company_id", selectedCompany?.id)
-        .in("role", ["user", "supervisor"])
-
-      if (employeesError) {
-        console.error("[v0] Error loading employees for alerts:", employeesError)
-        throw employeesError
-      }
-
-      console.log("[v0] Loaded employees for alerts:", employees?.length)
-
-      const { data: taskBoards, error: boardsError } = await supabase
-        .from("task_boards")
-        .select(`
-          id,
-          user_id,
-          board_date,
-          created_at,
-          status,
-          tasks!tasks_board_id_fkey(
-            id,
-            title,
-            status,
-            priority,
-            due_time,
-            created_at,
-            completed_at
-          )
-        `)
-        .eq("company_id", selectedCompany?.id)
-        .order("board_date", { ascending: false })
-
-      if (boardsError) {
-        console.error("[v0] Error loading task boards for alerts:", boardsError)
-        throw boardsError
-      }
-
-      console.log("[v0] ALL Task boards for alerts:", {
-        totalBoards: taskBoards?.length,
-        boardsByUser: taskBoards?.reduce(
-          (acc, board) => {
-            const employee = employees?.find((e) => e.id === board.user_id)
-            const employeeName = employee?.full_name || "Unknown"
-            acc[employeeName] = (acc[employeeName] || 0) + 1
-            return acc
-          },
-          {} as Record<string, number>,
-        ),
-        sampleBoards: taskBoards?.slice(0, 3).map((b) => ({
-          user_id: b.user_id,
-          board_date: b.board_date,
-          tasksCount: b.tasks?.length || 0,
-        })),
-      })
+      const [employees, taskBoards] = await Promise.all([
+        readRows((from, to) => supabase.from("profiles")
+          .select("id, full_name, avatar_url")
+          .eq("company_id", companyId).in("role", ["user", "supervisor"])
+          .order("id").range(from, to).abortSignal(signal)),
+        readRows((from, to) => supabase.from("task_boards")
+          .select(`
+            id, user_id, board_date, created_at, status,
+            tasks!tasks_board_id_fkey(id, title, status, priority, due_time, created_at, completed_at)
+          `)
+          .eq("company_id", companyId)
+          .order("board_date", { ascending: false }).order("id")
+          .range(from, to).abortSignal(signal)),
+      ])
+      if (signal.aborted) return
+      const employeeById = new Map(employees.map(employee => [employee.id, employee]))
+      const boardsByUser = groupByKey(taskBoards, board => board.user_id)
 
       const today = format(new Date(), "yyyy-MM-dd")
       const pendingMigrationTasks =
@@ -143,21 +105,8 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
         })
       }
 
-      const marleneEmployee = employees?.find((emp) => emp.full_name.includes("Marlene"))
-      if (marleneEmployee) {
-        const marleneBoards = taskBoards?.filter((board) => board.user_id === marleneEmployee.id) || []
-        console.log("[v0] Marlene Gutierrez boards:", {
-          employeeId: marleneEmployee.id,
-          totalBoards: marleneBoards.length,
-          boards: marleneBoards.map((b) => ({
-            board_date: b.board_date,
-            tasksCount: b.tasks?.length || 0,
-          })),
-        })
-      }
-
-      for (const board of taskBoards || []) {
-        const employee = employees?.find((emp) => emp.id === board.user_id)
+      for (const board of taskBoards) {
+        const employee = employeeById.get(board.user_id)
         if (!employee) continue
 
         const overdueTasks = board.tasks.filter((task) => {
@@ -196,7 +145,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
       }
 
       for (const employee of employees || []) {
-        const employeeBoards = taskBoards?.filter((board) => board.user_id === employee.id) || []
+        const employeeBoards = boardsByUser.get(employee.id) ?? []
         const allTasks = employeeBoards.flatMap((board) => board.tasks)
         const completedTasks = allTasks.filter((task) => task.status === "completed")
 
@@ -224,16 +173,8 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
 
       const fourteenDaysAgo = format(new Date(Date.now() - 14 * 24 * 60 * 60 * 1000), "yyyy-MM-dd")
       for (const employee of employees || []) {
-        const recentBoards =
-          taskBoards?.filter((board) => board.user_id === employee.id && board.board_date >= fourteenDaysAgo) || []
-
-        console.log(`[v0] Employee ${employee.full_name} recent boards (last 14 days):`, {
-          recentBoardsCount: recentBoards.length,
-          allBoardsCount: taskBoards?.filter((b) => b.user_id === employee.id).length || 0,
-          cutoffDate: fourteenDaysAgo,
-        })
-
-        if (recentBoards.length === 0) {
+        const active = boardsByUser.get(employee.id)?.some(board => board.board_date >= fourteenDaysAgo)
+        if (!active) {
           generatedAlerts.push({
             id: `inactive-${employee.id}`,
             type: "inactive_user",
@@ -252,10 +193,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
       }
 
       for (const employee of employees || []) {
-        const todayBoards =
-          taskBoards?.filter(
-            (board) => board.user_id === employee.id && board.board_date === format(new Date(), "yyyy-MM-dd"),
-          ) || []
+        const todayBoards = boardsByUser.get(employee.id)?.filter(board => board.board_date === today) ?? []
 
         const pendingTasks = todayBoards.flatMap((board) => board.tasks.filter((task) => task.status === "pending"))
 
@@ -284,13 +222,13 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
         return new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
       })
 
-      console.log("[v0] Generated alerts:", generatedAlerts.length)
       setAlerts(generatedAlerts)
     } catch (error) {
-      console.error("[v0] Error generating alerts:", error)
+      if (signal.aborted) return
+      console.error("Error generating alerts:", error)
       setAlerts([])
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 

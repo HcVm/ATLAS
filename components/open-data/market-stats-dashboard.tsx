@@ -5,34 +5,33 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { DollarSign, ShoppingCart, Package, Building2, Users, TrendingUp, Calendar, Award } from "lucide-react"
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts"
 
-export function MarketStatsDashboard() {
-  const [stats, setStats] = useState<any | null>(null)
-  const [loading, setLoading] = useState(true)
+type MarketStats = Awaited<ReturnType<typeof import("@/lib/open-data").getMarketStats>>
+
+export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketStats }) {
+  const [retryStats, setRetryStats] = useState<MarketStats>(null)
+  const [loading, setLoading] = useState(!initialStats)
+  const stats = initialStats ?? retryStats
 
   useEffect(() => {
+    if (initialStats) return
+    const controller = new AbortController()
+    const { signal } = controller
     const loadStats = async () => {
       setLoading(true)
       try {
-        // Use a client-side fetch wrapper or ensure the API endpoint exists
-        // But better yet, since the parent is fetching, let's accept props or refetch
-        const searchParams = new URLSearchParams(window.location.search)
-        const period = searchParams.get("period") || "6months"
-        
-        const response = await fetch(`/api/open-data/market-stats?period=${period}`)
+        const period = new URLSearchParams(window.location.search).get("period") || "6months"
+        const response = await fetch(`/api/open-data/market-stats?period=${encodeURIComponent(period)}`, { signal })
         const result = await response.json()
-
-        if (result.success) {
-          setStats(result.data)
-        }
+        if (result.success && !signal.aborted) setRetryStats(result.data)
       } catch (error) {
-        console.error("Error loading market stats:", error)
+        if (!signal.aborted) console.error("Error loading market stats:", error)
       } finally {
-        setLoading(false)
+        if (!signal.aborted) setLoading(false)
       }
     }
-
     loadStats()
-  }, []) // Depend on nothing, just load once on mount
+    return () => controller.abort()
+  }, [initialStats])
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("es-PE", {
@@ -51,7 +50,7 @@ export function MarketStatsDashboard() {
     return `${num > 0 ? "+" : ""}${num.toFixed(1)}%`
   }
 
-  if (loading) {
+  if (loading && !initialStats) {
     return <div className="h-[400px] flex items-center justify-center"><div className="animate-spin h-8 w-8 border-4 border-indigo-500 rounded-full border-t-transparent"></div></div>
   }
 

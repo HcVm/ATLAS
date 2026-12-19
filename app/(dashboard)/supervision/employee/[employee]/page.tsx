@@ -1,6 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
+import { ProgressiveList } from "@/components/progressive-list"
+import { useLatestRead } from "@/lib/use-latest-read"
+import { readRows } from "@/lib/list-reads"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
@@ -20,34 +23,34 @@ interface Employee {
   id: string
   full_name: string
   email: string
-  role: string
-  department_id: string
-  avatar_url?: string
-  created_at: string
-  company_id: string
+  role: string | null
+  department_id: string | null
+  avatar_url?: string | null
+  created_at: string | null
+  company_id: string | null
 }
 
 interface TaskBoard {
   id: string
   title: string
-  description: string
+  description: string | null
   board_date: string
-  status: string
-  created_at: string
+  status: string | null
+  created_at: string | null
   tasks: Task[]
 }
 
 interface Task {
   id: string
   title: string
-  description: string
-  status: string
-  priority: string
-  due_time: string
-  estimated_time: number
-  actual_time: number
-  completed_at: string
-  created_at: string
+  description: string | null
+  status: string | null
+  priority: string | null
+  due_time: string | null
+  estimated_time: number | null
+  actual_time: number | null
+  completed_at: string | null
+  created_at: string | null
 }
 
 interface TaskStats {
@@ -69,7 +72,7 @@ export default function EmployeeDetailPage() {
 
   const [employee, setEmployee] = useState<Employee | null>(null)
   const [taskBoards, setTaskBoards] = useState<TaskBoard[]>([])
-  const [filteredBoards, setFilteredBoards] = useState<TaskBoard[]>([])
+
   const [stats, setStats] = useState<TaskStats | null>(null)
   const [dateRange, setDateRange] = useState("week")
   const [statusFilter, setStatusFilter] = useState("all")
@@ -78,8 +81,9 @@ export default function EmployeeDetailPage() {
   const [isAssignmentModalOpen, setIsAssignmentModalOpen] = useState(false)
   const [expandedBoards, setExpandedBoards] = useState<Set<string>>(new Set())
 
+  const beginEmployee = useLatestRead()
   useEffect(() => {
-
+    const signal = beginEmployee()
     if (!employeeId) {
       setError("ID de empleado no proporcionado")
       setLoading(false)
@@ -92,16 +96,10 @@ export default function EmployeeDetailPage() {
       return
     }
 
-    if (selectedCompany?.id) {
-      loadEmployeeData()
-    }
-  }, [employeeId, selectedCompany, dateRange])
+    if (selectedCompany?.id) loadEmployeeData(signal)
+  }, [employeeId, selectedCompany, dateRange, beginEmployee])
 
-  useEffect(() => {
-    filterBoards()
-  }, [taskBoards, statusFilter])
-
-  const loadEmployeeData = async () => {
+  const loadEmployeeData = async (signal: AbortSignal) => {
     try {
       setLoading(true)
       setError(null)
@@ -119,8 +117,9 @@ export default function EmployeeDetailPage() {
           company_id
         `)
         .eq("id", employeeId)
+        .abortSignal(signal)
         .single()
-
+      if (signal.aborted) return
 
       if (employeeError) {
         throw new Error(`Error cargando empleado: ${employeeError.message}`)
@@ -157,7 +156,7 @@ export default function EmployeeDetailPage() {
       const endDateStr = format(endDate, "yyyy-MM-dd")
 
 
-      const { data: boardsData, error: boardsError } = await supabase
+      const boards = await readRows((from, to) => supabase
         .from("task_boards")
         .select(`
           id,
@@ -183,20 +182,15 @@ export default function EmployeeDetailPage() {
         .gte("board_date", startDateStr)
         .lte("board_date", endDateStr)
         .order("board_date", { ascending: false })
-
-
-      if (boardsError) {
-        throw new Error(`Error cargando pizarrones: ${boardsError.message}`)
-      }
-
-      const boards = boardsData || []
+        .order("id").range(from, to).abortSignal(signal))
+      if (signal.aborted) return
       setTaskBoards(boards)
 
       calculateStats(boards)
     } catch (error: any) {
-      setError(error.message || "Error cargando datos del empleado")
+      if (!signal.aborted) setError(error.message || "Error cargando datos del empleado")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -205,7 +199,7 @@ export default function EmployeeDetailPage() {
     const completedTasks = allTasks.filter((task) => task.status === "completed")
     const pendingTasks = allTasks.filter((task) => task.status === "pending")
     const overdueTasks = allTasks.filter((task) => {
-      if (!task.due_time || task.status === "completed") return false
+      if (!task.created_at || !task.due_time || task.status === "completed") return false
 
       const now = new Date()
       const taskDate = new Date(task.created_at.split("T")[0])
@@ -227,19 +221,19 @@ export default function EmployeeDetailPage() {
     const recentBoards = boards.slice(0, midPoint)
     const olderBoards = boards.slice(midPoint)
 
-    const recentCompletionRate =
-      recentBoards.length > 0
-        ? (recentBoards.flatMap((b) => b.tasks).filter((t) => t.status === "completed").length /
-          recentBoards.flatMap((b) => b.tasks).length) *
-        100
-        : 0
-
-    const olderCompletionRate =
-      olderBoards.length > 0
-        ? (olderBoards.flatMap((b) => b.tasks).filter((t) => t.status === "completed").length /
-          olderBoards.flatMap((b) => b.tasks).length) *
-        100
-        : 0
+    const rate = (group: TaskBoard[]) => {
+      let total = 0
+      let complete = 0
+      for (const board of group) {
+        for (const task of board.tasks) {
+          total++
+          if (task.status === "completed") complete++
+        }
+      }
+      return total ? (complete / total) * 100 : 0
+    }
+    const recentCompletionRate = rate(recentBoards)
+    const olderCompletionRate = rate(olderBoards)
 
     const productivityTrend = recentCompletionRate - olderCompletionRate
 
@@ -254,7 +248,7 @@ export default function EmployeeDetailPage() {
     })
   }
 
-  const filterBoards = () => {
+  const filteredBoards = useMemo(() => {
     let filtered = taskBoards
 
     if (statusFilter !== "all") {
@@ -267,7 +261,7 @@ export default function EmployeeDetailPage() {
             return taskStatuses.includes("pending")
           case "overdue":
             return board.tasks.some((task) => {
-              if (!task.due_time || task.status === "completed") return false
+              if (!task.created_at || !task.due_time || task.status === "completed") return false
 
               const now = new Date()
               const taskDate = new Date(task.created_at.split("T")[0])
@@ -282,8 +276,8 @@ export default function EmployeeDetailPage() {
       })
     }
 
-    setFilteredBoards(filtered)
-  }
+    return filtered
+  }, [taskBoards, statusFilter])
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -300,7 +294,7 @@ export default function EmployeeDetailPage() {
     }
   }
 
-  const getStatusColor = (status: string) => {
+  const getStatusColor = (status: string | null) => {
     switch (status) {
       case "completed":
         return "bg-green-100 text-green-800"
@@ -318,7 +312,7 @@ export default function EmployeeDetailPage() {
   }
 
   const handleTaskAssigned = () => {
-    loadEmployeeData()
+    loadEmployeeData(beginEmployee())
   }
 
   const toggleBoardExpansion = (boardId: string) => {
@@ -471,7 +465,7 @@ export default function EmployeeDetailPage() {
 
         <TabsContent value="boards" className="space-y-4">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {filteredBoards.map((board) => (
+            <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>{(board) => (
               <Card key={board.id} className="hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -562,7 +556,7 @@ export default function EmployeeDetailPage() {
                   )}
                 </CardContent>
               </Card>
-            ))}
+            )}</ProgressiveList>
           </div>
         </TabsContent>
       </Tabs>

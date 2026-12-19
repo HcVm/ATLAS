@@ -23,6 +23,20 @@ export default function ProductGapAnalysisPage() {
     const [file, setFile] = useState<File | null>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [result, setResult] = useState<AnalysisResult | null>(null);
+    const groups = React.useMemo(() => {
+        const high: MarketProductDetail[] = [], low: MarketProductDetail[] = []
+        const none: MarketProductDetail[] = [], missing: MarketProductDetail[] = []
+        let found = 0
+        for (const product of result?.marketProducts ?? []) {
+            if (product.statusInSystem === 'found') found++
+            if (product.statusInSystem === 'missing') missing.push(product)
+            const match = product.similarSystemProduct
+            if (!match) none.push(product)
+            else if (match.similarityScore >= 0.7) high.push(product)
+            else if (match.similarityScore < 0.7) low.push(product)
+        }
+        return { found, high, low, none, missing }
+    }, [result]);
     const [analysisMode, setAnalysisMode] = useState<'standard' | 'visual'>('standard');
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,7 +185,7 @@ export default function ProductGapAnalysisPage() {
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                                    {result.marketProducts.filter(p => p.statusInSystem === 'found').length}
+                                    {groups.found}
                                 </div>
                                 <p className="text-xs text-green-600/80 dark:text-green-400/80">Encontrados en DB</p>
                             </CardContent>
@@ -182,13 +196,13 @@ export default function ProductGapAnalysisPage() {
                         <TabsList className="grid w-full h-auto md:h-auto md:w-auto grid-cols-2 md:grid-cols-5 gap-2">
                             <TabsTrigger value="all">Todo</TabsTrigger>
                             <TabsTrigger value="high_sim" className="data-[state=active]:text-green-600">
-                                Alta ({result.marketProducts.filter(p => p.similarSystemProduct && p.similarSystemProduct.similarityScore >= 0.7).length})
+                                Alta ({groups.high.length})
                             </TabsTrigger>
                             <TabsTrigger value="low_sim" className="data-[state=active]:text-yellow-600">
-                                Baja ({result.marketProducts.filter(p => p.similarSystemProduct && p.similarSystemProduct.similarityScore < 0.7).length})
+                                Baja ({groups.low.length})
                             </TabsTrigger>
                             <TabsTrigger value="no_sim" className="data-[state=active]:text-slate-500">
-                                Nula ({result.marketProducts.filter(p => !p.similarSystemProduct).length})
+                                Nula ({groups.none.length})
                             </TabsTrigger>
                             <TabsTrigger value="missing" className="data-[state=active]:text-red-600">
                                 Brechas ({result.totalMissingInSystem})
@@ -222,7 +236,7 @@ export default function ProductGapAnalysisPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <ProductTable
-                                        products={result.marketProducts.filter(p => p.similarSystemProduct && p.similarSystemProduct.similarityScore >= 0.7)}
+                                        products={groups.high}
                                     />
                                 </CardContent>
                             </Card>
@@ -241,7 +255,7 @@ export default function ProductGapAnalysisPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <ProductTable
-                                        products={result.marketProducts.filter(p => p.similarSystemProduct && p.similarSystemProduct.similarityScore < 0.7)}
+                                        products={groups.low}
                                     />
                                 </CardContent>
                             </Card>
@@ -260,7 +274,7 @@ export default function ProductGapAnalysisPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <ProductTable
-                                        products={result.marketProducts.filter(p => !p.similarSystemProduct)}
+                                        products={groups.none}
                                     />
                                 </CardContent>
                             </Card>
@@ -279,7 +293,7 @@ export default function ProductGapAnalysisPage() {
                                 </CardHeader>
                                 <CardContent>
                                     <ProductTable
-                                        products={result.marketProducts.filter(p => p.statusInSystem === 'missing')}
+                                        products={groups.missing}
                                         hideSimilarity={true}
                                     />
                                 </CardContent>

@@ -31,11 +31,11 @@ export default async function RankingsPage({ searchParams }: PageProps) {
   const view = resolvedSearchParams.view || "executive" // 'executive' or 'analyst'
 
   // Fetch initial stats for the Executive Dashboard DIRECTLY (No Fetch API)
-  const marketStats = await getMarketStats(period)
+  const marketStats = view === "executive" ? await getMarketStats(period) : null
 
   // === FETCH DE MARCAS (solo cuando sea necesario) ===
   let brandData = null
-  if (tab === "brands") {
+  if (view === "analyst" && tab === "brands") {
     try {
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/open-data/brand-rankings?period=${period}`,
@@ -65,13 +65,13 @@ export default async function RankingsPage({ searchParams }: PageProps) {
 
         <div className="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl flex gap-1">
           <Link href={`/open-data/rankings?period=${period}&view=executive`}>
-            <Button variant={view === "executive" ? "white" : "ghost"} className={`rounded-lg ${view === "executive" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
+            <Button variant="ghost" className={`rounded-lg ${view === "executive" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
               <BarChart3 className="h-4 w-4 mr-2" />
               Vista Ejecutiva
             </Button>
           </Link>
           <Link href={`/open-data/rankings?period=${period}&view=analyst`}>
-            <Button variant={view === "analyst" ? "white" : "ghost"} className={`rounded-lg ${view === "analyst" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
+            <Button variant="ghost" className={`rounded-lg ${view === "analyst" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
               <LineChart className="h-4 w-4 mr-2" />
               Vista de Analista
             </Button>
@@ -113,7 +113,7 @@ export default async function RankingsPage({ searchParams }: PageProps) {
               <MarketTrendChart period={period} />
             </div>
             <div className="lg:col-span-1">
-              <MarketStatsDashboard />
+              <MarketStatsDashboard key={period} initialStats={marketStats} />
             </div>
           </div>
 

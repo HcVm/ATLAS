@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { lowStockIds, serialPrintStats } from "@/lib/internal-stock"
+import { useLatestRead } from "@/lib/use-latest-read"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
@@ -73,21 +75,21 @@ interface Product {
   code: string
   name: string
   description: string | null
-  category_id: string
-  unit_of_measure: string
+  category_id: string | null
+  unit_of_measure: string | null
   current_stock: number
   minimum_stock: number
   cost_price: number | null
   location: string | null
-  is_active: boolean
+  is_active: boolean | null
   is_serialized: boolean
-  created_at: string
+  created_at: string | null
   internal_product_categories?: {
     id: string
     name: string
-    color: string
-  }
-  qr_code_hash?: string
+    color: string | null
+  } | null
+  qr_code_hash?: string | null
 }
 
 const containerVariants = {
@@ -151,27 +153,39 @@ export default function InternalProductsPage() {
     return () => clearTimeout(timer)
   }, [searchTerm])
 
+  const beginProducts = useLatestRead()
   useEffect(() => {
     setPage(1)
-  }, [selectedCategory, statusFilter])
+  }, [selectedCategory, statusFilter, companyId])
 
   useEffect(() => {
-    if (companyId) {
-      if (categories.length === 0) fetchCategories() // Fetch categories once
-      fetchData()
-    }
-  }, [companyId, page, debouncedSearchTerm, selectedCategory, statusFilter])
-
-  const fetchCategories = async () => {
-    const { data } = await supabase
-      .from("internal_product_categories")
+    setCategories([])
+    setSelectedCategory("all")
+    setSelectedProductIds([])
+    if (!companyId) return
+    const controller = new AbortController()
+    const { signal } = controller
+    supabase.from("internal_product_categories")
       .select("id, name, color")
       .or(`company_id.eq.${companyId},company_id.is.null`)
-      .order("name")
-    if (data) setCategories(data)
-  }
+      .order("name").abortSignal(signal)
+      .then(({ data }) => {
+        if (!signal.aborted && data) setCategories(data.map(row => ({ ...row, color: row.color ?? "" })))
+      })
+    return () => controller.abort()
+  }, [companyId])
+
+  useEffect(() => {
+    fetchData()
+  }, [companyId, page, debouncedSearchTerm, selectedCategory, statusFilter])
 
   const fetchData = async () => {
+    const signal = beginProducts()
+    if (!companyId) {
+      setProducts([])
+      setLoading(false)
+      return
+    }
     try {
       setLoading(true)
       let productsQuery = supabase
@@ -179,6 +193,7 @@ export default function InternalProductsPage() {
         .select(
           `
           *,
+          latest:sticker_prints!sticker_prints_product_id_fkey(product_id, printed_at, printed_by),
           internal_product_categories (
             id,
             name,
@@ -187,7 +202,10 @@ export default function InternalProductsPage() {
         `, { count: 'exact' }
         )
         .eq("company_id", companyId)
-        .order("created_at", { ascending: false })
+        .is("latest.serial_id", null)
+        .order("printed_at", { ascending: false, referencedTable: "latest" })
+        .limit(1, { referencedTable: "latest" })
+        .order("created_at", { ascending: false }).order("id")
 
       // Apply Filters Server-Side
       if (selectedCategory !== "all") {
@@ -198,158 +216,63 @@ export default function InternalProductsPage() {
         productsQuery = productsQuery.eq("is_active", true)
       } else if (statusFilter === "inactive") {
         productsQuery = productsQuery.eq("is_active", false)
-      } else if (statusFilter === "low_stock") {
-        // Note: low_stock filtering on DB requires a raw filter or specific logic usually not supported simply by eq/lte compairing two columns directly in simple query builder without RPC or raw SQL.
-        // For performance, we might skip server-side filtering for this specific complex condition or use a simplified approach.
-        // Or we handle it by fetching active items and filtering in memory if strict DB filtering is hard.
-        // However, for pagination to work correctly, we need DB filtering.
-        // Let's assume for now we filter in memory if "low_stock" is selected, OR we accept we can't filter this server side easily without RPC.
-        // Better approach: Use client-side filtering logic approach only for this Tab? No, bad UX.
-        // Let's omit complex col-col filtering for now or use a dedicated RPC if available. 
-        // As a fallback to keep it simple: if filtering by low_stock, we might have to fetch more or use a special view. 
-        // Let's ignore low_stock heavy filtering optimization for this step and focus on main pagination.
-        // Actually, we can just load the page and visually indicate low stock.
       }
 
       if (debouncedSearchTerm) {
         productsQuery = productsQuery.or(`name.ilike.%${debouncedSearchTerm}%,code.ilike.%${debouncedSearchTerm}%`)
       }
-
       const from = (page - 1) * ITEMS_PER_PAGE
-      const to = from + ITEMS_PER_PAGE - 1
-
-      const { data: productsData, error: productsError, count } = await productsQuery.range(from, to)
-
-      if (productsError) throw productsError
-
-      const currentPageProducts = productsData || []
-
-      // --- Process Serials and Stock for CURRENT PAGE ---
-      const serializedProductIds = currentPageProducts.filter(p => p.is_serialized).map(p => p.id)
-      const allProductIds = currentPageProducts.map(p => p.id)
-
-      const stockByProduct = new Map<string, number>()
-      const serialsByProduct = new Map<string, Set<string>>()
-      const printsBySerial = new Map<string, any>()
-      const printsByProduct = new Map<string, any>()
-
-      // 1. Fetch Serials for serialized products in this page
-      if (serializedProductIds.length > 0) {
-        const { data: serialsData, error: serialsError } = await supabase
-          .from("internal_product_serials")
-          .select("id, product_id, status")
-          .in("product_id", serializedProductIds)
-          .eq("status", "in_stock") // Only count in-stock for inventory numbers
-          .eq("company_id", companyId)
-
-        if (serialsError) console.error("Error fetching serials params", serialsError)
-
-        serialsData?.forEach(s => {
-          const count = stockByProduct.get(s.product_id) || 0
-          stockByProduct.set(s.product_id, count + 1)
-
-          if (!serialsByProduct.has(s.product_id)) {
-            serialsByProduct.set(s.product_id, new Set())
-          }
-          serialsByProduct.get(s.product_id)?.add(s.id)
-        })
-
-        // Fetch prints for these serials
-        const serialIds = serialsData?.map(s => s.id) || []
-        if (serialIds.length > 0) {
-          // We can batch this or limiting it. fetching sticker_prints for all serials might be heavy if many.
-          // Optimize: only fetch latest print? Or just fetch recent prints.
-          // Doing a simplified fetch for now.
-          const { data: printsData } = await supabase
-            .from("sticker_prints")
-            .select("product_id, serial_id, printed_at, printed_by")
-            .in("serial_id", serialIds)
-            .order("printed_at", { ascending: false })
-
-          printsData?.forEach(p => {
-            if (!printsBySerial.has(p.serial_id)) {
-              printsBySerial.set(p.serial_id, p)
-            }
-          })
+      const lowIds = statusFilter === "low_stock"
+        ? await lowStockIds(companyId, selectedCategory, debouncedSearchTerm, signal)
+        : null
+      if (signal.aborted) return
+      if (lowIds) {
+        const ids = lowIds.slice(from, from + ITEMS_PER_PAGE)
+        if (!ids.length) {
+          setProducts([])
+          setStickerPrintData({})
+          setTotalProducts(lowIds.length)
+          setTotalPages(Math.ceil(lowIds.length / ITEMS_PER_PAGE))
+          if (page > 1) setPage(1)
+          return
         }
+        productsQuery = productsQuery.in("id", ids)
+      } else {
+        productsQuery = productsQuery.range(from, from + ITEMS_PER_PAGE - 1)
       }
+      const { data, error, count } = await productsQuery.abortSignal(signal)
+      if (signal.aborted) return
+      if (error) throw error
+      const rows = data ?? []
+      const serialIds = rows.filter(product => product.is_serialized).map(product => product.id)
+      const stats = await serialPrintStats(companyId, serialIds, signal)
+      if (signal.aborted) return
 
-      // 2. Fetch Prints for Bulk Products in this page
-      const bulkProductIds = currentPageProducts.filter(p => !p.is_serialized).map(p => p.id)
-      if (bulkProductIds.length > 0) {
-        const { data: bulkPrints } = await supabase
-          .from("sticker_prints")
-          .select("product_id, printed_at, printed_by")
-          .in("product_id", bulkProductIds)
-          .is("serial_id", null)
-          .order("printed_at", { ascending: false })
-
-        bulkPrints?.forEach(p => {
-          if (!printsByProduct.has(p.product_id)) {
-            printsByProduct.set(p.product_id, p)
-          }
-        })
-      }
-
-      // --- Aggregate Data ---
-      const productsWithAggregatedStock = currentPageProducts.map((product) => {
-        if (product.is_serialized) {
-          return {
-            ...product,
-            current_stock: stockByProduct.get(product.id) || 0,
-          }
-        }
-        return product
-      })
-
-      // Prepare Print Data Map
       const printDataMap: Record<string, any> = {}
-
-      productsWithAggregatedStock.forEach((product) => {
-        if (product.is_serialized) {
-          const productSerials = serialsByProduct.get(product.id) || new Set()
-          const totalInStock = productSerials.size
-          let printedCount = 0
-          let lastPrintAt: string | null = null
-
-          productSerials.forEach((serialId) => {
-            const printInfo = printsBySerial.get(serialId)
-            if (printInfo) {
-              printedCount++
-              if (!lastPrintAt || new Date(printInfo.printed_at) > new Date(lastPrintAt)) {
-                lastPrintAt = printInfo.printed_at
-              }
-            }
-          })
-
-          printDataMap[product.id] = {
-            printStats: {
-              totalInStock,
-              printedCount,
-              lastPrintAt,
-            },
-            lastPrintInfo: null,
-          }
-        } else {
-          // Bulk Product
-          const lastPrint = printsByProduct.get(product.id) || null
-          printDataMap[product.id] = {
-            lastPrintInfo: lastPrint,
-            printStats: null,
-          }
+      const products = rows.map(({ latest, ...product }) => {
+        if (!product.is_serialized) {
+          printDataMap[product.id] = { lastPrintInfo: latest[0] ?? null, printStats: null }
+          return product
         }
+        const printStats = stats.get(product.id) ?? { totalInStock: 0, printedCount: 0, lastPrintAt: null }
+        printDataMap[product.id] = { printStats, lastPrintInfo: null }
+        return { ...product, current_stock: printStats.totalInStock }
       })
-
+      const total = lowIds?.length ?? count ?? 0
       setStickerPrintData(printDataMap)
-      setProducts(productsWithAggregatedStock)
-      setTotalProducts(count || 0)
-      setTotalPages(Math.ceil((count || 0) / ITEMS_PER_PAGE))
-
+      setProducts(products.map(product => ({
+        ...product,
+        current_stock: product.current_stock ?? 0,
+        minimum_stock: product.minimum_stock ?? 0,
+      })))
+      setTotalProducts(total)
+      setTotalPages(Math.ceil(total / ITEMS_PER_PAGE))
     } catch (error) {
+      if (signal.aborted) return
       console.error("Error fetching data:", error)
       toast.error("Error al cargar los datos")
     } finally {
-      setLoading(false)
+      if (!signal.aborted) setLoading(false)
     }
   }
 
@@ -382,11 +305,12 @@ export default function InternalProductsPage() {
       data: any
       productName: string
       productCode: string
-      qrHash: string | null
-      location?: string
+      qrHash?: string | null
+      location?: string | null
     }>,
   ) => {
     try {
+      if (!companyId) return
       const { data: companyData } = await supabase.from("companies").select("code").eq("id", companyId).single()
       const companyName = companyData?.code || "EMPRESA"
       const currentYear = new Date().getFullYear()
@@ -487,6 +411,7 @@ export default function InternalProductsPage() {
   }
 
   const handleBulkPrintStickers = async () => {
+    if (!companyId || isBulkPrinting) return
     try {
       setIsBulkPrinting(true)
       const selectedProducts = products.filter((p) => selectedProductIds.includes(p.id))
@@ -956,7 +881,7 @@ export default function InternalProductsPage() {
                             <div className="flex items-center gap-2 mt-1">
                               <div
                                 className="w-2.5 h-2.5 rounded-full shadow-sm"
-                                style={{ backgroundColor: product.internal_product_categories.color }}
+                                style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
                               />
                               <span className="font-medium">{product.internal_product_categories.name}</span>
                             </div>
@@ -1088,7 +1013,7 @@ export default function InternalProductsPage() {
                             <div className="flex items-center gap-2">
                               <div
                                 className="w-2.5 h-2.5 rounded-full shadow-sm"
-                                style={{ backgroundColor: product.internal_product_categories.color }}
+                                style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
                               />
                               <span className="text-sm text-slate-600 dark:text-slate-300">{product.internal_product_categories.name}</span>
                             </div>
