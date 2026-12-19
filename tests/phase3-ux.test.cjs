@@ -176,3 +176,113 @@ test("persisted state aísla preferencias por usuario y empresa y recupera JSON 
     global.window = prevWindow
   }
 })
+
+test("hasRoleAndDepartmentAccess y getCommercialPermissions unifican reglas con tildes y exclusiones", () => {
+  const { matchesDepartment, hasRoleAndDepartmentAccess, getCommercialPermissions } = capabilities
+
+  assert.equal(matchesDepartment("Administración", ["administracion"]), true)
+  assert.equal(matchesDepartment("Almacén", ["almacen"]), true)
+  assert.equal(matchesDepartment("", ["ventas"]), false)
+
+  // Almacén excluye "ventas" pero conserva "jefatura de ventas" explícitamente permitido
+  const warehouseRule = {
+    roles: ["admin", "supervisor", "user"],
+    departments: ["almacén", "almacen", "operaciones", "jefatura de ventas"],
+    excludeDepartments: ["ventas"],
+  }
+  assert.equal(hasRoleAndDepartmentAccess("user", "Ventas", warehouseRule), false)
+  assert.equal(hasRoleAndDepartmentAccess("user", "Jefatura de Ventas", warehouseRule), true)
+  assert.equal(hasRoleAndDepartmentAccess("user", "Almacén", warehouseRule), true)
+  assert.equal(hasRoleAndDepartmentAccess("admin", "Ventas", warehouseRule), true)
+  assert.equal(hasRoleAndDepartmentAccess("user", "Mesa de Partes", warehouseRule), false)
+  assert.equal(hasRoleAndDepartmentAccess("user", "Administración", { roles: ["admin"] }), false)
+
+  const ventas = getCommercialPermissions("user", "Ventas")
+  assert.equal(ventas.hasSalesAccess, true)
+  assert.equal(ventas.canViewAllSales, false)
+  assert.equal(ventas.canEditSales, true)
+  assert.equal(ventas.canEditDeliveryStatus, true)
+  assert.equal(ventas.canGenerateLots, false)
+  assert.equal(ventas.canReviewSentQuotations, false)
+  assert.equal(ventas.canAccessCollections, true)
+
+  const acuerdos = getCommercialPermissions("user", "acuerdos marco")
+  assert.equal(acuerdos.isAcuerdosMarco, true)
+  assert.equal(acuerdos.hasSalesAccess, true)
+  assert.equal(acuerdos.canViewAllSales, true)
+  assert.equal(acuerdos.canGenerateLots, true)
+  assert.equal(acuerdos.hasQuotationsAccess, false)
+
+  const jefatura = getCommercialPermissions("user", "Jefatura de Ventas")
+  assert.equal(jefatura.canViewAllQuotations, true)
+  assert.equal(jefatura.canReviewSentQuotations, true)
+  assert.equal(jefatura.canViewAllSales, true)
+
+  const adminNoAccent = getCommercialPermissions("user", "Administracion")
+  assert.equal(adminNoAccent.hasSalesAccess, true)
+  assert.equal(adminNoAccent.canAccessCollections, true)
+  assert.equal(adminNoAccent.canViewAllQuotations, true)
+
+  const cobranza = getCommercialPermissions("user", "Cobranzas")
+  assert.equal(cobranza.canAccessCollections, true)
+  assert.equal(cobranza.hasSalesAccess, false)
+
+  const mesaPartes = getCommercialPermissions("user", "Mesa de Partes")
+  assert.equal(mesaPartes.hasSalesAccess, false)
+  assert.equal(mesaPartes.canAccessCollections, false)
+  assert.equal(mesaPartes.canAccessCrm, false)
+  assert.equal(mesaPartes.canAccessManualOps, false)
+})
+
+test("use-form-draft aísla borradores por usuario y empresa, expira tras 7 días y limpia al guardar", () => {
+  const store = new Map()
+  const mockWindow = {
+    localStorage: {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, v),
+      removeItem: (k) => store.delete(k),
+    },
+  }
+  const prevWindow = global.window
+  global.window = mockWindow
+  try {
+    const drafts = load("hooks/use-form-draft.ts")
+    const k1 = drafts.buildDraftKey("quotation-multi", "u1", "c1")
+    const k2 = drafts.buildDraftKey("quotation-multi", "u1", "c2")
+    const k3 = drafts.buildDraftKey("quotation-multi", "u2", "c1")
+    assert.notEqual(k1, k2)
+    assert.notEqual(k1, k3)
+
+    const t0 = 1_700_000_000_000
+    assert.equal(drafts.writeDraft(k1, { entity_name: "MINSA", items: [1, 2] }, t0), true)
+    assert.deepEqual(drafts.readDraft(k1, t0 + 1000).data, { entity_name: "MINSA", items: [1, 2] })
+    assert.equal(drafts.readDraft(k2, t0 + 1000), null)
+
+    // Expiración después de DRAFT_TTL_MS
+    assert.equal(drafts.readDraft(k1, t0 + drafts.DRAFT_TTL_MS + 1), null)
+    assert.equal(store.has(k1), false)
+
+    // Clear explícito
+    drafts.writeDraft(k1, { ok: true }, t0)
+    drafts.clearDraft(k1)
+    assert.equal(drafts.readDraft(k1, t0 + 1000), null)
+  } finally {
+    global.window = prevWindow
+  }
+})
+
+test("sidebar y módulos comerciales consumen lib/role-capabilities.ts de forma centralizada", () => {
+  const sidebar = readFileSync("components/layout/app-sidebar.tsx", "utf8")
+  const sales = readFileSync("app/(dashboard)/sales/page.tsx", "utf8")
+  const quotations = readFileSync("app/(dashboard)/quotations/page.tsx", "utf8")
+  const collections = readFileSync("app/(dashboard)/collections/page.tsx", "utf8")
+  const kanban = readFileSync("app/(dashboard)/sales/kanban/page.tsx", "utf8")
+
+  assert.match(sidebar, /hasRoleAndDepartmentAccess/)
+  assert.match(sales, /getCommercialPermissions/)
+  assert.match(sales, /OperationDossierDialog/)
+  assert.match(quotations, /getCommercialPermissions/)
+  assert.match(collections, /getCommercialPermissions/)
+  assert.match(collections, /OperationDossierDialog/)
+  assert.match(kanban, /getCommercialPermissions/)
+})

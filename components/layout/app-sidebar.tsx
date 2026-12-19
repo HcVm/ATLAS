@@ -68,6 +68,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuth } from "@/lib/auth-context"
+import { hasRoleAndDepartmentAccess } from "@/lib/role-capabilities"
 
 // Organizamos los elementos del menú por secciones
 const menuSections = {
@@ -512,49 +513,16 @@ export function AppSidebar() {
     window.location.href = "/login"
   }
 
-  // Función para verificar acceso por departamento
-  const hasAccessByDepartment = (allowedDepartments: string[]) => {
-    if (!user?.departments?.name) return false
-
-    const userDepartment = user.departments.name.toLowerCase()
-    return allowedDepartments.some(
-      (dept) => userDepartment.includes(dept.toLowerCase()) || dept.toLowerCase().includes(userDepartment),
-    )
-  }
-
-  // Función para filtrar items de una sección
+  // Función para filtrar items de una sección usando reglas centralizadas
   const filterSectionItems = (items: any[]) => {
     if (!user) return []
-    return items.filter((item) => {
-      // Admin y supervisor tienen acceso a todo
-      if (user.role === "admin" || user.role === "supervisor") {
-        return item.roles.includes(user.role)
-      }
-
-      // Para usuarios regulares, verificar roles permitidos
-      if (!item.roles.includes(user.role)) {
-        return false
-      }
-
-      // Verificar exclusiones de departamento
-      if (item.excludeDepartments && user.departments?.name) {
-        const userDepartment = user.departments.name.toLowerCase()
-        const isExcluded = item.excludeDepartments.some(
-          (dept: string) => userDepartment.includes(dept.toLowerCase()) || dept.toLowerCase().includes(userDepartment),
-        )
-        if (isExcluded) {
-          return false
-        }
-      }
-
-      // Si el item tiene restricciones de departamento, verificarlas
-      if (item.departments) {
-        return hasAccessByDepartment(item.departments)
-      }
-
-      // Si no hay restricciones de departamento, permitir acceso
-      return true
-    })
+    return items.filter((item) =>
+      hasRoleAndDepartmentAccess(user.role, user.departments?.name, {
+        roles: item.roles,
+        departments: item.departments,
+        excludeDepartments: item.excludeDepartments,
+      }),
+    )
   }
 
   return (

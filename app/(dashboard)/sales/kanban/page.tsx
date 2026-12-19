@@ -5,7 +5,7 @@ import { CommercialPagination } from "@/components/commercial-pagination"
 import { moveDelivery } from "@/lib/stable-writes"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { usePersistedState } from "@/hooks/use-persisted-state"
-import { getDeliveryStatusLabel } from "@/lib/role-capabilities"
+import { getCommercialPermissions, getDeliveryStatusLabel } from "@/lib/role-capabilities"
 import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
 
 import type React from "react"
@@ -715,25 +715,12 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
     return null
   }, [user?.role, user?.company_id, selectedCompany])
 
-  const hasSalesAccess = useMemo(
-    () =>
-      user?.role === "admin" ||
-      user?.role === "supervisor" ||
-      ["Ventas", "Administración", "Operaciones", "Jefatura de Ventas", "Contabilidad"].includes(
-        user?.departments?.name ?? "",
-      ),
+  const commercialPermissions = useMemo(
+    () => getCommercialPermissions(user?.role, user?.departments?.name),
     [user?.role, user?.departments?.name],
   )
-
-  const canViewAllSales = useMemo(
-    () =>
-      user?.role === "admin" ||
-      user?.role === "supervisor" ||
-      ["Administración", "Operaciones", "Jefatura de Ventas", "Contabilidad"].includes(user?.departments?.name ?? ""),
-    [user?.role, user?.departments?.name],
-  )
-
-  const canEditDeliveryStatus = (canSupervise || user?.departments?.name === "Ventas") && !isReadOnlyYear
+  const { hasSalesAccess, canViewAllSales } = commercialPermissions
+  const canEditDeliveryStatus = (canSupervise || commercialPermissions.canEditDeliveryStatus) && !isReadOnlyYear
 
   const company = companyToUse?.id
   const scope = useMemo(() => company && user?.id && hasSalesAccess

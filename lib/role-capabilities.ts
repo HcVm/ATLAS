@@ -63,6 +63,149 @@ export function normalizeDepartment(name?: string | null): string {
     .toLowerCase()
 }
 
+function matchesExactDepartment(normalizedDept: string, candidates: string[]): boolean {
+  if (!normalizedDept) return false
+  return candidates.some((candidate) => normalizeDepartment(candidate) === normalizedDept)
+}
+
+export function matchesDepartment(
+  departmentName?: string | null,
+  allowedDepartments: string[] = [],
+): boolean {
+  const normalizedDept = normalizeDepartment(departmentName)
+  if (!normalizedDept) return false
+  return allowedDepartments.some((candidate) => {
+    const normalizedCandidate = normalizeDepartment(candidate)
+    if (!normalizedCandidate) return false
+    return (
+      normalizedDept === normalizedCandidate ||
+      normalizedDept.includes(normalizedCandidate) ||
+      normalizedCandidate.includes(normalizedDept)
+    )
+  })
+}
+
+export interface RoleDepartmentAccessOptions {
+  roles?: string[]
+  departments?: string[]
+  excludeDepartments?: string[]
+}
+
+export function hasRoleAndDepartmentAccess(
+  role: string | null | undefined,
+  departmentName: string | null | undefined,
+  options: RoleDepartmentAccessOptions = {},
+): boolean {
+  if (!role) return false
+  if (options.roles && !options.roles.includes(role)) return false
+  if (role === "admin" || role === "supervisor") return true
+
+  const normalizedDept = normalizeDepartment(departmentName)
+  const hasExactAllowed =
+    Boolean(options.departments?.length) &&
+    matchesExactDepartment(normalizedDept, options.departments ?? [])
+
+  if (options.excludeDepartments?.length && normalizedDept) {
+    const isExactExcluded = matchesExactDepartment(normalizedDept, options.excludeDepartments)
+    const isPartialExcluded =
+      !hasExactAllowed && matchesDepartment(normalizedDept, options.excludeDepartments)
+    if (isExactExcluded || isPartialExcluded) return false
+  }
+
+  if (options.departments) {
+    return matchesDepartment(normalizedDept, options.departments)
+  }
+
+  return true
+}
+
+export interface CommercialPermissions {
+  isAdminOrSupervisor: boolean
+  isAcuerdosMarco: boolean
+  hasSalesAccess: boolean
+  canViewAllSales: boolean
+  canEditSales: boolean
+  canGenerateLots: boolean
+  hasQuotationsAccess: boolean
+  canViewAllQuotations: boolean
+  canReviewSentQuotations: boolean
+  canAccessCollections: boolean
+  canEditDeliveryStatus: boolean
+  canAccessManualOps: boolean
+  canAccessCrm: boolean
+}
+
+export function getCommercialPermissions(
+  role?: string | null,
+  departmentName?: string | null,
+): CommercialPermissions {
+  const isAdminOrSupervisor = role === "admin" || role === "supervisor"
+  const dept = normalizeDepartment(departmentName)
+  const isAcuerdosMarco = matchesExactDepartment(dept, ["acuerdos marco", "acuerdos"])
+
+  const hasSalesAccess =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "ventas",
+      "administracion",
+      "operaciones",
+      "jefatura de ventas",
+      "contabilidad",
+      "acuerdos marco",
+      "acuerdos",
+    ])
+  const canViewAllSales =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "administracion",
+      "operaciones",
+      "jefatura de ventas",
+      "contabilidad",
+      "acuerdos marco",
+      "acuerdos",
+    ])
+  const canEditSales =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, ["ventas", "administracion", "operaciones", "jefatura de ventas"])
+  const canGenerateLots = isAdminOrSupervisor || isAcuerdosMarco
+  const hasQuotationsAccess =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, ["ventas", "administracion", "operaciones", "jefatura de ventas"])
+  const canViewAllQuotations =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, ["administracion", "operaciones", "jefatura de ventas"])
+  const canReviewSentQuotations =
+    isAdminOrSupervisor || matchesExactDepartment(dept, ["jefatura de ventas"])
+  const canAccessCollections =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "contabilidad",
+      "administracion",
+      "cobranzas",
+      "cobranza",
+      "ventas",
+      "operaciones",
+    ])
+  const canEditDeliveryStatus =
+    isAdminOrSupervisor || matchesExactDepartment(dept, ["ventas"])
+
+  return {
+    isAdminOrSupervisor,
+    isAcuerdosMarco,
+    hasSalesAccess,
+    canViewAllSales,
+    canEditSales,
+    canGenerateLots,
+    hasQuotationsAccess,
+    canViewAllQuotations,
+    canReviewSentQuotations,
+    canAccessCollections,
+    canEditDeliveryStatus,
+    canAccessManualOps: hasSalesAccess,
+    canAccessCrm: hasQuotationsAccess,
+  }
+}
+
 export function resolveWorkspaceProfile(
   role?: string | null,
   departmentName?: string | null,

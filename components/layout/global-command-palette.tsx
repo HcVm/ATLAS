@@ -43,6 +43,7 @@ export function GlobalCommandPalette() {
   const router = useRouter()
 
   const [open, setOpen] = useState(false)
+  const [scanMode, setScanMode] = useState(false)
   const [query, setQuery] = useState("")
   const [loading, setLoading] = useState(false)
   const [results, setResults] = useState<GlobalSearchResults>(EMPTY_SEARCH_RESULTS)
@@ -71,10 +72,18 @@ export function GlobalCommandPalette() {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault()
+        setScanMode(false)
         setOpen((prev) => !prev)
       }
     }
-    const onOpenEvent = () => setOpen(true)
+    const onOpenEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode?: string; initialQuery?: string }>).detail
+      setScanMode(detail?.mode === "scan")
+      if (detail?.initialQuery) {
+        setQuery(detail.initialQuery)
+      }
+      setOpen(true)
+    }
 
     window.addEventListener("keydown", onKeyDown)
     window.addEventListener(OPEN_COMMAND_PALETTE_EVENT, onOpenEvent)
@@ -87,6 +96,7 @@ export function GlobalCommandPalette() {
   useEffect(() => {
     if (!open) {
       setQuery("")
+      setScanMode(false)
       setResults(EMPTY_SEARCH_RESULTS)
       setLoading(false)
       return
@@ -140,10 +150,20 @@ export function GlobalCommandPalette() {
     <>
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput
-          placeholder="Buscar por RUC, entidad, OCAM, SIAF, cotización, serie, guía o módulo..."
+          placeholder={
+            scanMode
+              ? "Escanea o ingresa número de serie, código de producto, guía u OCAM..."
+              : "Buscar por RUC, entidad, OCAM, SIAF, cotización, serie, guía o módulo..."
+          }
           value={query}
           onValueChange={setQuery}
         />
+        {scanMode && (
+          <div className="flex items-center gap-2 border-b border-indigo-100 bg-indigo-50/70 px-3 py-2 text-xs text-indigo-800 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
+            <Barcode className="h-3.5 w-3.5 shrink-0" />
+            <span>Modo escaneo rápido activo: listo para lector de código de barras o entrada manual.</span>
+          </div>
+        )}
         <CommandList className="max-h-[420px]">
           {loading && (
             <div className="flex items-center justify-center gap-2 py-4 text-xs text-muted-foreground">

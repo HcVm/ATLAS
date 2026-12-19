@@ -1,6 +1,9 @@
 "use client"
 
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+import { usePersistedState } from "@/hooks/use-persisted-state"
+import { getCommercialPermissions } from "@/lib/role-capabilities"
+import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
 
 import { useState, useEffect } from "react"
 import { supabase } from "@/lib/supabase"
@@ -12,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { AlertTriangle, Search, Eye, Clock, AlertCircle, CheckCircle, MoreHorizontal, Loader2, RefreshCw, Wallet, Calendar, ArrowUpRight, FileText } from "lucide-react"
+import { AlertTriangle, Search, Eye, Clock, AlertCircle, CheckCircle, MoreHorizontal, Loader2, RefreshCw, Wallet, Calendar, ArrowUpRight, FileText, FolderOpen, X } from "lucide-react"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { CollectionDetailsModal } from "@/components/collections/collection-details-modal"
 import { motion, AnimatePresence } from "framer-motion"
@@ -80,21 +83,22 @@ export default function CollectionsPage() {
   const refresh = () => setRevision(value => value + 1)
   const [search, setSearch] = useState("")
   const [searchTerm, setSearchTerm] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string>("all")
+  const companyId = selectedCompany?.id
+  const [persistedStatus, setStatusFilter] = usePersistedState<string>("collections.status", "all", user?.id, companyId)
   const [selectedCollection, setSelectedCollection] = useState<CollectionData | null>(null)
   const [showDetailsModal, setShowDetailsModal] = useState(false)
-  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
+  const [dossierOpen, setDossierOpen] = useState(false)
+  const [persistedYear, setSelectedYear] = usePersistedState<string>("collections.year", fiscalYear(), user?.id, companyId)
+  const validYears = fiscalYears()
+  const selectedYear = persistedYear === "open" || validYears.includes(persistedYear) ? persistedYear : fiscalYear()
+  const statusFilter = selectedYear === "open" && persistedStatus === "pagado" ? "all" : persistedStatus
   const isReadOnlyYear = selectedYear === "open"
     ? !selectedCollection?.sales?.sale_date || isClosedYear(fiscalYear(new Date(selectedCollection.sales.sale_date)))
     : isClosedYear(selectedYear)
 
-
-  const canAccessCollections =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Contabilidad", "Administración", "Cobranzas", "Ventas"].includes(user?.departments?.name || "")
-
-  const companyId = selectedCompany?.id
+  const { canAccessCollections } = getCommercialPermissions(user?.role, user?.departments?.name)
+  const hasActiveFilters = searchTerm.trim().length > 0 || statusFilter !== "all" || selectedYear !== fiscalYear()
   const key = JSON.stringify([user?.id, companyId, selectedYear, statusFilter, search, page, revision])
   const current = result?.key === key ? result.data : undefined
   const loading = Boolean(companyId) && current === undefined
@@ -280,7 +284,7 @@ export default function CollectionsPage() {
       {/* Main Content */}
       <motion.div variants={itemVariants}>
         <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-2xl">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4 space-y-3">
             <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
               <div className="relative w-full md:max-w-md group">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
@@ -307,6 +311,52 @@ export default function CollectionsPage() {
                   {selectedYear !== "open" && <SelectItem value="pagado">Pagados</SelectItem>}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Vistas rápidas de cobranzas">
+              <Button
+                type="button"
+                variant={selectedYear === "open" && statusFilter === "all" ? "default" : "outline"}
+                size="sm"
+                className="rounded-full text-xs h-8"
+                onClick={() => { setPage(1); setSelectedYear("open"); setStatusFilter("all") }}
+              >
+                Abiertas (todos los años)
+              </Button>
+              <Button
+                type="button"
+                variant={statusFilter === "rojo" ? "destructive" : "outline"}
+                size="sm"
+                className="rounded-full text-xs h-8"
+                onClick={() => { setPage(1); setStatusFilter("rojo") }}
+              >
+                Vencidos (Rojo)
+              </Button>
+              <Button
+                type="button"
+                variant={statusFilter === "amarillo" ? "default" : "outline"}
+                size="sm"
+                className="rounded-full text-xs h-8"
+                onClick={() => { setPage(1); setStatusFilter("amarillo") }}
+              >
+                Atención (Amarillo)
+              </Button>
+              {hasActiveFilters && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="rounded-full text-xs h-8 text-muted-foreground"
+                  onClick={() => {
+                    setPage(1)
+                    setSearchTerm("")
+                    setSearch("")
+                    setStatusFilter("all")
+                    setSelectedYear(fiscalYear())
+                  }}
+                >
+                  <X className="h-3.5 w-3.5 mr-1" /> Limpiar filtros
+                </Button>
+              )}
             </div>
           </CardHeader>
           <CardContent className="p-0">
@@ -397,18 +447,34 @@ export default function CollectionsPage() {
                               </span>
                             </TableCell>
                             <TableCell className="text-right pr-6 py-4">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedCollection(collection)
-                                  setShowDetailsModal(true)
-                                }}
-                                className="rounded-full hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-400"
-                              >
-                                <Eye className="h-4 w-4" />
-                                <span className="sr-only">Ver detalles</span>
-                              </Button>
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setDossierSaleId(collection.sale_id)
+                                    setDossierOpen(true)
+                                  }}
+                                  aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
+                                  className="rounded-full text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                                >
+                                  <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                                  Expediente
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedCollection(collection)
+                                    setShowDetailsModal(true)
+                                  }}
+                                  className="rounded-full hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-400"
+                                >
+                                  <Eye className="h-4 w-4" />
+                                  <span className="sr-only">Ver detalles</span>
+                                </Button>
+                              </div>
                             </TableCell>
                           </motion.tr>
                         ))}
@@ -458,8 +524,22 @@ export default function CollectionsPage() {
                             </span>
                           </div>
 
-                          <div className="flex justify-between items-center">
+                          <div className="flex justify-between items-center gap-2">
                             {getStatusBadge(collection.collection_status, collection.days_in_current_status)}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="rounded-full text-xs h-8"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setDossierSaleId(collection.sale_id)
+                                setDossierOpen(true)
+                              }}
+                            >
+                              <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                              Expediente
+                            </Button>
                           </div>
                         </CardContent>
                       </Card>
@@ -491,6 +571,12 @@ export default function CollectionsPage() {
           readOnly={isReadOnlyYear}
         />
       )}
+
+      <OperationDossierDialog
+        saleId={dossierSaleId}
+        open={dossierOpen}
+        onOpenChange={setDossierOpen}
+      />
     </motion.div>
   )
 }

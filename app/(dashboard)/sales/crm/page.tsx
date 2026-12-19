@@ -21,6 +21,7 @@ import { useState, useEffect, useMemo } from "react"
 import { readRows } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
 import { useAuth } from "@/lib/auth-context"
+import { getCommercialPermissions } from "@/lib/role-capabilities"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
@@ -131,13 +132,7 @@ export default function CRMPage() {
         ? { id: user.company_id, name: selectedCompany?.name || "" }
         : null
 
-  const canManageClients =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    user?.departments?.name === "Ventas" ||
-    user?.departments?.name === "Administración" ||
-    user?.departments?.name === "Operaciones" ||
-    user?.departments?.name === "Jefatura de Ventas"
+  const { canAccessCrm: canManageClients } = getCommercialPermissions(user?.role, user?.departments?.name)
 
   useEffect(() => {
     if (companyToUse?.id) {

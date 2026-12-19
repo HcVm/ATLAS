@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useAuth } from "@/lib/auth-context"
+import { getCommercialPermissions } from "@/lib/role-capabilities"
 import { useCompany } from "@/lib/company-context"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -39,10 +40,7 @@ export default function ManualOperationsPage() {
   const { selectedCompany } = useCompany()
   const [showNewCCIDialog, setShowNewCCIDialog] = useState(false)
 
-  const hasSalesAccess =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Ventas", "Administración", "Operaciones", "Jefatura de Ventas", "Contabilidad", "Acuerdos Marco", "acuerdos marco"].includes(user?.departments?.name || "")
+  const { canAccessManualOps: hasSalesAccess } = getCommercialPermissions(user?.role, user?.departments?.name)
 
   if (!hasSalesAccess || !selectedCompany) {
     return (

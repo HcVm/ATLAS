@@ -1,6 +1,9 @@
 "use client"
 
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+import { usePersistedState } from "@/hooks/use-persisted-state"
+import { getCommercialPermissions } from "@/lib/role-capabilities"
+import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
 
 import { useState, useEffect } from "react"
 import { loadCommercialPage, useCommercialPage } from "@/hooks/use-commercial-page"
@@ -34,7 +37,9 @@ import {
   RefreshCw,
   LayoutGrid,
   List,
-  Calendar
+  Calendar,
+  FolderOpen,
+  X
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -187,11 +192,18 @@ export default function SalesPage() {
   const searchParams = useSearchParams()
   const voucherParam = searchParams.get("voucher")
 
+  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id, name: (user as any).company_name } : null
+  const companyId = companyToUse?.id
+
   // State
-  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const [persistedYear, setSelectedYear] = usePersistedState<string>("sales.year", fiscalYear(), user?.id, companyId)
+  const validYears = fiscalYears()
+  const selectedYear = validYears.includes(persistedYear) ? persistedYear : fiscalYear()
   const isReadOnlyYear = isClosedYear(selectedYear)
   const canModify = !isReadOnlyYear
   const [searchTerm, setSearchTerm] = useState("")
+  const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
+  const [dossierOpen, setDossierOpen] = useState(false)
 
   // Dialog States
   const [showNewSaleDialog, setShowNewSaleDialog] = useState(false)
@@ -230,16 +242,14 @@ export default function SalesPage() {
     isGenerating: boolean
   }>({ open: false, sale: null, isGenerating: false })
 
-  // Permissions
-  const hasSalesAccess = user?.role === "admin" || user?.role === "supervisor" || ["Ventas", "Administración", "Operaciones", "Jefatura de Ventas", "Contabilidad", "Acuerdos Marco", "acuerdos marco"].includes(user?.departments?.name || "")
-  const canGenerateLots = user?.role === "admin" || user?.role === "supervisor" || ["Acuerdos Marco", "acuerdos marco"].includes(user?.departments?.name || "")
-  const canEditSales = user?.role === "admin" || user?.role === "supervisor" || ["Ventas", "Administración", "Operaciones", "Jefatura de Ventas"].includes(user?.departments?.name || "")
-  const isAcuerdosMarco = ["Acuerdos Marco", "acuerdos marco"].includes(user?.departments?.name || "")
-  const canViewAllSales = user?.role === "admin" || user?.role === "supervisor" || ["Administración", "Operaciones", "Jefatura de Ventas", "Contabilidad", "Acuerdos Marco", "acuerdos marco"].includes(user?.departments?.name || "")
-
-  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id, name: (user as any).company_name } : null
-
-  const companyId = companyToUse?.id
+  // Permissions (centralizadas)
+  const {
+    hasSalesAccess,
+    canGenerateLots,
+    canEditSales,
+    isAcuerdosMarco,
+    canViewAllSales,
+  } = getCommercialPermissions(user?.role, user?.departments?.name)
   const { rows: filteredSales, stats: summary, loading, failed, refresh, pagination } =
     useCommercialPage<Sale, SalesStats>({
       module: "sales", companyId: hasSalesAccess ? companyId : null, userId: user?.id,
@@ -809,14 +819,28 @@ export default function SalesPage() {
       <motion.div variants={itemVariants}>
         <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
           <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full md:max-w-md group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-              <Input
-                placeholder="Buscar por cliente, RUC, cotización..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
-              />
+            <div className="relative w-full md:max-w-md group flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                <Input
+                  placeholder="Buscar por cliente, RUC, cotización..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+              {searchTerm.trim().length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSearchTerm("")}
+                  className="rounded-xl shrink-0"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="h-4 w-4 mr-1" /> Limpiar
+                </Button>
+              )}
             </div>
             <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
               <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
@@ -909,7 +933,21 @@ export default function SalesPage() {
                         </div>
 
                         {/* Acciones */}
-                        <div className="lg:col-span-2 flex justify-end gap-2">
+                        <div className="lg:col-span-2 flex justify-end items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setDossierSaleId(sale.id)
+                              setDossierOpen(true)
+                            }}
+                            aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
+                            className="rounded-xl text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                          >
+                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                            Expediente
+                          </Button>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
@@ -917,6 +955,9 @@ export default function SalesPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="rounded-xl w-56">
+                              <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
+                                <FolderOpen className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" /> Ver Expediente
+                              </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
                                 <Eye className="mr-2 h-4 w-4" /> Ver Detalles
                               </DropdownMenuItem>
@@ -1245,6 +1286,12 @@ export default function SalesPage() {
       <AlertDialog open={showLotConfirmDialog} onOpenChange={setShowLotConfirmDialog}>
         {/* ... Alert Dialog Content (omitted for brevity, same as original) ... */}
       </AlertDialog>
+
+      <OperationDossierDialog
+        saleId={dossierSaleId}
+        open={dossierOpen}
+        onOpenChange={setDossierOpen}
+      />
 
     </motion.div>
   )

@@ -3,6 +3,7 @@
 import { useRef } from "react"
 import { fiscalYear } from "@/lib/fiscal-year"
 import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+import { useFormDraft } from "@/hooks/use-form-draft"
 
 import type React from "react"
 
@@ -116,6 +117,7 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const requestId = useRef<string | null>(null)
+  const appliedDraftRef = useRef(false)
   const [loading, setLoading] = useState(false)
 
   // Form state - solo campos que existen en quotations
@@ -161,6 +163,73 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
     commission_base_amount: 0,
     commission_amount: 0,
   })
+
+  type QuotationDraftPayload = {
+    formData: Omit<typeof formData, "valid_until"> & { valid_until?: string }
+    items: QuotationItem[]
+  }
+  const { restoredDraft, restoredAt, hasRestoredDraft, saveDraft, discardDraft, clearSavedDraft } =
+    useFormDraft<QuotationDraftPayload>({
+      formKey: "quotation-multi",
+      userId: user?.id,
+      companyId: selectedCompany?.id,
+    })
+
+  useEffect(() => {
+    if (!restoredDraft || appliedDraftRef.current) return
+    appliedDraftRef.current = true
+    const parsedValidUntil = restoredDraft.formData?.valid_until
+      ? new Date(restoredDraft.formData.valid_until)
+      : undefined
+    setFormData((prev) => ({
+      ...prev,
+      ...restoredDraft.formData,
+      valid_until:
+        parsedValidUntil && !Number.isNaN(parsedValidUntil.getTime())
+          ? parsedValidUntil
+          : undefined,
+    }))
+    if (Array.isArray(restoredDraft.items)) {
+      setItems(restoredDraft.items)
+    }
+  }, [restoredDraft])
+
+  useEffect(() => {
+    const hasContent =
+      Boolean(formData.entity_id) ||
+      Boolean(formData.delivery_location.trim()) ||
+      Boolean(formData.observations.trim()) ||
+      items.length > 0
+    if (!hasContent) return
+    const timer = setTimeout(() => {
+      saveDraft({
+        formData: {
+          ...formData,
+          valid_until: formData.valid_until?.toISOString(),
+        },
+        items,
+      })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [formData, items, saveDraft])
+
+  const handleDiscardDraft = () => {
+    discardDraft()
+    setFormData({
+      entity_id: "",
+      entity_name: "",
+      entity_ruc: "",
+      delivery_location: "",
+      status: "draft",
+      valid_until: undefined,
+      observations: "",
+      contact_person: "",
+      commission_percentage: "",
+      commission_notes: "",
+    })
+    setItems([])
+    toast.info("Borrador descartado")
+  }
 
   // Calculate totals when items change
   useEffect(() => {
@@ -359,6 +428,7 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
       }
 
       toast.success(`Cotización multi-producto creada exitosamente con número: ${quotationNumber}`)
+      clearSavedDraft()
       onSuccess()
     } catch (error: any) {
       console.error("Error creating quotation:", error)
@@ -376,6 +446,26 @@ export default function MultiProductQuotationForm({ onSuccess, onCancel }: Multi
       onSubmit={handleSubmit}
       className="space-y-8 pb-8"
     >
+      {hasRestoredDraft && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <span>
+            Borrador recuperado automáticamente
+            {restoredAt ? ` (${new Date(restoredAt).toLocaleString("es-PE")})` : ""}.
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDiscardDraft}
+            className="h-8 rounded-lg border-amber-300 bg-white text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          >
+            Descartar borrador
+          </Button>
+        </div>
+      )}
       {/* Información de la Empresa y Cliente */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-sm bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">

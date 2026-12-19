@@ -1,6 +1,8 @@
 "use client"
 
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+import { usePersistedState } from "@/hooks/use-persisted-state"
+import { getCommercialPermissions } from "@/lib/role-capabilities"
 
 import type React from "react"
 import { useEffect, useState } from "react"
@@ -35,7 +37,8 @@ import {
   XCircle,
   Send,
   FileCheck,
-  Printer
+  Printer,
+  X
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -238,7 +241,11 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 export default function QuotationsPage() {
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
-  const [selectedYear, setSelectedYear] = useState<string>(() => fiscalYear())
+  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
+  const companyId = companyToUse?.id
+  const [persistedYear, setSelectedYear] = usePersistedState<string>("quotations.year", fiscalYear(), user?.id, companyId)
+  const validYears = fiscalYears()
+  const selectedYear = validYears.includes(persistedYear) ? persistedYear : fiscalYear()
   const [searchTerm, setSearchTerm] = useState("")
   const [showNewQuotationDialog, setShowNewQuotationDialog] = useState(false)
   const [editingQuotation, setEditingQuotation] = useState<Quotation | null>(null) // For status change
@@ -252,23 +259,15 @@ export default function QuotationsPage() {
   const [quotationToDelete, setQuotationToDelete] = useState<Quotation | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
 
-  // Permissions
-  const hasQuotationsAccess =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Ventas", "Administración", "Operaciones", "Jefatura de Ventas"].includes(user?.departments?.name || "")
-
-  const canViewAllQuotations =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Administración", "Operaciones", "Jefatura de Ventas"].includes(user?.departments?.name || "")
+  // Permissions (centralizadas)
+  const {
+    hasQuotationsAccess,
+    canViewAllQuotations,
+    canReviewSentQuotations,
+  } = getCommercialPermissions(user?.role, user?.departments?.name)
 
   const isReadOnlyYear = isClosedYear(selectedYear)
   const canModify = !isReadOnlyYear
-
-  const companyToUse = user?.role === "admin" ? selectedCompany : user?.company_id ? { id: user.company_id } : null
-
-  const companyId = companyToUse?.id
   useEffect(() => {
     setShowDetailsDialog(false)
     setSelectedQuotation(null)
@@ -531,14 +530,28 @@ export default function QuotationsPage() {
       <motion.div variants={itemVariants}>
         <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
           <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full md:max-w-md group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-              <Input
-                placeholder="Buscar por cliente, RUC, número..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
-              />
+            <div className="relative w-full md:max-w-md group flex items-center gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                <Input
+                  placeholder="Buscar por cliente, RUC, número..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+              {searchTerm.trim().length > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSearchTerm("")}
+                  className="rounded-xl shrink-0"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="h-4 w-4 mr-1" /> Limpiar
+                </Button>
+              )}
             </div>
             <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
               <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
@@ -652,10 +665,7 @@ export default function QuotationsPage() {
                                 </DropdownMenuItem>
 
                                 {canModify && ((quotation.status === "draft" && quotation.created_by === user?.id) ||
-                                  (quotation.status === "sent" &&
-                                    (user?.departments?.name === "Jefatura de Ventas" ||
-                                      user?.role === "admin" ||
-                                      user?.role === "supervisor"))) && (
+                                  (quotation.status === "sent" && canReviewSentQuotations)) && (
                                     <DropdownMenuItem onClick={() => { setEditingQuotationContent(quotation); setShowEditContentDialog(true); }}>
                                       <Edit className="mr-2 h-4 w-4" /> {quotation.status === "sent" ? "Revisar y Editar" : "Editar Contenido"}
                                     </DropdownMenuItem>

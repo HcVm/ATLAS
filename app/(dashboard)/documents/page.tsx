@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { readActivity } from "@/lib/activity-reads"
+import { usePersistedState } from "@/hooks/use-persisted-state"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import {
@@ -142,9 +143,14 @@ export default function DocumentsPage() {
   const [dateRange, setDateRange] = useState<DateRange | undefined>()
   const [selectedYear, setSelectedYear] = useState<string>(new Date().getFullYear().toString())
 
-  // View & Sort States
-  const [viewMode, setViewMode] = useState<"list" | "grid">("list")
-  const [sortBy, setSortBy] = useState<"date_desc" | "date_asc" | "title_asc" | "title_desc">("date_desc")
+  const company = (user?.role === "admin" ? selectedCompany?.id : user?.company_id) ?? null
+  const userId = user?.id
+
+  // View & Sort States (persistidas por usuario y empresa)
+  const [persistedViewMode, setViewMode] = usePersistedState<"list" | "grid">("documents.viewMode", "list", userId, company)
+  const [persistedSortBy, setSortBy] = usePersistedState<"date_desc" | "date_asc" | "title_asc" | "title_desc">("documents.sortBy", "date_desc", userId, company)
+  const viewMode = persistedViewMode === "grid" ? "grid" : "list"
+  const sortBy = ["date_desc", "date_asc", "title_asc", "title_desc"].includes(persistedSortBy) ? persistedSortBy : "date_desc"
 
   // Pagination State
   const [cursor, setCursor] = useState({ scope: "", page: 1 })
@@ -160,9 +166,6 @@ export default function DocumentsPage() {
     document: null,
     isDeleting: false,
   })
-
-  const company = (user?.role === "admin" ? selectedCompany?.id : user?.company_id) ?? null
-  const userId = user?.id
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchTerm), 300)
     return () => clearTimeout(timer)

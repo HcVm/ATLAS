@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { AppSidebar } from "@/components/layout/app-sidebar"
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
 import { useAuth } from "@/lib/auth-context"
-import { Cog, User, RefreshCw, Building2, Search } from "lucide-react"
+import { Cog, User, RefreshCw, Building2, Search, ScanBarcode } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -152,7 +152,18 @@ export default function DashboardLayoutClient({
                 <span className="font-semibold text-foreground sm:hidden">SSD</span>
               </div>
             </div>
-            <div className="ml-auto flex items-center gap-3 px-4">
+            <div className="ml-auto flex items-center gap-2 sm:gap-3 px-4">
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT, { detail: { mode: "scan" } }))}
+                aria-label="Escanear serie o buscar código"
+                title="Escanear serie o buscar código"
+                className="h-9 w-9 rounded-lg border-slate-200/80 bg-white/70 text-slate-600 hover:text-indigo-600 dark:border-slate-700/80 dark:bg-slate-800/60 dark:text-slate-300 dark:hover:text-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <ScanBarcode className="h-4 w-4" />
+              </Button>
               <Button
                 type="button"
                 variant="outline"

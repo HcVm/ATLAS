@@ -3,6 +3,7 @@
 import { useRef } from "react"
 import { fiscalYear } from "@/lib/fiscal-year"
 import { atomicWrites, saveOrder } from "@/lib/stable-writes"
+import { useFormDraft } from "@/hooks/use-form-draft"
 
 import type React from "react"
 
@@ -96,6 +97,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
   const { user } = useAuth()
   const { selectedCompany } = useCompany()
   const requestId = useRef<string | null>(null)
+  const appliedDraftRef = useRef(false)
   const [loading, setLoading] = useState(false)
   const [searchingQuotation, setSearchingQuotation] = useState(false)
 
@@ -138,6 +140,87 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
     total_sale: 0,
     total_items: 0,
   })
+
+  type SaleDraftPayload = {
+    formData: Omit<typeof formData, "delivery_start_date" | "delivery_end_date"> & {
+      delivery_start_date?: string
+      delivery_end_date?: string
+    }
+    items: SaleItem[]
+  }
+  const { restoredDraft, restoredAt, hasRestoredDraft, saveDraft, discardDraft, clearSavedDraft } =
+    useFormDraft<SaleDraftPayload>({
+      formKey: "sale-multi",
+      userId: user?.id,
+      companyId: selectedCompany?.id,
+    })
+
+  useEffect(() => {
+    if (!restoredDraft || appliedDraftRef.current) return
+    appliedDraftRef.current = true
+    const parsedStart = restoredDraft.formData?.delivery_start_date
+      ? new Date(restoredDraft.formData.delivery_start_date)
+      : undefined
+    const parsedEnd = restoredDraft.formData?.delivery_end_date
+      ? new Date(restoredDraft.formData.delivery_end_date)
+      : undefined
+    setFormData((prev) => ({
+      ...prev,
+      ...restoredDraft.formData,
+      delivery_start_date: parsedStart && !Number.isNaN(parsedStart.getTime()) ? parsedStart : undefined,
+      delivery_end_date: parsedEnd && !Number.isNaN(parsedEnd.getTime()) ? parsedEnd : undefined,
+    }))
+    if (Array.isArray(restoredDraft.items)) {
+      setItems(restoredDraft.items)
+    }
+  }, [restoredDraft])
+
+  useEffect(() => {
+    const hasContent =
+      Boolean(formData.entity_id) ||
+      Boolean(formData.quotation_code.trim()) ||
+      Boolean(formData.ocam.trim()) ||
+      Boolean(formData.exp_siaf.trim()) ||
+      Boolean(formData.observations.trim()) ||
+      items.length > 0
+    if (!hasContent) return
+    const timer = setTimeout(() => {
+      saveDraft({
+        formData: {
+          ...formData,
+          delivery_start_date: formData.delivery_start_date?.toISOString(),
+          delivery_end_date: formData.delivery_end_date?.toISOString(),
+        },
+        items,
+      })
+    }, 400)
+    return () => clearTimeout(timer)
+  }, [formData, items, saveDraft])
+
+  const handleDiscardDraft = () => {
+    discardDraft()
+    setFormData({
+      entity_id: "",
+      entity_name: "",
+      entity_ruc: "",
+      entity_executing_unit: "",
+      quotation_code: "",
+      quotation_search: "",
+      exp_siaf: "",
+      ocam: "",
+      physical_order: "",
+      project_meta: "",
+      final_destination: "",
+      warehouse_manager: "",
+      payment_method: "",
+      delivery_start_date: undefined,
+      delivery_end_date: undefined,
+      observations: "",
+      sale_status: "",
+    })
+    setItems([])
+    toast.info("Borrador descartado")
+  }
 
   // Calculate totals when items change
   useEffect(() => {
@@ -334,6 +417,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
         saleNumber = saved.number
         if (saved.replay) {
           toast.info("La venta " + saleNumber + " ya estaba registrada")
+          clearSavedDraft()
           onSuccess()
           return
         }
@@ -387,6 +471,7 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       }
 
       toast.success(`Venta ${saleNumber} registrada exitosamente`)
+      clearSavedDraft()
       onSuccess()
     } catch (error: any) {
       console.error("Error creating sale:", error)
@@ -404,6 +489,26 @@ export default function MultiProductSaleForm({ onSuccess, onCancel }: MultiProdu
       onSubmit={handleSubmit} 
       className="space-y-8 pb-8"
     >
+      {hasRestoredDraft && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <span>
+            Borrador recuperado automáticamente
+            {restoredAt ? ` (${new Date(restoredAt).toLocaleString("es-PE")})` : ""}.
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleDiscardDraft}
+            className="h-8 rounded-lg border-amber-300 bg-white text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          >
+            Descartar borrador
+          </Button>
+        </div>
+      )}
       {/* Información de la Empresa y Cliente */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-none shadow-sm bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">
