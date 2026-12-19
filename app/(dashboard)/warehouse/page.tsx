@@ -147,7 +147,17 @@ export default function WarehousePage() {
             )}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="outline"
+            asChild
+            className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/30"
+          >
+            <Link href="/warehouse/supply-chain">
+              <TrendingUp className="h-4 w-4 mr-2" />
+              Compras y Disponibilidad
+            </Link>
+          </Button>
           <Button
             variant="outline"
             asChild

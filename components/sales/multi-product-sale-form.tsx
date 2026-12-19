@@ -4,6 +4,8 @@ import { useRef } from "react"
 import { fiscalYear } from "@/lib/fiscal-year"
 import { atomicWrites, saveOrder } from "@/lib/stable-writes"
 import { useFormDraft } from "@/hooks/use-form-draft"
+import { evaluateSaleStockRisk, type SaleStockRiskReport } from "@/lib/supply-chain"
+import { readQuickStockCommitment } from "@/lib/supply-chain-reads"
 
 import type React from "react"
 
@@ -146,6 +148,37 @@ export default function MultiProductSaleForm({
     total_sale: 0,
     total_items: 0,
   })
+  const [stockRisk, setStockRisk] = useState<SaleStockRiskReport | null>(null)
+  const [checkingStock, setCheckingStock] = useState(false)
+
+  useEffect(() => {
+    const productIds = Array.from(new Set(items.map((i) => i.product_id).filter(Boolean)))
+    if (!selectedCompany?.id || productIds.length === 0) {
+      setStockRisk(null)
+      setCheckingStock(false)
+      return
+    }
+    const controller = new AbortController()
+    setCheckingStock(true)
+    const timer = setTimeout(() => {
+      readQuickStockCommitment(selectedCompany.id, productIds, controller.signal)
+        .then((map) => {
+          if (!controller.signal.aborted) {
+            setStockRisk(evaluateSaleStockRisk(items, map))
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setStockRisk(null)
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setCheckingStock(false)
+        })
+    }, 350)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [items, selectedCompany?.id])
 
   type SaleDraftPayload = {
     formData: Omit<typeof formData, "delivery_start_date" | "delivery_end_date"> & {
@@ -974,6 +1007,55 @@ export default function MultiProductSaleForm({
             </CardContent>
          </Card>
       </motion.div>
+
+      {/* Verificación de disponibilidad prometible (ATP) antes de confirmar */}
+      {items.length > 0 && (checkingStock || stockRisk) && (
+        <motion.div variants={itemVariants}>
+          {checkingStock ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-muted-foreground dark:border-slate-800 dark:bg-slate-900/50">
+              Verificando disponibilidad prometible (stock físico menos pedidos abiertos)...
+            </div>
+          ) : stockRisk && stockRisk.criticalCount > 0 ? (
+            <div
+              role="status"
+              className="rounded-xl border border-red-200 bg-red-50/80 p-4 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-200 space-y-2"
+            >
+              <p className="font-semibold flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                Riesgo de incumplimiento de stock antes de confirmar ({stockRisk.criticalCount} producto(s))
+              </p>
+              <ul className="space-y-1 text-xs">
+                {stockRisk.items
+                  .filter((it) => it.status === "insufficient")
+                  .map((it) => (
+                    <li key={it.productId}>
+                      <strong>{it.productCode}</strong> ({it.productName}): solicitado <strong>{it.requestedQty}</strong>, disponible prometible <strong>{it.availableToPromise}</strong> (físico {it.physicalStock} − reservado {it.reservedStock}). Faltan <strong>{it.deficit}</strong> unid.
+                      {it.suggestedSupplier ? ` · Último proveedor: ${it.suggestedSupplier}.` : ""}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          ) : stockRisk && stockRisk.warningCount > 0 ? (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-200 bg-amber-50/80 p-3.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-1"
+            >
+              <p className="font-semibold flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                Stock ajustado: {stockRisk.warningCount} producto(s) quedarán bajo el stock mínimo.
+              </p>
+            </div>
+          ) : stockRisk ? (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200 flex items-center gap-2"
+            >
+              <Check className="h-4 w-4 shrink-0" />
+              Disponibilidad prometible verificada para todos los productos de la venta.
+            </div>
+          ) : null}
+        </motion.div>
+      )}
 
       {/* Footer Actions */}
       <motion.div variants={itemVariants} className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

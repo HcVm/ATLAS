@@ -134,6 +134,7 @@ export interface CommercialPermissions {
   canAccessManualOps: boolean
   canAccessCrm: boolean
   canAccessFinance: boolean
+  canAccessSupplyChain: boolean
 }
 
 export function getCommercialPermissions(
@@ -200,6 +201,20 @@ export function getCommercialPermissions(
       "cobranza",
       "jefatura de ventas",
     ])
+  const canAccessSupplyChain =
+    isAdminOrSupervisor ||
+    matchesExactDepartment(dept, [
+      "almacen",
+      "logistica",
+      "gerencia logistica",
+      "compras",
+      "operaciones",
+      "administracion",
+      "contabilidad",
+      "jefatura de ventas",
+      "acuerdos marco",
+      "acuerdos",
+    ])
 
   return {
     isAdminOrSupervisor,
@@ -216,6 +231,7 @@ export function getCommercialPermissions(
     canAccessManualOps: hasSalesAccess,
     canAccessCrm: hasQuotationsAccess,
     canAccessFinance,
+    canAccessSupplyChain,
   }
 }
 
@@ -300,6 +316,7 @@ const WORKSPACES: Record<WorkspaceProfile, WorkspaceSummary> = {
     actions: [
       { id: "kanban", label: "Tablero de Entregas", description: "Avanza estados y guías firmadas", href: "/sales/kanban", keywords: ["entregas", "kanban", "despacho"] },
       { id: "inventory", label: "Inventario", description: "Movimientos, ingresos y salidas", href: "/warehouse/inventory", keywords: ["inventario", "kardex", "movimientos"] },
+      { id: "supply-chain", label: "Compras y Logística", description: "Disponible prometible, faltantes y proveedores", href: "/warehouse/supply-chain", keywords: ["compras", "proveedores", "logistica", "disponible", "reservas", "faltantes"] },
       { id: "products", label: "Productos", description: "Stock disponible y códigos", href: "/warehouse/products", keywords: ["productos", "stock", "catalogo"] },
       { id: "lots", label: "Lotes y Series", description: "Trazabilidad de unidades", href: "/warehouse/lots-serials", keywords: ["lotes", "series", "trazabilidad"] },
       { id: "labels", label: "Etiquetado", description: "Impresión de stickers y QR", href: "/warehouse/etiquetado", keywords: ["etiquetas", "stickers", "qr"] },
@@ -389,6 +406,7 @@ export function getAccessibleModules(
     isSupervisor ||
     ["recursos humanos", "rrhh", "administracion"].some((d) => dept.includes(d))
   const canFinance = getCommercialPermissions(role, departmentName).canAccessFinance
+  const canSupplyChain = getCommercialPermissions(role, departmentName).canAccessSupplyChain
 
   const modules: QuickAction[] = [
     { id: "mod-dashboard", label: "Inicio", description: "Panel principal y resumen", href: "/dashboard", keywords: ["inicio", "dashboard", "home"] },
@@ -422,6 +440,16 @@ export function getAccessibleModules(
       { id: "mod-lots", label: "Lotes y Series", description: "Trazabilidad de series", href: "/warehouse/lots-serials", keywords: ["lotes", "series"] },
       { id: "mod-internal-wh", label: "Almacén Interno", description: "Equipos y activos fijos", href: "/warehouse/internal", keywords: ["almacen interno", "activos"] },
     )
+  }
+
+  if (canWarehouse || canSupplyChain) {
+    modules.push({
+      id: "mod-supply-chain",
+      label: "Compras y Logística",
+      description: "Disponible prometible (ATP), faltantes, proveedores y SLA",
+      href: "/warehouse/supply-chain",
+      keywords: ["compras", "proveedores", "logistica", "disponible", "reservas", "faltantes", "atp", "sla"],
+    })
   }
 
   if (canFinance) {
