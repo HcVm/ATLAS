@@ -1,309 +1,219 @@
-"use client"
-
 import Link from "next/link"
+import {
+  ArrowRight,
+  BarChart3,
+  Briefcase,
+  PackageCheck,
+  ShieldCheck,
+  Users,
+  Wallet,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, ArrowDown } from "lucide-react"
-import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { useTheme } from "next-themes"
+import { AtlasLogo } from "@/components/brand/atlas-logo"
 
-// Componente de partículas animadas minimalista
-function ParticlesBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const { theme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+const CAPABILITIES = [
+  {
+    title: "Comercial y Licitaciones",
+    description:
+      "Cotizaciones con margen neto, conversión directa a venta, CRM y monitoreo de precios referenciales de Perú Compras.",
+    icon: Briefcase,
+    tone: "bg-primary/10 text-primary",
+  },
+  {
+    title: "Almacén y Trazabilidad",
+    description:
+      "Inventario multi-almacén, lotes, series, disponibilidad ATP, compras sugeridas y control logístico de entregas.",
+    icon: PackageCheck,
+    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  },
+  {
+    title: "Finanzas y Cobranzas",
+    description:
+      "Rentabilidad real vs cotizada, aging, DSO y distinción exacta entre bloqueo documental y deuda vencida.",
+    icon: Wallet,
+    tone: "bg-primary/10 text-primary",
+  },
+  {
+    title: "Operaciones y Talento",
+    description:
+      "Gestión documental, asistencia, solicitudes con aprobación, soporte técnico por serie y supervisión diaria.",
+    icon: Users,
+    tone: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+  },
+] as const
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    if (!mounted) return
-
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-
-    // Configurar canvas
-    const resizeCanvas = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
-    resizeCanvas()
-    window.addEventListener("resize", resizeCanvas)
-
-    // Partículas más sutiles
-    const particles: Array<{
-      x: number
-      y: number
-      vx: number
-      vy: number
-      size: number
-      opacity: number
-    }> = []
-
-    // Crear menos partículas para look minimalista
-    for (let i = 0; i < 30; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        size: Math.random() * 2 + 0.5,
-        opacity: Math.random() * 0.3 + 0.1,
-      })
-    }
-
-    // Animar partículas
-    function animate() {
-      if (!ctx || !canvas) return
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-
-      const particleColor = "148, 163, 184"
-      const lineColor = "148, 163, 184"
-
-      particles.forEach((particle, index) => {
-        // Actualizar posición
-        particle.x += particle.vx
-        particle.y += particle.vy
-
-        // Rebotar en los bordes
-        if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1
-        if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1
-
-        // Dibujar partícula más sutil
-        ctx.beginPath()
-        ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2)
-        ctx.fillStyle = `rgba(${particleColor}, ${particle.opacity})`
-        ctx.fill()
-
-        // Conectar partículas cercanas con líneas muy sutiles
-        particles.slice(index + 1).forEach((otherParticle) => {
-          const dx = particle.x - otherParticle.x
-          const dy = particle.y - otherParticle.y
-          const distance = Math.sqrt(dx * dx + dy * dy)
-
-          if (distance < 120) {
-            ctx.beginPath()
-            ctx.moveTo(particle.x, particle.y)
-            ctx.lineTo(otherParticle.x, otherParticle.y)
-            ctx.strokeStyle = `rgba(${lineColor}, ${0.05 * (1 - distance / 120)})`
-            ctx.lineWidth = 0.5
-            ctx.stroke()
-          }
-        })
-      })
-
-      requestAnimationFrame(animate)
-    }
-
-    animate()
-
-    return () => {
-      window.removeEventListener("resize", resizeCanvas)
-    }
-  }, [mounted])
-
-  if (!mounted) {
-    return (
-      <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-900 dark:to-gray-900" />
-    )
-  }
-
-  return (
-    <canvas
-      ref={canvasRef}
-      className="absolute inset-0 w-full h-full"
-      style={{
-        background:
-          theme === "dark"
-            ? "linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%)"
-            : "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 50%, #e2e8f0 100%)",
-      }}
-    />
-  )
-}
-
-// Componente de logos estáticos
-function CompanyLogos() {
-  const companies = [
-    {
-      name: "AGLE",
-      logo: "/logos/agle-logo.png",
-      fallbackColor: "from-blue-500 to-blue-600",
-    },
-    {
-      name: "ARM",
-      logo: "/logos/arm-logo.png",
-      fallbackColor: "from-green-500 to-green-600",
-    },
-    {
-      name: "GALUR",
-      logo: "/logos/galur-logo.png",
-      fallbackColor: "from-purple-500 to-purple-600",
-    },
-    {
-      name: "GMC",
-      logo: "/logos/gmc-logo.png",
-      fallbackColor: "from-red-500 to-red-600",
-    },
-    {
-      name: "AMCO",
-      logo: "/logos/amco-logo.png",
-      fallbackColor: "from-orange-500 to-orange-600",
-    },
-  ]
-
-  return (
-    <div className="flex flex-wrap justify-center items-center gap-6 py-8 max-w-2xl mx-auto">
-      {companies.map((company, index) => (
-        <div
-          key={company.name}
-          className="flex-shrink-0 group"
-          style={{
-            animationDelay: `${index * 0.1}s`,
-          }}
-        >
-          <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-white/80 backdrop-blur-sm border border-white/40 shadow-lg flex items-center justify-center p-3 hover:scale-105 hover:shadow-xl transition-all duration-300 animate-fade-in-up">
-            <div className="relative w-full h-full">
-              <Image
-                src={company.logo || "/placeholder.svg"}
-                alt={`${company.name} Logo`}
-                fill
-                className="object-contain"
-                onError={(e) => {
-                  // Fallback si la imagen no carga
-                  const target = e.target as HTMLImageElement
-                  target.style.display = "none"
-                  const parent = target.parentElement?.parentElement
-                  if (parent) {
-                    parent.className = `w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-r ${company.fallbackColor} flex items-center justify-center shadow-lg hover:scale-105 hover:shadow-xl transition-all duration-300`
-                    parent.innerHTML = `<span class="text-white font-bold text-sm md:text-lg">${company.name}</span>`
-                  }
-                }}
-              />
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
+const PREVIEW_METRICS = [
+  { label: "Margen neto ponderado", value: "22.4%", delta: "Real vs cotizado", accent: "text-emerald-600 dark:text-emerald-400" },
+  { label: "Disponible ATP", value: "1,482 u", delta: "0 faltantes críticos", accent: "text-foreground" },
+  { label: "Bloqueo documental", value: "S/ 48,200", delta: "Separado de mora", accent: "text-amber-600 dark:text-amber-400" },
+  { label: "Series trazables", value: "100%", delta: "Lote → Entrega → Soporte", accent: "text-primary" },
+] as const
 
 export default function HomePage() {
-  const { theme } = useTheme()
-  const [mounted, setMounted] = useState(false)
+  return (
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
+      {/* Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-border/80 bg-background/90 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link href="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg">
+            <AtlasLogo size="md" showSubtitle subtitle="ERP · Operaciones Perú" />
+          </Link>
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Button asChild size="sm" className="font-semibold">
+              <Link href="/login">
+                Iniciar sesión
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </header>
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="relative overflow-hidden border-b border-border/80">
+          <div className="pointer-events-none absolute inset-0 bg-atlas-grid opacity-70" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-background to-transparent" />
 
-  if (!mounted) {
-    return (
-      <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-900 dark:to-gray-900">
-        <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="flex justify-center mb-12">
-              <div className="relative">
-                <div className="absolute inset-0 bg-white/40 dark:bg-slate-700/40 rounded-3xl blur-xl" />
-                <div className="relative flex h-32 w-38 items-center justify-center rounded-3xl bg-white/20 dark:bg-slate-800/20 backdrop-blur-xl border border-white/30 dark:border-slate-600/30 shadow-2xl">
-                  <div className="h-32 w-38 bg-slate-200 dark:bg-slate-700 rounded-2xl animate-pulse" />
+          <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  <span>Plataforma Multi-Empresa · Perú</span>
+                </div>
+
+                <h1 className="text-4xl font-extrabold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08] text-balance">
+                  Control operativo y financiero para empresas en el Perú.
+                </h1>
+
+                <p className="max-w-xl text-base text-muted-foreground leading-relaxed sm:text-lg">
+                  Unifica ventas, contrataciones con el Estado y sector privado, almacén, trazabilidad por serie, cobranzas y gestión de equipos en un solo entorno auditable y listo para operar múltiples razones sociales.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Button asChild size="lg" className="h-11 px-6 font-semibold shadow-sm">
+                    <Link href="/login">
+                      Ingresar a la plataforma
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <div className="inline-flex items-center gap-2 rounded-lg border border-border/80 bg-card/80 px-3.5 py-2.5 text-xs font-medium text-muted-foreground">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <span>Aislamiento de datos por empresa (RLS)</span>
+                  </div>
+                </div>
+
+                <p className="pt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+                  Multi-RUC · Perú Compras · Trazabilidad por serie · Finanzas
+                </p>
+              </div>
+
+              {/* Command Preview Card */}
+              <div className="lg:col-span-5">
+                <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_12px_40px_-16px_rgba(15,23,42,0.18)] dark:shadow-[0_16px_48px_-16px_rgba(0,0,0,0.6)]">
+                  <div className="flex items-center justify-between border-b border-border/80 bg-muted/40 px-5 py-3.5">
+                    <div className="flex items-center gap-2">
+                      <BarChart3 className="h-4 w-4 text-primary" />
+                      <span className="text-xs font-semibold tracking-tight text-foreground">
+                        Resumen Ejecutivo · Vista Previa
+                      </span>
+                    </div>
+                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                      En línea
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-px bg-border/80">
+                    {PREVIEW_METRICS.map((metric) => (
+                      <div key={metric.label} className="bg-card p-5 space-y-1.5">
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          {metric.label}
+                        </p>
+                        <p className={`font-mono text-2xl font-semibold tabular-nums tracking-tight ${metric.accent}`}>
+                          {metric.value}
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {metric.delta}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="border-t border-border/80 bg-muted/20 px-5 py-3.5 flex items-center justify-between gap-3">
+                    <span className="text-xs text-muted-foreground">
+                      Búsqueda global de expedientes y series
+                    </span>
+                    <kbd className="rounded border border-border bg-background px-2 py-0.5 font-mono text-[10px] font-medium text-foreground">
+                      Ctrl K
+                    </kbd>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-    )
-  }
+        </section>
 
-  return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-50 to-gray-100 dark:from-slate-900 dark:to-gray-900">
-      <div className="absolute top-6 right-6 z-20">
-        <ThemeToggle />
-      </div>
-
-      {/* Fondo minimalista */}
-      <ParticlesBackground />
-
-      {/* Contenido principal */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center p-4">
-        <div className="text-center max-w-4xl mx-auto">
-          {/* Logo/Icono con efecto glass */}
-          <div className="flex justify-center mb-12">
-            <div className="relative">
-              <div className="absolute inset-0 bg-white/40 dark:bg-slate-700/40 rounded-3xl blur-xl" />
-              <div className="relative flex h-32 w-38 items-center justify-center rounded-3xl bg-white/20 dark:bg-slate-800/20 backdrop-blur-xl border border-white/30 dark:border-slate-600/30 shadow-2xl">
-                <img
-                  src={theme === "dark" ? "/logos/atlas-logo-dark.png" : "/logos/atlas-logo-white.png"}
-                  alt="logo"
-                  className="h-32 w-38"
-                />
-              </div>
+        {/* Capabilities Grid */}
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">
+                Arquitectura modular
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                Diseñado para la operación real de principio a fin
+              </h2>
             </div>
+            <p className="text-sm text-muted-foreground">
+              Desde la cotización hasta la cobranza y posventa.
+            </p>
           </div>
 
-          {/* Título */}
-          <h1 className="text-5xl md:text-7xl font-bold text-slate-800 dark:text-slate-200 mb-6 tracking-tight">
-            Sistema de
-            <br />
-            <span className="bg-gradient-to-r from-slate-600 to-slate-800 dark:from-slate-300 dark:to-slate-100 bg-clip-text text-transparent">
-              Gestión
-            </span>
-          </h1>
-
-          {/* Flecha hacia abajo animada */}
-          <div className="flex justify-center mb-4">
-            <ArrowDown className="h-6 w-6 text-slate-500 dark:text-slate-400 animate-bounce" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {CAPABILITIES.map((item) => {
+              const Icon = item.icon
+              return (
+                <div
+                  key={item.title}
+                  className="rounded-xl border border-border/80 bg-card p-5 transition-colors hover:border-primary/35"
+                >
+                  <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${item.tone}`}>
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-sm font-semibold text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
+                </div>
+              )
+            })}
           </div>
+        </section>
+      </main>
 
-          {/* Logos de empresas estáticos */}
-          <div className="mb-12">
-            <CompanyLogos />
-          </div>
-
-          {/* Botón de acceso con efecto glass */}
-          <Button
-            asChild
-            size="lg"
-            className="bg-white/30 dark:bg-slate-800/30 hover:bg-white/40 dark:hover:bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-white/40 dark:border-slate-600/40 backdrop-blur-xl px-10 py-6 text-lg font-semibold shadow-2xl hover:shadow-3xl transition-all duration-300 group hover:scale-105 rounded-2xl"
-          >
-            <Link href="/login" className="flex items-center gap-3">
-              Iniciar Sesión
-              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </Button>
-
-          {/* Texto informativo */}
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-8 font-medium">
-            Acceso reservado para usuarios autorizados
+      {/* Footer */}
+      <footer className="border-t border-border/80 bg-card/60">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+          <p className="font-medium">
+            ATLAS · Plataforma Operativa Multi-Empresa
           </p>
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-[11px]">Acceso autorizado</span>
+            <Link
+              href="/terms-and-conditions"
+              className="hover:text-foreground transition-colors underline-offset-4 hover:underline"
+            >
+              Términos y condiciones
+            </Link>
+          </div>
         </div>
-      </div>
-
-      {/* Efectos de luz sutil */}
-      <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-white/20 dark:from-slate-700/20 to-transparent rounded-full blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-slate-200/30 dark:from-slate-600/30 to-transparent rounded-full blur-3xl" />
-
-      <style jsx>{`
-        @keyframes fade-in-up {
-          0% {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-fade-in-up {
-          animation: fade-in-up 0.6s ease-out forwards;
-        }
-      `}</style>
+      </footer>
     </div>
   )
 }

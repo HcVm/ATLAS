@@ -68,8 +68,8 @@ export default function DashboardPage() {
 
   // Datos para el gráfico
   const chartData = [
-    { name: "Pendientes", value: stats.pendingDocuments, color: "#f59e0b" }, // Amber-500
-    { name: "Completados", value: stats.completedDocuments, color: "#10b981" }, // Emerald-500
+    { name: "Pendientes", value: stats.pendingDocuments, color: "#d97706" },
+    { name: "Completados", value: stats.completedDocuments, color: "#059669" },
   ]
 
   // Saludo basado en la hora
@@ -170,23 +170,23 @@ export default function DashboardPage() {
     >
       <motion.div
         variants={itemVariants}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm p-6 rounded-2xl border border-slate-200/50 dark:border-slate-700/50 shadow-sm"
+        className="flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-slate-800 via-slate-600 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
             {getGreeting()}, {user?.full_name?.split(" ")[0] || "Usuario"}
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 flex items-center gap-2">
+          <p className="mt-1.5 flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
             {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
           </p>
         </div>
-        <div className="flex gap-3 w-full sm:w-auto">
+        <div className="flex w-full gap-2.5 sm:w-auto">
           <Button
             onClick={() => setDocumentSearchOpen(true)}
-            className="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-300 hover:-translate-y-0.5"
+            className="flex-1 sm:flex-none"
           >
-            <Search className="h-4 w-4 mr-2" />
+            <Search className="h-4 w-4" />
             <span className="sm:hidden">Buscar</span>
             <span className="hidden sm:inline">Buscar Documento</span>
           </Button>
@@ -194,9 +194,9 @@ export default function DashboardPage() {
             variant="outline"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex-1 sm:flex-none w-full sm:w-auto border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300"
+            className="flex-1 sm:flex-none"
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             <span className="sm:hidden">{refreshing ? "..." : "Act"}</span>
             <span className="hidden sm:inline">{refreshing ? "Actualizando..." : "Actualizar"}</span>
           </Button>
@@ -214,104 +214,121 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-indigo-500 to-purple-600 text-white relative group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <FileText className="h-24 w-24" />
-              </div>
-              <CardHeader className="pb-2 relative z-10">
-                <CardTitle className="text-sm font-medium text-indigo-100">
+            <Card className="relative overflow-hidden border-border/80 bg-card">
+              <div className="absolute inset-x-0 top-0 h-0.5 bg-primary" />
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {user?.role === "admin" ? "Total Documentos" : "Documentos de mi Área"}
                 </CardTitle>
-              </CardHeader>
-              <CardContent className="relative z-10">
-                <div className="text-3xl font-bold">{stats.totalDocuments}</div>
-                <div className="mt-2 h-1 w-full bg-indigo-900/30 rounded-full overflow-hidden">
-                  <div className="h-full bg-white/50 w-3/4 rounded-full" />
+                <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                  <FileText className="h-4 w-4" />
                 </div>
+              </CardHeader>
+              <CardContent>
+                <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  {stats.totalDocuments}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {stats.pendingDocuments} pendientes por atender
+                </p>
               </CardContent>
             </Card>
 
             {(user?.role === "admin" || user?.role === "supervisor") && (
-              <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white relative group">
-                <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                  <Users className="h-24 w-24" />
-                </div>
-                <CardHeader className="pb-2 relative z-10">
-                  <CardTitle className="text-sm font-medium text-emerald-100">Usuarios Activos</CardTitle>
+              <Card className="relative overflow-hidden border-border/80 bg-card">
+                <div className="absolute inset-x-0 top-0 h-0.5 bg-emerald-500" />
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Usuarios Activos
+                  </CardTitle>
+                  <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
+                    <Users className="h-4 w-4" />
+                  </div>
                 </CardHeader>
-                <CardContent className="relative z-10">
-                  <div className="text-3xl font-bold">{stats.totalUsers}</div>
-                  <p className="text-xs text-emerald-100 mt-1">En {stats.totalDepartments} departamentos</p>
+                <CardContent>
+                  <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                    {stats.totalUsers}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    En {stats.totalDepartments} departamentos
+                  </p>
                 </CardContent>
               </Card>
             )}
 
-            <Card className="overflow-hidden border-0 shadow-lg bg-gradient-to-br from-orange-500 to-amber-600 text-white relative group">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Activity className="h-24 w-24" />
-              </div>
-              <CardHeader className="pb-2 relative z-10">
-                <CardTitle className="text-sm font-medium text-orange-100">Actividad</CardTitle>
+            <Card className="relative overflow-hidden border-border/80 bg-card">
+              <div className="absolute inset-x-0 top-0 h-0.5 bg-amber-500" />
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Actividad
+                </CardTitle>
+                <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
+                  <Activity className="h-4 w-4" />
+                </div>
               </CardHeader>
-              <CardContent className="relative z-10">
-                <div className="text-3xl font-bold">{stats.recentMovements}</div>
-                <p className="text-xs text-orange-100 mt-1">Movimientos recientes</p>
+              <CardContent>
+                <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  {stats.recentMovements}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Movimientos recientes
+                </p>
               </CardContent>
             </Card>
 
             {/* Mini Stats Row */}
-            <Card className="sm:col-span-2 lg:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-md">
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-                <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
-                  <FileText className="h-5 w-5" />
+            <Card className="sm:col-span-2 lg:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 border-border/80 bg-card">
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+                <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                  <FileText className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Pendientes</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-200">{stats.pendingDocuments}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Pendientes</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.pendingDocuments}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-                <div className="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg text-green-600 dark:text-green-400">
-                  <FileText className="h-5 w-5" />
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+                <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
+                  <FileText className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Completados</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-200">{stats.completedDocuments}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Completados</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.completedDocuments}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-                <div className="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg text-purple-600 dark:text-purple-400">
-                  <Clock className="h-5 w-5" />
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+                <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                  <Clock className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Asistencia</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-200">{stats.presentToday}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Asistencia</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.presentToday}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/50">
-                <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg text-amber-600 dark:text-amber-400">
-                  <Clock className="h-5 w-5" />
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+                <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
+                  <Clock className="h-4 w-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Tardanzas</p>
-                  <p className="text-lg font-bold text-slate-800 dark:text-slate-200">{stats.lateToday}</p>
+                  <p className="text-[11px] font-medium text-muted-foreground">Tardanzas</p>
+                  <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.lateToday}</p>
                 </div>
               </div>
             </Card>
           </div>
 
-          <Card className="shadow-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-700 p-4 sm:p-6 bg-slate-50/50 dark:bg-slate-800/50">
+          <Card className="overflow-hidden border-border/80 bg-card">
+            <CardHeader className="border-b border-border/80 bg-muted/30 p-4 sm:p-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
-                    <FileText className="h-5 w-5" />
+                  <div className="rounded-lg bg-primary/10 p-2 text-primary">
+                    <FileText className="h-4 w-4" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-200">
+                    <CardTitle className="text-base font-semibold text-foreground">
                       Noticias Corporativas
                     </CardTitle>
-                    <CardDescription className="text-sm text-slate-600 dark:text-slate-400">
+                    <CardDescription className="text-xs">
                       Mantente informado con las últimas actualizaciones
                     </CardDescription>
                   </div>
@@ -344,9 +361,9 @@ export default function DashboardPage() {
           />
 
           {/* Chart Widget */}
-          <Card className="shadow-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <Card className="border-border/80 bg-card">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-300">
+              <CardTitle className="text-sm font-semibold text-foreground">
                 Estado de Documentos
               </CardTitle>
             </CardHeader>
@@ -383,23 +400,23 @@ export default function DashboardPage() {
       </div>
 
       <motion.div variants={itemVariants}>
-        <Card className="shadow-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-xl transition-all duration-300">
+        <Card className="border-border/80 bg-card">
           <CardContent className="p-4 sm:p-6">
             <Tabs defaultValue="documents" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-6 bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700">
+              <TabsList className="mb-6 grid w-full grid-cols-2 bg-muted">
                 <TabsTrigger
                   value="documents"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-600 data-[state=active]:to-slate-700 data-[state=active]:text-white transition-all duration-300 text-sm text-slate-700 dark:text-slate-300"
+                  className="text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                 >
-                  <FileText className="h-4 w-4 mr-2" />
+                  <FileText className="mr-2 h-4 w-4" />
                   <span className="sm:hidden">Docs</span>
                   <span className="hidden sm:inline">Documentos Recientes</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="movements"
-                  className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-600 data-[state=active]:to-slate-700 data-[state=active]:text-white transition-all duration-300 text-sm text-slate-700 dark:text-slate-300"
+                  className="text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                 >
-                  <ArrowRight className="h-4 w-4 mr-2" />
+                  <ArrowRight className="mr-2 h-4 w-4" />
                   <span className="sm:hidden">Movs</span>
                   <span className="hidden sm:inline">Movimientos</span>
                 </TabsTrigger>
@@ -442,8 +459,8 @@ export default function DashboardPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
                             <div className="flex-1 min-w-0">
-                              <h4 className="font-medium text-slate-800 dark:text-slate-200 truncate">{doc.title}</h4>
-                              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">#{doc.document_number}</p>
+                              <h4 className="font-medium text-foreground truncate">{doc.title}</h4>
+                              <p className="font-mono text-xs text-muted-foreground mt-1">#{doc.document_number}</p>
                               <div className="flex flex-wrap items-center gap-2 mt-2">
                                 {getStatusBadge(doc.status)}
                                 {doc.departments && getDepartmentBadge(doc.departments)}

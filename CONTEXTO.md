@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. **Las ocho fases tienen implementación en código y se corrigieron los 5 fallos funcionales detectados durante las pruebas en vivo en ATLASedu.** Validado con **108/108 pruebas**, TypeScript **0 errores**, benchmark OK, **192/192 páginas** compiladas, **11/11 rutas HTTP `200`** y pruebas reales de escritura/lectura en ATLASedu con limpieza total confirmada (`count = 0` en las 10 tablas temporales). Usar únicamente el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. **Atlix retirado (Bloque 1) y nueva identidad visual ATLAS Sobrio Ejecutivo aplicada en todo el shell, portada, login e inicio (Bloque 2).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos (11 marcados como públicos y solo `hr-documents` como privado; revisar visibilidad antes de subir documentos sensibles). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y ocho cuentas ficticias.
@@ -50,6 +50,15 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Nueva identidad visual ATLAS y lavado de cara del front-end (Bloque 2 de renovación)
+
+- **Identidad de marca (`components/brand/atlas-logo.tsx`, `app/icon.svg`, `app/layout.tsx`)**: nuevo emblema SVG geométrico `AtlasMark` y logotipo `AtlasLogo` en estilo **Sobrio Ejecutivo** (Grafito/Alabastro + Azul Cobalto `#1348C7` + Esmeralda `#10B981`), favicon SVG automático, tipografía `Plus Jakarta Sans` (`--font-sans`) + `JetBrains Mono` (`--font-mono` para RUC, OCAM, series y montos) y metadatos renovados (`ATLAS — Plataforma Operativa y ERP Empresarial`, sin créditos personales heredados).
+- **Tokens y primitivas (`tailwind.config.ts`, `app/globals.css`, `components/ui/{card,table,button,badge}.tsx`, `components/theme-toggle.tsx`)**: nueva paleta semántica claro/oscuro, utilidad `.bg-atlas-grid`, superficies sólidas de borde fino (redefiniendo clases `.glass-*` heredadas para coherencia global sin romper vistas secundarias) y `ThemeToggle` compacto.
+- **Portada y Login (`app/page.tsx`, `app/login/page.tsx`, `app/login/login-page-client.tsx`)**: portada B2B multi-empresa para Perú con vista previa ejecutiva y 4 capacidades principales (sin canvas de partículas ni logos de `AGLE`/`ARM`/`GALUR`/`GMC`/`AMCO`). Login dividido en dos columnas (panel grafito de marca + formulario limpio con visibilidad de contraseña) totalmente agnóstico a empresas heredadas (`COMPANY_DOMAINS` eliminado).
+- **Shell, Sidebar, Selector e Inicio (`app/(dashboard)/dashboard-layout-client.tsx`, `components/layout/app-sidebar.tsx`, `components/layout/company-selector.tsx`, `components/dashboard/role-workspace-panel.tsx`, `app/(dashboard)/dashboard/page.tsx`)**: encabezado con título dinámico de módulo + código de empresa activa (reemplazando «Sistema de Seguimiento de Documentos / SSD»), sidebar sobrio con auto-expansión de la sección activa y acento lateral cobalto, selector de organizaciones adaptado a modo oscuro y placeholders neutros de Perú, y dashboard principal con KPIs tabulares limpios.
+- **Pruebas y verificación**: nueva suite `tests/brand-identity.test.cjs`, TypeScript `0` errores, pruebas unitarias y benchmark aprobados, y `next build` `191/191` páginas.
+- **Siguiente paso**: Bloque 3 — Multi-empresa Perú sin datos legacy (esquema/configuración por empresa en ATLASedu, pantalla de Configuración de Empresa y limpieza de hardcodes en ventas, CRM, bancos, contraseñas, cartas, PDFs y alertas de marca).
 
 ### 2026-12-19 · main · Retiro completo de Atlix (Bloque 1 de renovación)
 

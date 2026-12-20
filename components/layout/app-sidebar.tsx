@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState } from "react"
-import { useTheme } from "next-themes"
+import { useState, useEffect } from "react"
+import { AtlasLogo } from "@/components/brand/atlas-logo"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   LayoutDashboard,
@@ -550,7 +550,6 @@ const menuSections = {
 export function AppSidebar() {
   const pathname = usePathname()
   const { user, signOut } = useAuth()
-  const { theme } = useTheme()
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({
     main: true,
@@ -565,6 +564,20 @@ export function AppSidebar() {
     admin: false,
     help: false,
   })
+
+  useEffect(() => {
+    if (!pathname) return
+    const activeSection = Object.entries(menuSections).find(([, section]) =>
+      section.items.some(
+        (item: any) => pathname === item.url || pathname.startsWith(`${item.url}/`),
+      ),
+    )?.[0]
+    if (activeSection) {
+      setExpandedSections((prev) =>
+        prev[activeSection] ? prev : { ...prev, [activeSection]: true },
+      )
+    }
+  }, [pathname])
 
   const toggleSection = (sectionKey: string) => {
     setExpandedSections((prev) => ({
@@ -591,29 +604,17 @@ export function AppSidebar() {
   }
 
   return (
-    <Sidebar className="border-r border-slate-200/50 dark:border-slate-800/50 flex flex-col bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl transition-all duration-300">
-      <SidebarHeader className="shrink-0 p-4 border-b border-slate-200/50 dark:border-slate-800/50 z-20">
-        <div className="rounded-xl p-2 transition-all duration-300 hover:bg-slate-50 dark:hover:bg-slate-900/50">
-          <div className="flex flex-col items-center justify-center gap-2">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center justify-center rounded-lg overflow-hidden shadow-lg shadow-blue-500/10"
-            >
-              <img
-                src={theme === "dark" ? "/logos/atlas-logo-dark.png" : "/logos/atlas-logo-white.png"}
-                alt="logo"
-                className="h-16 w-auto object-contain"
-              />
-            </motion.div>
-            <div className="flex flex-col items-center">
-              <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 uppercase tracking-widest">Enterprise Edition</span>
-            </div>
-          </div>
-        </div>
+    <Sidebar className="flex flex-col border-r border-sidebar-border bg-sidebar transition-all duration-200">
+      <SidebarHeader className="shrink-0 border-b border-sidebar-border px-4 py-3.5">
+        <Link
+          href="/dashboard"
+          className="flex items-center rounded-lg px-1 py-1 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <AtlasLogo size="sm" showSubtitle subtitle="Operaciones · Perú" />
+        </Link>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 overflow-y-auto !overflow-x-hidden px-2 py-4 pb-32 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-800 scrollbar-track-transparent min-h-0 space-y-2">
+      <SidebarContent className="flex-1 min-h-0 space-y-1.5 overflow-y-auto !overflow-x-hidden px-2.5 py-3 pb-28 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
         {user?.role ? (
           <AnimatePresence>
             {Object.entries(menuSections).map(([sectionKey, section]) => {
@@ -628,56 +629,49 @@ export function AppSidebar() {
                 <Collapsible key={sectionKey} open={isExpanded} onOpenChange={() => toggleSection(sectionKey)}>
                   <SidebarGroup className="py-0">
                     <CollapsibleTrigger asChild>
-                      <SidebarGroupLabel className="text-sm font-bold text-slate-500 dark:text-slate-400 px-1 py-4 uppercase tracking-wider cursor-pointer hover:text-blue-600 dark:hover:text-blue-400 transition-colors duration-200 flex items-center justify-between group select-none">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <SidebarGroupLabel className="group flex h-8 cursor-pointer select-none items-center justify-between rounded-md px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground">
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
                           {
                             // @ts-ignore
-                            section.sectionIcon && <section.sectionIcon className={`h-5 w-5 flex-shrink-0 ${section.color || 'text-slate-500'}`} />
+                            section.sectionIcon && <section.sectionIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/80 group-hover:text-foreground" />
                           }
                           <span className="truncate leading-tight">{section.title}</span>
                         </div>
                         <motion.div
                           animate={{ rotate: isExpanded ? 0 : -90 }}
-                          transition={{ duration: 0.2 }}
-                          className="flex-shrink-0 ml-1"
+                          transition={{ duration: 0.16 }}
+                          className="ml-1 flex-shrink-0"
                         >
-                          <ChevronDown className="h-4 w-4 opacity-50 group-hover:opacity-100" />
+                          <ChevronDown className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" />
                         </motion.div>
                       </SidebarGroupLabel>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarGroupContent>
-                        <SidebarMenu className="space-y-1 relative ml-3 pl-3 border-l-2 border-slate-200 dark:border-slate-800">
+                        <SidebarMenu className="relative ml-2.5 mt-0.5 space-y-0.5 border-l border-sidebar-border pl-2.5">
                           {filteredItems.map((item) => {
                             const isActive = pathname === item.url
                             return (
                               <SidebarMenuItem key={item.title}>
-                                <SidebarMenuButton asChild isActive={isActive} className="w-full">
+                                <SidebarMenuButton asChild isActive={isActive} className="w-full h-8">
                                   <Link
                                     href={item.url}
-                                    className={`relative flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-300 group overflow-hidden ${isActive
-                                      ? "text-white shadow-sm shadow-blue-500/10"
-                                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
+                                    className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors ${isActive
+                                      ? "bg-primary/10 font-semibold text-primary"
+                                      : "font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                                       }`}
                                   >
                                     {isActive && (
-                                      <motion.div
-                                        layoutId="activeTab"
-                                        className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600"
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        exit={{ opacity: 0 }}
+                                      <span
+                                        aria-hidden="true"
+                                        className="absolute -left-[11px] top-1.5 bottom-1.5 w-0.5 rounded-full bg-primary"
                                       />
                                     )}
-                                    <div className={`relative z-10 flex h-5 w-5 shrink-0 items-center justify-center transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}>
-                                      <item.icon className={`h-4 w-4 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-blue-600 dark:group-hover:text-blue-400'}`} />
-                                    </div>
-                                    <span className="relative z-10 font-medium text-[15px] truncate">
-                                      {item.title}
-                                    </span>
+                                    <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                                    <span className="truncate">{item.title}</span>
                                     {item.title === "Notificaciones" && (
-                                      <span className="relative z-10 ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white shadow-sm ring-2 ring-white dark:ring-slate-950">
-                                        <Bell className="h-3 w-3" />
+                                      <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
+                                        <Bell className="h-2.5 w-2.5" />
                                       </span>
                                     )}
                                   </Link>
@@ -694,24 +688,21 @@ export function AppSidebar() {
             })}
           </AnimatePresence>
         ) : (
-          <SidebarGroup className="px-4">
+          <SidebarGroup className="px-2">
             <SidebarGroupContent>
-              <Alert variant="destructive" className="bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800">
-                <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
-                <AlertDescription className="text-red-800 dark:text-red-300">Sin rol asignado. Contacta al administrador.</AlertDescription>
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>Sin rol asignado. Contacta al administrador.</AlertDescription>
               </Alert>
             </SidebarGroupContent>
           </SidebarGroup>
         )}
       </SidebarContent>
 
-      <SidebarFooter className="shrink-0 p-4 border-t border-slate-200/50 dark:border-slate-800/50 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md z-20 space-y-4">
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-xs font-bold text-slate-400 dark:text-slate-500 px-2 uppercase tracking-wider mb-2">
-            CUENTA
-          </SidebarGroupLabel>
+      <SidebarFooter className="shrink-0 space-y-2.5 border-t border-sidebar-border bg-sidebar p-3">
+        <SidebarGroup className="p-0">
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
+            <SidebarMenu className="space-y-0.5">
               {[
                 { title: "Perfil", url: "/profile", icon: User },
                 { title: "Configuración", url: "/settings", icon: Settings }
@@ -719,12 +710,12 @@ export function AppSidebar() {
                 const isActive = pathname === item.url
                 return (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={isActive}>
+                    <SidebarMenuButton asChild isActive={isActive} className="h-8">
                       <Link
                         href={item.url}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${isActive
-                          ? "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium"
-                          : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
+                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${isActive
+                          ? "bg-primary/10 font-semibold text-primary"
+                          : "font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                           }`}
                       >
                         <item.icon className="h-4 w-4" />
@@ -739,22 +730,24 @@ export function AppSidebar() {
         </SidebarGroup>
 
         {user && (
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 border border-slate-200/50 dark:border-slate-700/50 shadow-sm">
-            <Avatar className="h-9 w-9 ring-2 ring-white dark:ring-slate-700 shrink-0">
+          <div className="flex items-center gap-2.5 rounded-lg border border-sidebar-border bg-muted/40 p-2.5">
+            <Avatar className="h-8 w-8 shrink-0 border border-border">
               <AvatarImage src={user.avatar_url || ""} />
-              <AvatarFallback className="bg-gradient-to-br from-blue-500 to-indigo-600 text-white font-bold text-xs">
+              <AvatarFallback className="bg-primary text-primary-foreground text-[11px] font-semibold">
                 {user.full_name
                   .split(" ")
+                  .filter(Boolean)
+                  .slice(0, 2)
                   .map((n) => n[0])
                   .join("")
                   .toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 min-w-0 overflow-hidden">
-              <p className="text-sm font-semibold truncate text-slate-700 dark:text-slate-200">{user.full_name}</p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <div className={`h-1.5 w-1.5 rounded-full ${user.role === 'admin' ? 'bg-purple-500' : 'bg-emerald-500'}`} />
-                <span className="text-xs text-slate-500 dark:text-slate-400 capitalize truncate">
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <p className="truncate text-xs font-semibold text-foreground">{user.full_name}</p>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <div className={`h-1.5 w-1.5 rounded-full ${user.role === "admin" ? "bg-primary" : "bg-emerald-500"}`} />
+                <span className="truncate text-[11px] capitalize text-muted-foreground">
                   {user.role || "Sin rol"}
                 </span>
               </div>
@@ -762,11 +755,12 @@ export function AppSidebar() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+              className="h-7 w-7 rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               onClick={handleSignOut}
               title="Cerrar sesión"
+              aria-label="Cerrar sesión"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5" />
             </Button>
           </div>
         )}

@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import LoginPageClient from "./login-page-client"
 
 export const metadata: Metadata = {
-  title: "Login",
-  description: "Login to your account",
+  title: "Iniciar sesión",
+  description: "Accede a tu espacio operativo en ATLAS.",
 }
 
 export default function LoginPage() {

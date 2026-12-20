@@ -30,7 +30,7 @@ export function CompanySelector() {
     name: "",
     code: "",
     ruc: "",
-    color: "#3b82f6",
+    color: "#1348C7",
     description: "",
     address: "",
     logoFile: null
@@ -77,7 +77,7 @@ export function CompanySelector() {
         name: "",
         code: "",
         ruc: "",
-        color: "#3b82f6",
+        color: "#1348C7",
         description: "",
         address: "",
         logoFile: null
@@ -110,25 +110,25 @@ export function CompanySelector() {
       {/* Botón para abrir el selector visual */}
       <Button
         variant="outline"
-        className="flex items-center gap-2 pr-3 border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-700 hover:border-slate-300"
+        className="flex h-9 items-center gap-2 rounded-lg border-border bg-background pr-3 text-foreground hover:bg-muted"
         onClick={() => setDialogOpen(true)}
       >
         {selectedCompany ? (
           <>
             <div
-              className="h-6 w-6 rounded-full flex items-center justify-center text-white text-xs font-medium"
-              style={{ backgroundColor: selectedCompany.color || "#888888" }}
+              className="flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-semibold text-white"
+              style={{ backgroundColor: selectedCompany.color || "#1348C7" }}
             >
               {selectedCompany.code.substring(0, 2).toUpperCase()}
             </div>
-            <span className="truncate max-w-[120px]">{selectedCompany.name}</span>
+            <span className="max-w-[130px] truncate text-xs font-medium">{selectedCompany.name}</span>
           </>
         ) : (
           <>
-            <div className="h-6 w-6 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 flex items-center justify-center text-white text-xs font-medium">
+            <div className="flex h-5 w-5 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground">
               G
             </div>
-            <span>General</span>
+            <span className="text-xs font-medium">Todas</span>
           </>
         )}
       </Button>
@@ -137,43 +137,41 @@ export function CompanySelector() {
         setDialogOpen(open)
         if (!open) setTimeout(() => setView("list"), 300) // Reset after animation
       }}>
-        <DialogContent className="sm:max-w-[700px] bg-slate-50 p-6">
-          <DialogHeader className="mb-6">
-            <DialogTitle className="text-center text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600">
+        <DialogContent className="sm:max-w-[700px] border-border bg-background p-6">
+          <DialogHeader className="mb-4">
+            <DialogTitle className="text-center text-2xl font-bold tracking-tight text-foreground">
               {view === "list" ? "Seleccionar Organización" : "Nueva Organización"}
             </DialogTitle>
-            <p className="text-center text-slate-500 mt-2">
+            <p className="mt-1 text-center text-sm text-muted-foreground">
               {view === "list"
                 ? "Administra múltiples empresas desde una sola cuenta"
-                : "Ingresa los detalles para registrar una nueva empresa"}
+                : "Ingresa los datos de la empresa para comenzar a operar"}
             </p>
           </DialogHeader>
 
           {view === "list" ? (
             <>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {/* Opción General */}
                 <div
-                  className={`group relative rounded-xl border-2 p-6 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 ${selectedCompany === null
-                    ? "border-blue-600 bg-white shadow-lg shadow-blue-900/5 ring-1 ring-blue-600"
-                    : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-md hover:-translate-y-1"
+                  className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany === null
+                    ? "border-primary bg-primary/5 ring-1 ring-primary"
+                    : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                     }`}
                   onClick={() => handleCompanySelect(null)}
                 >
-                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${selectedCompany === null ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-600"
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl transition-colors ${selectedCompany === null ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:text-primary"
                     }`}>
-                    <Building2 className="h-7 w-7" />
+                    <Building2 className="h-6 w-6" />
                   </div>
                   <div className="text-center">
-                    <h3 className={`font-bold transition-colors ${selectedCompany === null ? "text-blue-900" : "text-slate-700"}`}>Vista Global</h3>
-                    <p className="text-xs text-slate-400 mt-1 font-medium">Todos los usuarios</p>
+                    <h3 className="text-sm font-semibold text-foreground">Vista Global</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Todas las empresas</p>
                   </div>
 
                   {selectedCompany === null && (
-                    <div className="absolute top-3 right-3 text-blue-600">
-                      <div className="bg-blue-600 rounded-full p-1">
-                        <Check className="h-3 w-3 text-white" />
-                      </div>
+                    <div className="absolute right-3 top-3 rounded-full bg-primary p-1 text-primary-foreground">
+                      <Check className="h-3 w-3" />
                     </div>
                   )}
                 </div>
@@ -182,32 +180,30 @@ export function CompanySelector() {
                 {companies.map((company) => (
                   <div
                     key={company.id}
-                    className={`group relative rounded-xl border-2 p-6 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 ${selectedCompany?.id === company.id
-                      ? "border-blue-600 bg-white shadow-lg shadow-blue-900/5 ring-1 ring-blue-600"
-                      : "border-slate-200 bg-white hover:border-blue-200 hover:shadow-md hover:-translate-y-1"
+                    className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany?.id === company.id
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
+                      : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                       }`}
                     onClick={() => handleCompanySelect(company)}
                   >
                     <div
-                      className="w-14 h-14 rounded-2xl flex items-center justify-center text-white font-bold text-xl shadow-sm transition-transform duration-300 group-hover:scale-110 overflow-hidden"
-                      style={{ backgroundColor: !company.logo_url ? (company.color || "#64748b") : "transparent" }}
+                      className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-xl text-base font-bold text-white"
+                      style={{ backgroundColor: !company.logo_url ? (company.color || "#0F172A") : "transparent" }}
                     >
                       {company.logo_url ? (
-                        <img src={company.logo_url} alt={company.code} className="w-full h-full object-contain p-1" />
+                        <img src={company.logo_url} alt={company.code} className="h-full w-full object-contain p-1" />
                       ) : (
                         company.code.substring(0, 2).toUpperCase()
                       )}
                     </div>
-                    <div className="text-center w-full">
-                      <h3 className={`font-bold truncate px-2 ${selectedCompany?.id === company.id ? "text-blue-900" : "text-slate-700"}`}>{company.code}</h3>
-                      <p className="text-xs text-slate-400 mt-1 font-medium truncate w-full">{company.name}</p>
+                    <div className="w-full text-center">
+                      <h3 className="truncate px-2 font-mono text-sm font-semibold text-foreground">{company.code}</h3>
+                      <p className="mt-0.5 w-full truncate text-xs text-muted-foreground">{company.name}</p>
                     </div>
 
                     {selectedCompany?.id === company.id && (
-                      <div className="absolute top-3 right-3 text-blue-600">
-                        <div className="bg-blue-600 rounded-full p-1">
-                          <Check className="h-3 w-3 text-white" />
-                        </div>
+                      <div className="absolute right-3 top-3 rounded-full bg-primary p-1 text-primary-foreground">
+                        <Check className="h-3 w-3" />
                       </div>
                     )}
                   </div>
@@ -215,24 +211,24 @@ export function CompanySelector() {
 
                 {/* Añadir nueva empresa */}
                 <div
-                  className="group rounded-xl border-2 border-dashed border-slate-300 p-6 cursor-pointer transition-all duration-300 flex flex-col items-center justify-center gap-4 hover:border-blue-400 hover:bg-blue-50/50"
+                  className="group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border p-5 transition-colors hover:border-primary/50 hover:bg-muted/40"
                   onClick={() => setView("create")}
                 >
-                  <div className="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center transition-colors group-hover:bg-blue-100">
-                    <Plus className="h-7 w-7 text-slate-400 group-hover:text-blue-500" />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+                    <Plus className="h-6 w-6" />
                   </div>
                   <div className="text-center">
-                    <h3 className="font-bold text-slate-600 group-hover:text-blue-600">Nueva Empresa</h3>
-                    <p className="text-xs text-slate-400 mt-1 font-medium">Crear organización</p>
+                    <h3 className="text-sm font-semibold text-foreground group-hover:text-primary">Nueva Empresa</h3>
+                    <p className="mt-0.5 text-xs text-muted-foreground">Registrar organización</p>
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-center mt-8 pt-6 border-t border-slate-200">
+              <div className="mt-6 flex justify-center border-t border-border pt-4">
                 <Button
                   variant="ghost"
                   onClick={handleReload}
-                  className="text-slate-500 hover:text-blue-600 hover:bg-blue-50 gap-2 font-medium"
+                  className="gap-2 text-muted-foreground hover:text-foreground"
                   disabled={refreshing}
                 >
                   <svg
@@ -263,7 +259,7 @@ export function CompanySelector() {
                   <Label htmlFor="name">Nombre</Label>
                   <Input
                     id="name"
-                    placeholder="Ej. Acme Corp"
+                    placeholder="Ej. Comercial Andina S.A.C."
                     value={newCompany.name}
                     onChange={(e) => setNewCompany({ ...newCompany, name: e.target.value })}
                   />
@@ -272,7 +268,7 @@ export function CompanySelector() {
                   <Label htmlFor="code">Código</Label>
                   <Input
                     id="code"
-                    placeholder="Ej. ACME"
+                    placeholder="Ej. ANDINA"
                     value={newCompany.code}
                     onChange={(e) => setNewCompany({ ...newCompany, code: e.target.value.toUpperCase() })}
                   />
@@ -320,7 +316,7 @@ export function CompanySelector() {
                     onChange={(e) => setNewCompany({ ...newCompany, color: e.target.value })}
                   />
                   <Input
-                    placeholder="#3b82f6"
+                    placeholder="#1348C7"
                     value={newCompany.color}
                     onChange={(e) => setNewCompany({ ...newCompany, color: e.target.value })}
                   />
@@ -338,16 +334,16 @@ export function CompanySelector() {
                     setNewCompany({ ...newCompany, logoFile: file })
                   }}
                 />
-                <p className="text-[10px] text-slate-400">
-                  Formatos recomendados: PNG, JPG. El logo se guardará en /logos
+                <p className="text-[11px] text-muted-foreground">
+                  Formatos recomendados: PNG, JPG o SVG.
                 </p>
               </div>
 
-              <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-slate-200">
+              <div className="mt-6 flex justify-end gap-3 border-t border-border pt-4">
                 <Button variant="outline" onClick={() => setView("list")} disabled={creating}>
                   Cancelar
                 </Button>
-                <Button onClick={handleCreateCompany} disabled={creating} className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Button onClick={handleCreateCompany} disabled={creating}>
                   {creating ? "Creando..." : "Crear Empresa"}
                 </Button>
               </div>
