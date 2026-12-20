@@ -1035,6 +1035,7 @@ export default function SalesPage() {
           </DialogHeader>
           {showNewSaleDialog && (
             <MultiProductSaleForm
+                  key={JSON.stringify([user?.id, companyToUse?.id])}
               initialQuotationCode={prefillQuotationCode}
               onSuccess={() => {
                 setShowNewSaleDialog(false)

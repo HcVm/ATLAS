@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import { readRows } from "@/lib/list-reads"
+import { restrictedRows, fetchChunks, readRows } from "@/lib/list-reads"
 import {
   analyzeSupplyChain,
   type ProductAvailabilityRow,
@@ -13,31 +13,6 @@ import {
 } from "@/lib/supply-chain"
 
 const ID_CHUNK_SIZE = 150
-
-function chunkArray<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = []
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size))
-  }
-  return chunks
-}
-
-async function fetchChunks<T, K>(
-  keys: K[],
-  chunkSize: number,
-  runner: (chunk: K[]) => PromiseLike<{ data: T[] | null; error: any }>,
-): Promise<T[]> {
-  if (keys.length === 0) return []
-  const chunks = chunkArray(keys, chunkSize)
-  const settled = await Promise.allSettled(chunks.map((c) => runner(c)))
-  const out: T[] = []
-  for (const res of settled) {
-    if (res.status === "fulfilled" && !res.value.error && Array.isArray(res.value.data)) {
-      out.push(...res.value.data)
-    }
-  }
-  return out
-}
 
 function mapProduct(raw: any): SupplyProductInput {
   const brand = Array.isArray(raw.brands) ? raw.brands[0] : raw.brands
@@ -61,7 +36,8 @@ function mapProduct(raw: any): SupplyProductInput {
 export async function readSupplyChainDataset(
   companyId: string,
   signal?: AbortSignal,
-): Promise<SupplyChainSummary> {
+): Promise<SupplyChainSummary & { restrictedSources?: string[] }> {
+  const restrictedSources: string[] = []
   if (!companyId) {
     return analyzeSupplyChain({
       products: [],
@@ -115,7 +91,7 @@ export async function readSupplyChainDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Movimientos")),
     readRows<any>((from, to) => {
       let q = supabase
         .from("product_lots")
@@ -125,7 +101,7 @@ export async function readSupplyChainDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Lotes")),
   ])
 
   const activeSaleIds = rawSales
@@ -133,24 +109,26 @@ export async function readSupplyChainDataset(
     .map((s) => s.id as string)
 
   const [rawSaleItems, rawDeliveries] = await Promise.all([
-    fetchChunks<any, string>(activeSaleIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(activeSaleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("sale_items")
         .select("id, sale_id, product_id, product_code, product_name, quantity")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(activeSaleIds, ID_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Detalle de ventas")),
+    fetchChunks<any, string>(activeSaleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("deliveries")
         .select(
           "id, sale_id, delivery_status, tracking_number, estimated_delivery_date, actual_delivery_date, delivery_address",
         )
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
+    }).catch(restrictedRows(restrictedSources, "Entregas")),
   ])
 
   const salesWithItems = new Set(rawSaleItems.map((i) => i.sale_id as string))
@@ -176,7 +154,7 @@ export async function readSupplyChainDataset(
     }
   }
 
-  return analyzeSupplyChain({
+  const summary = analyzeSupplyChain({
     products: rawProducts.map(mapProduct),
     movements: rawMovements as SupplyMovementInput[],
     sales: rawSales as SupplySaleInput[],
@@ -184,6 +162,7 @@ export async function readSupplyChainDataset(
     deliveries: rawDeliveries as SupplyDeliveryInput[],
     lots: rawLots as SupplyLotInput[],
   })
+  return { ...summary, restrictedSources }
 }
 
 export async function readQuickStockCommitment(
@@ -262,20 +241,22 @@ export async function readQuickStockCommitment(
 
   const saleIds = Array.from(new Set(saleItems.map((i) => i.sale_id).filter(Boolean)))
   const [sales, deliveries] = await Promise.all([
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("sales")
         .select("id, sale_number, sale_date, entity_name, entity_ruc, sale_status, delivery_end_date")
         .eq("company_id", companyId)
         .in("id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
     }),
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("deliveries")
         .select("id, sale_id, delivery_status, estimated_delivery_date, actual_delivery_date")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
     }),

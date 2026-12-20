@@ -306,7 +306,7 @@ export async function readOperationDossier(
   let saleQuery = supabase
     .from("sales")
     .select(
-      `id, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
+      `id, company_id, sale_number, sale_date, entity_id, entity_name, entity_ruc, entity_executing_unit,
        ocam, exp_siaf, physical_order, quotation_code, sale_status, total_sale,
        final_destination, delivery_start_date, delivery_end_date, warehouse_manager, observations,
        warranty_number, linked_warranty_number,
@@ -361,6 +361,7 @@ export async function readOperationDossier(
         let q = supabase
           .from("quotations")
           .select("id, quotation_number, status, quotation_date, valid_until, commission_percentage, commission_amount, commission_base_amount, route_distance_km")
+          .eq("company_id", saleRow.company_id)
           .eq("quotation_number", saleRow.quotation_code)
           .limit(1)
         if (signal) q = q.abortSignal(signal)
@@ -428,7 +429,7 @@ export async function readOperationDossier(
   const [productsRes, entryMovRes, quoteItemsRes] = await Promise.allSettled([
     productIds.length > 0
       ? (() => {
-          let q = supabase.from("products").select("id, code, cost_price").in("id", productIds)
+          let q = supabase.from("products").select("id, code, cost_price").eq("company_id", saleRow.company_id).in("id", productIds)
           if (signal) q = q.abortSignal(signal)
           return q
         })()
@@ -438,7 +439,8 @@ export async function readOperationDossier(
           let q = supabase
             .from("inventory_movements")
             .select("product_id, entry_price, unit_cost, movement_date, created_at")
-            .eq("movement_type", "entrada")
+            .eq("company_id", saleRow.company_id)
+              .eq("movement_type", "entrada")
             .in("product_id", productIds)
             .order("movement_date", { ascending: false })
             .order("created_at", { ascending: false })

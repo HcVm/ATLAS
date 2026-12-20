@@ -136,7 +136,7 @@ export default function SupplyChainPage() {
         : null
   const companyId = companyToUse?.id ?? null
 
-  const [summary, setSummary] = useState<SupplyChainSummary | null>(null)
+  const [summary, setSummary] = useState<Awaited<ReturnType<typeof readSupplyChainDataset>> | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -165,6 +165,7 @@ export default function SupplyChainPage() {
       return
     }
     const controller = new AbortController()
+    setSummary(null)
     setLoading(true)
     setError(null)
     readSupplyChainDataset(companyId, controller.signal)
@@ -314,7 +315,7 @@ export default function SupplyChainPage() {
             type="button"
             variant="outline"
             onClick={handleExportPlan}
-            disabled={exporting || filteredPurchasePlan.length === 0}
+            disabled={!!summary?.restrictedSources?.length || loading || exporting || filteredPurchasePlan.length === 0}
             className="rounded-xl"
           >
             <Download className="h-4 w-4 mr-2" />
@@ -332,6 +333,13 @@ export default function SupplyChainPage() {
           </Button>
         </div>
       </div>
+
+      {!!summary?.restrictedSources?.length && (
+        <p role="alert" className="rounded-xl border border-amber-500 p-4">
+          Resultados parciales. Tu perfil no tiene acceso a {summary.restrictedSources.join(", ")}.
+          Los indicadores pueden estar incompletos y la exportación está deshabilitada.
+        </p>
+      )}
 
       {error && (
         <Card role="alert" className="border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30 p-4 text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-3">

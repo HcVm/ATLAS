@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import { readRows } from "@/lib/list-reads"
+import { restrictedRows, fetchChunks, readRows } from "@/lib/list-reads"
 import { sanitizeSearchTerm } from "@/lib/global-search"
 import {
   analyzeCommercialIntelligence,
@@ -18,36 +18,12 @@ import {
 const ID_CHUNK_SIZE = 150
 const RUC_CHUNK_SIZE = 100
 
-function chunkArray<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = []
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size))
-  }
-  return chunks
-}
-
-async function fetchChunks<T, K>(
-  keys: K[],
-  chunkSize: number,
-  runner: (chunk: K[]) => PromiseLike<{ data: T[] | null; error: any }>,
-): Promise<T[]> {
-  if (keys.length === 0) return []
-  const chunks = chunkArray(keys, chunkSize)
-  const settled = await Promise.allSettled(chunks.map((c) => runner(c)))
-  const out: T[] = []
-  for (const res of settled) {
-    if (res.status === "fulfilled" && !res.value.error && Array.isArray(res.value.data)) {
-      out.push(...res.value.data)
-    }
-  }
-  return out
-}
-
 export async function readCommercialIntelligenceDataset(
   companyId: string,
   year: string | "all",
   signal?: AbortSignal,
-): Promise<CommercialIntelligenceSummary> {
+): Promise<CommercialIntelligenceSummary & { restrictedSources?: string[] }> {
+  const restrictedSources: string[] = []
   if (!companyId) {
     return analyzeCommercialIntelligence({
       quotations: [],
@@ -93,7 +69,7 @@ export async function readCommercialIntelligenceDataset(
       }
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Ventas")),
     readRows<any>((from, to) => {
       let q = supabase
         .from("sales_entities")
@@ -103,7 +79,7 @@ export async function readCommercialIntelligenceDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Entidades")),
     readRows<any>((from, to) => {
       let q = supabase
         .from("client_follow_ups")
@@ -114,24 +90,21 @@ export async function readCommercialIntelligenceDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Seguimientos")),
     (async () => {
-      try {
-        let q = supabase
-          .from("brand_alerts")
-          .select(
-            "id, acuerdo_marco, brand_name, orden_electronica, estado_orden_electronica, ruc_proveedor, razon_social_proveedor, status, notes, created_at",
-          )
-          .order("created_at", { ascending: false })
-          .limit(300)
-        if (signal) q = q.abortSignal(signal)
-        const { data, error } = await q
-        if (error || !Array.isArray(data)) return [] as CIBrandAlertInput[]
-        return data as CIBrandAlertInput[]
-      } catch {
-        return [] as CIBrandAlertInput[]
-      }
-    })(),
+      let q = supabase
+        .from("brand_alerts")
+        .select(
+          "id, acuerdo_marco, brand_name, orden_electronica, estado_orden_electronica, ruc_proveedor, razon_social_proveedor, status, notes, created_at",
+        )
+        .order("created_at", { ascending: false })
+        .limit(300)
+      if (signal) q = q.abortSignal(signal)
+      const { data, error } = await q
+      if (error) throw error
+      if (!data) throw new Error("Respuesta incompleta de alertas de marca")
+      return data as CIBrandAlertInput[]
+    })().catch(restrictedRows(restrictedSources, "Alertas de marca")),
   ])
 
   const quotationIds = rawQuotations.map((q) => q.id as string)
@@ -144,17 +117,18 @@ export async function readCommercialIntelligenceDataset(
   )
 
   const [quotationItems, openDataEntries] = await Promise.all([
-    fetchChunks<any, string>(quotationIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(quotationIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("quotation_items")
         .select(
           "quotation_id, product_code, product_name, product_brand, quantity, platform_total, offer_total_with_tax, offer_unit_price_with_tax, platform_unit_price_with_tax, budget_ceiling_unit_price_with_tax",
         )
         .in("quotation_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(entityRucs, RUC_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Detalle de cotizaciones")),
+    fetchChunks<any, string>(entityRucs, RUC_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("open_data_entries")
         .select(
@@ -162,10 +136,10 @@ export async function readCommercialIntelligenceDataset(
         )
         .in("ruc_entidad", chunk)
         .order("fecha_publicacion", { ascending: false })
-        .limit(500)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
+    }, true /* muestra de 500 órdenes por bloque */).catch(restrictedRows(restrictedSources, "Compras públicas")),
   ])
 
   const quotations: CIQuotationInput[] = rawQuotations.map((q) => {
@@ -185,7 +159,7 @@ export async function readCommercialIntelligenceDataset(
     }
   })
 
-  return analyzeCommercialIntelligence({
+  const summary = analyzeCommercialIntelligence({
     quotations,
     quotationItems: quotationItems as CIQuotationItemInput[],
     sales: rawSales as CISaleInput[],
@@ -194,6 +168,7 @@ export async function readCommercialIntelligenceDataset(
     brandAlerts: rawBrandAlerts,
     openDataEntries: openDataEntries as CIOpenDataEntryInput[],
   })
+  return { ...summary, restrictedSources }
 }
 
 export async function readMarketPriceReference(
@@ -232,9 +207,8 @@ export async function readMarketPriceReference(
   if (signal) q = q.abortSignal(signal)
 
   const { data, error } = await q
-  if (error || !Array.isArray(data)) {
-    return computeMarketPriceBenchmark([])
-  }
+  if (error) throw error
+  if (!Array.isArray(data)) throw new Error("Respuesta incompleta de Perú Compras")
 
   return computeMarketPriceBenchmark(data as CIOpenDataEntryInput[], {
     department: cleanDept || undefined,

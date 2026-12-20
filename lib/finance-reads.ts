@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import { readRows, groupByKey } from "@/lib/list-reads"
+import { restrictedRows, fetchChunks, readRows, groupByKey } from "@/lib/list-reads"
 import type {
   ComputeProfitabilityInput,
   ProductCostReference,
@@ -21,31 +21,6 @@ export interface FinanceDataset {
 const ID_CHUNK_SIZE = 150
 const CODE_CHUNK_SIZE = 100
 
-function chunkArray<T>(items: T[], size: number): T[][] {
-  const chunks: T[][] = []
-  for (let i = 0; i < items.length; i += size) {
-    chunks.push(items.slice(i, i + size))
-  }
-  return chunks
-}
-
-async function fetchChunks<T, K>(
-  keys: K[],
-  chunkSize: number,
-  runner: (chunk: K[]) => PromiseLike<{ data: T[] | null; error: any }>,
-): Promise<T[]> {
-  if (keys.length === 0) return []
-  const chunks = chunkArray(keys, chunkSize)
-  const settled = await Promise.allSettled(chunks.map((c) => runner(c)))
-  const out: T[] = []
-  for (const res of settled) {
-    if (res.status === "fulfilled" && !res.value.error && Array.isArray(res.value.data)) {
-      out.push(...res.value.data)
-    }
-  }
-  return out
-}
-
 function positive(value: number | null | undefined): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0
   return value
@@ -55,7 +30,8 @@ export async function readFinanceDataset(
   companyId: string,
   year: string | "all",
   signal?: AbortSignal,
-): Promise<FinanceDataset> {
+): Promise<FinanceDataset & { restrictedSources?: string[] }> {
+  const restrictedSources: string[] = []
   if (!companyId) {
     return { records: [], salesCount: 0, costCatalogCount: 0, entryCostCount: 0, quotationsMatched: 0 }
   }
@@ -95,38 +71,42 @@ export async function readFinanceDataset(
   )
 
   const [saleItems, deliveries, vouchers, collections, entities, quotations, products] = await Promise.all([
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("sale_items")
         .select("id, sale_id, product_id, product_code, product_name, quantity, unit_price_with_tax, total_amount")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Detalle de ventas")),
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("deliveries")
         .select("id, sale_id, delivery_status, tracking_number, actual_delivery_date")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Entregas")),
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("payment_vouchers")
         .select("id, sale_id, file_name, status, admin_confirmed, accounting_confirmed")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Comprobantes")),
+    fetchChunks<any, string>(saleIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("collection_tracking")
         .select("id, sale_id, delivery_id, collection_status, days_in_current_status, payment_deadline_days, status_start_date")
         .in("sale_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
+    }).catch(restrictedRows(restrictedSources, "Cobranzas")),
     readRows<any>((from, to) => {
       let q = supabase
         .from("sales_entities")
@@ -136,16 +116,17 @@ export async function readFinanceDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
-    fetchChunks<any, string>(quotationCodes, CODE_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Entidades")),
+    fetchChunks<any, string>(quotationCodes, CODE_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("quotations")
         .select("id, quotation_number, status, commission_percentage, commission_amount, commission_base_amount, route_distance_km")
         .eq("company_id", companyId)
         .in("quotation_number", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
+    }).catch(restrictedRows(restrictedSources, "Cotizaciones")),
     readRows<any>((from, to) => {
       let q = supabase
         .from("products")
@@ -155,7 +136,7 @@ export async function readFinanceDataset(
         .range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }).catch(() => [] as any[]),
+    }).catch(restrictedRows(restrictedSources, "Productos")),
   ])
 
   if (signal?.aborted) {
@@ -171,15 +152,16 @@ export async function readFinanceDataset(
   )
 
   const [quotationItems, entryMovements] = await Promise.all([
-    fetchChunks<any, string>(quotationIds, ID_CHUNK_SIZE, (chunk) => {
+    fetchChunks<any, string>(quotationIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("quotation_items")
         .select("id, quotation_id, product_id, product_code, quantity, platform_total, offer_total_with_tax, supplier_unit_price_with_tax, supplier_total")
         .in("quotation_id", chunk)
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
-    fetchChunks<any, string>(productIds, ID_CHUNK_SIZE, (chunk) => {
+    }).catch(restrictedRows(restrictedSources, "Detalle de cotizaciones")),
+    fetchChunks<any, string>(productIds, ID_CHUNK_SIZE, (chunk, from, to) => {
       let q = supabase
         .from("inventory_movements")
         .select("id, product_id, movement_type, entry_price, unit_cost, quantity, movement_date, created_at")
@@ -188,9 +170,10 @@ export async function readFinanceDataset(
         .in("product_id", chunk)
         .order("movement_date", { ascending: false })
         .order("created_at", { ascending: false })
+      q = q.order("id").range(from, to)
       if (signal) q = q.abortSignal(signal)
       return q
-    }),
+    }).catch(restrictedRows(restrictedSources, "Movimientos")),
   ])
 
   // Construir referencia unificada de costos por product_id y por code
@@ -315,6 +298,7 @@ export async function readFinanceDataset(
   })
 
   return {
+    restrictedSources,
     records,
     salesCount: sales.length,
     costCatalogCount: products.filter((p) => positive(p.cost_price) > 0).length,

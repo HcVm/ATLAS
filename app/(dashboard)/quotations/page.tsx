@@ -846,6 +846,7 @@ export default function QuotationsPage() {
           </DialogHeader>
           {showNewQuotationDialog && (
             <MultiProductQuotationForm
+                  key={JSON.stringify([user?.id, companyId])}
               initialTemplate={duplicateTemplate}
               onSuccess={() => {
                 setShowNewQuotationDialog(false)

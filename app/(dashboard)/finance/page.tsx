@@ -118,7 +118,7 @@ export default function FinancePage() {
     companyId,
   )
 
-  const [dataset, setDataset] = useState<FinanceDataset | null>(null)
+  const [dataset, setDataset] = useState<Awaited<ReturnType<typeof readFinanceDataset>> | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -146,6 +146,7 @@ export default function FinancePage() {
       return
     }
     const controller = new AbortController()
+    setDataset(null)
     setLoading(true)
     setError(null)
 
@@ -212,11 +213,11 @@ export default function FinancePage() {
   const paginatedOps = filteredOperations.slice((opsPage - 1) * PAGE_SIZE, opsPage * PAGE_SIZE)
 
   const handleExportExcel = async () => {
-    if (operations.length === 0) return
+    if (filteredOperations.length === 0) return
     setExporting(true)
     try {
       const XLSX = await import("xlsx")
-      const rows = buildProfitabilityExportRows(filteredOperations.length > 0 ? filteredOperations : operations)
+      const rows = buildProfitabilityExportRows(filteredOperations)
       const ws = XLSX.utils.json_to_sheet(rows)
       const wb = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(wb, ws, "Rentabilidad")
@@ -306,7 +307,7 @@ export default function FinancePage() {
             type="button"
             variant="outline"
             onClick={handleExportExcel}
-            disabled={exporting || operations.length === 0}
+            disabled={!!dataset?.restrictedSources?.length || loading || exporting || filteredOperations.length === 0}
             className="rounded-xl"
           >
             <Download className="h-4 w-4 mr-2" />
@@ -423,6 +424,13 @@ export default function FinancePage() {
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {!!dataset?.restrictedSources?.length && (
+        <p role="alert" className="rounded-xl border border-amber-500 p-4">
+          Resultados parciales. Tu perfil no tiene acceso a {dataset.restrictedSources.join(", ")}.
+          Los indicadores pueden estar incompletos y la exportación está deshabilitada.
+        </p>
       )}
 
       {error && (

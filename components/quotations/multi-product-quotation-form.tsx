@@ -239,27 +239,6 @@ export default function MultiProductQuotationForm({
         items,
       })
     }, 400)
-    const handleLookupMarketRef = async () => {
-    const term = (currentItem.product_name || currentItem.product_code || "").trim()
-    if (term.length < 2) {
-      toast.info("Selecciona primero un producto para consultar precios de Perú Compras")
-      return
-    }
-    setLoadingMarketRef(true)
-    try {
-      const bench = await readMarketPriceReference({
-        searchTerm: term.split(/\s+/).slice(0, 3).join(" "),
-        brand: currentItem.product_brand || undefined,
-        maxDays: 180,
-      })
-      setMarketRef(bench)
-    } catch {
-      toast.error("No se pudo consultar la referencia de Perú Compras")
-      setMarketRef(null)
-    } finally {
-      setLoadingMarketRef(false)
-    }
-  }
 
   return () => clearTimeout(timer)
   }, [formData, items, saveDraft])

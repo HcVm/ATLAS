@@ -117,7 +117,7 @@ export default function CommercialIntelligencePage() {
   const selectedYear =
     persistedYear === "all" || validYears.includes(persistedYear) ? persistedYear : fiscalYear()
 
-  const [summary, setSummary] = useState<CommercialIntelligenceSummary | null>(null)
+  const [summary, setSummary] = useState<Awaited<ReturnType<typeof readCommercialIntelligenceDataset>> | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [revision, setRevision] = useState(0)
@@ -140,6 +140,7 @@ export default function CommercialIntelligencePage() {
       return
     }
     const controller = new AbortController()
+    setSummary(null)
     setLoading(true)
     setError(null)
     readCommercialIntelligenceDataset(companyId, selectedYear, controller.signal)
@@ -281,7 +282,7 @@ export default function CommercialIntelligencePage() {
             type="button"
             variant="outline"
             onClick={handleExport}
-            disabled={exporting || !summary}
+            disabled={!!summary?.restrictedSources?.length || loading || exporting || !summary}
             className="rounded-xl"
           >
             <Download className="h-4 w-4 mr-2" />
@@ -300,6 +301,13 @@ export default function CommercialIntelligencePage() {
           </Button>
         </div>
       </div>
+
+      {!!summary?.restrictedSources?.length && (
+        <p role="alert" className="rounded-xl border border-amber-500 p-4">
+          Resultados parciales. Tu perfil no tiene acceso a {summary.restrictedSources.join(", ")}.
+          Los indicadores pueden estar incompletos y la exportación está deshabilitada.
+        </p>
+      )}
 
       {error && (
         <Card role="alert" className="border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/30 p-4 text-sm text-red-700 dark:text-red-300 flex items-center justify-between gap-3">

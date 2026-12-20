@@ -121,6 +121,7 @@ export default function AutomationPage() {
   const selectedYear =
     persistedYear === "all" || validYears.includes(persistedYear) ? persistedYear : fiscalYear()
 
+  const [failedSources, setFailedSources] = useState<string[]>([])
   const [snapshot, setSnapshot] = useState<OperationalSnapshot | null>(null)
   const [loading, setLoading] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -137,6 +138,7 @@ export default function AutomationPage() {
 
   const [checkingTasks, setCheckingTasks] = useState(false)
   const [taskCheckResult, setTaskCheckResult] = useState<{
+    companyId: string
     pendingMigrations: number
     currentDate: string
   } | null>(null)
@@ -147,8 +149,12 @@ export default function AutomationPage() {
   }, [])
 
   useEffect(() => {
+    setSnapshot(null)
+    setChatHistory([])
+    setChatInput("")
+    setFailedSources([])
     if (!canAccessAutomation || !companyId) {
-      setSnapshot(null)
+      setLoading(false)
       return
     }
     const controller = new AbortController()
@@ -161,8 +167,14 @@ export default function AutomationPage() {
     ])
       .then(([finRes, supRes, ciRes]) => {
         if (controller.signal.aborted) return
+        setFailedSources(["Finanzas", "Compras", "Inteligencia comercial"].filter(
+          (_, index) => {
+            const result = [finRes, supRes, ciRes][index]
+            return result.status === "rejected" || !!result.value.restrictedSources?.length
+          },
+        ))
         const finance =
-          finRes.status === "fulfilled"
+          finRes.status === "fulfilled" && !finRes.value.restrictedSources?.length
             ? summarizeFinancialPortfolio(
                 finRes.value.records.map((r) =>
                   computeOperationProfitability(r, DEFAULT_FINANCIAL_ASSUMPTIONS),
@@ -170,8 +182,8 @@ export default function AutomationPage() {
                 DEFAULT_FINANCIAL_ASSUMPTIONS,
               )
             : null
-        const supply = supRes.status === "fulfilled" ? supRes.value : null
-        const intelligence = ciRes.status === "fulfilled" ? ciRes.value : null
+        const supply = supRes.status === "fulfilled" && !supRes.value.restrictedSources?.length ? supRes.value : null
+        const intelligence = ciRes.status === "fulfilled" && !ciRes.value.restrictedSources?.length ? ciRes.value : null
         setSnapshot({
           companyName,
           finance,
@@ -219,11 +231,11 @@ export default function AutomationPage() {
   }
 
   const handleExportQueue = async () => {
-    if (actionQueue.length === 0) return
+    if (filteredActions.length === 0) return
     setExporting(true)
     try {
       const XLSX = await import("xlsx")
-      const rows = buildActionQueueExportRows(filteredActions.length > 0 ? filteredActions : actionQueue)
+      const rows = buildActionQueueExportRows(filteredActions)
       const ws = XLSX.utils.json_to_sheet(rows)
       const wb = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(wb, ws, "Acciones Prioritarias")
@@ -237,13 +249,16 @@ export default function AutomationPage() {
   }
 
   const handleCheckPendingTasks = async () => {
+    if (!companyId) return
+    setTaskCheckResult(null)
     setCheckingTasks(true)
     try {
-      const res = await fetch("/api/migrate-pending-tasks", { method: "GET" })
+      const res = await fetch(`/api/migrate-pending-tasks?companyId=${encodeURIComponent(companyId)}`, { method: "GET" })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
       setTaskCheckResult({
-        pendingMigrations: data.pendingMigrations ?? 0,
+        companyId,
+        pendingMigrations: data.pendingMigrations,
         currentDate: data.currentDate || "",
       })
       toast.success("Verificación de solo lectura completada")
@@ -320,7 +335,7 @@ export default function AutomationPage() {
             type="button"
             variant="outline"
             onClick={handleExportQueue}
-            disabled={exporting || actionQueue.length === 0}
+            disabled={loading || failedSources.length > 0 || exporting || filteredActions.length === 0}
             className="rounded-xl"
           >
             <Download className="h-4 w-4 mr-2" />
@@ -338,6 +353,13 @@ export default function AutomationPage() {
           </Button>
         </div>
       </div>
+
+      {failedSources.length > 0 && (
+        <p role="alert" className="rounded-xl border border-amber-500 p-4">
+          Datos incompletos. No se pudo cargar {failedSources.join(", ")}. Verifica tus permisos o pulsa Actualizar para volver a intentar.
+          La exportación y el copiloto estarán disponibles cuando se carguen todas las áreas.
+        </p>
+      )}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -452,7 +474,7 @@ export default function AutomationPage() {
           ) : filteredActions.length === 0 ? (
             <Card className="p-10 text-center">
               <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-2" />
-              <p className="font-semibold">Sin acciones pendientes para este filtro</p>
+              <p className="font-semibold">{failedSources.length ? "No hay acciones visibles en las áreas disponibles" : "Sin acciones pendientes para este filtro"}</p>
               <p className="text-sm text-muted-foreground mt-1">
                 La operación seleccionada no presenta excepciones activas.
               </p>
@@ -528,7 +550,7 @@ export default function AutomationPage() {
                     type="button"
                     variant="outline"
                     size="sm"
-                    disabled={!snapshot || loading}
+                    disabled={!snapshot || failedSources.length > 0 || loading}
                     onClick={() => handleAskCopilot(q)}
                     className="rounded-full text-xs h-8"
                   >
@@ -590,10 +612,10 @@ export default function AutomationPage() {
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
                   placeholder="Pregunta al Copiloto ATLAS (ej. ¿Qué facturas tienen bloqueo documental?)"
-                  disabled={!snapshot || loading}
+                  disabled={!snapshot || failedSources.length > 0 || loading}
                   className="rounded-xl"
                 />
-                <Button type="submit" disabled={!snapshot || loading || !chatInput.trim()} className="rounded-xl">
+                <Button type="submit" disabled={!snapshot || failedSources.length > 0 || loading || !chatInput.trim()} className="rounded-xl">
                   <Send className="h-4 w-4 mr-1.5" /> Preguntar
                 </Button>
               </form>
@@ -608,7 +630,7 @@ export default function AutomationPage() {
               <div>
                 <CardTitle className="text-base">Tareas Programadas (Cron Consolidado)</CardTitle>
                 <CardDescription className="text-xs">
-                  Definidas en vercel.json con zona horaria America/Lima, autorización por CRON_SECRET/Admin e idempotencia.
+                  Horarios de vercel.json expresados en hora de Lima. El despliegue y las ejecuciones se verifican en Vercel.
                 </CardDescription>
               </div>
               <Button
@@ -624,7 +646,7 @@ export default function AutomationPage() {
               </Button>
             </CardHeader>
             <CardContent className="space-y-4">
-              {taskCheckResult && (
+              {taskCheckResult?.companyId === companyId && (
                 <div role="status" className="rounded-xl border border-indigo-200 bg-indigo-50/70 dark:border-indigo-900 dark:bg-indigo-950/30 p-3 text-xs">
                   Fecha Perú: <strong>{taskCheckResult.currentDate}</strong> · Tareas pendientes de migración:{" "}
                   <strong>{taskCheckResult.pendingMigrations}</strong>.

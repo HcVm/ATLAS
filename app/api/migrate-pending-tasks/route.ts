@@ -1,4 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { getLimaDateTimeParts, isAuthorizedAutomationRequest } from "@/lib/automation-engine"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { createClient } from "@supabase/supabase-js"
 
 const supabaseAdmin = createClient(
@@ -474,81 +476,29 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function GET() {
-  try {
-    const currentDate = getPeruDate()
-
-    console.log("[v0] Checking pending tasks for migration. Current Peru date:", currentDate)
-
-    const { data: allPendingTasks, error } = await supabaseAdmin
-      .from("tasks")
-      .select(`
-        id,
-        title,
-        description,
-        priority,
-        estimated_time,
-        due_time,
-        created_by,
-        assigned_by,
-        status,
-        created_at,
-        task_boards!tasks_board_id_fkey (
-          id,
-          board_date,
-          status,
-          user_id,
-          profiles!task_boards_user_id_fkey (
-            full_name,
-            email
-          )
-        )
-      `)
-      .in("status", ["pending", "in_progress"])
-
-    if (error) {
-      console.error("[v0] Error checking pending tasks:", error)
-      return NextResponse.json({ error: error.message }, { status: 500 })
-    }
-
-    const first = <T,>(value: T | T[] | null | undefined): T | undefined =>
-      Array.isArray(value) ? value[0] : value ?? undefined
-
-    const pendingTasks =
-      allPendingTasks
-        ?.map((task) => ({ ...task, task_boards: first(task.task_boards) }))
-        .filter((task): task is typeof task & { task_boards: NonNullable<typeof task.task_boards> } =>
-          Boolean(task.task_boards && task.task_boards.board_date < currentDate),
-        ) || []
-
-    console.log("[v0] Found pending tasks for migration:", pendingTasks.length)
-
-    return NextResponse.json({
-      currentPeruTime: new Date().toLocaleString("en-US", { timeZone: "America/Lima" }),
-      currentDate: currentDate,
-      pendingMigrations: pendingTasks.length,
-      tasks: pendingTasks.map((task) => {
-        const profile = first(task.task_boards.profiles)
-        return {
-          id: task.id,
-          title: task.title,
-          status: task.status,
-          boardDate: task.task_boards.board_date,
-          boardStatus: task.task_boards.status,
-          userName: profile?.full_name,
-          daysOverdue: Math.floor(
-            (new Date(currentDate).getTime() - new Date(task.task_boards.board_date).getTime()) / (1000 * 60 * 60 * 24),
-          ),
-        }
-      }),
-    })
-  } catch (error: any) {
-    console.error("[v0] Error in migration status check:", error)
-    return NextResponse.json(
-      {
-        error: error.message || "Error interno del servidor",
-      },
-      { status: 500 },
-    )
+// Scheduled GET is a global count. The dashboard uses the current session and company.
+export async function GET(request: NextRequest) {
+  const scheduled = isAuthorizedAutomationRequest({
+    authorizationHeader: request.headers.get("authorization"),
+    cronSecret: process.env.CRON_SECRET,
+  })
+  const companyId = request.nextUrl.searchParams.get("companyId")
+  const db = scheduled ? supabaseAdmin : await createAuthenticatedServerClient()
+  if (!scheduled) {
+    const { data, error } = await db.auth.getUser()
+    if (error || !data.user) return NextResponse.json({ error: "Sesión requerida" }, { status: 401 })
+    if (!companyId) return NextResponse.json({ error: "Selecciona una empresa" }, { status: 400 })
   }
+
+  const { date: currentDate } = getLimaDateTimeParts()
+  let query = db.from("tasks")
+    .select("id, task_boards!tasks_board_id_fkey!inner(id)", { count: "exact", head: true })
+    .in("status", ["pending", "in_progress"])
+    .lt("task_boards.board_date", currentDate)
+  if (companyId) query = query.eq("task_boards.company_id", companyId)
+  const { count, error } = await query
+  if (error || count === null) {
+    return NextResponse.json({ error: "No se pudieron contar las tareas pendientes" }, { status: 500 })
+  }
+  return NextResponse.json({ currentDate, pendingMigrations: count })
 }

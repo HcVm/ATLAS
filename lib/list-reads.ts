@@ -13,6 +13,42 @@ export async function readRows<T>(
   }
 }
 
+// Bound parallel requests and keep the input order even if pages finish out of order.
+export async function fetchChunks<T, K>(
+  keys: readonly K[],
+  chunkSize: number,
+  query: (chunk: K[], from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  firstPageOnly = false,
+): Promise<T[]> {
+  if (!Number.isSafeInteger(chunkSize) || chunkSize < 1) throw new RangeError("Tamaño de bloque inválido")
+  const result: T[] = []
+  for (let i = 0; i < keys.length; ) {
+    const batch: Promise<T[]>[] = []
+    for (let j = 0; j < 3 && i < keys.length; j++, i += chunkSize) {
+      const chunk = keys.slice(i, i + chunkSize)
+      batch.push(readRows<T>((from, to) =>
+        firstPageOnly && from > 0 ? Promise.resolve({ data: [], error: null }) : query(chunk, from, to),
+      ))
+    }
+    for (const rows of await Promise.all(batch)) {
+      for (const row of rows) result.push(row)
+    }
+  }
+  return result
+}
+
+// Optional sources can be hidden by role. Network, schema and abort errors still propagate.
+export function restrictedRows(sources: string[], label: string) {
+  return (error: unknown): never[] => {
+    const { code, message } = (error ?? {}) as { code?: string; message?: string }
+    if (code !== "42501" && !/^(RLS denied|permission denied for (table|view) )/i.test(message ?? "")) {
+      throw error
+    }
+    sources.push(label)
+    return []
+  }
+}
+
 export function countBy<T, K>(rows: readonly T[], keyOf: (row: T) => K) {
   const counts = new Map<K, number>()
   for (const row of rows) {

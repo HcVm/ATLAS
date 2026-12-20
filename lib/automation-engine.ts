@@ -56,13 +56,13 @@ export interface ScheduledAutomationJob {
 export const SCHEDULED_AUTOMATION_JOBS: ScheduledAutomationJob[] = [
   {
     id: "migrate-pending-tasks",
-    name: "Migración diaria de tareas pendientes",
+    name: "Verificación diaria de tareas pendientes",
     path: "/api/migrate-pending-tasks",
     cronUtc: "1 5 * * *",
     scheduleLima: "00:01 America/Lima",
-    protection: "CRON_SECRET / Admin",
-    idempotency: "Evita duplicados por tarea origen y fecha del tablero",
-    description: "Traslada tareas pendientes o en curso de días previos al tablero de hoy y cierra tableros vencidos.",
+    protection: "CRON_SECRET / Sesión con RLS",
+    idempotency: "Solo lectura",
+    description: "Cuenta tareas pendientes o en curso de días anteriores. La migración se realiza desde Tareas.",
   },
   {
     id: "check-calendar-notifications",
