@@ -428,12 +428,12 @@ export default function AdminRequestsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <div className="relative">
-          <div className="h-16 w-16 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
+          <div className="h-16 w-16 rounded-full border-4 border-border border-t-blue-600 animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">
             <Loader2 className="h-6 w-6 text-blue-600" />
           </div>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 animate-pulse">Cargando panel de administración...</p>
+        <p className="text-muted-foreground animate-pulse">Cargando panel de administración...</p>
       </div>
     )
   }
@@ -441,14 +441,14 @@ export default function AdminRequestsPage() {
   if (!selectedCompany) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <Card className="glass-card max-w-md w-full border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl">
+        <Card className="glass-card max-w-md w-full border-border bg-card">
           <CardContent className="p-8 text-center space-y-4">
-            <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto">
               <AlertCircle className="h-8 w-8 text-slate-400" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">No hay empresa seleccionada</h3>
-              <p className="text-slate-500 dark:text-slate-400 mt-2">
+              <h3 className="text-xl font-bold text-foreground">No hay empresa seleccionada</h3>
+              <p className="text-muted-foreground mt-2">
                 Selecciona una empresa para ver las solicitudes
               </p>
             </div>
@@ -463,21 +463,21 @@ export default function AdminRequestsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-full space-y-8 p-6 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+          <h1 className="text-foreground atlas-heading">
             Administración de Solicitudes
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-lg">
+          <p className="text-muted-foreground text-lg">
             Gestiona todas las solicitudes del sistema - {selectedCompany.name}
           </p>
         </div>
         <Button
           onClick={() => setShowApproverDialog(true)}
-          className="bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-lg shadow-slate-900/10 transition-all hover:scale-105"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-lg shadow-slate-900/10 transition-all hover:scale-105"
         >
           <Settings className="h-4 w-4 mr-2" />
           Gestionar Aprobadores
@@ -501,15 +501,15 @@ export default function AdminRequestsPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
             >
-              <Card className="h-full border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+              <Card className="h-full border-border bg-card shadow-sm hover:shadow-md transition-all">
                 <CardContent className="p-5 flex flex-col justify-between h-full">
                   <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
                     <div className={`p-2 rounded-lg ${stat.bg}`}>
                       <stat.icon className={`h-4 w-4 ${stat.color}`} />
                     </div>
                   </div>
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                  <div className="text-2xl font-bold text-foreground">
                     {stat.value}
                   </div>
                 </CardContent>
@@ -520,7 +520,7 @@ export default function AdminRequestsPage() {
       )}
 
       <Tabs defaultValue="requests" className="space-y-6">
-        <TabsList className="bg-white/50 dark:bg-slate-900/50 p-1 border border-slate-200/50 dark:border-slate-800/50 backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
+        <TabsList className="bg-card p-1 border border-border backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
           <TabsTrigger value="requests" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">Solicitudes</TabsTrigger>
           <TabsTrigger value="analytics" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">Análisis</TabsTrigger>
           <TabsTrigger value="approvers" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">Aprobadores</TabsTrigger>
@@ -528,7 +528,7 @@ export default function AdminRequestsPage() {
 
         <TabsContent value="requests" className="space-y-6">
           {/* Filters */}
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+          <Card className="border-border bg-card shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Filter className="h-5 w-5 text-slate-500" />
@@ -543,11 +543,11 @@ export default function AdminRequestsPage() {
                     placeholder="Buscar por empleado o razón..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                    className="pl-10 bg-card border-border"
                   />
                 </div>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                  <SelectTrigger className="bg-card border-border">
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
@@ -562,7 +562,7 @@ export default function AdminRequestsPage() {
                   </SelectContent>
                 </Select>
                 <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                  <SelectTrigger className="bg-card border-border">
                     <SelectValue placeholder="Tipo" />
                   </SelectTrigger>
                   <SelectContent>
@@ -575,7 +575,7 @@ export default function AdminRequestsPage() {
                   </SelectContent>
                 </Select>
                 <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                  <SelectTrigger className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                  <SelectTrigger className="bg-card border-border">
                     <SelectValue placeholder="Departamento" />
                   </SelectTrigger>
                   <SelectContent>
@@ -594,15 +594,15 @@ export default function AdminRequestsPage() {
           {/* Requests List */}
           <div className="grid gap-4">
             {filteredRequests.length === 0 ? (
-              <Card className="border-dashed border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+              <Card className="border-dashed border-2 border-border bg-muted">
                 <CardContent className="p-12 text-center flex flex-col items-center">
-                  <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
                     <Search className="h-8 w-8 text-slate-400" />
                   </div>
-                  <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
                     No se encontraron solicitudes
                   </h3>
-                  <p className="text-slate-500 dark:text-slate-400">
+                  <p className="text-muted-foreground">
                     {requests.length === 0
                       ? "No hay solicitudes registradas en el sistema"
                       : "No hay solicitudes que coincidan con los filtros aplicados"}
@@ -623,7 +623,7 @@ export default function AdminRequestsPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <Card className="hover:shadow-md transition-all border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl">
+                      <Card className="hover:shadow-md transition-all border-border bg-card">
                         <CardContent className="p-6">
                           <div className="flex flex-col md:flex-row items-start justify-between gap-4">
                             <div className="space-y-3 flex-1">
@@ -635,7 +635,7 @@ export default function AdminRequestsPage() {
                                 <Badge variant={getPriorityBadgeVariant(request.priority)}>
                                   {PRIORITY_LABELS[request.priority as keyof typeof PRIORITY_LABELS]}
                                 </Badge>
-                                <Badge variant="outline" className="bg-slate-50 dark:bg-slate-900">
+                                <Badge variant="outline" className="bg-muted">
                                   {typeConfig?.label || request.request_type}
                                 </Badge>
                                 {request.is_expired && (
@@ -644,23 +644,23 @@ export default function AdminRequestsPage() {
                               </div>
 
                               <div>
-                                <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                                <h3 className="text-lg font-semibold text-foreground">
                                   {request.requester_name}
                                 </h3>
-                                <div className="flex items-center text-sm text-slate-500 dark:text-slate-400 mt-1">
+                                <div className="flex items-center text-sm text-muted-foreground mt-1">
                                   <span>{request.department_name}</span>
                                   <span className="mx-2">•</span>
                                   <span>{request.requester_email}</span>
                                 </div>
                               </div>
 
-                              <div className="bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
+                              <div className="bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
                                 <p className="text-sm text-slate-700 dark:text-slate-300 italic">
                                   "{request.reason}"
                                 </p>
                               </div>
 
-                              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+                              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
                                 <div className="flex items-center gap-1.5">
                                   <Calendar className="h-3.5 w-3.5" />
                                   <span>Creada: {format(new Date(request.created_at), "dd/MM/yyyy HH:mm", { locale: es })}</span>
@@ -713,7 +713,7 @@ export default function AdminRequestsPage() {
         <TabsContent value="analytics" className="space-y-6">
           {stats && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+              <Card className="border-border bg-card shadow-sm">
                 <CardHeader>
                   <CardTitle>Solicitudes por Tipo</CardTitle>
                 </CardHeader>
@@ -722,13 +722,13 @@ export default function AdminRequestsPage() {
                     {Object.entries(stats.by_type).map(([type, count]) => (
                       <div key={type} className="flex justify-between items-center p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                         <span className="text-sm font-medium">{REQUEST_TYPE_LABELS[type as keyof typeof REQUEST_TYPE_LABELS]}</span>
-                        <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800">{count}</Badge>
+                        <Badge variant="secondary" className="bg-muted">{count}</Badge>
                       </div>
                     ))}
                   </div>
                 </CardContent>
               </Card>
-              <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+              <Card className="border-border bg-card shadow-sm">
                 <CardHeader>
                   <CardTitle>Solicitudes por Departamento</CardTitle>
                 </CardHeader>
@@ -737,7 +737,7 @@ export default function AdminRequestsPage() {
                     {Object.entries(stats.by_department).map(([dept, count]) => (
                       <div key={dept} className="flex justify-between items-center p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                         <span className="text-sm font-medium">{dept}</span>
-                        <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800">{count}</Badge>
+                        <Badge variant="secondary" className="bg-muted">{count}</Badge>
                       </div>
                     ))}
                   </div>
@@ -748,7 +748,7 @@ export default function AdminRequestsPage() {
         </TabsContent>
 
         <TabsContent value="approvers" className="space-y-6">
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+          <Card className="border-border bg-card shadow-sm">
             <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div>
                 <CardTitle>Aprobadores Configurados</CardTitle>
@@ -768,7 +768,7 @@ export default function AdminRequestsPage() {
             <CardContent>
               <div className="space-y-4">
                 {approvers.length === 0 ? (
-                  <div className="text-center py-12 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-lg">
+                  <div className="text-center py-12 border-2 border-dashed border-border rounded-lg">
                     <Settings className="h-12 w-12 text-slate-300 mx-auto mb-4" />
                     <h3 className="text-lg font-semibold mb-2">No hay aprobadores configurados</h3>
                     <p className="text-muted-foreground mb-4">Agrega usuarios que puedan aprobar solicitudes</p>
@@ -785,7 +785,7 @@ export default function AdminRequestsPage() {
                   </div>
                 ) : (
                   approvers.map((approver) => (
-                    <div key={approver.id} className="flex flex-col md:flex-row items-center justify-between p-4 border border-slate-200 dark:border-slate-800 rounded-lg bg-white/50 dark:bg-slate-900/30 hover:shadow-md transition-all">
+                    <div key={approver.id} className="flex flex-col md:flex-row items-center justify-between p-4 border border-border rounded-lg bg-card hover:shadow-md transition-all">
                       <div className="flex-1 mb-4 md:mb-0 text-center md:text-left">
                         <div className="flex items-center justify-center md:justify-start gap-2 mb-1">
                           <h4 className="font-semibold text-lg">{approver.approver_name}</h4>
@@ -796,7 +796,7 @@ export default function AdminRequestsPage() {
                         </p>
                         <div className="flex flex-wrap justify-center md:justify-start gap-1">
                           {approver.request_types.map((type) => (
-                            <Badge key={type} variant="secondary" className="text-xs bg-slate-100 dark:bg-slate-800">
+                            <Badge key={type} variant="secondary" className="text-xs bg-muted">
                               {REQUEST_TYPE_LABELS[type as keyof typeof REQUEST_TYPE_LABELS]}
                             </Badge>
                           ))}
@@ -872,7 +872,7 @@ export default function AdminRequestsPage() {
 
             <div className="space-y-3">
               <Label>Tipos de Solicitudes que puede Aprobar</Label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 border rounded-lg bg-muted">
                 {Object.entries(REQUEST_TYPE_LABELS).map(([key, label]) => (
                   <div key={key} className="flex items-center space-x-3">
                     <input
@@ -890,7 +890,7 @@ export default function AdminRequestsPage() {
               </div>
             </div>
 
-            <div className="flex items-center space-x-3 p-4 border rounded-lg bg-slate-50 dark:bg-slate-900/50">
+            <div className="flex items-center space-x-3 p-4 border rounded-lg bg-muted">
               <Switch
                 checked={approverForm.is_active}
                 onCheckedChange={(checked) => setApproverForm((prev) => ({ ...prev, is_active: checked }))}

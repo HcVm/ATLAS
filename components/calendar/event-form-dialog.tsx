@@ -108,12 +108,12 @@ export function EventFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700">
+      <DialogContent className="sm:max-w-[425px] bg-card text-foreground border-border">
         <DialogHeader>
-          <DialogTitle className="text-slate-900 dark:text-slate-100">
+          <DialogTitle className="text-foreground">
             {event?.id ? "Editar Evento" : "Crear Nuevo Evento"}
           </DialogTitle>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="text-sm text-muted-foreground">
             {event?.id ? "Modifica los detalles de tu evento." : "Añade un nuevo evento a tu calendario."}
           </p>
         </DialogHeader>
@@ -126,7 +126,7 @@ export function EventFormDialog({
               id="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="col-span-3 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100 focus:ring-blue-500"
+              className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
@@ -137,7 +137,7 @@ export function EventFormDialog({
               id="description"
               value={description || ""}
               onChange={(e) => setDescription(e.target.value)}
-              className="col-span-3 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100 focus:ring-blue-500"
+              className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500"
             />
           </div>
           <div className="grid grid-cols-4 items-center gap-4">
@@ -153,10 +153,10 @@ export function EventFormDialog({
               Importancia
             </Label>
             <Select value={importance} onValueChange={setImportance}>
-              <SelectTrigger className="col-span-3 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100 focus:ring-blue-500">
+              <SelectTrigger className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500">
                 <SelectValue placeholder="Selecciona importancia" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100">
+              <SelectContent className="bg-card border-slate-200 dark:border-slate-600 text-foreground">
                 {Object.keys(importanceLabels).map((key) => (
                   <SelectItem key={key} value={key} className="hover:bg-slate-100 dark:hover:bg-slate-700">
                     <span
@@ -173,10 +173,10 @@ export function EventFormDialog({
               Categoría
             </Label>
             <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="col-span-3 bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100 focus:ring-blue-500">
+              <SelectTrigger className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500">
                 <SelectValue placeholder="Selecciona categoría" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-slate-100">
+              <SelectContent className="bg-card border-slate-200 dark:border-slate-600 text-foreground">
                 {Object.keys(eventCategoryLabels).map((key) => (
                   <SelectItem key={key} value={key} className="hover:bg-slate-100 dark:hover:bg-slate-700">
                     <span
@@ -215,7 +215,7 @@ export function EventFormDialog({
             <Button
               variant="outline"
               onClick={onClose}
-              className="w-full sm:w-auto bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
+              className="w-full sm:w-auto bg-muted border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
             >
               <X className="h-4 w-4 mr-2" />
               Cancelar

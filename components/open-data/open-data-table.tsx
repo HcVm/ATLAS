@@ -63,11 +63,11 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
     return (
       <Card className="bg-transparent border-0 shadow-none">
         <CardContent className="p-12 text-center">
-          <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
             <Eye className="h-8 w-8 text-slate-400" />
           </div>
-          <h3 className="text-xl font-semibold text-slate-800 dark:text-slate-200 mb-2">No se encontraron datos</h3>
-          <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+          <h3 className="text-xl font-semibold text-foreground mb-2">No se encontraron datos</h3>
+          <p className="text-muted-foreground max-w-sm mx-auto">
             Intenta ajustar los filtros de búsqueda o selecciona otro rango de fechas.
           </p>
         </CardContent>
@@ -78,18 +78,18 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
   return (
     <div className="space-y-6">
       {/* Tabla */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm bg-white dark:bg-slate-950 pb-2">
+      <div className="rounded-xl border border-border overflow-hidden shadow-sm bg-white dark:bg-slate-950 pb-2">
         <Table>
-          <TableHeader className="bg-slate-50/80 dark:bg-slate-900/50 backdrop-blur-sm">
+          <TableHeader className="bg-muted backdrop-blur-sm">
             <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
-              <TableHead className="w-[120px] font-semibold text-slate-600 dark:text-slate-300">Fecha</TableHead>
-              <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Entidad</TableHead>
-              <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Proveedor</TableHead>
-              <TableHead className="font-semibold text-slate-600 dark:text-slate-300">Descripción</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600 dark:text-slate-300">Cantidad</TableHead>
-              <TableHead className="text-right font-semibold text-slate-600 dark:text-slate-300">Monto Total</TableHead>
-              <TableHead className="text-center font-semibold text-slate-600 dark:text-slate-300">Estado</TableHead>
-              <TableHead className="w-[80px] text-center font-semibold text-slate-600 dark:text-slate-300">Ver</TableHead>
+              <TableHead className="w-[120px] font-semibold text-muted-foreground">Fecha</TableHead>
+              <TableHead className="font-semibold text-muted-foreground">Entidad</TableHead>
+              <TableHead className="font-semibold text-muted-foreground">Proveedor</TableHead>
+              <TableHead className="font-semibold text-muted-foreground">Descripción</TableHead>
+              <TableHead className="text-right font-semibold text-muted-foreground">Cantidad</TableHead>
+              <TableHead className="text-right font-semibold text-muted-foreground">Monto Total</TableHead>
+              <TableHead className="text-center font-semibold text-muted-foreground">Estado</TableHead>
+              <TableHead className="w-[80px] text-center font-semibold text-muted-foreground">Ver</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -112,10 +112,10 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                 </TableCell>
                 <TableCell className="align-top py-4">
                   <div className="max-w-[200px] space-y-1">
-                    <div className="font-medium text-sm text-slate-800 dark:text-slate-200 line-clamp-2" title={row.razon_social_entidad}>
+                    <div className="font-medium text-sm text-foreground line-clamp-2" title={row.razon_social_entidad}>
                       {row.razon_social_entidad || "Sin especificar"}
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 w-fit px-1.5 py-0.5 rounded">
+                    <div className="flex items-center gap-1 text-xs text-slate-500 font-mono bg-muted w-fit px-1.5 py-0.5 rounded">
                       <Building2 className="h-3 w-3" />
                       {row.ruc_entidad || "N/A"}
                     </div>
@@ -123,10 +123,10 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                 </TableCell>
                 <TableCell className="align-top py-4">
                   <div className="max-w-[200px] space-y-1">
-                    <div className="font-medium text-sm text-slate-800 dark:text-slate-200 line-clamp-2" title={row.razon_social_proveedor}>
+                    <div className="font-medium text-sm text-foreground line-clamp-2" title={row.razon_social_proveedor}>
                       {row.razon_social_proveedor || "Sin especificar"}
                     </div>
-                    <div className="flex items-center gap-1 text-xs text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 w-fit px-1.5 py-0.5 rounded">
+                    <div className="flex items-center gap-1 text-xs text-slate-500 font-mono bg-muted w-fit px-1.5 py-0.5 rounded">
                       <Store className="h-3 w-3" />
                       {row.ruc_proveedor || "N/A"}
                     </div>
@@ -134,21 +134,21 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                 </TableCell>
                 <TableCell className="align-top py-4">
                   <div className="max-w-[280px] space-y-1.5">
-                    <div className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2" title={row.descripcion_ficha_producto}>
+                    <div className="text-sm text-muted-foreground line-clamp-2" title={row.descripcion_ficha_producto}>
                       {row.descripcion_ficha_producto || "Sin descripción"}
                     </div>
                     {row.marca_ficha_producto && (
-                      <Badge variant="outline" className="text-[10px] h-5 border-slate-200 dark:border-slate-700 text-slate-500 font-normal">
+                      <Badge variant="outline" className="text-[10px] h-5 border-border text-slate-500 font-normal">
                         {row.marca_ficha_producto}
                       </Badge>
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="text-right align-top py-4 font-mono text-sm text-slate-600 dark:text-slate-400">
+                <TableCell className="text-right align-top py-4 font-mono text-sm text-muted-foreground">
                   {formatNumber(row.cantidad_entrega)}
                 </TableCell>
                 <TableCell className="text-right align-top py-4">
-                  <span className="font-bold text-slate-900 dark:text-white font-mono">
+                  <span className="font-bold text-foreground font-mono">
                     {formatCurrency(row.monto_total_entrega)}
                   </span>
                 </TableCell>
@@ -171,7 +171,7 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl max-h-[85vh] p-0 overflow-hidden border-0 shadow-2xl">
-                      <DialogHeader className="p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+                      <DialogHeader className="p-6 border-b border-slate-100 dark:border-slate-800 bg-muted">
                         <DialogTitle className="text-xl flex items-center gap-2">
                           <Box className="h-5 w-5 text-indigo-500" />
                           Detalle de la Contratación
@@ -185,7 +185,7 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                               <div className="space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                                   <Building2 className="h-5 w-5 text-blue-500" />
-                                  <h4 className="font-semibold text-slate-900 dark:text-white">Entidad Compradora</h4>
+                                  <h4 className="font-semibold text-foreground">Entidad Compradora</h4>
                                 </div>
                                 <div className="space-y-3 pl-1">
                                   <div>
@@ -195,7 +195,7 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                                   <div className="grid grid-cols-2 gap-4">
                                     <div>
                                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">RUC</p>
-                                      <p className="text-sm font-mono bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded w-fit">{selectedRow.ruc_entidad}</p>
+                                      <p className="text-sm font-mono bg-muted px-2 py-1 rounded w-fit">{selectedRow.ruc_entidad}</p>
                                     </div>
                                     <div>
                                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Unidad Ejecutora</p>
@@ -205,7 +205,7 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                                   {selectedRow.direccion_entrega && (
                                     <div>
                                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Dirección de Entrega</p>
-                                      <p className="text-sm text-slate-600 dark:text-slate-400">{selectedRow.direccion_entrega}</p>
+                                      <p className="text-sm text-muted-foreground">{selectedRow.direccion_entrega}</p>
                                     </div>
                                   )}
                                 </div>
@@ -214,7 +214,7 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                               <div className="space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                                   <Store className="h-5 w-5 text-purple-500" />
-                                  <h4 className="font-semibold text-slate-900 dark:text-white">Proveedor Adjudicado</h4>
+                                  <h4 className="font-semibold text-foreground">Proveedor Adjudicado</h4>
                                 </div>
                                 <div className="space-y-3 pl-1">
                                   <div>
@@ -224,13 +224,13 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                                   <div className="grid grid-cols-2 gap-4">
                                     <div>
                                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">RUC</p>
-                                      <p className="text-sm font-mono bg-slate-50 dark:bg-slate-900 px-2 py-1 rounded w-fit">{selectedRow.ruc_proveedor}</p>
+                                      <p className="text-sm font-mono bg-muted px-2 py-1 rounded w-fit">{selectedRow.ruc_proveedor}</p>
                                     </div>
                                   </div>
                                   {selectedRow.direccion_proveedor && (
                                     <div>
                                       <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Dirección Fiscal</p>
-                                      <p className="text-sm text-slate-600 dark:text-slate-400">{selectedRow.direccion_proveedor}</p>
+                                      <p className="text-sm text-muted-foreground">{selectedRow.direccion_proveedor}</p>
                                     </div>
                                   )}
                                 </div>
@@ -238,10 +238,10 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                             </div>
 
                             {/* Producto */}
-                            <div className="bg-slate-50/50 dark:bg-slate-900/30 rounded-xl p-5 border border-slate-100 dark:border-slate-800">
+                            <div className="bg-muted rounded-xl p-5 border border-slate-100 dark:border-slate-800">
                               <div className="flex items-center gap-2 mb-4">
                                 <Tag className="h-5 w-5 text-orange-500" />
-                                <h4 className="font-semibold text-slate-900 dark:text-white">Detalle del Item</h4>
+                                <h4 className="font-semibold text-foreground">Detalle del Item</h4>
                               </div>
                               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                 <div className="md:col-span-2 space-y-3">
@@ -285,23 +285,23 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                               <div className="space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                                   <CreditCard className="h-5 w-5 text-emerald-500" />
-                                  <h4 className="font-semibold text-slate-900 dark:text-white">Información Económica</h4>
+                                  <h4 className="font-semibold text-foreground">Información Económica</h4>
                                 </div>
                                 <div className="bg-emerald-50/30 dark:bg-emerald-900/10 rounded-lg p-4 space-y-3">
                                   <div className="flex justify-between items-center">
-                                    <span className="text-sm text-slate-600 dark:text-slate-400">Cantidad</span>
+                                    <span className="text-sm text-muted-foreground">Cantidad</span>
                                     <span className="font-mono font-medium">{formatNumber(selectedRow.cantidad_entrega)} unid.</span>
                                   </div>
                                   <div className="flex justify-between items-center">
-                                    <span className="text-sm text-slate-600 dark:text-slate-400">Precio Unitario</span>
+                                    <span className="text-sm text-muted-foreground">Precio Unitario</span>
                                     <span className="font-mono">{formatCurrency(selectedRow.precio_unitario)}</span>
                                   </div>
                                   <div className="flex justify-between items-center">
-                                    <span className="text-sm text-slate-600 dark:text-slate-400">Sub Total</span>
+                                    <span className="text-sm text-muted-foreground">Sub Total</span>
                                     <span className="font-mono">{formatCurrency(selectedRow.sub_total)}</span>
                                   </div>
                                   <div className="flex justify-between items-center pt-2 border-t border-emerald-100 dark:border-emerald-900/30">
-                                    <span className="text-sm font-semibold text-slate-900 dark:text-white">Monto Total</span>
+                                    <span className="text-sm font-semibold text-foreground">Monto Total</span>
                                     <span className="font-mono font-bold text-lg text-emerald-700 dark:text-emerald-400">{formatCurrency(selectedRow.monto_total_entrega)}</span>
                                   </div>
                                 </div>
@@ -310,14 +310,14 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
                               <div className="space-y-4">
                                 <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
                                   <Calendar className="h-5 w-5 text-blue-500" />
-                                  <h4 className="font-semibold text-slate-900 dark:text-white">Plazos de Entrega</h4>
+                                  <h4 className="font-semibold text-foreground">Plazos de Entrega</h4>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
-                                  <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                                  <div className="p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800">
                                     <p className="text-xs text-slate-500 mb-1">Fecha Inicio</p>
                                     <p className="font-medium text-sm">{formatDate(selectedRow.fecha_inicio_entrega)}</p>
                                   </div>
-                                  <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                                  <div className="p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800">
                                     <p className="text-xs text-slate-500 mb-1">Fecha Fin</p>
                                     <p className="font-medium text-sm">{formatDate(selectedRow.fecha_fin_entrega)}</p>
                                   </div>
@@ -342,9 +342,9 @@ export function OpenDataTable({ data, currentPage, totalPages, totalRecords }: O
 
       {/* Paginación */}
       <div className="flex items-center justify-between px-4 pb-2">
-        <div className="text-sm text-slate-500 dark:text-slate-400">
-          Mostrando <span className="font-medium text-slate-900 dark:text-white">{(currentPage - 1) * 50 + 1}</span> a <span className="font-medium text-slate-900 dark:text-white">{Math.min(currentPage * 50, totalRecords)}</span> de{" "}
-          <span className="font-medium text-slate-900 dark:text-white">{totalRecords.toLocaleString()}</span> registros
+        <div className="text-sm text-muted-foreground">
+          Mostrando <span className="font-medium text-foreground">{(currentPage - 1) * 50 + 1}</span> a <span className="font-medium text-foreground">{Math.min(currentPage * 50, totalRecords)}</span> de{" "}
+          <span className="font-medium text-foreground">{totalRecords.toLocaleString()}</span> registros
         </div>
 
         <div className="flex items-center gap-2">

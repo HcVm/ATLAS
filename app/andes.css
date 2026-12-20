@@ -1,0 +1,133 @@
+/* The available width depends on whether the sidebar is open. */
+.atlas-workspace {
+  container: workspace / inline-size;
+  padding-bottom: 5rem;
+}
+
+.atlas-heading {
+  font-size: clamp(1.45rem, 3cqi, 2rem);
+  line-height: 1.16;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+.atlas-heading > svg {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: .55rem;
+  border-radius: .8rem;
+  color: hsl(var(--primary));
+  background: hsl(var(--accent));
+}
+
+.atlas-metrics, .atlas-directory, .atlas-editor, .atlas-guide {
+  display: grid;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.atlas-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  gap: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.atlas-metrics > *, .atlas-directory > *, .atlas-editor > *, .atlas-guide > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.atlas-metrics [data-atlas-card] {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+}
+
+.atlas-metrics [data-atlas-card] > .p-6,
+.atlas-metrics [data-atlas-card] > .p-5 { padding: 1rem; }
+.atlas-metrics .text-3xl { font-size: clamp(1.3rem, 2.5cqi, 1.8rem); line-height: 1.2; }
+
+.atlas-directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+.atlas-editor { align-items: start; gap: 1.25rem; }
+.atlas-workspace .atlas-editor > * { grid-column: auto; }
+
+.atlas-guide {
+  max-width: 78rem;
+  margin-inline: auto;
+  align-items: start;
+  grid-template-columns: minmax(0,1fr);
+}
+
+.atlas-guide > [data-orientation=horizontal] { display: none; }
+.atlas-guide > :first-child { padding: 1.25rem; border-radius: 1.25rem; background: hsl(var(--accent)); }
+.atlas-guide .atlas-heading { font-size: 1.55rem; }
+.atlas-guide [data-atlas-card] { scroll-margin-top: 6rem; }
+
+@container workspace (min-width: 58rem) {
+  .atlas-editor { grid-template-columns: minmax(0, 1fr) minmax(17rem, 31%); }
+  .atlas-editor-profile { grid-template-columns: minmax(16rem, 29%) minmax(0, 1fr); }
+  .atlas-guide { grid-template-columns: minmax(15rem, 28%) minmax(0, 1fr); gap: 1.75rem; }
+  .atlas-guide > :first-child { position: sticky; top: 5rem; max-height: calc(100dvh - 6rem); overflow-y: auto; }
+  .atlas-guide > :first-child > .flex { align-items: start; flex-direction: column; gap: .75rem; }
+  .atlas-guide > :not(:first-child) { grid-column: 2; }
+}
+
+.atlas-workspace :where(.grid, .flex) > :where(div, section, article) { min-width: 0; }
+.atlas-workspace [role=tablist][aria-orientation=horizontal] {
+  max-width: 100%;
+  height: auto;
+  display: inline-flex;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  vertical-align: middle;
+  background: hsl(var(--muted));
+  border-radius: .85rem;
+}
+
+.atlas-workspace [role=tablist][aria-orientation=horizontal] > [role=tab] {
+  flex: 1 0 auto;
+  min-height: 2.25rem;
+  border-radius: .65rem;
+  scroll-margin-inline: .5rem;
+}
+
+.atlas-workspace [role=tablist] > [role=tab][data-state=active] {
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgb(10 56 51 / 12%);
+}
+
+.atlas-table {
+  max-width: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--input)) transparent;
+  overscroll-behavior-inline: contain;
+}
+
+.atlas-table th { white-space: nowrap; }
+.atlas-table td { padding-block: .7rem; }
+.atlas-table tbody tr:focus-within { background: hsl(var(--accent)); }
+
+@container workspace (max-width: 38rem) {
+  .atlas-workspace [data-atlas-card] > .p-6 { padding: 1rem; }
+  .atlas-workspace [data-atlas-card] > .pt-0 { padding-top: 0; }
+  .atlas-workspace .atlas-table :is(th, td) { padding-inline: .7rem; }
+  .atlas-guide > :first-child > .flex { flex-wrap: wrap; }
+  .atlas-heading { flex-wrap: wrap; }
+  .atlas-workspace .flex:has(> div > .atlas-heading) > .flex:not(:has(.atlas-heading)) { flex-wrap: wrap; max-width: 100%; }
+  .atlas-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .atlas-metrics [data-atlas-card] > .flex { flex-wrap: wrap; gap: .5rem; }
+  .atlas-metrics [data-atlas-card] > .flex > .p-3:has(> svg:only-child) { display: none; }
+  .atlas-metrics [data-atlas-card] :is(.text-2xl, .text-3xl) { font-size: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atlas-workspace *, .atlas-workspace *::before, .atlas-workspace *::after {
+    transition-duration: .01ms;
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+  }
+}

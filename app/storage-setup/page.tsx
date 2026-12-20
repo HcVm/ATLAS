@@ -252,7 +252,7 @@ export default function StorageSetupPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="mx-auto w-full px-4 py-6 sm:px-8 sm:py-10 max-w-4xl">
       <Card>
         <CardHeader>
           <CardTitle>Configuración de Almacenamiento</CardTitle>

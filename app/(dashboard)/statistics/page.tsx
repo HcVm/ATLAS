@@ -114,15 +114,15 @@ const renderGradients = () => (
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-xl p-4 shadow-2xl">
         <div className="space-y-2">
-          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{label}</p>
+          <p className="font-semibold text-foreground text-sm">{label}</p>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center gap-2">
               <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: entry.color || entry.fill }} />
-              <p className="text-sm text-slate-600 dark:text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 <span className="font-medium">{entry.name}:</span>
-                <span className="ml-1 font-bold text-slate-900 dark:text-slate-100">
+                <span className="ml-1 font-bold text-foreground">
                   {typeof entry.value === "number" && entry.name?.toLowerCase().includes("valor")
                     ? `S/ ${entry.value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
                     : entry.value}
@@ -142,9 +142,9 @@ const DepartmentTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-xl p-4 shadow-2xl">
         <div className="space-y-2">
-          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{data.fullName || data.name}</p>
+          <p className="font-semibold text-foreground text-sm">{data.fullName || data.name}</p>
           {data.company && !selectedCompany && (
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <div className="w-2 h-2 rounded-full bg-blue-500"></div>
@@ -153,9 +153,9 @@ const DepartmentTooltip = ({ active, payload }: any) => {
           )}
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: data.color }} />
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium">Documentos:</span>
-              <span className="ml-1 font-bold text-slate-900 dark:text-slate-100">{data.value}</span>
+              <span className="ml-1 font-bold text-foreground">{data.value}</span>
             </p>
           </div>
         </div>
@@ -170,9 +170,9 @@ const MovementTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload
     return (
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-4 shadow-2xl">
+      <div className="bg-card border border-border rounded-xl p-4 shadow-2xl">
         <div className="space-y-2">
-          <p className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{data.fullName || data.name}</p>
+          <p className="font-semibold text-foreground text-sm">{data.fullName || data.name}</p>
           {data.company && !selectedCompany && (
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <div className="w-2 h-2 rounded-full bg-orange-500"></div>
@@ -181,9 +181,9 @@ const MovementTooltip = ({ active, payload }: any) => {
           )}
           <div className="flex items-center gap-2">
             <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: data.color }} />
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium">Movimientos:</span>
-              <span className="ml-1 font-bold text-slate-900 dark:text-slate-100">{data.value}</span>
+              <span className="ml-1 font-bold text-foreground">{data.value}</span>
             </p>
           </div>
         </div>
@@ -599,22 +599,22 @@ export default function StatisticsPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto mb-4"></div>
-          <p className="text-slate-500 dark:text-slate-400">Cargando estadísticas...</p>
+          <p className="text-muted-foreground">Cargando estadísticas...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-screen">
+    <div className="min-w-0 space-y-5">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-            <BarChart3 className="h-8 w-8 text-slate-800 dark:text-slate-200" />
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+            <BarChart3 className="h-8 w-8 text-foreground" />
             Panel de Análisis
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             Visión integral del rendimiento y métricas del sistema
             {selectedCompany && <span className="font-semibold text-slate-700 dark:text-slate-300"> • {selectedCompany.name}</span>}
           </p>
@@ -623,7 +623,7 @@ export default function StatisticsPage() {
           onClick={handleRefresh}
           disabled={refreshing}
           variant="outline"
-          className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-md border-slate-200/60 dark:border-slate-800/60 hover:bg-white dark:hover:bg-slate-900 shadow-sm"
+          className="bg-card border-border hover:bg-white dark:hover:bg-slate-900 shadow-sm"
         >
           <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
           {refreshing ? "Actualizando..." : "Actualizar Datos"}
@@ -631,68 +631,68 @@ export default function StatisticsPage() {
       </div>
 
       {/* Summary Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+      <div className="atlas-metrics">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Documentos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Documentos</CardTitle>
             <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform">
               <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">{stats.totalStats.totalDocuments}</div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Documentos registrados</p>
+            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalDocuments}</div>
+            <p className="text-xs text-muted-foreground mt-1">Documentos registrados</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Movimientos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
             <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform">
               <ArrowRightLeft className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">{stats.totalStats.totalMovements}</div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Transacciones totales</p>
+            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalMovements}</div>
+            <p className="text-xs text-muted-foreground mt-1">Transacciones totales</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Valor Inventario</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Valor Inventario</CardTitle>
             <div className="p-2.5 bg-violet-50 dark:bg-violet-900/20 rounded-xl group-hover:scale-110 transition-transform">
               <DollarSign className="h-5 w-5 text-violet-600 dark:text-violet-400" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+            <div className="text-3xl font-bold text-foreground">
               S/ {warehouseStats.inventoryValue.totalCostValue.toLocaleString("es-PE", { maximumFractionDigits: 0, notation: "compact" })}
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Costo total estimado</p>
+            <p className="text-xs text-muted-foreground mt-1">Costo total estimado</p>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Usuarios Activos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Usuarios Activos</CardTitle>
             <div className="p-2.5 bg-orange-50 dark:bg-orange-900/20 rounded-xl group-hover:scale-110 transition-transform">
               <Users className="h-5 w-5 text-orange-600 dark:text-orange-400" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-900 dark:text-slate-100">{stats.totalStats.totalUsers}</div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Colaboradores</p>
+            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalUsers}</div>
+            <p className="text-xs text-muted-foreground mt-1">Colaboradores</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Main Charts Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid min-w-0 gap-4 xl:grid-cols-2">
         {/* Documents Chart */}
-        <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-xl overflow-hidden">
+        <Card className="bg-card border-border shadow-xl overflow-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+            <CardTitle className="flex items-center gap-2 text-foreground">
               <Layers className="h-5 w-5 text-blue-500" />
               Documentos por Departamento
             </CardTitle>
@@ -725,9 +725,9 @@ export default function StatisticsPage() {
         </Card>
 
         {/* Monthly Trend Chart */}
-        <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-xl overflow-hidden">
+        <Card className="bg-card border-border shadow-xl overflow-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+            <CardTitle className="flex items-center gap-2 text-foreground">
               <TrendingUp className="h-5 w-5 text-emerald-500" />
               Tendencia Mensual
             </CardTitle>
@@ -774,9 +774,9 @@ export default function StatisticsPage() {
 
       {/* Secondary Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-1 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-xl">
+        <Card className="lg:col-span-1 bg-card border-border shadow-xl">
           <CardHeader>
-            <CardTitle className="text-base text-slate-800 dark:text-slate-200">Estado de Documentos</CardTitle>
+            <CardTitle className="text-base text-foreground">Estado de Documentos</CardTitle>
           </CardHeader>
           <CardContent className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -802,9 +802,9 @@ export default function StatisticsPage() {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-xl">
+        <Card className="lg:col-span-2 bg-card border-border shadow-xl">
           <CardHeader>
-            <CardTitle className="text-base text-slate-800 dark:text-slate-200">Movimientos de Inventario</CardTitle>
+            <CardTitle className="text-base text-foreground">Movimientos de Inventario</CardTitle>
           </CardHeader>
           <CardContent className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
@@ -841,10 +841,10 @@ export default function StatisticsPage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {warehouseStats.lowStockProducts.map((product, index) => (
-                <div key={index} className="bg-white/60 dark:bg-slate-900/60 rounded-xl p-4 border border-red-100 dark:border-red-900/30 flex justify-between items-center shadow-sm">
+                <div key={index} className="bg-card rounded-xl p-4 border border-red-100 dark:border-red-900/30 flex justify-between items-center shadow-sm">
                   <div>
-                    <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm truncate max-w-[150px]">{product.name}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">{product.code}</p>
+                    <p className="font-semibold text-foreground text-sm truncate max-w-[150px]">{product.name}</p>
+                    <p className="text-xs text-muted-foreground">{product.code}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-red-600 font-bold text-lg">{product.current}</p>

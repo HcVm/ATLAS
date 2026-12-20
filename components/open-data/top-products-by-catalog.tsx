@@ -139,7 +139,7 @@ export function TopProductsByCatalog({ period }: TopProductsByCatalogProps) {
                   </div>
 
                   {product.priceRange && (
-                    <div className="mt-2 p-2 bg-slate-50 dark:bg-slate-800 rounded text-xs">
+                    <div className="mt-2 p-2 bg-muted rounded text-xs">
                       <span className="text-muted-foreground">Rango de precios: </span>
                       <span className="font-medium">
                         {formatCurrency(product.priceRange.min)} - {formatCurrency(product.priceRange.max)}

@@ -529,7 +529,7 @@ export default function MultiProductQuotationForm({
       )}
       {/* Información de la Empresa y Cliente */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        <Card className="border-none shadow-sm bg-muted backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <Building2 className="h-4 w-4 text-indigo-500" /> Información de la Empresa
@@ -559,7 +559,7 @@ export default function MultiProductQuotationForm({
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <Card className="border-none shadow-sm bg-card border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <Users className="h-4 w-4 text-emerald-500" /> Información del Cliente
@@ -592,7 +592,7 @@ export default function MultiProductQuotationForm({
 
       {/* Información de Comisión */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm overflow-hidden">
+        <Card className="border-none shadow-md bg-card overflow-hidden">
           <div className="h-1 w-full bg-gradient-to-r from-violet-500 to-fuchsia-500" />
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -636,15 +636,15 @@ export default function MultiProductQuotationForm({
                 </div>
               </div>
 
-              <div className="bg-slate-50/80 dark:bg-slate-800/50 rounded-xl p-4 space-y-3 border border-slate-100 dark:border-slate-700">
+              <div className="bg-muted rounded-xl p-4 space-y-3 border border-slate-100 dark:border-slate-700">
                 <Label className="text-slate-500">Resumen de Comisión</Label>
                 {totals.commission_base_amount > 0 ? (
                   <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 bg-white dark:bg-slate-900 rounded-lg shadow-sm">
+                    <div className="p-2 bg-card rounded-lg shadow-sm">
                       <p className="text-[10px] uppercase text-slate-400 font-bold mb-1">Base (Sin IGV)</p>
                       <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">S/ {totals.commission_base_amount.toLocaleString("es-PE", { maximumFractionDigits: 0 })}</p>
                     </div>
-                    <div className="p-2 bg-white dark:bg-slate-900 rounded-lg shadow-sm">
+                    <div className="p-2 bg-card rounded-lg shadow-sm">
                       <p className="text-[10px] uppercase text-slate-400 font-bold mb-1">Tasa</p>
                       <p className="text-sm font-bold text-violet-600">{formData.commission_percentage || "0"}%</p>
                     </div>
@@ -679,7 +679,7 @@ export default function MultiProductQuotationForm({
 
       {/* Agregar Productos */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm overflow-hidden">
+        <Card className="border-none shadow-md bg-card overflow-hidden">
           <div className="h-1 w-full bg-gradient-to-r from-blue-500 to-indigo-500" />
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -689,7 +689,7 @@ export default function MultiProductQuotationForm({
             <CardDescription>Agrega los items que formarán parte de esta cotización</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="p-5 bg-slate-50/50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+            <div className="p-5 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-8">
                   <ProductSelector
@@ -865,9 +865,9 @@ export default function MultiProductQuotationForm({
                   exit={{ opacity: 0, height: 0 }}
                   className="space-y-4"
                 >
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <div className="rounded-xl border border-border overflow-hidden">
                     <Table>
-                      <TableHeader className="bg-slate-50 dark:bg-slate-800">
+                      <TableHeader className="bg-muted">
                         <TableRow>
                           <TableHead className="pl-4">Producto</TableHead>
                           <TableHead className="text-center">Cant.</TableHead>
@@ -881,7 +881,7 @@ export default function MultiProductQuotationForm({
                         {items.map((item, index) => (
                           <TableRow key={index} className="hover:bg-slate-50/50">
                             <TableCell className="pl-4">
-                              <div className="font-medium text-slate-900 dark:text-slate-100">{item.product_name}</div>
+                              <div className="font-medium text-foreground">{item.product_name}</div>
                               <div className="text-xs text-slate-500 font-mono">{item.product_code}</div>
                             </TableCell>
                             <TableCell className="text-center font-medium">{item.quantity}</TableCell>
@@ -897,7 +897,7 @@ export default function MultiProductQuotationForm({
                                 <span className="text-slate-300">-</span>
                               )}
                             </TableCell>
-                            <TableCell className="text-right font-bold text-slate-900 dark:text-slate-100">
+                            <TableCell className="text-right font-bold text-foreground">
                               S/ {(item.offer_total_with_tax || item.platform_total).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </TableCell>
                             <TableCell>
@@ -919,13 +919,13 @@ export default function MultiProductQuotationForm({
 
                   {/* Totales Cards */}
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Card className="border-none bg-slate-50 dark:bg-slate-800 shadow-sm">
+                    <Card className="border-none bg-muted shadow-sm">
                       <CardContent className="p-4 text-center">
                         <p className="text-xs uppercase text-slate-500 font-bold">Items</p>
                         <p className="text-2xl font-bold text-slate-700 dark:text-slate-300">{totals.total_items}</p>
                       </CardContent>
                     </Card>
-                    <Card className="border-none bg-slate-50 dark:bg-slate-800 shadow-sm">
+                    <Card className="border-none bg-muted shadow-sm">
                       <CardContent className="p-4 text-center">
                         <p className="text-xs uppercase text-slate-500 font-bold">Total Plataforma</p>
                         <p className="text-lg font-bold text-slate-600">S/ {totals.platform_total.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
@@ -953,7 +953,7 @@ export default function MultiProductQuotationForm({
 
       {/* Información de Entrega y Estado */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <Card className="border-none shadow-sm bg-card border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <MapPin className="h-4 w-4 text-orange-500" /> Logística
@@ -973,7 +973,7 @@ export default function MultiProductQuotationForm({
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <Card className="border-none shadow-sm bg-card border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <FileText className="h-4 w-4 text-slate-500" /> Detalles Finales
@@ -1025,7 +1025,7 @@ export default function MultiProductQuotationForm({
       {/* Resumen económico y alertas de margen */}
       {items.length > 0 && (
         <motion.div variants={itemVariants}>
-          <Card className="border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50">
+          <Card className="border border-border bg-muted">
             <CardHeader className="pb-2">
               <CardTitle className="text-base flex items-center gap-2">
                 <Calculator className="h-4 w-4 text-emerald-600" /> Resumen económico y alertas
@@ -1033,11 +1033,11 @@ export default function MultiProductQuotationForm({
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                <div className="rounded-lg bg-card p-3 border border-border">
                   <p className="text-xs text-muted-foreground">Total Oferta</p>
                   <p className="font-bold">S/ {economics.finalTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                <div className="rounded-lg bg-card p-3 border border-border">
                   <p className="text-xs text-muted-foreground">Costo Proveedor</p>
                   <p className="font-bold">
                     {economics.supplierTotal > 0
@@ -1045,7 +1045,7 @@ export default function MultiProductQuotationForm({
                       : "Sin registrar"}
                   </p>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                <div className="rounded-lg bg-card p-3 border border-border">
                   <p className="text-xs text-muted-foreground">Margen Bruto Est.</p>
                   <p className="font-bold text-emerald-700 dark:text-emerald-400">
                     {economics.estimatedGrossMargin !== null && economics.estimatedMarginPct !== null
@@ -1053,7 +1053,7 @@ export default function MultiProductQuotationForm({
                       : "—"}
                   </p>
                 </div>
-                <div className="rounded-lg bg-white dark:bg-slate-900 p-3 border border-slate-200/60 dark:border-slate-800">
+                <div className="rounded-lg bg-card p-3 border border-border">
                   <p className="text-xs text-muted-foreground">Contribución Neta</p>
                   <p className={cn(
                     "font-bold",
@@ -1100,7 +1100,7 @@ export default function MultiProductQuotationForm({
         <Button
           type="submit"
           disabled={loading || items.length === 0}
-          className="rounded-xl px-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+          className="rounded-xl px-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10"
         >
           {loading ? (
             <>

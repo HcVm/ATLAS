@@ -60,7 +60,7 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
 
   return (
     <div className="space-y-4">
-      <Card className="bg-indigo-600 text-white border-none shadow-xl shadow-indigo-500/20">
+      <Card className="bg-indigo-600 text-white border-none shadow-xl shadow-primary/10">
         <CardContent className="p-6">
            <div className="flex items-center gap-3 mb-2">
               <div className="p-2 bg-white/20 rounded-lg"><DollarSign className="h-5 w-5 text-white" /></div>
@@ -78,28 +78,28 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
       </Card>
 
       <div className="grid grid-cols-2 gap-4">
-        <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur border-slate-200/50 dark:border-slate-800/50">
+        <Card className="bg-card backdrop-blur border-border">
            <CardContent className="p-4">
-              <div className="text-slate-500 dark:text-slate-400 text-xs mb-1 uppercase font-bold tracking-wider">Órdenes</div>
-              <div className="text-xl font-bold text-slate-800 dark:text-slate-200">{formatNumber(stats.totalOrders)}</div>
+              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Órdenes</div>
+              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalOrders)}</div>
            </CardContent>
         </Card>
-        <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur border-slate-200/50 dark:border-slate-800/50">
+        <Card className="bg-card backdrop-blur border-border">
            <CardContent className="p-4">
-              <div className="text-slate-500 dark:text-slate-400 text-xs mb-1 uppercase font-bold tracking-wider">Proveedores</div>
-              <div className="text-xl font-bold text-slate-800 dark:text-slate-200">{formatNumber(stats.totalSuppliers)}</div>
+              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Proveedores</div>
+              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalSuppliers)}</div>
            </CardContent>
         </Card>
-        <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur border-slate-200/50 dark:border-slate-800/50">
+        <Card className="bg-card backdrop-blur border-border">
            <CardContent className="p-4">
-              <div className="text-slate-500 dark:text-slate-400 text-xs mb-1 uppercase font-bold tracking-wider">Entidades</div>
-              <div className="text-xl font-bold text-slate-800 dark:text-slate-200">{formatNumber(stats.totalEntities)}</div>
+              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Entidades</div>
+              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalEntities)}</div>
            </CardContent>
         </Card>
-        <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur border-slate-200/50 dark:border-slate-800/50">
+        <Card className="bg-card backdrop-blur border-border">
            <CardContent className="p-4">
-              <div className="text-slate-500 dark:text-slate-400 text-xs mb-1 uppercase font-bold tracking-wider">Ticket Prom</div>
-              <div className="text-xl font-bold text-slate-800 dark:text-slate-200">{formatCurrency(stats.avgOrderValue)}</div>
+              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Ticket Prom</div>
+              <div className="text-xl font-bold text-foreground">{formatCurrency(stats.avgOrderValue)}</div>
            </CardContent>
         </Card>
       </div>
@@ -112,8 +112,8 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
            <div className="space-y-3">
               {stats.topCategories && stats.topCategories.slice(0, 5).map((cat: any, i: number) => (
                  <div key={i} className="flex items-center justify-between text-sm">
-                    <span className="truncate max-w-[150px] text-slate-600 dark:text-slate-400" title={cat.category}>{cat.category}</span>
-                    <span className="font-medium text-slate-900 dark:text-slate-100">{formatCurrency(cat.amount)}</span>
+                    <span className="truncate max-w-[150px] text-muted-foreground" title={cat.category}>{cat.category}</span>
+                    <span className="font-medium text-foreground">{formatCurrency(cat.amount)}</span>
                  </div>
               ))}
            </div>

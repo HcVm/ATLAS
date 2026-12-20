@@ -52,9 +52,9 @@ function formatDate(value?: string | null): string {
 function EventIcon({ type }: { type: SerialTraceEvent["type"] }) {
   switch (type) {
     case "lot":
-      return <Box className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+      return <Box className="h-4 w-4 text-muted-foreground" />
     case "ingress":
-      return <Package className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+      return <Package className="h-4 w-4 text-primary" />
     case "sale":
       return <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
     case "delivery":
@@ -217,7 +217,7 @@ export function SerialTraceDialog({
                 Tickets de Soporte Relacionados ({record.supportTickets.length})
               </h3>
               {record.supportTickets.length === 0 ? (
-                <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-3">
+                <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-border p-3">
                   {record.unavailable.includes("Soporte") ? "Soporte no disponible." : "No se encontraron tickets que mencionen esta serie."}
                 </p>
               ) : (
@@ -249,7 +249,7 @@ export function SerialTraceDialog({
                 <Clock className="h-4 w-4 text-slate-500" />
                 Línea de Tiempo ({record.events.length})
               </h3>
-              <ol className="relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 space-y-2.5">
+              <ol className="relative border-l-2 border-border ml-3 space-y-2.5">
                 {record.events.map((event) => (
                   <li key={event.id} className="ml-5 relative">
                     <span className="absolute -left-[29px] top-1 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">

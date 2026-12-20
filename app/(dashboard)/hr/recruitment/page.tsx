@@ -286,12 +286,12 @@ export default function RecruitmentPage() {
     }
 
     return (
-        <div className="space-y-6 p-6 min-h-screen pb-20 max-w-[1600px] mx-auto">
+        <div className="min-w-0 space-y-6 max-w-[1600px]">
 
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-900 bg-clip-text text-transparent">
+                    <h1 className="text-foreground atlas-heading">
                         Reclutamiento y Selección
                     </h1>
                     <p className="text-muted-foreground mt-1">
@@ -303,7 +303,7 @@ export default function RecruitmentPage() {
                         <FileText className="mr-2 h-4 w-4" />
                         Reportes
                     </Button>
-                    <Button className="bg-slate-900 hover:bg-slate-800" onClick={() => setIsNewJobOpen(true)}>
+                    <Button className="bg-primary hover:bg-primary/90" onClick={() => setIsNewJobOpen(true)}>
                         <Plus className="mr-2 h-4 w-4" />
                         Nueva Vacante
                     </Button>
@@ -311,7 +311,7 @@ export default function RecruitmentPage() {
             </div>
 
             {/* Stats Overview */}
-            <div className="grid gap-4 md:grid-cols-4">
+            <div className="atlas-metrics">
                 <Card className="shadow-sm border-l-4 border-l-slate-800">
                     <CardHeader className="pb-2">
                         <CardDescription>Vacantes Activas</CardDescription>
@@ -359,7 +359,7 @@ export default function RecruitmentPage() {
             {/* Main Content */}
             <Tabs defaultValue="board" className="w-full">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                    <TabsList className="bg-slate-100 dark:bg-slate-800">
+                    <TabsList className="bg-muted">
                         <TabsTrigger value="board">Tablero Kanban</TabsTrigger>
                         <TabsTrigger value="jobs">Vacantes ({jobs.length})</TabsTrigger>
                         <TabsTrigger value="candidates">Lista Candidatos</TabsTrigger>
@@ -547,7 +547,7 @@ export default function RecruitmentPage() {
                     <div className="space-y-12">
                         {/* Active & Closed Jobs */}
                         <div>
-                            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                            <div className="atlas-directory">
                                 {jobs.filter(j => j.status !== 'archived').map(job => (
                                     <Card key={job.id} className={`hover:shadow-md transition-shadow group cursor-pointer border-slate-200 ${job.status === 'closed' ? 'opacity-75 bg-slate-50' : ''}`}>
                                         <CardHeader className="relative">

@@ -14,9 +14,9 @@ export function Leaderboard({ entities, suppliers }: LeaderboardProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Top Buyers */}
-      <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60">
+      <Card className="bg-card border-border">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
+          <CardTitle className="flex items-center gap-2 text-primary">
             <Building2 className="h-5 w-5" />
             Top Compradores (Entidades)
           </CardTitle>
@@ -47,7 +47,7 @@ export function Leaderboard({ entities, suppliers }: LeaderboardProps) {
       </Card>
 
       {/* Top Sellers */}
-      <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60">
+      <Card className="bg-card border-border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
             <Truck className="h-5 w-5" />

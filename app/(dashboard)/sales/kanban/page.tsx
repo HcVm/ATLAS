@@ -224,7 +224,7 @@ const DeliveryDetailsDialog = memo(
 
     return (
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-card border-border shadow-2xl">
           <DialogHeader>
             <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
               <DialogTitle>Detalles Completos de Entrega</DialogTitle>
@@ -527,11 +527,11 @@ const DeliveryCard = memo(
                 <Package2 className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
               <div className="min-w-0">
-                <h4 className="font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-tight">
+                <h4 className="font-bold text-sm sm:text-base text-foreground leading-tight">
                   #{delivery.sales.sale_number || "S/N"}
                 </h4>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <Badge variant="outline" className="text-[10px] h-4 px-1.5 bg-white/50 dark:bg-slate-900/50 border-slate-200 dark:border-slate-700 text-slate-500">
+                  <Badge variant="outline" className="text-[10px] h-4 px-1.5 bg-card border-border text-slate-500">
                     {format(parseDate(delivery.sales.sale_date), "dd MMM", { locale: es })}
                   </Badge>
                   {delivery.sales.ocam && (
@@ -545,7 +545,7 @@ const DeliveryCard = memo(
 
             <div className="flex gap-1">
               {/* Actions */}
-              <div className="flex bg-slate-100 dark:bg-slate-800/50 rounded-lg p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex bg-muted rounded-lg p-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -570,7 +570,7 @@ const DeliveryCard = memo(
 
           {/* Content: Client & Details */}
           <div className="space-y-2 mb-3">
-            <div className="flex items-start gap-2 text-sm text-slate-600 dark:text-slate-300 group/item">
+            <div className="flex items-start gap-2 text-sm text-muted-foreground group/item">
               <User className="h-4 w-4 text-slate-400 group-hover/item:text-indigo-500 transition-colors flex-shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="font-medium truncate leading-tight">{delivery.sales.entity_name}</p>
@@ -578,15 +578,15 @@ const DeliveryCard = memo(
               </div>
             </div>
 
-            <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 group/item">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground group/item">
               <DollarSign className="h-4 w-4 text-slate-400 group-hover/item:text-emerald-500 transition-colors flex-shrink-0" />
-              <span className="font-semibold text-slate-900 dark:text-slate-100">
+              <span className="font-semibold text-foreground">
                 S/ {delivery.sales.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
               </span>
             </div>
 
             {delivery.sales.final_destination && (
-              <div className="flex items-start gap-2 text-xs text-slate-500 dark:text-slate-400 group/item">
+              <div className="flex items-start gap-2 text-xs text-muted-foreground group/item">
                 <MapPin className="h-3.5 w-3.5 text-slate-400 group-hover/item:text-red-500 transition-colors flex-shrink-0 mt-0.5" />
                 <p className="truncate leading-relaxed">{delivery.sales.final_destination}</p>
               </div>
@@ -597,7 +597,7 @@ const DeliveryCard = memo(
           <div className="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700/50 mt-2">
             <div className="flex items-center gap-2">
               {delivery.sales.warehouse_manager && (
-                <div className="flex items-center gap-1.5 text-[10px] px-2 py-1 rounded-full bg-slate-50 dark:bg-slate-800/50 text-slate-500 border border-slate-100 dark:border-slate-800">
+                <div className="flex items-center gap-1.5 text-[10px] px-2 py-1 rounded-full bg-muted text-slate-500 border border-slate-100 dark:border-slate-800">
                   <User className="h-3 w-3" />
                   <span className="truncate max-w-[80px]">{delivery.sales.warehouse_manager}</span>
                 </div>
@@ -972,7 +972,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
 
   if (loading && columns.length === 0) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-slate-50 dark:bg-slate-900">
+      <div className="flex items-center justify-center min-h-screen bg-muted">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
           <p className="text-muted-foreground animate-pulse">Cargando tablero...</p>
@@ -1007,7 +1007,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
 
   return (
     <>
-      <div className="h-[calc(100vh-4rem)] flex flex-col bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-900 dark:to-slate-800/50 p-2 sm:p-4 overflow-hidden">
+      <div className="flex h-[calc(100dvh-6rem)] min-h-[480px] flex-col overflow-hidden">
         <motion.div
           className="space-y-4 flex-shrink-0 mb-4"
           variants={containerVariants}
@@ -1016,25 +1016,25 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
         >
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
-                <Truck className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+              <h1 className="text-xl flex items-center gap-2 text-foreground atlas-heading">
+                <Truck className="h-6 w-6 text-primary" />
                 Tablero de Entregas
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+              <p className="text-xs sm:text-sm text-muted-foreground font-medium">
                 Gestión de: <span className="font-semibold text-foreground">{companyToUse?.name || "N/A"}</span>
                 {!canViewAllSales && <span className="ml-2 text-xs text-orange-600 font-medium">(Tus ventas)</span>}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <Select value={selectedYear} onValueChange={setSelectedYear}>
-                <SelectTrigger className="w-[100px] h-8 text-xs rounded-lg bg-white/80 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                <SelectTrigger className="w-[100px] h-8 text-xs rounded-lg bg-white/80 dark:bg-slate-800 border-border">
                   <SelectValue placeholder="Año" />
                 </SelectTrigger>
                 <SelectContent>
                   {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
                 </SelectContent>
               </Select>
-              <div className="bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg flex items-center">
+              <div className="bg-muted p-0.5 rounded-lg flex items-center">
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1073,7 +1073,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                 disabled={loading || moving || isDragging}
                 variant="outline"
                 size="sm"
-                className="h-7 px-2 text-xs bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+                className="h-7 px-2 text-xs bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-border hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
               >
                 <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
                 Actualizar
@@ -1133,7 +1133,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                                   </Button>
                                 )}
                                 {column.deliveries.length === 0 && (
-                                  <div className="flex flex-col items-center justify-center h-32 text-muted-foreground opacity-50 border-2 border-dashed rounded-lg border-slate-200 dark:border-slate-700 m-1">
+                                  <div className="flex flex-col items-center justify-center h-32 text-muted-foreground opacity-50 border-2 border-dashed rounded-lg border-border m-1">
                                     <column.icon className="h-6 w-6 mb-1" />
                                     <p className="text-xs font-medium">Vacío</p>
                                   </div>
@@ -1150,9 +1150,9 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
             </div>
           ) : (
             /* List View */
-            <div className="flex-1 overflow-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl shadow-lg">
+            <div className="flex-1 overflow-auto rounded-xl border border-border bg-card shadow-lg">
               <table className="w-full text-sm text-left relative">
-                <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400 font-medium sticky top-0 z-10 backdrop-blur-md">
+                <thead className="bg-muted text-muted-foreground font-medium sticky top-0 z-10 backdrop-blur-md">
                   <tr>
                     <th className="px-4 py-3">Venta</th>
                     <th className="px-4 py-3">Cliente</th>
@@ -1167,7 +1167,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                   {list.slice((visiblePage - 1) * 25, visiblePage * 25).map(delivery => (
                     <tr key={delivery.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="font-semibold text-foreground">
                           #{delivery.sales.sale_number || "S/N"}
                         </div>
                         {delivery.sales.ocam && (

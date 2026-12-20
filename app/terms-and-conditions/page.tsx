@@ -6,7 +6,7 @@ import { getCurrentDateLong } from "@/lib/date-utils"
 
 export default function TermsAndConditionsPage() {
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="mx-auto w-full px-4 py-6 sm:px-8 sm:py-10 max-w-4xl">
       <div className="space-y-8">
         {/* Header */}
         <div className="text-center space-y-4">
@@ -208,7 +208,7 @@ export default function TermsAndConditionsPage() {
               Si tiene preguntas sobre estos términos y condiciones o sobre el tratamiento de sus datos personales,
               puede contactarnos a través de:
             </p>
-            <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
+            <div className="bg-muted p-4 rounded-lg">
               <p className="font-semibold">Responsable del Tratamiento de Datos:</p>
               <p>Sistema de Gestión Documental</p>
               <p>Email: privacidad@atlas-erp.pe</p>

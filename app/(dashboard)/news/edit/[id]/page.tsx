@@ -192,7 +192,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   if (user?.role !== "admin" && user?.role !== "supervisor") {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Acceso Denegado</h1>
+        <h1 className="atlas-heading">Acceso Denegado</h1>
         <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
       </div>
     )
@@ -201,7 +201,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Editar Noticia</h1>
+        <h1 className="atlas-heading">Editar Noticia</h1>
         <p className="text-muted-foreground">Actualiza los detalles de la noticia</p>
       </div>
 
@@ -211,7 +211,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
           <p className="mt-4 text-muted-foreground">Cargando noticia...</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="atlas-editor">
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>

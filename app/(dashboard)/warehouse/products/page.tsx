@@ -178,28 +178,28 @@ export default function ProductsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Package className="h-8 w-8 text-indigo-500" />
             Catálogo de Productos
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             {isSalesUser ? "Consulta de disponibilidad y precios" : "Gestión maestra de inventario"}
             {user?.role === "admin" && selectedCompany && (
-              <span className="ml-2 font-medium text-indigo-600 dark:text-indigo-400">- {selectedCompany.name}</span>
+              <span className="ml-2 font-medium text-primary">- {selectedCompany.name}</span>
             )}
           </p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button disabled={!canExport}
                 variant="outline"
-                className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 gap-2"
+                className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800 gap-2"
               >
                 <FileDown className="h-4 w-4 text-slate-500" />
                 <span className="hidden sm:inline">{exporting ? "Exportando…" : "Exportar"}</span>
@@ -221,7 +221,7 @@ export default function ProductsPage() {
             variant="outline"
             onClick={refresh}
             disabled={refreshing}
-            className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
             Actualizar
@@ -229,7 +229,7 @@ export default function ProductsPage() {
           {!isSalesUser && (
             <Button
               asChild
-              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
             >
               <Link href="/warehouse/products/new">
                 <Plus className="h-4 w-4 mr-2" />
@@ -253,7 +253,7 @@ export default function ProductsPage() {
       )}
 
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-2xl">
+        <Card className="bg-card overflow-hidden rounded-2xl">
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
               <div className="relative w-full lg:max-w-md group">
@@ -262,12 +262,12 @@ export default function ProductsPage() {
                   placeholder="Buscar por nombre, código o código de barras..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                  className="pl-10 h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-ring/20 transition-all"
                 />
               </div>
 
               <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
                   <Filter className="h-4 w-4 text-slate-500" />
                   <Select value={selectedBrand} onValueChange={setSelectedBrand}>
                     <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
@@ -282,7 +282,7 @@ export default function ProductsPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
                   <Archive className="h-4 w-4 text-slate-500" />
                   <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                     <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
@@ -297,7 +297,7 @@ export default function ProductsPage() {
                   </Select>
                 </div>
 
-                <div className="flex items-center gap-2 px-3 py-2 bg-slate-50 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
                   <SlidersHorizontal className="h-4 w-4 text-slate-500" />
                   <Select value={stockFilter} onValueChange={setStockFilter}>
                     <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
@@ -335,7 +335,7 @@ export default function ProductsPage() {
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-                <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-full mb-4">
+                <div className="p-6 bg-muted rounded-full mb-4">
                   <Search className="h-10 w-10 text-slate-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">No se encontraron productos</h3>
@@ -346,7 +346,7 @@ export default function ProductsPage() {
             ) : (
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-slate-50/50 dark:bg-slate-800/50">
+                  <TableHeader className="bg-muted">
                     <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
                       <TableHead className="pl-6 font-semibold text-slate-700 dark:text-slate-200">Producto</TableHead>
                       <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Clasificación</TableHead>
@@ -370,13 +370,13 @@ export default function ProductsPage() {
                           >
                             <TableCell className="pl-6 py-4">
                               <div className="flex items-start gap-3">
-                                <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600 dark:text-indigo-400 mt-1">
+                                <div className="p-2 bg-accent rounded-lg text-primary mt-1">
                                   <Package className="h-4 w-4" />
                                 </div>
                                 <div>
-                                  <div className="font-semibold text-slate-800 dark:text-slate-100">{product.name}</div>
+                                  <div className="font-semibold text-foreground">{product.name}</div>
                                   <div className="flex items-center gap-2 mt-1">
-                                    <Badge variant="outline" className="font-mono text-[10px] h-5 border-slate-200 dark:border-slate-700 text-slate-500">
+                                    <Badge variant="outline" className="font-mono text-[10px] h-5 border-border text-slate-500">
                                       {product.code}
                                     </Badge>
                                     {product.location && (
@@ -420,7 +420,7 @@ export default function ProductsPage() {
                             </TableCell>
                             <TableCell className="text-right py-4">
                               <div className="flex flex-col items-end">
-                                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                                <span className="font-semibold text-primary">
                                   {formatCurrency(product.sale_price)}
                                 </span>
                                 <span className="text-[10px] text-slate-400">

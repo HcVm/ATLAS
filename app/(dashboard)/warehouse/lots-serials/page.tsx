@@ -1,5 +1,6 @@
 "use client"
 
+import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { useEffect, useState, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -391,9 +392,13 @@ export default function LotsAndSerialsPage() {
     }
   }
 
+  if (user?.role === "admin" && !activeCompanyId) {
+    return <CompanyPrompt area="lotes y números de serie" />
+  }
+
   if (loading) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
          <div className="flex items-center gap-4 mb-8">
             <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
             <div className="space-y-2">
@@ -412,39 +417,39 @@ export default function LotsAndSerialsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-           <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+           <h1 className="flex items-center gap-3 text-foreground atlas-heading">
              <Barcode className="h-8 w-8 text-indigo-500" />
              Lotes y Números de Serie
            </h1>
-           <p className="text-slate-500 dark:text-slate-400 mt-1">
+           <p className="text-muted-foreground mt-1">
              Gestión de trazabilidad de productos
            </p>
         </div>
       </motion.div>
 
       <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+          <Card className="bg-card overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
                <Package className="h-16 w-16 text-slate-500" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Lotes</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Lotes</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-slate-800 dark:text-slate-100">{lots.length}</div>
+              <div className="text-2xl font-bold text-foreground">{lots.length}</div>
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+          <Card className="bg-card overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
                <Calendar className="h-16 w-16 text-amber-500" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Pendientes</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Pendientes</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
@@ -453,12 +458,12 @@ export default function LotsAndSerialsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+          <Card className="bg-card overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
                <TrendingUp className="h-16 w-16 text-emerald-500" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">En Inventario</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">En Inventario</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
@@ -467,15 +472,15 @@ export default function LotsAndSerialsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+          <Card className="bg-card overflow-hidden relative">
             <div className="absolute top-0 right-0 p-4 opacity-10">
                <Hash className="h-16 w-16 text-indigo-500" />
             </div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Series</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+              <div className="text-2xl font-bold text-primary">
                 {lots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)}
               </div>
             </CardContent>
@@ -483,10 +488,10 @@ export default function LotsAndSerialsPage() {
       </motion.div>
 
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
-              <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-400">
+            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+              <div className="p-2 bg-muted rounded-lg text-muted-foreground">
                  <ScanBarcode className="h-5 w-5" />
               </div>
               Gestión de Lotes y Series
@@ -505,12 +510,12 @@ export default function LotsAndSerialsPage() {
                       placeholder="Buscar por lote, producto, serie..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11"
+                      className="pl-10 rounded-xl border-border bg-muted h-11"
                     />
                   </div>
                 </div>
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-48 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11">
+                  <SelectTrigger className="w-full sm:w-48 rounded-xl border-border bg-muted h-11">
                     <SelectValue placeholder="Estado" />
                   </SelectTrigger>
                   <SelectContent>
@@ -544,7 +549,7 @@ export default function LotsAndSerialsPage() {
                   variant="outline"
                   onClick={exportToExcel}
                   disabled={filteredLots.length === 0}
-                  className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 h-11"
+                  className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800 h-11"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Exportar
@@ -578,7 +583,7 @@ export default function LotsAndSerialsPage() {
                                 <p className="font-semibold text-sm text-slate-700 dark:text-slate-200">
                                   {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
                                 </p>
-                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                                <p className="text-xs text-muted-foreground mt-0.5">
                                   {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} •{" "}
                                   {saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series
                                 </p>
@@ -599,7 +604,7 @@ export default function LotsAndSerialsPage() {
                         </div>
 
                         {isCollapsed && isFullyDelivered && (
-                          <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-xs text-slate-500 italic text-center border border-dashed border-slate-200 dark:border-slate-700">
+                          <div className="px-4 py-3 bg-muted rounded-xl text-xs text-slate-500 italic text-center border border-dashed border-border">
                             {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado
                             {saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir
                           </div>
@@ -607,7 +612,7 @@ export default function LotsAndSerialsPage() {
 
                         {!isCollapsed &&
                           saleLots.map((lot) => (
-                            <Card key={lot.id} className="border border-slate-200 dark:border-slate-800 ml-4 shadow-sm">
+                            <Card key={lot.id} className="border border-border ml-4 shadow-sm">
                               <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="flex-1 min-w-0">
@@ -633,7 +638,7 @@ export default function LotsAndSerialsPage() {
                               </CardHeader>
                               <CardContent className="space-y-4 pt-4">
                                 <div className="flex items-start gap-3">
-                                  <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                                  <div className="p-2 bg-muted rounded-lg">
                                      <Box className="h-4 w-4 text-slate-500" />
                                   </div>
                                   <div className="flex-1 min-w-0">
@@ -643,11 +648,11 @@ export default function LotsAndSerialsPage() {
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                                  <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+                                  <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
                                     <Package className="h-4 w-4 text-slate-400" />
                                     <span className="text-xs font-medium">{lot.quantity} unidades</span>
                                   </div>
-                                  <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+                                  <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
                                     <Hash className="h-4 w-4 text-slate-400" />
                                     <span className="text-xs font-medium">{lot.product_serials?.length || 0} series</span>
                                   </div>
@@ -676,7 +681,7 @@ export default function LotsAndSerialsPage() {
                                       {lot.product_serials.map((serial) => (
                                         <div
                                           key={serial.id}
-                                          className="p-2 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-700 font-mono text-xs truncate text-slate-600 dark:text-slate-300"
+                                          className="p-2 bg-muted rounded-lg border border-slate-100 dark:border-slate-700 font-mono text-xs truncate text-muted-foreground"
                                           title={serial.serial_number}
                                         >
                                           {serial.serial_number}
@@ -724,9 +729,9 @@ export default function LotsAndSerialsPage() {
                     )
                   })
                 ) : (
-                  <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                  <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
                      <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                     <p className="text-slate-500 dark:text-slate-400">No se encontraron lotes</p>
+                     <p className="text-muted-foreground">No se encontraron lotes</p>
                   </div>
                 )}
               </div>
@@ -754,13 +759,13 @@ export default function LotsAndSerialsPage() {
                                <ShoppingCart className="h-5 w-5" />
                             </div>
                             <div>
-                              <p className="font-semibold text-base text-slate-800 dark:text-slate-200">
+                              <p className="font-semibold text-base text-foreground">
                                 {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
                               </p>
                               <div className="flex items-center gap-2 mt-1 text-sm">
-                                <span className="text-slate-500 dark:text-slate-400">{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
+                                <span className="text-muted-foreground">{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
                                 <span className="text-slate-300 dark:text-slate-600">•</span>
-                                <span className="text-slate-500 dark:text-slate-400">{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
+                                <span className="text-muted-foreground">{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
                                 <span className="text-slate-300 dark:text-slate-600">•</span>
                                 {isFullyDelivered ? (
                                   <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">Todos entregados</Badge>
@@ -784,33 +789,33 @@ export default function LotsAndSerialsPage() {
                         </div>
 
                         {isCollapsed && isFullyDelivered && (
-                          <div className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl text-sm text-slate-500 italic border border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center gap-2">
+                          <div className="px-4 py-3 bg-muted rounded-xl text-sm text-slate-500 italic border border-dashed border-border flex items-center justify-center gap-2">
                             <AlertCircle className="h-4 w-4" />
                             <span>{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado{saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir</span>
                           </div>
                         )}
 
                         {!isCollapsed && (
-                          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-sm">
+                          <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
                             <Table>
-                              <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+                              <TableHeader className="bg-muted">
                                 <TableRow>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap pl-6">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap pl-6">
                                     Número de Lote
                                   </TableHead>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
                                     Producto
                                   </TableHead>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
                                     Cantidad
                                   </TableHead>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
                                     Estado
                                   </TableHead>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap hidden md:table-cell">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap hidden md:table-cell">
                                     Fecha Generación
                                   </TableHead>
-                                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-xs sm:text-sm whitespace-nowrap text-right pr-6">
+                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap text-right pr-6">
                                     Acciones
                                   </TableHead>
                                 </TableRow>
@@ -838,13 +843,13 @@ export default function LotsAndSerialsPage() {
                                         </div>
                                       </TableCell>
                                       <TableCell>
-                                        <Badge variant="outline" className="bg-slate-50 dark:bg-slate-800">
+                                        <Badge variant="outline" className="bg-muted">
                                           {lot.quantity} unidades
                                         </Badge>
                                       </TableCell>
                                       <TableCell>{getStatusBadge(lot.status, lot.is_archived)}</TableCell>
                                       <TableCell className="hidden md:table-cell">
-                                        <div className="text-sm text-slate-600 dark:text-slate-300">
+                                        <div className="text-sm text-muted-foreground">
                                           {formatDate(lot.generated_date)}
                                         </div>
                                         {lot.ingress_date && (
@@ -900,8 +905,8 @@ export default function LotsAndSerialsPage() {
                                     {expandedLot === lot.id &&
                                       lot.product_serials &&
                                       lot.product_serials.length > 0 && (
-                                        <TableRow className="bg-slate-50/50 dark:bg-slate-900/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
-                                          <TableCell colSpan={6} className="p-0 border-b border-slate-200 dark:border-slate-800">
+                                        <TableRow className="bg-muted hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
+                                          <TableCell colSpan={6} className="p-0 border-b border-border">
                                             <div className="p-6">
                                               <h4 className="font-semibold mb-4 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
                                                 <Hash className="h-4 w-4 text-indigo-500" />
@@ -916,7 +921,7 @@ export default function LotsAndSerialsPage() {
                                                       setTraceTarget(serial.id)
                                                       setTraceOpen(true)
                                                     }}
-                                                    className="p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-indigo-400 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:text-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-500 font-mono text-xs text-slate-600 dark:text-slate-300 truncate text-center shadow-sm transition-colors"
+                                                    className="p-2 bg-card rounded-lg border border-border hover:border-indigo-400 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:text-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-500 font-mono text-xs text-muted-foreground truncate text-center shadow-sm transition-colors"
                                                     title={`Rastrear trazabilidad de ${serial.serial_number}`}
                                                   >
                                                     {serial.serial_number}
@@ -937,9 +942,9 @@ export default function LotsAndSerialsPage() {
                     )
                   })
                 ) : (
-                  <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                  <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
                      <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                     <p className="text-slate-500 dark:text-slate-400">No se encontraron lotes</p>
+                     <p className="text-muted-foreground">No se encontraron lotes</p>
                   </div>
                 )}
               </div>
@@ -954,7 +959,7 @@ export default function LotsAndSerialsPage() {
             setConfirmDialog({ open: false, lotId: "", newStatus: "", currentLot: null })
           }
         }}>
-          <AlertDialogContent className="max-w-md rounded-2xl bg-white dark:bg-slate-900 border-none shadow-2xl">
+          <AlertDialogContent className="max-w-md rounded-2xl bg-card border-none shadow-2xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-3 text-xl">
                 <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-full">
@@ -962,7 +967,7 @@ export default function LotsAndSerialsPage() {
                 </div>
                 {confirmationContent.title}
               </AlertDialogTitle>
-              <AlertDialogDescription className="mt-4 text-slate-600 dark:text-slate-300 whitespace-pre-wrap text-base leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl">
+              <AlertDialogDescription className="mt-4 text-muted-foreground whitespace-pre-wrap text-base leading-relaxed bg-muted p-4 rounded-xl">
                 {confirmationContent.description}
               </AlertDialogDescription>
             </AlertDialogHeader>

@@ -331,7 +331,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
 
     return (
         <motion.div
-            className="space-y-6 p-6 max-w-7xl mx-auto"
+            className="min-w-0 space-y-6 max-w-7xl"
             initial="hidden"
             animate="visible"
             variants={containerVariants}
@@ -342,7 +342,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                         <ArrowLeft className="h-5 w-5" />
                     </Button>
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">
+                        <h1 className="tracking-tight text-foreground atlas-heading">
                             Gestión de Documentos
                         </h1>
                         <p className="text-muted-foreground flex items-center gap-2 mt-1">

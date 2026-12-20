@@ -179,10 +179,10 @@ export function UserEditForm({
   }
 
   return (
-    <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl">
+    <Card className="shadow-xl border-border bg-card">
       <CardHeader className="border-b border-slate-100/60 dark:border-slate-800/60 pb-6">
-        <CardTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">Información del Usuario</CardTitle>
-        <CardDescription className="text-slate-500 dark:text-slate-400">
+        <CardTitle className="text-xl font-semibold text-foreground">Información del Usuario</CardTitle>
+        <CardDescription className="text-muted-foreground">
           Actualiza los datos personales, contacto y asignaciones de empresa.
         </CardDescription>
       </CardHeader>
@@ -200,7 +200,7 @@ export function UserEditForm({
                       <Input
                         placeholder="Nombre completo"
                         {...field}
-                        className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
+                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
                       />
                     </FormControl>
                     <FormMessage />
@@ -218,7 +218,7 @@ export function UserEditForm({
                       <Input
                         placeholder="email@ejemplo.com"
                         {...field}
-                        className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
+                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
                       />
                     </FormControl>
                     <FormMessage />
@@ -236,7 +236,7 @@ export function UserEditForm({
                       <Input
                         placeholder="Teléfono"
                         {...field}
-                        className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
+                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
                       />
                     </FormControl>
                     <FormMessage />
@@ -252,7 +252,7 @@ export function UserEditForm({
                     <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Rol del sistema</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                        <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
                           <SelectValue placeholder="Seleccionar rol" />
                         </SelectTrigger>
                       </FormControl>
@@ -268,7 +268,7 @@ export function UserEditForm({
               />
 
               <div className="col-span-1 md:col-span-2 border-t border-slate-100/60 dark:border-slate-800/60 pt-6 mt-2">
-                 <h3 className="text-sm font-medium text-slate-900 dark:text-slate-100 mb-4 flex items-center gap-2">
+                 <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
                     <span className="w-1 h-4 bg-blue-500 rounded-full"></span>
                     Asignación Organizacional
                  </h3>
@@ -281,7 +281,7 @@ export function UserEditForm({
                             <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Empresa</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                                <SelectTrigger className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                                <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
                                 <SelectValue placeholder="Seleccionar empresa" />
                                 </SelectTrigger>
                             </FormControl>
@@ -312,7 +312,7 @@ export function UserEditForm({
                             </FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                                <SelectTrigger className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                                <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
                                 <SelectValue placeholder="Seleccionar departamento" />
                                 </SelectTrigger>
                             </FormControl>

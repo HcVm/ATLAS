@@ -301,7 +301,7 @@ export function DocumentStickerGenerator({
               <Printer className="h-4 w-4" />
               Imprimir Etiqueta
             </Button>
-            <Button onClick={downloadSticker} className="gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
+            <Button onClick={downloadSticker} className="gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10">
               <Download className="h-4 w-4" />
               Descargar PNG
             </Button>

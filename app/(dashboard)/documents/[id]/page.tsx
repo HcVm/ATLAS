@@ -437,7 +437,7 @@ export default function DocumentDetailsPage() {
             <Skeleton className="h-4 w-32" />
           </div>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="atlas-editor">
           <div className="lg:col-span-2 space-y-6">
             <Skeleton className="h-64 rounded-2xl" />
             <Skeleton className="h-96 rounded-2xl" />
@@ -453,18 +453,18 @@ export default function DocumentDetailsPage() {
   if (error || !document) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-6">
-        <Card className="max-w-md w-full border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="max-w-md w-full bg-card">
           <CardContent className="p-8 text-center space-y-4">
             <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
               <FileText className="h-8 w-8 text-red-500" />
             </div>
-            <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100">{error || "Documento no encontrado"}</h3>
-            <p className="text-slate-500 dark:text-slate-400">
+            <h3 className="text-xl font-bold text-foreground">{error || "Documento no encontrado"}</h3>
+            <p className="text-muted-foreground">
               {error === "No tienes permisos para ver este documento"
                 ? "Este documento pertenece a un área restringida para tu usuario."
                 : "El documento que buscas no existe o ha sido eliminado."}
             </p>
-            <Button asChild className="w-full mt-6 rounded-xl bg-indigo-600 hover:bg-indigo-700">
+            <Button asChild className="w-full mt-6 rounded-xl bg-primary hover:bg-primary/90">
               <Link href="/documents">Volver a Documentos</Link>
             </Button>
           </CardContent>
@@ -478,25 +478,25 @@ export default function DocumentDetailsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="p-4 sm:p-6 lg:p-8 w-full max-w-full mx-auto space-y-8"
+      className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-4">
-          <Button variant="outline" size="icon" asChild className="rounded-xl mt-1 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm hover:translate-x-[-2px] transition-transform">
+          <Button variant="outline" size="icon" asChild className="rounded-xl mt-1 bg-card border-border shadow-sm hover:translate-x-[-2px] transition-transform">
             <Link href="/documents">
-              <ArrowLeft className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+              <ArrowLeft className="h-5 w-5 text-muted-foreground" />
             </Link>
           </Button>
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+              <h1 className="text-foreground atlas-heading">
                 {document.title}
               </h1>
               {getStatusBadge(document.status)}
             </div>
-            <div className="flex items-center gap-2 mt-2 text-sm text-slate-500 dark:text-slate-400 font-mono">
-              <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
+            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground font-mono">
+              <span className="bg-muted px-2 py-0.5 rounded-md border border-border">
                 #{document.document_number}
               </span>
               <span>•</span>
@@ -526,12 +526,12 @@ export default function DocumentDetailsPage() {
           {/* Desktop Actions */}
           <div className="hidden sm:flex items-center gap-2">
             {canChangeStatus() && (
-              <Button variant="outline" onClick={() => setStatusDialogOpen(true)} className="rounded-xl border-slate-200 dark:border-slate-700">
+              <Button variant="outline" onClick={() => setStatusDialogOpen(true)} className="rounded-xl border-border">
                 Cambiar Estado
               </Button>
             )}
             {canMove() && (
-              <Button onClick={() => setMovementDialogOpen(true)} className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
+              <Button onClick={() => setMovementDialogOpen(true)} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
                 <MoveRight className="h-4 w-4 mr-2" /> Mover
               </Button>
             )}
@@ -554,14 +554,14 @@ export default function DocumentDetailsPage() {
         )}
       </AnimatePresence>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="atlas-editor">
         {/* Main Content - Left Column */}
         <motion.div variants={itemVariants} className="lg:col-span-2 space-y-8">
 
           {/* Main File Card */}
           {document.file_url && (
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl overflow-hidden group">
-              <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+            <Card className="bg-card rounded-2xl overflow-hidden group">
+              <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600">
                     <FileText className="h-5 w-5" />
@@ -570,12 +570,12 @@ export default function DocumentDetailsPage() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
-                <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 group-hover:border-blue-200 dark:group-hover:border-blue-800 transition-colors">
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-700 group-hover:border-blue-200 dark:group-hover:border-blue-800 transition-colors">
                   <div className="h-12 w-12 rounded-lg bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-red-500">
                     <FileText className="h-7 w-7" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-slate-900 dark:text-slate-100 truncate">{document.file_name || "Documento Adjunto"}</p>
+                    <p className="font-medium text-foreground truncate">{document.file_name || "Documento Adjunto"}</p>
                     <p className="text-sm text-slate-500">Subido por {document.profiles?.full_name}</p>
                   </div>
                   <div className="flex gap-2">
@@ -593,10 +593,10 @@ export default function DocumentDetailsPage() {
 
           {/* Attachments List Card */}
           {attachments.length > 0 && (
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl overflow-hidden">
-              <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+            <Card className="bg-card rounded-2xl overflow-hidden">
+              <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <div className="p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-lg text-indigo-600">
+                  <div className="p-2 bg-accent rounded-lg text-indigo-600">
                     <Paperclip className="h-5 w-5" />
                   </div>
                   Archivos Adjuntos ({attachments.length})
@@ -605,12 +605,12 @@ export default function DocumentDetailsPage() {
               <CardContent className="p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {attachments.map((att) => (
-                    <div key={att.id} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
+                    <div key={att.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
                       <div className="h-10 w-10 rounded-lg bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-500">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-sm text-slate-900 dark:text-slate-100 truncate" title={att.file_name}>
+                        <p className="font-medium text-sm text-foreground truncate" title={att.file_name}>
                           {att.file_name}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -644,7 +644,7 @@ export default function DocumentDetailsPage() {
           )}
 
           {/* Details Card */}
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl">
+          <Card className="bg-card rounded-2xl">
             <CardHeader>
               <CardTitle>Detalles del Documento</CardTitle>
             </CardHeader>
@@ -654,20 +654,20 @@ export default function DocumentDetailsPage() {
                   <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Departamento Actual</Label>
                   <div className="mt-1 flex items-center gap-2">
                     <Building className="h-4 w-4 text-slate-400" />
-                    <span className="font-medium text-slate-800 dark:text-slate-200">{document.departments?.name || "Sin asignar"}</span>
+                    <span className="font-medium text-foreground">{document.departments?.name || "Sin asignar"}</span>
                   </div>
                 </div>
                 <div>
                   <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Creado Por</Label>
                   <div className="mt-1 flex items-center gap-2">
                     <User className="h-4 w-4 text-slate-400" />
-                    <span className="font-medium text-slate-800 dark:text-slate-200">{document.profiles?.full_name}</span>
+                    <span className="font-medium text-foreground">{document.profiles?.full_name}</span>
                   </div>
                 </div>
                 {document.creator_company && (
                   <div>
                     <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Empresa Origen</Label>
-                    <div className="mt-1 font-medium text-slate-800 dark:text-slate-200">
+                    <div className="mt-1 font-medium text-foreground">
                       {document.creator_company.name}
                     </div>
                   </div>
@@ -675,7 +675,7 @@ export default function DocumentDetailsPage() {
                 {document.description && (
                   <div className="md:col-span-2">
                     <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Descripción</Label>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
                       {document.description}
                     </p>
                   </div>
@@ -685,7 +685,7 @@ export default function DocumentDetailsPage() {
           </Card>
 
           {/* Timeline */}
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl">
+          <Card className="bg-card rounded-2xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <History className="h-5 w-5 text-indigo-500" />
@@ -701,7 +701,7 @@ export default function DocumentDetailsPage() {
                       index === 0 ? "bg-indigo-500 ring-4 ring-indigo-100 dark:ring-indigo-900/30" : "bg-slate-300 dark:bg-slate-600"
                     )} />
 
-                    <div className="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-4 border border-slate-100 dark:border-slate-700">
+                    <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-700">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <DepartmentBadge department={movement.from_departments} />
@@ -713,13 +713,13 @@ export default function DocumentDetailsPage() {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 mb-2">
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                         <User className="h-3 w-3" />
                         <span>{movement.profiles?.full_name || "Sistema"}</span>
                       </div>
 
                       {movement.notes && (
-                        <div className="text-sm bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-400 italic">
+                        <div className="text-sm bg-card p-2 rounded-lg border border-slate-100 dark:border-slate-800 text-muted-foreground italic">
                           "{movement.notes}"
                         </div>
                       )}
@@ -733,8 +733,8 @@ export default function DocumentDetailsPage() {
                             {attachments
                               .filter(att => att.movement_id === movement.id)
                               .map(att => (
-                                <div key={att.id} className="flex items-center gap-2 p-2 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800 group hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
-                                  <div className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-500">
+                                <div key={att.id} className="flex items-center gap-2 p-2 bg-card rounded-lg border border-slate-100 dark:border-slate-800 group hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
+                                  <div className="p-1.5 bg-muted rounded text-slate-500">
                                     <FileText className="h-3.5 w-3.5" />
                                   </div>
                                   <div className="flex-1 min-w-0">
@@ -770,7 +770,7 @@ export default function DocumentDetailsPage() {
         {/* Sidebar - Right Column */}
         <motion.div variants={itemVariants} className="space-y-6">
           {/* Actions Card */}
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl">
+          <Card className="bg-card rounded-2xl">
             <CardHeader>
               <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Acciones Rápidas</CardTitle>
             </CardHeader>
@@ -796,7 +796,7 @@ export default function DocumentDetailsPage() {
           </Card>
 
           {/* QR Code */}
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl">
+          <Card className="bg-card rounded-2xl">
             <CardHeader>
               <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Acceso Público</CardTitle>
             </CardHeader>
@@ -818,7 +818,7 @@ export default function DocumentDetailsPage() {
 
           {/* Stickers Generator */}
           {document.profiles?.full_name && (
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl">
+            <Card className="bg-card rounded-2xl">
               <CardHeader>
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Etiquetas</CardTitle>
               </CardHeader>
@@ -849,7 +849,7 @@ export default function DocumentDetailsPage() {
             <div className="space-y-2">
               <Label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nuevo Estado</Label>
               <Select value={newStatus} onValueChange={setNewStatus}>
-                <SelectTrigger className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                <SelectTrigger className="h-12 rounded-xl bg-muted border-border">
                   <SelectValue placeholder="Seleccionar..." />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
@@ -870,12 +870,12 @@ export default function DocumentDetailsPage() {
                 value={statusNotes}
                 onChange={e => setStatusNotes(e.target.value)}
                 placeholder="Justificación o detalles adicionales..."
-                className="rounded-xl resize-none bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 min-h-[100px]"
+                className="rounded-xl resize-none bg-muted border-border min-h-[100px]"
               />
             </div>
             <div className="flex gap-3 pt-2">
               <Button variant="ghost" onClick={() => setStatusDialogOpen(false)} className="flex-1 rounded-xl">Cancelar</Button>
-              <Button onClick={handleStatusChange} disabled={statusLoading || !newStatus} className="flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
+              <Button onClick={handleStatusChange} disabled={statusLoading || !newStatus} className="flex-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
                 {statusLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Actualizando...
@@ -915,8 +915,8 @@ export default function DocumentDetailsPage() {
             <DialogTitle>Vista Previa de Archivo</DialogTitle>
             <DialogDescription>Visor de documentos para archivos adjuntos y principales</DialogDescription>
           </DialogHeader>
-          <div className="h-full w-full bg-slate-100 dark:bg-slate-900 flex flex-col">
-            <div className="p-4 border-b bg-white dark:bg-slate-800 flex justify-between items-center">
+          <div className="h-full w-full bg-muted flex flex-col">
+            <div className="p-4 border-b bg-card flex justify-between items-center">
               <h3 className="font-semibold">Vista Previa</h3>
               <Button variant="ghost" size="sm" onClick={() => setViewerOpen(false)}>Cerrar</Button>
             </div>
@@ -938,11 +938,11 @@ export default function DocumentDetailsPage() {
             {statsLoading ? (
               <div className="p-8 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-indigo-500" /></div>
             ) : downloadStats.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 bg-slate-50 dark:bg-slate-800/50 rounded-xl">No hay descargas registradas</div>
+              <div className="p-8 text-center text-slate-500 bg-muted rounded-xl">No hay descargas registradas</div>
             ) : (
               <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden">
                 <Table>
-                  <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+                  <TableHeader className="bg-muted">
                     <TableRow>
                       <TableHead>Usuario</TableHead>
                       <TableHead>Fecha</TableHead>

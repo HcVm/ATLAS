@@ -344,25 +344,25 @@ export default function CalendarPage() {
       <div className="min-h-screen p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 dark:border-indigo-400"></div>
-          <p className="text-slate-600 dark:text-slate-300 font-medium">Cargando calendario...</p>
+          <p className="text-muted-foreground font-medium">Cargando calendario...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full max-w-full p-4 sm:p-6 space-y-8">
+    <div className="min-w-0 w-full space-y-5">
       {/* Header Section */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm p-8 rounded-3xl border border-slate-200/50 dark:border-slate-700/50 shadow-xl"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-card p-8 rounded-3xl border border-border shadow-xl"
       >
         <div className="flex-1">
-          <h1 className="text-4xl font-extrabold bg-gradient-to-r from-slate-800 via-slate-600 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Calendario de Actividades
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-2 flex items-center gap-2 text-lg">
+          <p className="text-muted-foreground mt-2 flex items-center gap-2 text-lg">
             <CalendarIcon className="h-5 w-5 text-indigo-500" />
             Organiza tus tareas y eventos importantes
           </p>
@@ -370,7 +370,7 @@ export default function CalendarPage() {
 
         <div className="flex gap-3">
           <Button
-            className="h-12 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1"
+            className="h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1"
             onClick={() => handleOpenEventForm()}
           >
             <Plus className="h-5 w-5 mr-2" />
@@ -381,15 +381,15 @@ export default function CalendarPage() {
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
-                className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="h-12 w-12 rounded-xl border-border hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <Filter className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+                <Filter className="h-5 w-5 text-muted-foreground" />
               </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-64 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200 dark:border-slate-700 shadow-2xl rounded-xl p-4">
+            <PopoverContent className="w-64 bg-card border-border shadow-2xl rounded-xl p-4">
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
+                  <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
                     <Check className="h-4 w-4 text-indigo-500" /> Importancia
                   </h4>
                   <div className="space-y-2">
@@ -410,7 +410,7 @@ export default function CalendarPage() {
                 </div>
 
                 <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
-                  <h4 className="font-semibold text-sm text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
+                  <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
                     <Filter className="h-4 w-4 text-indigo-500" /> Categoría
                   </h4>
                   <div className="space-y-2">
@@ -442,10 +442,10 @@ export default function CalendarPage() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1 }}
         >
-          <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-6">
-            <CardHeader className="bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 border-b border-slate-100 dark:border-slate-800 p-6">
-              <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+          <Card className="bg-card sticky top-6">
+            <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800 p-6">
+              <CardTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+                <div className="p-2 rounded-lg bg-accent text-primary">
                   <Filter className="h-5 w-5" />
                 </div>
                 Filtros
@@ -453,7 +453,7 @@ export default function CalendarPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-8">
               <div>
-                <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Importancia</h3>
+                <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">Importancia</h3>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(importanceLabels).map(([key, label]) => (
                     <Badge
@@ -476,7 +476,7 @@ export default function CalendarPage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-4">Categoría</h3>
+                <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-wider mb-4">Categoría</h3>
                 <div className="flex flex-wrap gap-2">
                   {Object.entries(eventCategoryLabels).map(([key, label]) => (
                     <Badge
@@ -507,15 +507,15 @@ export default function CalendarPage() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.2 }}
         >
-          <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-3xl">
-            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 p-6 bg-white/50 dark:bg-slate-900/50">
+          <Card className="bg-card overflow-hidden rounded-3xl">
+            <CardHeader className="flex flex-row items-center justify-between border-b border-slate-100 dark:border-slate-800 p-6 bg-card">
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => changeMonth(-1)}
                 className="h-10 w-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <ChevronLeft className="h-6 w-6 text-slate-600 dark:text-slate-400" />
+                <ChevronLeft className="h-6 w-6 text-muted-foreground" />
               </Button>
 
               <motion.div
@@ -524,10 +524,10 @@ export default function CalendarPage() {
                 animate={{ y: 0, opacity: 1 }}
                 className="text-center"
               >
-                <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100 capitalize">
+                <CardTitle className="text-2xl font-bold text-foreground capitalize">
                   {format(currentMonth, "MMMM", { locale: es })}
                 </CardTitle>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+                <p className="text-sm font-medium text-muted-foreground">
                   {format(currentMonth, "yyyy", { locale: es })}
                 </p>
               </motion.div>
@@ -538,7 +538,7 @@ export default function CalendarPage() {
                 onClick={() => changeMonth(1)}
                 className="h-10 w-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <ChevronRight className="h-6 w-6 text-slate-600 dark:text-slate-400" />
+                <ChevronRight className="h-6 w-6 text-muted-foreground" />
               </Button>
             </CardHeader>
 

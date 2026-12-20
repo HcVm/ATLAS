@@ -131,10 +131,10 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {/* Información del Cliente */}
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-700/50 border-slate-200 dark:border-slate-700">
+      <Card className="bg-muted border-border">
         <CardHeader>
-          <CardTitle className="text-slate-800 dark:text-slate-100">Información del Cliente</CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-300">
+          <CardTitle className="text-foreground">Información del Cliente</CardTitle>
+          <CardDescription className="text-muted-foreground">
             Ingresa los datos del cliente para la carta CCI
           </CardDescription>
         </CardHeader>
@@ -187,10 +187,10 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
       </Card>
 
       {/* Tipo de Orden */}
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-700/50 border-slate-200 dark:border-slate-700">
+      <Card className="bg-muted border-border">
         <CardHeader>
-          <CardTitle className="text-slate-800 dark:text-slate-100">Tipo de Orden</CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-300">
+          <CardTitle className="text-foreground">Tipo de Orden</CardTitle>
+          <CardDescription className="text-muted-foreground">
             Selecciona el tipo de orden y proporciona su número
           </CardDescription>
         </CardHeader>
@@ -230,10 +230,10 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
         </CardContent>
       </Card>
 
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-700/50 border-slate-200 dark:border-slate-700">
+      <Card className="bg-muted border-border">
         <CardHeader>
-          <CardTitle className="text-slate-800 dark:text-slate-100">Fecha del Documento</CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-300">
+          <CardTitle className="text-foreground">Fecha del Documento</CardTitle>
+          <CardDescription className="text-muted-foreground">
             Selecciona la fecha que aparecerá en la carta CCI
           </CardDescription>
         </CardHeader>
@@ -254,7 +254,7 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
                 required
               />
             </div>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mt-2">
+            <p className="text-sm text-muted-foreground mt-2">
               Esta fecha aparecerá en el documento PDF generado. Puedes seleccionar cualquier fecha según tus
               necesidades.
             </p>
@@ -263,10 +263,10 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
       </Card>
 
       {/* Campos Opcionales */}
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-700/50 border-slate-200 dark:border-slate-700">
+      <Card className="bg-muted border-border">
         <CardHeader>
-          <CardTitle className="text-slate-800 dark:text-slate-100">Campos Opcionales</CardTitle>
-          <CardDescription className="text-slate-600 dark:text-slate-300">
+          <CardTitle className="text-foreground">Campos Opcionales</CardTitle>
+          <CardDescription className="text-muted-foreground">
             Selecciona qué campos adicionales deseas que aparezcan en la carta
           </CardDescription>
         </CardHeader>
@@ -296,7 +296,7 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
             </Label>
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-4">
+          <p className="text-sm text-muted-foreground mt-4">
             Si no seleccionas estos campos, no aparecerán en la carta. Si los seleccionas, aparecerán con el valor
             "N/A".
           </p>

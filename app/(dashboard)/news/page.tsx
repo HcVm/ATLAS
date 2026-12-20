@@ -185,20 +185,20 @@ export default function NewsPage() {
   if (user?.role !== "admin" && user?.role !== "supervisor") {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Acceso Denegado</h1>
+        <h1 className="atlas-heading">Acceso Denegado</h1>
         <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-6 p-4 sm:p-6 lg:p-8 min-h-screen">
+    <div className="min-w-0 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             {selectedCompany ? `Noticias - ${selectedCompany.name}` : "Noticias"}
           </h1>
-          <p className="text-base text-slate-500 dark:text-slate-400 mt-1">Gestiona y publica comunicados importantes para la organización.</p>
+          <p className="text-base text-muted-foreground mt-1">Gestiona y publica comunicados importantes para la organización.</p>
         </div>
         <Button
           asChild
@@ -223,14 +223,14 @@ export default function NewsPage() {
         )}
       </div>
 
-      <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl overflow-hidden">
+      <Card className="shadow-xl border-border bg-card overflow-hidden">
         <CardContent className="p-6">
           <div className="flex items-center gap-4 mb-8">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Buscar noticias por título o contenido..."
-                className="pl-10 h-10 bg-white/50 dark:bg-slate-900/50 border-slate-200/50 dark:border-slate-800/50 focus:ring-2 focus:ring-orange-500/20 transition-all duration-300 rounded-xl"
+                className="pl-10 h-10 bg-card border-border focus:ring-2 focus:ring-orange-500/20 transition-all duration-300 rounded-xl"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -240,24 +240,24 @@ export default function NewsPage() {
           {loading ? (
             <div className="text-center py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
-              <p className="mt-4 text-slate-500 dark:text-slate-400 animate-pulse">Cargando noticias...</p>
+              <p className="mt-4 text-muted-foreground animate-pulse">Cargando noticias...</p>
             </div>
           ) : filteredNews.length === 0 ? (
-            <div className="text-center py-20 bg-slate-50/30 dark:bg-slate-900/30 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
+            <div className="text-center py-20 bg-muted rounded-2xl border border-dashed border-border">
               <div className="p-4 rounded-full bg-orange-100/50 dark:bg-orange-900/20 w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-sm">
                 <Newspaper className="h-10 w-10 text-orange-600 dark:text-orange-400" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">No hay noticias publicadas</h3>
-              <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <h3 className="text-lg font-semibold text-foreground mb-2">No hay noticias publicadas</h3>
+              <p className="text-muted-foreground max-w-sm mx-auto">
                 No se encontraron noticias en el sistema. ¡Crea la primera para mantener informado al equipo!
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div className="atlas-directory">
               <ProgressiveList key={JSON.stringify([searchTerm])} rows={filteredNews}>{(item) => (
-                <div key={item.id} className="group relative bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
+                <div key={item.id} className="group relative bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
                   {/* Image Area */}
-                  <div className="relative h-48 w-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="relative h-48 w-full bg-muted overflow-hidden">
                     {item.image_url ? (
                       <img
                         src={item.image_url}
@@ -265,7 +265,7 @@ export default function NewsPage() {
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900">
+                      <div className="w-full h-full flex items-center justify-center bg-muted">
                         <Newspaper className="h-12 w-12 text-slate-300 dark:text-slate-600" />
                       </div>
                     )}
@@ -289,16 +289,16 @@ export default function NewsPage() {
 
                   {/* Content Area */}
                   <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
                       <Calendar className="h-3.5 w-3.5" />
                       <span>{new Date(item.created_at).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' })}</span>
                     </div>
 
-                    <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100 mb-2 line-clamp-2 leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
+                    <h3 className="font-bold text-lg text-foreground mb-2 line-clamp-2 leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
                       {item.title}
                     </h3>
 
-                    <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-3 mb-4 flex-1">
+                    <p className="text-sm text-muted-foreground line-clamp-3 mb-4 flex-1">
                       {item.content || "Sin contenido de texto..."}
                     </p>
 
@@ -307,7 +307,7 @@ export default function NewsPage() {
                         <div className="h-6 w-6 rounded-full bg-gradient-to-br from-orange-100 to-red-100 dark:from-orange-900/30 dark:to-red-900/30 flex items-center justify-center text-orange-700 dark:text-orange-300 text-xs font-bold">
                           {item.profiles?.full_name?.charAt(0) || "U"}
                         </div>
-                        <span className="text-xs font-medium text-slate-600 dark:text-slate-300 truncate max-w-[100px]">
+                        <span className="text-xs font-medium text-muted-foreground truncate max-w-[100px]">
                           {item.profiles?.full_name}
                         </span>
                       </div>

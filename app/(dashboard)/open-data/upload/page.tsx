@@ -269,7 +269,7 @@ export default function OpenDataUploadPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full p-6 space-y-8 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
@@ -280,10 +280,10 @@ export default function OpenDataUploadPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+            <h1 className="text-foreground atlas-heading">
               Carga de Datos
             </h1>
-            <p className="text-slate-600 dark:text-slate-400">
+            <p className="text-muted-foreground">
               Importación masiva de Acuerdos Marco
             </p>
           </div>
@@ -293,8 +293,8 @@ export default function OpenDataUploadPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Formulario de carga */}
         <div className="lg:col-span-2 space-y-6">
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+          <Card className="border-border bg-card shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
               <CardTitle className="flex items-center gap-2 text-xl">
                 <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
                   <Upload className="h-5 w-5" />
@@ -313,14 +313,14 @@ export default function OpenDataUploadPage() {
                   Acuerdo Marco
                 </Label>
                 <Select value={selectedAcuerdo} onValueChange={setSelectedAcuerdo} disabled={uploading}>
-                  <SelectTrigger className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 h-12">
+                  <SelectTrigger className="bg-white dark:bg-slate-950 border-border h-12">
                     <SelectValue placeholder="Selecciona el acuerdo destino..." />
                   </SelectTrigger>
                   <SelectContent>
                     {ACUERDOS_MARCO.filter((acuerdo) => acuerdo.status === "active").map((acuerdo) => (
                       <SelectItem key={acuerdo.codigo} value={`${acuerdo.codigo} ${acuerdo.nombre}`}>
                         <div className="flex flex-col py-1">
-                          <span className="font-medium text-slate-900 dark:text-slate-100">{acuerdo.codigo}</span>
+                          <span className="font-medium text-foreground">{acuerdo.codigo}</span>
                           <span className="text-xs text-slate-500">{acuerdo.nombre}</span>
                         </div>
                       </SelectItem>
@@ -358,8 +358,8 @@ export default function OpenDataUploadPage() {
                         <FileSpreadsheet className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
                       </div>
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white text-lg">{file.name}</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">{formatFileSize(file.size)}</p>
+                        <p className="font-semibold text-foreground text-lg">{file.name}</p>
+                        <p className="text-sm text-muted-foreground">{formatFileSize(file.size)}</p>
                       </div>
                       <Badge variant="outline" className="bg-white dark:bg-slate-950 text-emerald-600 border-emerald-200">
                         Listo para procesar
@@ -367,12 +367,12 @@ export default function OpenDataUploadPage() {
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 flex items-center justify-center mx-auto transition-colors duration-300">
+                      <div className="w-16 h-16 rounded-full bg-muted group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 flex items-center justify-center mx-auto transition-colors duration-300">
                         <Upload className="h-8 w-8 text-slate-400 group-hover:text-blue-500 transition-colors duration-300" />
                       </div>
                       <div>
-                        <p className="font-semibold text-slate-900 dark:text-white text-lg">Arrastra tu archivo aquí</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400">o haz clic para explorar</p>
+                        <p className="font-semibold text-foreground text-lg">Arrastra tu archivo aquí</p>
+                        <p className="text-sm text-muted-foreground">o haz clic para explorar</p>
                       </div>
                       <p className="text-xs text-slate-400 max-w-xs mx-auto">
                         Soporta archivos grandes gracias al procesamiento por lotes en el navegador.
@@ -389,14 +389,14 @@ export default function OpenDataUploadPage() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="space-y-2 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800"
+                    className="space-y-2 bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800"
                   >
                     <div className="flex items-center justify-between text-sm font-medium">
                       <span className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         {currentAction}
                       </span>
-                      <span className="text-slate-600 dark:text-slate-400">{Math.round(progress)}%</span>
+                      <span className="text-muted-foreground">{Math.round(progress)}%</span>
                     </div>
                     <Progress value={progress} className="h-2 w-full" />
                     <p className="text-xs text-slate-500 text-center">
@@ -419,7 +419,7 @@ export default function OpenDataUploadPage() {
                 <Button
                   onClick={handleUpload}
                   disabled={!file || !selectedAcuerdo || uploading}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 h-12 text-base font-medium transition-all hover:scale-[1.02]"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 h-12 text-base font-medium transition-all hover:scale-[1.02]"
                 >
                   {uploading ? "Procesando..." : "Iniciar Carga Segura"}
                 </Button>
@@ -452,19 +452,19 @@ export default function OpenDataUploadPage() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid grid-cols-2 gap-3 text-sm">
-                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <div className="p-3 bg-card rounded-lg border border-slate-100 dark:border-slate-800">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Total Filas</p>
-                        <p className="font-bold text-lg text-slate-900 dark:text-white">{uploadStats.totalRows.toLocaleString()}</p>
+                        <p className="font-bold text-lg text-foreground">{uploadStats.totalRows.toLocaleString()}</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <div className="p-3 bg-card rounded-lg border border-slate-100 dark:border-slate-800">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Insertadas</p>
                         <p className="font-bold text-lg text-emerald-600 dark:text-emerald-400">{uploadStats.insertedRows.toLocaleString()}</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <div className="p-3 bg-card rounded-lg border border-slate-100 dark:border-slate-800">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Alertas</p>
                         <p className="font-bold text-lg text-amber-600 dark:text-amber-400">{uploadStats.brandAlerts}</p>
                       </div>
-                      <div className="p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-100 dark:border-slate-800">
+                      <div className="p-3 bg-card rounded-lg border border-slate-100 dark:border-slate-800">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Tiempo</p>
                         <p className="font-bold text-lg text-blue-600 dark:text-blue-400">~{(uploadStats.chunks * 0.5).toFixed(1)}s</p>
                       </div>
@@ -479,7 +479,7 @@ export default function OpenDataUploadPage() {
                         </div>
                         <div className="max-h-32 overflow-y-auto space-y-1 pr-2 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
                           {uploadStats.errors.slice(0, 10).map((error, index) => (
-                            <p key={index} className="text-xs text-slate-600 dark:text-slate-400 bg-white/50 dark:bg-slate-900/50 p-2 rounded border border-slate-100 dark:border-slate-800">
+                            <p key={index} className="text-xs text-muted-foreground bg-card p-2 rounded border border-slate-100 dark:border-slate-800">
                               {error}
                             </p>
                           ))}
@@ -492,14 +492,14 @@ export default function OpenDataUploadPage() {
             )}
           </AnimatePresence>
 
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+          <Card className="border-border bg-card shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Info className="h-5 w-5 text-blue-500" />
                 Nueva Tecnología de Carga
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm text-slate-600 dark:text-slate-400">
+            <CardContent className="space-y-4 text-sm text-muted-foreground">
               <p>
                 Hemos actualizado el sistema de carga para procesar archivos directamente en tu navegador.
               </p>

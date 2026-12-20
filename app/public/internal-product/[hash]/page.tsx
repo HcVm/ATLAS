@@ -389,27 +389,27 @@ export default function PublicInternalProductPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50">
+      <div className="flex flex-col items-center justify-center min-h-svh bg-background">
         <div className="relative">
           <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping" />
           <div className="relative bg-white p-4 rounded-full shadow-lg">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         </div>
-        <p className="mt-4 text-slate-600 font-medium">Cargando información...</p>
+        <p className="mt-4 text-muted-foreground font-medium">Cargando información...</p>
       </div>
     )
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-red-50 via-slate-50 to-slate-100 p-4 text-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full">
+      <div className="flex flex-col items-center justify-center min-h-svh bg-background p-4 text-center">
+        <div className="bg-card rounded-2xl shadow-xl p-8 max-w-md w-full">
           <div className="w-16 h-16 mx-auto bg-red-100 rounded-full flex items-center justify-center mb-4">
             <AlertTriangle className="h-8 w-8 text-red-500" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">No encontrado</h1>
-          <p className="text-slate-600 mb-6">{error}</p>
+          <h1 className="text-2xl font-bold text-foreground mb-2">No encontrado</h1>
+          <p className="text-muted-foreground mb-6">{error}</p>
           <Button asChild variant="outline">
             <Link href="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -423,13 +423,13 @@ export default function PublicInternalProductPage() {
 
   if (!data) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50 p-4 text-center">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full">
+      <div className="flex flex-col items-center justify-center min-h-svh bg-background p-4 text-center">
+        <div className="bg-card rounded-2xl shadow-xl p-8 max-w-md w-full">
           <div className="w-16 h-16 mx-auto bg-slate-100 rounded-full flex items-center justify-center mb-4">
             <Package className="h-8 w-8 text-slate-400" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Información no disponible</h1>
-          <p className="text-slate-600 mb-6">No se pudo cargar la información del producto o serie.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Información no disponible</h1>
+          <p className="text-muted-foreground mb-6">No se pudo cargar la información del producto o serie.</p>
           <Button asChild variant="outline">
             <Link href="/">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -448,9 +448,9 @@ export default function PublicInternalProductPage() {
     : data.internal_product_categories
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-50">
+    <div className="min-h-svh bg-background">
       {/* Header with Company Info */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <header className="bg-card border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -471,11 +471,11 @@ export default function PublicInternalProductPage() {
                 </div>
               )}
               <div>
-                <h1 className="font-semibold text-slate-900">{company?.name || "Sistema de Inventario"}</h1>
-                <p className="text-xs text-slate-500">Inventario Interno</p>
+                <h1 className="font-semibold text-foreground">{company?.name || "Sistema de Inventario"}</h1>
+                <p className="text-xs text-muted-foreground">Inventario Interno</p>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-slate-500">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <QrCode className="h-5 w-5" />
               <span className="text-sm font-mono">{String(params.hash).substring(0, 8)}...</span>
             </div>
@@ -526,11 +526,11 @@ export default function PublicInternalProductPage() {
                       </Badge>
                     )}
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-bold text-slate-900 break-words">
+                  <h2 className="text-xl sm:text-2xl font-bold text-foreground break-words">
                     {isSerializedUnit ? data.serial_number : data.name}
                   </h2>
                   {isSerializedUnit && (
-                    <p className="text-slate-600 mt-1 text-sm sm:text-base">
+                    <p className="text-muted-foreground mt-1 text-sm sm:text-base">
                       {data.internal_products.name}
                       {fixedAsset && <span className="text-xs text-amber-600 ml-2">(Activo Fijo)</span>}
                     </p>
@@ -573,54 +573,54 @@ export default function PublicInternalProductPage() {
             {/* Quick Info Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
               <div className="bg-slate-50 rounded-xl p-3 sm:p-4">
-                <div className="flex items-center gap-2 text-slate-500 mb-1">
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <Hash className="h-4 w-4" />
                   <span className="text-xs font-medium uppercase">Código</span>
                 </div>
-                <p className="font-mono font-semibold text-slate-900 text-sm sm:text-base break-all">
+                <p className="font-mono font-semibold text-foreground text-sm sm:text-base break-all">
                   {isSerializedUnit ? data.internal_products.code : data.code}
                 </p>
               </div>
 
               <div className="bg-slate-50 rounded-xl p-3 sm:p-4">
-                <div className="flex items-center gap-2 text-slate-500 mb-1">
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <Layers className="h-4 w-4" />
                   <span className="text-xs font-medium uppercase">Unidad</span>
                 </div>
-                <p className="font-semibold text-slate-900 capitalize text-sm sm:text-base">
+                <p className="font-semibold text-foreground capitalize text-sm sm:text-base">
                   {isSerializedUnit ? data.internal_products.unit_of_measure : data.unit_of_measure}
                 </p>
               </div>
 
               {isSerializedUnit ? (
                 <div className="bg-slate-50 rounded-xl p-3 sm:p-4">
-                  <div className="flex items-center gap-2 text-slate-500 mb-1">
+                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <MapPin className="h-4 w-4" />
                     <span className="text-xs font-medium uppercase">Ubicación</span>
                   </div>
-                  <p className="font-semibold text-slate-900 text-sm sm:text-base">
+                  <p className="font-semibold text-foreground text-sm sm:text-base">
                     {resolveLocation(data.current_location)}
                   </p>
                 </div>
               ) : (
                 <div className="bg-slate-50 rounded-xl p-3 sm:p-4">
-                  <div className="flex items-center gap-2 text-slate-500 mb-1">
+                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <BarChart3 className="h-4 w-4" />
                     <span className="text-xs font-medium uppercase">Stock</span>
                   </div>
-                  <p className="font-semibold text-slate-900 text-sm sm:text-base">
+                  <p className="font-semibold text-foreground text-sm sm:text-base">
                     {data.is_serialized ? stockCount : data.current_stock}{" "}
-                    <span className="text-slate-500 font-normal text-xs sm:text-sm">/ mín. {data.minimum_stock}</span>
+                    <span className="text-muted-foreground font-normal text-xs sm:text-sm">/ mín. {data.minimum_stock}</span>
                   </p>
                 </div>
               )}
 
               <div className="bg-slate-50 rounded-xl p-3 sm:p-4">
-                <div className="flex items-center gap-2 text-slate-500 mb-1">
+                <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <DollarSign className="h-4 w-4" />
                   <span className="text-xs font-medium uppercase">Valor</span>
                 </div>
-                <p className="font-semibold text-slate-900 text-sm sm:text-base">
+                <p className="font-semibold text-foreground text-sm sm:text-base">
                   S/ {(isSerializedUnit ? data.internal_products.cost_price || 0 : data.cost_price || 0).toFixed(2)}
                 </p>
               </div>
@@ -632,7 +632,7 @@ export default function PublicInternalProductPage() {
             <div className="grid md:grid-cols-2 gap-6">
               {/* Left Column */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide flex items-center gap-2">
                   <FileText className="h-4 w-4" />
                   Información General
                 </h3>
@@ -640,7 +640,7 @@ export default function PublicInternalProductPage() {
                 {/* Description */}
                 {(isSerializedUnit ? data.internal_products.description : data.description) && (
                   <div className="bg-slate-50 rounded-xl p-4">
-                    <label className="text-xs font-medium text-slate-500 uppercase">Descripción</label>
+                    <label className="text-xs font-medium text-muted-foreground uppercase">Descripción</label>
                     <p className="text-slate-700 mt-1 text-sm sm:text-base">
                       {isSerializedUnit ? data.internal_products.description : data.description}
                     </p>
@@ -652,8 +652,8 @@ export default function PublicInternalProductPage() {
                   <div className="flex items-start gap-3 p-3 rounded-lg border border-slate-200">
                     <MapPin className="h-5 w-5 text-slate-400 mt-0.5" />
                     <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase">Ubicación Predeterminada</p>
-                      <p className="text-slate-900 font-medium">{resolveLocation(data.location)}</p>
+                      <p className="text-xs font-medium text-muted-foreground uppercase">Ubicación Predeterminada</p>
+                      <p className="text-foreground font-medium">{resolveLocation(data.location)}</p>
                     </div>
                   </div>
                 )}
@@ -675,7 +675,7 @@ export default function PublicInternalProductPage() {
                 {(isSerializedUnit ? data.internal_products.barcode : data.barcode) && (
                   <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200">
                     <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
-                      <svg className="h-6 w-6 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <svg className="h-6 w-6 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -685,8 +685,8 @@ export default function PublicInternalProductPage() {
                       </svg>
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase">Código de Barras</p>
-                      <p className="font-mono text-slate-900 text-sm">
+                      <p className="text-xs font-medium text-muted-foreground uppercase">Código de Barras</p>
+                      <p className="font-mono text-foreground text-sm">
                         {isSerializedUnit ? data.internal_products.barcode : data.barcode}
                       </p>
                     </div>
@@ -696,11 +696,11 @@ export default function PublicInternalProductPage() {
                 {isSerializedUnit && data.condition && (
                   <div className="flex items-center gap-3 p-3 rounded-lg border border-slate-200">
                     <div className="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
-                      <CheckCircle2 className="h-5 w-5 text-slate-600" />
+                      <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <p className="text-xs font-medium text-slate-500 uppercase">Condición</p>
-                      <p className="font-medium text-slate-900 capitalize">{data.condition}</p>
+                      <p className="text-xs font-medium text-muted-foreground uppercase">Condición</p>
+                      <p className="font-medium text-foreground capitalize">{data.condition}</p>
                     </div>
                   </div>
                 )}
@@ -708,7 +708,7 @@ export default function PublicInternalProductPage() {
 
               {/* Right Column - Dates & Timeline */}
               <div className="space-y-4">
-                <h3 className="text-sm font-semibold text-slate-900 uppercase tracking-wide flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide flex items-center gap-2">
                   <Clock className="h-4 w-4" />
                   Fechas
                 </h3>
@@ -717,13 +717,13 @@ export default function PublicInternalProductPage() {
                   <div className="flex items-center justify-between p-3 rounded-lg border border-slate-200">
                     <div className="flex items-center gap-3">
                       <Calendar className="h-5 w-5 text-slate-400" />
-                      <span className="text-sm text-slate-600">Registrado</span>
+                      <span className="text-sm text-muted-foreground">Registrado</span>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium text-slate-900 text-sm">
+                      <p className="font-medium text-foreground text-sm">
                         {format(new Date(data.created_at), "dd MMM yyyy", { locale: es })}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(data.created_at), { locale: es, addSuffix: true })}
                       </p>
                     </div>
@@ -732,13 +732,13 @@ export default function PublicInternalProductPage() {
                   <div className="flex items-center justify-between p-3 rounded-lg border border-slate-200">
                     <div className="flex items-center gap-3">
                       <RefreshCw className="h-5 w-5 text-slate-400" />
-                      <span className="text-sm text-slate-600">Última actualización</span>
+                      <span className="text-sm text-muted-foreground">Última actualización</span>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium text-slate-900 text-sm">
+                      <p className="font-medium text-foreground text-sm">
                         {format(new Date(data.updated_at), "dd MMM yyyy", { locale: es })}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {formatDistanceToNow(new Date(data.updated_at), { locale: es, addSuffix: true })}
                       </p>
                     </div>
@@ -785,13 +785,13 @@ export default function PublicInternalProductPage() {
                         </Badge>
                       )}
                     </div>
-                    <h4 className="text-lg font-bold text-slate-900">{fixedAsset.name}</h4>
-                    <p className="text-sm text-slate-500 font-mono">{fixedAsset.code}</p>
+                    <h4 className="text-lg font-bold text-foreground">{fixedAsset.name}</h4>
+                    <p className="text-sm text-muted-foreground font-mono">{fixedAsset.code}</p>
                   </div>
                 </div>
 
                 {fixedAsset.description && (
-                  <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg">{fixedAsset.description}</p>
+                  <p className="text-sm text-muted-foreground bg-slate-50 p-3 rounded-lg">{fixedAsset.description}</p>
                 )}
 
                 {/* Fixed Asset Details Grid */}
@@ -838,7 +838,7 @@ export default function PublicInternalProductPage() {
                         <Users className="h-4 w-4" />
                         <span className="text-xs font-medium uppercase">Proveedor</span>
                       </div>
-                      <p className="font-semibold text-slate-900 text-sm">{fixedAsset.supplier_name}</p>
+                      <p className="font-semibold text-foreground text-sm">{fixedAsset.supplier_name}</p>
                     </div>
                   )}
 
@@ -867,7 +867,7 @@ export default function PublicInternalProductPage() {
           <Card className="border-0 shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
-                <TrendingUp className="h-5 w-5 text-slate-600" />
+                <TrendingUp className="h-5 w-5 text-muted-foreground" />
                 Historial de Movimientos
               </CardTitle>
             </CardHeader>
@@ -891,21 +891,21 @@ export default function PublicInternalProductPage() {
                             <Badge variant="outline" className={config.color}>
                               {config.label}
                             </Badge>
-                            <span className="font-semibold text-slate-900 text-sm sm:text-base">
+                            <span className="font-semibold text-foreground text-sm sm:text-base">
                               {movement.quantity}{" "}
                               {isSerializedUnit ? data.internal_products.unit_of_measure : data.unit_of_measure}
                             </span>
                           </div>
-                          <time className="text-xs sm:text-sm text-slate-500">
+                          <time className="text-xs sm:text-sm text-muted-foreground">
                             {format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es })}
                           </time>
                         </div>
 
                         {(movement.reason || movement.notes) && (
-                          <p className="text-sm text-slate-600 mt-1">{movement.reason || movement.notes}</p>
+                          <p className="text-sm text-muted-foreground mt-1">{movement.reason || movement.notes}</p>
                         )}
 
-                        <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs text-slate-500">
+                        <div className="flex flex-wrap gap-2 sm:gap-3 mt-2 text-xs text-muted-foreground">
                           {movement.department_requesting && (
                             <span className="flex items-center gap-1">
                               <Building2 className="h-3 w-3" />
@@ -935,7 +935,7 @@ export default function PublicInternalProductPage() {
         )}
 
         {/* Footer */}
-        <footer className="text-center py-6 text-sm text-slate-500">
+        <footer className="text-center py-6 text-sm text-muted-foreground">
           <p>Información verificada del sistema de inventario</p>
           <p className="mt-1">
             Escaneado el {format(new Date(), "dd 'de' MMMM 'de' yyyy 'a las' HH:mm", { locale: es })}

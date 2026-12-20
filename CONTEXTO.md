@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 19 de diciembre de 2026 se preparó el rediseño Andes en `codex/atlas-andes`. Pendiente de revisión e integración en `main`. El despliegue indicado a continuación corresponde a la versión anterior.
+El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. Pendiente de revisión e integración en `main`. El despliegue indicado a continuación corresponde a la versión anterior.
 
 Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
@@ -53,12 +53,21 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-19 · codex/atlas-andes · Distribución por módulo y revisión por perfil
+
+- El dashboard sitúa resumen y pendientes antes de los accesos por función. Se agrupan actividad y noticias, con asistencia y agenda en una columna lateral. Se sustituyó el gráfico circular duplicado por una barra de avance con cantidades. Se compactaron indicadores, directorios, tablas, filtros y formularios según el ancho disponible. Se revisaron las vistas públicas, el tema oscuro, el chat flotante y el acceso al selector de empresa en móvil.
+- Se añadió búsqueda sin distinción de tildes al centro de ayuda y navegación por pasos en 34 guías. La prueba de enlaces abarca las 45 guías. Ventas, Cotizaciones, Almacén y Lotes permiten al administrador seleccionar una empresa desde la vista vacía. Se mantuvieron los controles de acceso existentes.
+- Chrome a 1440 y 390 px con cuentas ficticias de ATLASedu. Se recorrieron 63 rutas internas distintas en 77 combinaciones de ruta y perfil. Administración cubrió las 62 rutas fijas fuera de las guías y una guía. Se verificó el cambio de vista global a DM1 y los filtros de Documentos y Asistencia. Ventas (DM1), Almacén y Contabilidad (DM2) tuvieron recorridos acotados. Usuarios mostró el bloqueo a los tres y Ventas a Almacén. El acceso público, registro, términos, validación de cotización y empleos respondieron a 390 px con servicios externos bloqueados.
+- Son pruebas de presentación y navegación con escrituras de negocio bloqueadas. Algunas lecturas y avisos de presencia se interrumpieron o se bloquearon durante las pruebas. No certifican los datos de cada listado, permisos de servidor ni operaciones de escritura. No se cambiaron contraseñas, políticas ni esquema y no se aplicaron migraciones. Solo se usaron sesiones temporales de cuentas ficticias.
+- Validación local con TypeScript sin errores, compilación aislada de 193 páginas y 124 pruebas. Se renderizaron accesos para siete perfiles, incluidos supervisor, RR. HH. y usuario general simulados. Las empresas demo no disponían de supervisor.
+- Siguiente paso — Recorrer las 18 rutas parametrizadas con registros ficticios, validar las guías restantes visualmente y completar pruebas de edición, guardado y navegación con supervisor autenticado antes de integrar.
+
 ### 2026-12-19 · codex/atlas-andes · Rediseño visual
 
 - Se sustituyó la identidad Sobrio Ejecutivo por Andes, con marca nueva, ilustración local WebP, DM Sans y temas claro y oscuro. Se renovaron portada, acceso, navegación, panel por rol, controles de formulario, diálogos, tablas, tarjetas y pestañas. Se ajustaron además las vistas principales de Ventas, Cotizaciones, Almacén y Cobranzas.
 - Se conservaron permisos y flujos de negocio. Sin cambios en Supabase ni migraciones aplicadas.
 - Verificación local con 116/116 pruebas y TypeScript sin errores. Compilación de producción correcta en copia aislada para evitar compartir .next con el servidor local en 3000. En Chrome se comprobó la portada y el acceso en escritorio y móvil, incluido el cambio de tema y la visibilidad de contraseña. Se revisó el panel con datos ficticios mediante renderizado aislado, sin sesión ni widgets conectados.
-- Siguiente paso — Probar con cuentas ficticias de ATLASedu la navegación por rol, selector de empresa, filtros, formularios y tablas en ambos temas antes de integrar. Revisar módulos con colores propios que no heredan todos los estilos compartidos.
+- La siguiente entrada de rediseño amplía la revisión por rol y detalla la cobertura pendiente.
 
 ### 2026-12-19 · main · Generalización multi-empresa Perú sin datos legacy (Bloque 3 de renovación)
 

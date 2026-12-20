@@ -168,7 +168,7 @@ export default function NewDepartmentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100">
+    <div className="min-w-0">
       <div className="max-w-4xl mx-auto p-3 sm:p-4 lg:p-6">
         {/* Header - Responsive */}
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
@@ -178,7 +178,7 @@ export default function NewDepartmentPage() {
             </Link>
           </Button>
           <div className="flex-1">
-            <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-slate-700 via-slate-600 to-slate-500 bg-clip-text text-transparent">
+            <h1 className="text-foreground atlas-heading">
               Crear Nuevo Departamento
             </h1>
             <p className="text-sm sm:text-base text-muted-foreground mt-1">

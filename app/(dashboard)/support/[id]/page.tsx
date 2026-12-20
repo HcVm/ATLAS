@@ -393,7 +393,7 @@ export default function SupportTicketDetailPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="container mx-auto p-6 max-w-6xl min-h-[calc(100vh-4rem)]"
+      className="min-w-0 max-w-6xl"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
@@ -405,14 +405,14 @@ export default function SupportTicketDetailPage() {
             </Link>
           </Button>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+            <h1 className="text-foreground atlas-heading">
               {ticket.title}
             </h1>
             <Badge variant="outline" className="text-sm py-1 px-3 bg-white/50 dark:bg-slate-800/50">
               {ticket.ticket_number}
             </Badge>
           </div>
-          <p className="text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2">
+          <p className="text-muted-foreground mt-1 flex items-center gap-2">
             Creado por <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.profiles?.full_name}</span> •{" "}
             {ticket.created_at && formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true, locale: es })}
           </p>
@@ -429,12 +429,12 @@ export default function SupportTicketDetailPage() {
         <div className="lg:col-span-2 space-y-6">
           {/* Ticket Details */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle>Descripción</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-lg border border-slate-100 dark:border-slate-800">
+                <div className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-lg border border-slate-100 dark:border-slate-800">
                   {ticket.description}
                 </div>
               </CardContent>
@@ -444,7 +444,7 @@ export default function SupportTicketDetailPage() {
           {/* Attachments */}
           {attachments.length > 0 && (
             <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+              <Card className="bg-card">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Paperclip className="h-4 w-4 text-blue-500" />
@@ -454,7 +454,7 @@ export default function SupportTicketDetailPage() {
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {attachments.map((attachment) => (
-                      <div key={attachment.id} className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+                      <div key={attachment.id} className="border border-border rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
                         <div className="flex items-start justify-between">
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{attachment.file_name}</p>
@@ -477,7 +477,7 @@ export default function SupportTicketDetailPage() {
                             <img
                               src={attachment.file_url || "/placeholder.svg"}
                               alt={attachment.file_name}
-                              className="w-full h-32 object-cover rounded bg-slate-100 dark:bg-slate-800"
+                              className="w-full h-32 object-cover rounded bg-muted"
                             />
                           </div>
                         )}
@@ -491,7 +491,7 @@ export default function SupportTicketDetailPage() {
 
           {/* Comments */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-blue-500" />
@@ -514,12 +514,12 @@ export default function SupportTicketDetailPage() {
                       </Avatar>
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{(comment.profiles?.full_name ?? "Usuario")}</span>
+                          <span className="text-sm font-bold text-foreground">{(comment.profiles?.full_name ?? "Usuario")}</span>
                           <span className="text-xs text-muted-foreground">
                             {comment.created_at && formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: es })}
                           </span>
                         </div>
-                        <div className="text-sm text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 p-4 rounded-r-xl rounded-bl-xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                        <div className="text-sm text-slate-700 dark:text-slate-300 bg-muted p-4 rounded-r-xl rounded-bl-xl border border-slate-100 dark:border-slate-800 shadow-sm">
                           {comment.content}
                         </div>
                       </div>
@@ -527,9 +527,9 @@ export default function SupportTicketDetailPage() {
                   ))}
 
                   {comments.length === 0 && (
-                    <div className="text-center py-12 bg-slate-50/50 dark:bg-slate-800/20 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                    <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
                       <MessageSquare className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                      <p className="text-slate-500 dark:text-slate-400">No hay comentarios aún</p>
+                      <p className="text-muted-foreground">No hay comentarios aún</p>
                     </div>
                   )}
                 </div>
@@ -554,13 +554,13 @@ export default function SupportTicketDetailPage() {
                           value={newComment}
                           onChange={(e) => setNewComment(e.target.value)}
                           rows={3}
-                          className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 resize-none focus:ring-blue-500"
+                          className="bg-card border-border resize-none focus:ring-blue-500"
                         />
                         <div className="flex justify-end">
                           <Button 
                             onClick={handleAddComment} 
                             disabled={!newComment.trim() || submittingComment} 
-                            className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
                           >
                             <Send className="h-4 w-4 mr-2" />
                             {submittingComment ? "Enviando..." : "Enviar Comentario"}
@@ -571,8 +571,8 @@ export default function SupportTicketDetailPage() {
                   </div>
                 ) : (
                   <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <div className="text-center p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
-                      <p className="text-sm text-slate-500 dark:text-slate-400">
+                    <div className="text-center p-4 bg-muted rounded-lg border border-border">
+                      <p className="text-sm text-muted-foreground">
                         🔒 Este ticket está cerrado. No se pueden agregar más comentarios.
                       </p>
                     </div>
@@ -587,7 +587,7 @@ export default function SupportTicketDetailPage() {
         <div className="space-y-6">
           {/* Status & Assignment */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-lg">Gestión del Ticket</CardTitle>
               </CardHeader>
@@ -635,7 +635,7 @@ export default function SupportTicketDetailPage() {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                      <Button size="sm" onClick={handleStatusUpdate} disabled={updatingTicket} className="flex-1 bg-blue-600 hover:bg-blue-700">
+                      <Button size="sm" onClick={handleStatusUpdate} disabled={updatingTicket} className="flex-1 bg-primary hover:bg-primary/90">
                         <Save className="h-4 w-4 mr-1" />
                         Guardar
                       </Button>
@@ -657,8 +657,8 @@ export default function SupportTicketDetailPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800">
-                      <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Estado Actual</span>
+                    <div className="flex items-center justify-between p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800">
+                      <span className="text-sm font-medium text-muted-foreground">Estado Actual</span>
                       <Badge className={`${status.color} text-white border-none shadow-sm`}>
                         {status.label}
                       </Badge>
@@ -674,7 +674,7 @@ export default function SupportTicketDetailPage() {
                     {!canManageTicket &&
                       (user?.role === "admin" || user?.departments?.name === "Tecnología") &&
                       ticket.status !== "closed" && (
-                        <p className="text-xs text-center text-muted-foreground bg-slate-50 dark:bg-slate-800/50 p-2 rounded">
+                        <p className="text-xs text-center text-muted-foreground bg-muted p-2 rounded">
                           Solo el personal de Tecnología puede gestionar tickets
                         </p>
                       )}
@@ -686,7 +686,7 @@ export default function SupportTicketDetailPage() {
 
           {/* Details */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-lg">Detalles Adicionales</CardTitle>
               </CardHeader>
@@ -703,7 +703,7 @@ export default function SupportTicketDetailPage() {
                 <div>
                   <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Categoría</span>
                   <div className="mt-1">
-                    <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                    <Badge variant="secondary" className="bg-muted text-slate-700 dark:text-slate-300">
                       {categoryConfig[ticket.category as keyof typeof categoryConfig]?.label ?? ticket.category}
                     </Badge>
                   </div>
@@ -714,7 +714,7 @@ export default function SupportTicketDetailPage() {
 
           {/* People */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-lg">Personas</CardTitle>
               </CardHeader>
@@ -767,7 +767,7 @@ export default function SupportTicketDetailPage() {
 
           {/* Timestamps */}
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+            <Card className="bg-card">
               <CardHeader>
                 <CardTitle className="text-lg">Cronología</CardTitle>
               </CardHeader>

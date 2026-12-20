@@ -70,7 +70,7 @@ export function NotificationBadge() {
           size="icon"
           className="relative text-slate-600 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-800"
         >
-          <Bell className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+          <Bell className="h-5 w-5 text-muted-foreground" />
           {unreadCount > 0 && (
             <Badge
               variant="destructive"

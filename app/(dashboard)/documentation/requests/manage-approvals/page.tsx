@@ -23,30 +23,34 @@ const item = {
 
 export default function ManageApprovalsPage() {
   return (
-    <div className="flex flex-col gap-8 p-6 md:p-12 w-full">
+    <div className="atlas-guide">
       <motion.div 
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         className="flex flex-col gap-4 max-w-5xl mx-auto w-full"
       >
-        <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
+        <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-primary dark:hover:text-blue-400 transition-colors">
           <ArrowLeft className="h-4 w-4 mr-2" />
           Volver a Documentación
         </Link>
 
         <div className="flex items-center gap-4">
-          <div className="p-3 bg-lime-100 dark:bg-lime-900/30 rounded-xl">
+          <div className="p-3 bg-accent rounded-xl">
             <CheckCircle className="h-8 w-8 text-lime-600 dark:text-lime-400" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+            <h1 className="text-foreground atlas-heading">
               Gestionar Aprobaciones
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-muted-foreground mt-1">
               Supervisión y autorización de solicitudes del equipo
             </p>
           </div>
         </div>
+        <nav aria-label="En esta guía" className="grid gap-1 border-t border-primary/20 pt-3">
+          <a className="rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-card" href="#paso-1">1. Bandeja de Pendientes</a>
+          <a className="rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-card" href="#paso-2">2. Acciones de Aprobación</a>
+        </nav>
       </motion.div>
 
       <Separator className="bg-slate-200 dark:bg-slate-800" />
@@ -55,20 +59,20 @@ export default function ManageApprovalsPage() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="grid gap-8 max-w-5xl mx-auto"
+        className="grid w-full min-w-0 gap-5"
       >
         <motion.div variants={item}>
-          <Card className="border-l-4 border-l-lime-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <Card id="paso-1" className="overflow-hidden">
             <CardHeader>
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-full bg-lime-100 dark:bg-lime-900/50 flex items-center justify-center text-lime-600 font-bold">1</div>
+                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-lime-600 font-bold">1</div>
                 <CardTitle className="text-xl">Bandeja de Pendientes</CardTitle>
               </div>
-              <CardDescription className="ml-11">
+              <CardDescription className="sm:ml-11">
                 Identifica rápidamente qué requiere tu atención.
               </CardDescription>
             </CardHeader>
-            <CardContent className="ml-11">
+            <CardContent className="sm:ml-11">
               <div className="flex items-center gap-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-100 dark:border-yellow-900/50">
                 <Clock className="h-8 w-8 text-yellow-500" />
                 <div>
@@ -84,20 +88,20 @@ export default function ManageApprovalsPage() {
         </motion.div>
 
         <motion.div variants={item}>
-          <Card className="border-l-4 border-l-emerald-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+          <Card id="paso-2" className="overflow-hidden">
             <CardHeader>
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 font-bold">2</div>
+                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold">2</div>
                 <CardTitle className="text-xl">Acciones de Aprobación</CardTitle>
               </div>
             </CardHeader>
-            <CardContent className="ml-11">
+            <CardContent className="sm:ml-11">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800 rounded-lg flex flex-col gap-2">
                   <div className="flex items-center gap-2 text-green-700 dark:text-green-300 font-bold">
                     <CheckCircle className="h-5 w-5" /> Aprobar
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-muted-foreground">
                     Autoriza la solicitud. Si hay múltiples niveles (ej. Jefe &gt; Gerente &gt; RRHH), pasará automáticamente al siguiente aprobador.
                   </p>
                 </div>
@@ -106,7 +110,7 @@ export default function ManageApprovalsPage() {
                   <div className="flex items-center gap-2 text-red-700 dark:text-red-300 font-bold">
                     <XCircle className="h-5 w-5" /> Rechazar
                   </div>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-muted-foreground">
                     Deniega la petición. Es <span className="font-semibold">obligatorio</span> ingresar un motivo para que el solicitante entienda la razón y pueda corregirla.
                   </p>
                 </div>

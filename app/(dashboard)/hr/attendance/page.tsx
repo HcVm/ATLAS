@@ -111,53 +111,57 @@ export default function AttendancePage() {
             {/* Header Section */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Registro de Asistencia</h1>
+                    <h1 className="tracking-tight atlas-heading">Registro de Asistencia</h1>
                     <p className="text-muted-foreground">
                         Semana del {format(weekStart, "d 'de' MMMM", { locale: es })} al {format(weekEnd, "d 'de' MMMM", { locale: es })}
                     </p>
                 </div>
                 <div className="flex items-center gap-2 bg-secondary/50 p-1 rounded-lg">
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
+                    <Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
                         <ChevronLeft className="h-4 w-4" />
                     </Button>
                     <Button variant="ghost" size="sm" onClick={() => setCurrentDate(new Date())} className="text-xs font-medium">
                         Hoy
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
+                    <Button variant="ghost" size="icon" aria-label="Semana siguiente" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
             </div>
 
             {/* Week Grid Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+            <div className="grid grid-cols-7 gap-1 lg:gap-2">
                 {weekDays.map((date) => {
                     const stats = getDayStats(date)
                     const isSelected = selectedDay && isSameDay(date, selectedDay)
                     const isToday = isSameDay(date, new Date())
 
                     return (
-                        <div
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            aria-pressed={!!isSelected}
+                            aria-label={format(date, "EEEE d MMMM", { locale: es }) + ", " + stats.total + " registros"}
                             key={date.toISOString()}
                             onClick={() => setSelectedDay(isSelected ? null : date)}
                             className={cn(
-                                "relative flex flex-col p-3 rounded-xl border transition-all duration-200 cursor-pointer hover:shadow-md",
+                                "relative flex h-auto min-w-0 flex-col items-stretch justify-start gap-1 rounded-xl border px-0 py-2 xl:p-3",
                                 isSelected
-                                    ? "bg-primary text-primary-foreground border-primary shadow-lg scale-105 z-10"
+                                    ? "bg-primary text-primary-foreground border-primary shadow-sm hover:bg-primary/90 hover:text-primary-foreground"
                                     : "bg-card text-card-foreground hover:bg-accent/50",
-                                isToday && !isSelected && "border-blue-500/50 ring-1 ring-blue-500/20"
+                                isToday && !isSelected && "border-primary ring-1 ring-primary/20"
                             )}
                         >
                             {/* Day Header */}
-                            <div className="flex justify-between items-start mb-2">
-                                <div className="flex flex-col">
+                            <span className="flex flex-col items-center gap-1 xl:flex-row xl:items-start xl:justify-between">
+                                <span className="flex flex-col">
                                     <span className={cn("text-xs font-medium uppercase", isSelected ? "text-primary-foreground/80" : "text-muted-foreground")}>
                                         {format(date, "EEE", { locale: es })}
                                     </span>
                                     <span className="text-lg font-bold">
                                         {format(date, "d")}
                                     </span>
-                                </div>
+                                </span>
                                 {stats.total > 0 && (
                                     <span className={cn("text-xs font-bold px-1.5 py-0.5 rounded-full",
                                         isSelected ? "bg-white/20" : "bg-primary/10 text-primary"
@@ -165,36 +169,36 @@ export default function AttendancePage() {
                                         {stats.total}
                                     </span>
                                 )}
-                            </div>
+                            </span>
 
                             {/* Day Stats (only if data exists) */}
                             {stats.total > 0 ? (
-                                <div className="space-y-1.5 mt-auto">
-                                    <div className="flex justify-between text-[10px]">
+                                <span className="mt-auto hidden space-y-1.5 xl:block">
+                                    <span className="flex justify-between text-[10px]">
                                         <span>Puntualidad</span>
                                         <span>{stats.punctuality}%</span>
-                                    </div>
+                                    </span>
                                     <Progress value={stats.punctuality} className={cn("h-1", isSelected ? "bg-black/20" : "")} indicatorClassName={cn(isSelected ? "bg-white" : "bg-green-500")} />
 
-                                    <div className="flex gap-2 text-[10px] mt-2 pt-2 border-t border-dashed border-gray-400/20">
-                                        <span className={cn("flex items-center gap-1", isSelected ? "text-white/90" : "text-green-600")}>
+                                    <span className="flex gap-2 text-[10px] mt-2 pt-2 border-t border-dashed border-gray-400/20">
+                                        <span className={cn("flex items-center gap-1", isSelected ? "text-primary-foreground" : "text-emerald-700 dark:text-emerald-400")}>
                                             <Clock className="w-3 h-3" /> {stats.onTime}
                                         </span>
                                         {stats.late > 0 && (
-                                            <span className={cn("flex items-center gap-1", isSelected ? "text-red-200" : "text-red-500")}>
+                                            <span className={cn("flex items-center gap-1", isSelected ? "text-primary-foreground" : "text-red-500")}>
                                                 <AlertCircle className="w-3 h-3" /> {stats.late}
                                             </span>
                                         )}
-                                    </div>
-                                </div>
+                                    </span>
+                                </span>
                             ) : (
-                                <div className="mt-auto pt-4 text-center">
-                                    <span className={cn("text-[10px] italic", isSelected ? "text-white/50" : "text-muted-foreground/50")}>
+                                <span className="mt-auto hidden pt-4 text-center xl:block">
+                                    <span className={cn("text-[10px] italic", isSelected ? "text-primary-foreground/80" : "text-muted-foreground")}>
                                         Sin registros
                                     </span>
-                                </div>
+                                </span>
                             )}
-                        </div>
+                        </Button>
                     )
                 })}
             </div>

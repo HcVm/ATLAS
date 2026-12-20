@@ -83,13 +83,13 @@ export function UpcomingEventsWidget() {
 
   if (loading) {
     return (
-      <Card className="shadow-lg border-slate-200 dark:border-slate-700 bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-900/50">
+      <Card className="shadow-lg border-border bg-muted">
         <CardHeader className="border-b border-slate-100 dark:border-slate-700 p-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600">
-              <Calendar className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+            <div className="p-2 rounded-lg bg-muted">
+              <Calendar className="h-5 w-5 text-muted-foreground" />
             </div>
-            <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-200">Próximos Eventos</CardTitle>
+            <CardTitle className="text-lg font-semibold text-foreground">Próximos Eventos</CardTitle>
           </div>
         </CardHeader>
         <CardContent className="p-4">
@@ -102,16 +102,16 @@ export function UpcomingEventsWidget() {
   }
 
   return (
-    <Card className="shadow-lg border-slate-200 dark:border-slate-700 bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-900/50 hover:shadow-xl transition-all duration-300">
+    <Card className="shadow-lg border-border bg-muted hover:shadow-xl transition-all duration-300">
       <CardHeader className="border-b border-slate-100 dark:border-slate-700 p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600">
-              <Calendar className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+            <div className="p-2 rounded-lg bg-muted">
+              <Calendar className="h-5 w-5 text-muted-foreground" />
             </div>
-            <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-200">Próximos Eventos</CardTitle>
+            <CardTitle className="text-lg font-semibold text-foreground">Próximos Eventos</CardTitle>
           </div>
-          <Button asChild variant="ghost" size="sm" className="text-slate-600 dark:text-slate-400">
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
             <Link href="/calendar">
               <ChevronRight className="h-4 w-4" />
             </Link>
@@ -122,12 +122,12 @@ export function UpcomingEventsWidget() {
         {upcomingEvents.length === 0 ? (
           <div className="text-center py-8">
             <div className="flex flex-col items-center gap-3">
-              <div className="p-3 rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="p-3 rounded-full bg-muted">
                 <Calendar className="h-6 w-6 text-slate-400 dark:text-slate-500" />
               </div>
               <div>
-                <p className="text-slate-600 dark:text-slate-300 font-medium text-sm">No hay eventos próximos</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-muted-foreground font-medium text-sm">No hay eventos próximos</p>
+                <p className="text-xs text-muted-foreground mt-1">
                   Tus eventos de los próximos 7 días aparecerán aquí
                 </p>
               </div>
@@ -141,17 +141,17 @@ export function UpcomingEventsWidget() {
             {upcomingEvents.map((event) => (
               <div
                 key={event.id}
-                className="flex items-start gap-3 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50/50 to-white dark:from-slate-800/50 dark:to-slate-900/50 hover:shadow-md transition-all duration-200"
+                className="flex items-start gap-3 p-3 rounded-lg border border-border bg-muted hover:shadow-md transition-all duration-200"
               >
-                <div className="flex-shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-700 dark:to-slate-600">
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                <div className="flex-shrink-0 flex flex-col items-center justify-center w-12 h-12 rounded-lg bg-muted">
+                  <span className="text-xs font-medium text-muted-foreground">
                     {getDateLabel(event.event_date)}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h4 className="font-medium text-sm text-slate-800 dark:text-slate-200 truncate">{event.title}</h4>
+                  <h4 className="font-medium text-sm text-foreground truncate">{event.title}</h4>
                   {event.description && (
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">{event.description}</p>
+                    <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{event.description}</p>
                   )}
                   <div className="flex items-center gap-2 mt-2">
                     <Badge
@@ -166,7 +166,7 @@ export function UpcomingEventsWidget() {
                             ? "Alta"
                             : "Crítica"}
                     </Badge>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {format(parseDateStringAsLocal(event.event_date), "dd MMM", { locale: es })}
                     </span>

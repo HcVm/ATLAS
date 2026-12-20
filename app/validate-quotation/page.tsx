@@ -68,10 +68,10 @@ export default function ValidateQuotationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-svh bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Validando cotización...</p>
+          <p className="text-muted-foreground">Validando cotización...</p>
         </div>
       </div>
     )
@@ -79,7 +79,7 @@ export default function ValidateQuotationPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <XCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
@@ -101,12 +101,12 @@ export default function ValidateQuotationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-svh bg-background py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Cotización Verificada</h1>
-          <p className="text-gray-600">Este documento es auténtico y no ha sido alterado</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Cotización Verificada</h1>
+          <p className="text-muted-foreground">Este documento es auténtico y no ha sido alterado</p>
         </div>
 
         {quotationData && (
@@ -129,17 +129,17 @@ export default function ValidateQuotationPage() {
             <CardContent className="space-y-6">
               {/* Información del Cliente */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Building2 className="h-4 w-4" />
                   Información del Cliente
                 </h3>
-                <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                <div className="bg-muted p-4 rounded-lg space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">RUC:</span>
+                    <span className="text-muted-foreground">RUC:</span>
                     <span className="font-medium">{quotationData.clientRuc}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Razón Social:</span>
+                    <span className="text-muted-foreground">Razón Social:</span>
                     <span className="font-medium">{quotationData.clientName}</span>
                   </div>
                 </div>
@@ -149,20 +149,20 @@ export default function ValidateQuotationPage() {
 
               {/* Información de la Cotización */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <FileText className="h-4 w-4" />
                   Detalles de la Cotización
                 </h3>
-                <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                <div className="bg-muted p-4 rounded-lg space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-gray-600 flex items-center gap-1">
+                    <span className="text-muted-foreground flex items-center gap-1">
                       <Calendar className="h-4 w-4" />
                       Fecha de Emisión:
                     </span>
                     <span className="font-medium">{new Date(quotationData.date).toLocaleDateString("es-PE")}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600 flex items-center gap-1">
+                    <span className="text-muted-foreground flex items-center gap-1">
                       <DollarSign className="h-4 w-4" />
                       Total:
                     </span>
@@ -175,17 +175,17 @@ export default function ValidateQuotationPage() {
 
               {/* Información de la Empresa */}
               <div>
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Building2 className="h-4 w-4" />
                   Empresa Emisora
                 </h3>
-                <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                <div className="bg-muted p-4 rounded-lg space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-gray-600">RUC:</span>
+                    <span className="text-muted-foreground">RUC:</span>
                     <span className="font-medium">{quotationData.companyRuc}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Razón Social:</span>
+                    <span className="text-muted-foreground">Razón Social:</span>
                     <span className="font-medium">{quotationData.companyName}</span>
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export default function ValidateQuotationPage() {
               </Alert>
 
               {/* Timestamp de Verificación */}
-              <div className="text-center text-sm text-gray-500 pt-4 border-t">
+              <div className="text-center text-sm text-muted-foreground pt-4 border-t">
                 Verificado el {new Date().toLocaleString("es-PE")}
               </div>
             </CardContent>

@@ -209,11 +209,11 @@ export default function SettingsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="min-h-screen p-6 pb-20 space-y-8"
+      className="min-w-0 space-y-5"
     >
       {/* Header */}
       <div className="flex flex-col gap-1.5">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+        <h1 className="tracking-tight text-foreground atlas-heading">
           Configuración
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -221,16 +221,16 @@ export default function SettingsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="atlas-editor">
         <div className="lg:col-span-2 space-y-8">
           {/* Appearance Settings */}
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
-              <CardTitle className="text-slate-900 dark:text-white flex items-center gap-2">
+          <Card className="border-border bg-card shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Monitor className="h-5 w-5 text-blue-500" />
                 Apariencia
               </CardTitle>
-              <CardDescription className="text-slate-500 dark:text-slate-400">
+              <CardDescription className="text-muted-foreground">
                 Personaliza la apariencia de la aplicación
               </CardDescription>
             </CardHeader>
@@ -238,13 +238,13 @@ export default function SettingsPage() {
               <div className="space-y-4">
                 <div>
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Tema</Label>
-                  <p className="text-slate-500 dark:text-slate-400 text-sm mb-4">Selecciona tu tema preferido para la interfaz</p>
+                  <p className="text-muted-foreground text-sm mb-4">Selecciona tu tema preferido para la interfaz</p>
                   <div className="grid grid-cols-3 gap-4">
                     <Button
                       variant={theme === "light" ? "default" : "outline"}
                       onClick={() => setTheme("light")}
                       className={`h-auto p-4 flex flex-col items-center gap-3 transition-all duration-300 ${theme === "light"
-                          ? "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-2 dark:ring-offset-slate-950"
+                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-card"
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
@@ -257,7 +257,7 @@ export default function SettingsPage() {
                       variant={theme === "dark" ? "default" : "outline"}
                       onClick={() => setTheme("dark")}
                       className={`h-auto p-4 flex flex-col items-center gap-3 transition-all duration-300 ${theme === "dark"
-                          ? "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-2 dark:ring-offset-slate-950 dark:bg-white dark:text-slate-900 dark:ring-white"
+                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-card"
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
@@ -270,7 +270,7 @@ export default function SettingsPage() {
                       variant={theme === "system" ? "default" : "outline"}
                       onClick={() => setTheme("system")}
                       className={`h-auto p-4 flex flex-col items-center gap-3 transition-all duration-300 ${theme === "system"
-                          ? "bg-slate-900 text-white ring-2 ring-slate-900 ring-offset-2 dark:ring-offset-slate-950 dark:bg-white dark:text-slate-900 dark:ring-white"
+                          ? "bg-primary text-primary-foreground ring-2 ring-primary ring-offset-2 ring-offset-card"
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
@@ -286,13 +286,13 @@ export default function SettingsPage() {
           </Card>
 
           {/* Notifications Settings */}
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
-              <CardTitle className="text-slate-900 dark:text-white flex items-center gap-2">
+          <Card className="border-border bg-card shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Bell className="h-5 w-5 text-indigo-500" />
                 Notificaciones
               </CardTitle>
-              <CardDescription className="text-slate-500 dark:text-slate-400">
+              <CardDescription className="text-muted-foreground">
                 Configura cómo y cuándo recibir notificaciones
               </CardDescription>
             </CardHeader>
@@ -300,7 +300,7 @@ export default function SettingsPage() {
               <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                 <div className="space-y-0.5">
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Notificaciones por email</Label>
-                  <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     Recibe actualizaciones importantes en tu correo
                   </p>
                 </div>
@@ -310,12 +310,12 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <Separator className="bg-slate-100 dark:bg-slate-800" />
+              <Separator className="bg-muted" />
 
               <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                 <div className="space-y-0.5">
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Notificaciones push</Label>
-                  <p className="text-slate-500 dark:text-slate-400 text-sm">
+                  <p className="text-muted-foreground text-sm">
                     Recibe alertas en tiempo real en tu navegador
                   </p>
                 </div>
@@ -325,7 +325,7 @@ export default function SettingsPage() {
                 />
               </div>
 
-              <Separator className="bg-slate-100 dark:bg-slate-800" />
+              <Separator className="bg-muted" />
 
               <div className="space-y-4">
                 <Label className="text-slate-700 dark:text-slate-200 text-sm font-semibold uppercase tracking-wider pl-3">Por Módulo</Label>
@@ -334,7 +334,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Documentos</Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">Creación y actualización de documentos</p>
+                      <p className="text-muted-foreground text-xs">Creación y actualización de documentos</p>
                     </div>
                     <Switch
                       checked={notifications.documents}
@@ -345,7 +345,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Inventario</Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">Movimientos de stock y alertas de bajo stock</p>
+                      <p className="text-muted-foreground text-xs">Movimientos de stock y alertas de bajo stock</p>
                     </div>
                     <Switch
                       checked={notifications.movements}
@@ -356,7 +356,7 @@ export default function SettingsPage() {
                   <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Ventas</Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs">Nuevas ventas, cotizaciones y clientes</p>
+                      <p className="text-muted-foreground text-xs">Nuevas ventas, cotizaciones y clientes</p>
                     </div>
                     <Switch
                       checked={notifications.sales}
@@ -396,13 +396,13 @@ export default function SettingsPage() {
           )}
 
           {/* Data & Privacy */}
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
-              <CardTitle className="text-slate-900 dark:text-white flex items-center gap-2">
+          <Card className="border-border bg-card shadow-sm overflow-hidden">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Database className="h-5 w-5 text-emerald-500" />
                 Datos y Privacidad
               </CardTitle>
-              <CardDescription className="text-slate-500 dark:text-slate-400">
+              <CardDescription className="text-muted-foreground">
                 Información sobre la protección y uso de tus datos
               </CardDescription>
             </CardHeader>
@@ -425,7 +425,7 @@ export default function SettingsPage() {
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">
                         Encriptación Total
                       </Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         Datos almacenados con AES-256 y transmitidos vía HTTPS/TLS.
                       </p>
                     </div>
@@ -439,7 +439,7 @@ export default function SettingsPage() {
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">
                         Acceso Controlado
                       </Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         Acceso restringido únicamente a personal autorizado.
                       </p>
                     </div>
@@ -453,7 +453,7 @@ export default function SettingsPage() {
                     </div>
                     <div>
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Auditoría</Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         Registro detallado de todos los accesos y modificaciones.
                       </p>
                     </div>
@@ -465,7 +465,7 @@ export default function SettingsPage() {
                     </div>
                     <div>
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Respaldos Diarios</Label>
-                      <p className="text-slate-500 dark:text-slate-400 text-xs mt-1">
+                      <p className="text-muted-foreground text-xs mt-1">
                         Backups automáticos con retención de 30 días.
                       </p>
                     </div>
@@ -478,26 +478,26 @@ export default function SettingsPage() {
 
         <div className="space-y-8">
           {/* Account Settings */}
-          <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden h-fit">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
-              <CardTitle className="text-slate-900 dark:text-white flex items-center gap-2">
+          <Card className="border-border bg-card shadow-sm overflow-hidden h-fit">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+              <CardTitle className="text-foreground flex items-center gap-2">
                 <Shield className="h-5 w-5 text-purple-500" />
                 Cuenta
               </CardTitle>
-              <CardDescription className="text-slate-500 dark:text-slate-400">
+              <CardDescription className="text-muted-foreground">
                 Detalles de tu cuenta
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
               <div>
-                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email Registrado</Label>
-                <p className="text-slate-900 dark:text-slate-100 font-medium mt-1">{user?.email}</p>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email Registrado</Label>
+                <p className="text-foreground font-medium mt-1">{user?.email}</p>
               </div>
 
               <div>
-                <Label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Rol & Permisos</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Rol & Permisos</Label>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <Badge variant="outline" className="bg-slate-50 dark:bg-slate-900/50">
+                  <Badge variant="outline" className="bg-muted">
                     {user?.role === "admin"
                       ? "Administrador"
                       : user?.role === "supervisor"
@@ -512,19 +512,19 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <Separator className="bg-slate-100 dark:bg-slate-800" />
+              <Separator className="bg-muted" />
 
               <div className="space-y-4">
                 <div>
-                  <Label className="text-slate-900 dark:text-white font-medium">Exportar mis datos</Label>
-                  <p className="text-slate-500 dark:text-slate-400 text-xs mt-1 mb-3">
+                  <Label className="text-foreground font-medium">Exportar mis datos</Label>
+                  <p className="text-muted-foreground text-xs mt-1 mb-3">
                     Descarga una copia de tu información personal en formato JSON.
                   </p>
                   <Button
                     variant="outline"
                     onClick={handleExportData}
                     disabled={isExporting}
-                    className="w-full justify-start border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="w-full justify-start border-border hover:bg-slate-50 dark:hover:bg-slate-800"
                   >
                     {isExporting ? (
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />

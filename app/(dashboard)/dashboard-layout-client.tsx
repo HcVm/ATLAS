@@ -26,6 +26,8 @@ import { GlobalCommandPalette, OPEN_COMMAND_PALETTE_EVENT } from "@/components/l
 import { AtlasMark } from "@/components/brand/atlas-logo"
 
 const MODULE_TITLES: Array<{ prefix: string; title: string }> = [
+  { prefix: "/documentation", title: "Centro de ayuda" },
+  { prefix: "/admin/technical-documentation", title: "Documentación técnica" },
   { prefix: "/sales/intelligence", title: "Inteligencia Comercial" },
   { prefix: "/sales/kanban", title: "Tablero de Entregas" },
   { prefix: "/sales/crm", title: "CRM Comercial" },
@@ -193,11 +195,11 @@ export default function DashboardLayoutClient({
       <AppSidebar />
       <SidebarInset className="min-w-0 bg-background">
         <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1 border-b bg-card/95 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-2.5 px-4 min-w-0">
+          <div className="flex items-center gap-1 pl-2 sm:gap-2.5 sm:pl-4 min-w-0">
             <SidebarTrigger className="-ml-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" />
             <div className="h-5 w-px bg-border hidden sm:block" />
             <div className="flex items-center gap-2 min-w-0">
-              <span className="truncate text-sm font-semibold tracking-tight text-foreground">
+              <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground min-[410px]:block">
                 {moduleTitle}
               </span>
               {selectedCompany?.code && (
@@ -231,10 +233,10 @@ export default function DashboardLayoutClient({
               size="sm"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
               aria-label="Abrir búsqueda global (Ctrl+K)"
-              className="h-9 gap-2 rounded-full border-transparent bg-muted lg:w-64 lg:justify-between text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="h-9 gap-2 rounded-full border-transparent bg-muted xl:w-64 xl:justify-between text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden lg:inline text-xs font-normal">
+              <span className="hidden xl:inline text-xs font-normal">
                 Buscar operación o RUC
               </span>
               <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
@@ -243,10 +245,10 @@ export default function DashboardLayoutClient({
             </Button>
 
             {user.role === "admin" && (
-              <div className="hidden md:flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5">
                 <Suspense
                   fallback={
-                    <div className="h-9 w-[160px] animate-pulse rounded-lg bg-muted" />
+                    <div className="h-9 w-9 md:w-[160px] animate-pulse rounded-lg bg-muted" />
                   }
                 >
                   <CompanySelector />
@@ -307,8 +309,8 @@ export default function DashboardLayoutClient({
           </div>
         </header>
 
-        <div className="flex flex-1 flex-col gap-4 overflow-x-hidden p-4 sm:p-6 lg:p-7">
-          <main className="atlas-workspace mx-auto w-full max-w-full flex-1">{children}</main>
+        <div className="flex min-w-0 flex-1 flex-col px-3 pt-4 sm:px-5 xl:px-7 xl:pt-6">
+          <div className="atlas-workspace mx-auto w-full max-w-full flex-1">{children}</div>
         </div>
       </SidebarInset>
     </SidebarProvider>

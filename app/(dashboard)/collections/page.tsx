@@ -201,10 +201,10 @@ export default function CollectionsPage() {
             <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
               <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Acceso Denegado</CardTitle>
+            <CardTitle className="text-2xl font-bold text-foreground">Acceso Denegado</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-muted-foreground">
               No tienes los permisos necesarios para acceder al módulo de cobranzas.
             </p>
           </CardContent>
@@ -223,7 +223,7 @@ export default function CollectionsPage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
             <Wallet className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Cobranzas
           </h1>
@@ -257,7 +257,7 @@ export default function CollectionsPage() {
       </motion.div>
 
       {/* Stats Cards */}
-      <motion.div variants={itemVariants} className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="atlas-metrics">
         {[
           { label: "A Espera", status: "pendiente", color: "slate", icon: Clock },
           { label: "En Plazo", status: "verde", color: "emerald", icon: CheckCircle },
@@ -292,14 +292,14 @@ export default function CollectionsPage() {
                   placeholder="Buscar por cliente, RUC o N° venta..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-emerald-500/20"
+                  className="pl-10 h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-emerald-500/20"
                 />
               </div>
               <Select
                 value={statusFilter}
                 onValueChange={value => { setPage(1); setStatusFilter(value) }}
               >
-                <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-muted border-border">
                   <SelectValue placeholder="Filtrar por estado" />
                 </SelectTrigger>
                 <SelectContent>
@@ -379,7 +379,7 @@ export default function CollectionsPage() {
               </div>
             ) : filteredCollections.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-                <div className="p-6 bg-slate-50 dark:bg-slate-800 rounded-full mb-4">
+                <div className="p-6 bg-muted rounded-full mb-4">
                   <Search className="h-10 w-10 text-slate-400" />
                 </div>
                 <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">No se encontraron registros</h3>
@@ -394,7 +394,7 @@ export default function CollectionsPage() {
                 {/* Desktop Table */}
                 <div className="hidden lg:block overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-slate-50/50 dark:bg-slate-800/50">
+                    <TableHeader className="bg-muted">
                       <TableRow>
                         <TableHead className="pl-6 font-semibold">Venta</TableHead>
                         <TableHead className="font-semibold">Cliente</TableHead>
@@ -416,7 +416,7 @@ export default function CollectionsPage() {
                           >
                             <TableCell className="pl-6 py-4">
                               <div className="flex items-center gap-3">
-                                <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600 dark:text-indigo-400">
+                                <div className="p-2 bg-accent rounded-lg text-primary">
                                   <FileText className="h-4 w-4" />
                                 </div>
                                 <div>
@@ -432,7 +432,7 @@ export default function CollectionsPage() {
                               </div>
                             </TableCell>
                             <TableCell className="text-right py-4">
-                              <span className="font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded-md">
+                              <span className="font-bold text-slate-700 dark:text-slate-200 bg-muted px-2 py-1 rounded-md">
                                 S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                               </span>
                             </TableCell>
@@ -442,7 +442,7 @@ export default function CollectionsPage() {
                               </div>
                             </TableCell>
                             <TableCell className="text-center py-4">
-                              <span className="font-mono font-medium text-slate-600 dark:text-slate-400">
+                              <span className="font-mono font-medium text-muted-foreground">
                                 {collection.days_in_current_status}
                               </span>
                             </TableCell>
@@ -459,7 +459,7 @@ export default function CollectionsPage() {
                                   aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
                                   className="rounded-full text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
                                 >
-                                  <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                                  <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
                                   Expediente
                                 </Button>
                                 <Button
@@ -493,7 +493,7 @@ export default function CollectionsPage() {
                       transition={{ delay: Math.min(index, 5) * 0.03 }}
                     >
                       <Card
-                        className="border border-slate-200 dark:border-slate-800 shadow-sm active:scale-[0.98] transition-transform"
+                        className="border border-border shadow-sm active:scale-[0.98] transition-transform"
                         onClick={() => {
                           setSelectedCollection(collection)
                           setShowDetailsModal(true)
@@ -502,11 +502,11 @@ export default function CollectionsPage() {
                         <CardContent className="p-4 space-y-3">
                           <div className="flex justify-between items-start">
                             <div className="flex items-center gap-3">
-                              <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600 dark:text-indigo-400">
+                              <div className="p-2 bg-accent rounded-lg text-primary">
                                 <FileText className="h-5 w-5" />
                               </div>
                               <div>
-                                <p className="font-bold text-slate-800 dark:text-slate-100">{collection.sales?.sale_number}</p>
+                                <p className="font-bold text-foreground">{collection.sales?.sale_number}</p>
                                 <p className="text-xs text-slate-500">{collection.sales?.entity_name}</p>
                               </div>
                             </div>
@@ -537,7 +537,7 @@ export default function CollectionsPage() {
                                 setDossierOpen(true)
                               }}
                             >
-                              <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                              <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
                               Expediente
                             </Button>
                           </div>

@@ -1,14 +1,10 @@
 import type React from "react"
-import { Inter } from "next/font/google"
-import { ThemeProvider } from "@/components/theme-provider"
-import { Toaster } from "@/components/ui/toaster"
-import "@/app/globals.css"
-
-const inter = Inter({ subsets: ["latin"] })
+import { AtlasLogo } from "@/components/brand/atlas-logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export const metadata = {
-  title: "Documento Público - Sistema de Seguimiento",
-  description: "Vista pública de documento certificado",
+  title: "Consulta pública",
+  description: "Consultas públicas y oportunidades laborales de ATLAS",
 }
 
 export default function PublicLayout({
@@ -17,9 +13,12 @@ export default function PublicLayout({
   children: React.ReactNode
 }) {
   return (
-    <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-      <main className="min-h-screen bg-background">{children}</main>
-      <Toaster />
-    </ThemeProvider>
+    <div className="min-h-svh bg-background">
+      <header className="flex items-center justify-between border-b bg-card px-5 py-3 sm:px-10 print:hidden">
+        <AtlasLogo />
+        <ThemeToggle />
+      </header>
+      <main>{children}</main>
+    </div>
   )
 }

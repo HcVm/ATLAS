@@ -643,10 +643,10 @@ export default function WeeklyAnalysisPage() {
     }
 
     return (
-        <div className="w-full p-6 space-y-8 pb-20">
+        <div className="min-w-0 w-full space-y-5">
             <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Análisis Semanal</h1>
-                <p className="text-slate-500 dark:text-slate-400">
+                <h1 className="tracking-tight text-foreground atlas-heading">Análisis Semanal</h1>
+                <p className="text-muted-foreground">
                     Sube tu reporte de ventas (Excel/CSV) para generar insights automáticos sobre competidores y precios.
                 </p>
             </div>
@@ -661,7 +661,7 @@ export default function WeeklyAnalysisPage() {
             )}
 
             {/* Upload Section */}
-            <Card className="border-dashed border-2 bg-slate-50/50 dark:bg-slate-900/50">
+            <Card className="border-dashed border-2 bg-muted">
                 <CardContent className="pt-6">
                     <div
                         {...getRootProps()}
@@ -673,7 +673,7 @@ export default function WeeklyAnalysisPage() {
                             <div className="flex flex-col items-center gap-4">
                                 <FileSpreadsheet className="h-16 w-16 text-green-600 dark:text-green-400" />
                                 <div className="text-center">
-                                    <p className="font-medium text-lg text-slate-900 dark:text-slate-100">{file.name}</p>
+                                    <p className="font-medium text-lg text-foreground">{file.name}</p>
                                     <p className="text-sm text-slate-500">{(file.size / 1024).toFixed(1)} KB</p>
                                 </div>
                                 <Button onClick={(e) => {
@@ -717,7 +717,7 @@ export default function WeeklyAnalysisPage() {
             {reportData && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-5 duration-500">
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="atlas-metrics">
                         <Card className="bg-blue-50 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900">
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
                                 <CardTitle className="text-sm font-medium text-blue-800 dark:text-blue-300">
@@ -735,13 +735,13 @@ export default function WeeklyAnalysisPage() {
 
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                                <CardTitle className="text-sm font-medium text-muted-foreground">
                                     Ventas Competencia
                                 </CardTitle>
                                 <AlertCircle className="h-4 w-4 text-slate-500" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-slate-800 dark:text-slate-200">
+                                <div className="text-2xl font-bold text-foreground">
                                     {formatCurrency(reportData.totalMarketSales - reportData.mySalesTotal)}
                                 </div>
                                 <p className="text-xs text-slate-500">
@@ -752,13 +752,13 @@ export default function WeeklyAnalysisPage() {
 
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                                <CardTitle className="text-sm font-medium text-muted-foreground">
                                     Participación Mercado
                                 </CardTitle>
                                 <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-slate-800 dark:text-slate-200">
+                                <div className="text-2xl font-bold text-foreground">
                                     {reportData.marketShare.toFixed(1)}%
                                 </div>
                                 <p className="text-xs text-slate-500">
@@ -769,13 +769,13 @@ export default function WeeklyAnalysisPage() {
 
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                                <CardTitle className="text-sm font-medium text-muted-foreground">
                                     Productos Analizados
                                 </CardTitle>
                                 <Package className="h-4 w-4 text-purple-500" />
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-slate-800 dark:text-slate-200">
+                                <div className="text-2xl font-bold text-foreground">
                                     {reportData.topProducts.length}
                                 </div>
                                 <p className="text-xs text-slate-500">
@@ -785,7 +785,7 @@ export default function WeeklyAnalysisPage() {
                         </Card>
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid min-w-0 gap-4 xl:grid-cols-2">
                         {/* Competitor Chart */}
                         <Card>
                             <CardHeader>
@@ -883,7 +883,7 @@ export default function WeeklyAnalysisPage() {
                                         <TableBody>
                                             {detailedProducts.slice(0, 200).map((p: any, i: number) => (
                                                 <TableRow key={i} className="hover:bg-slate-50 dark:hover:bg-slate-900/50">
-                                                    <TableCell className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">
+                                                    <TableCell className="font-mono text-xs font-medium text-muted-foreground">
                                                         {p.pn !== "N/A" ? p.pn : "-"}
                                                     </TableCell>
                                                     <TableCell className="text-xs">
@@ -891,7 +891,7 @@ export default function WeeklyAnalysisPage() {
                                                             {p.name}
                                                         </div>
                                                     </TableCell>
-                                                    <TableCell className="text-center text-xs font-semibold bg-slate-50/50 dark:bg-slate-900/20">
+                                                    <TableCell className="text-center text-xs font-semibold bg-muted">
                                                         {p.count}
                                                     </TableCell>
                                                     <TableCell className="text-right text-xs text-emerald-600 dark:text-emerald-400">
@@ -900,7 +900,7 @@ export default function WeeklyAnalysisPage() {
                                                     <TableCell className="text-right text-xs text-rose-600 dark:text-rose-400">
                                                         {formatCurrency(p.max)}
                                                     </TableCell>
-                                                    <TableCell className="text-right text-xs font-bold text-slate-900 dark:text-slate-100 bg-slate-50/30 dark:bg-slate-900/10">
+                                                    <TableCell className="text-right text-xs font-bold text-foreground bg-muted">
                                                         {formatCurrency(p.avg)}
                                                     </TableCell>
                                                 </TableRow>

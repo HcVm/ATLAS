@@ -583,7 +583,7 @@ export default function MultiProductSaleForm({
       )}
       {/* Información de la Empresa y Cliente */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-sm">
+        <Card className="border-none shadow-sm bg-muted backdrop-blur-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <Building2 className="h-4 w-4 text-indigo-500" /> Información de la Empresa
@@ -613,7 +613,7 @@ export default function MultiProductSaleForm({
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+        <Card className="border-none shadow-sm bg-card border-border">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
               <Users className="h-4 w-4 text-emerald-500" /> Información del Cliente
@@ -647,7 +647,7 @@ export default function MultiProductSaleForm({
 
       {/* Vinculación con Cotización */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm overflow-hidden">
+        <Card className="border-none shadow-md bg-card overflow-hidden">
           <div className="h-1 w-full bg-gradient-to-r from-orange-400 to-pink-500" />
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -691,7 +691,7 @@ export default function MultiProductSaleForm({
                     value={formData.quotation_code}
                     onChange={(e) => setFormData((prev) => ({ ...prev, quotation_code: e.target.value }))}
                     placeholder="Se llenará automáticamente..."
-                    className="mt-1 rounded-xl bg-slate-50 dark:bg-slate-800"
+                    className="mt-1 rounded-xl bg-muted"
                     required
                   />
                </div>
@@ -722,7 +722,7 @@ export default function MultiProductSaleForm({
 
       {/* Agregar Productos */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm overflow-hidden">
+        <Card className="border-none shadow-md bg-card overflow-hidden">
           <div className="h-1 w-full bg-gradient-to-r from-blue-500 to-indigo-500" />
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center gap-2">
@@ -732,7 +732,7 @@ export default function MultiProductSaleForm({
             <CardDescription>Gestiona los items que se incluirán en la venta</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="p-5 bg-slate-50/50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
+            <div className="p-5 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                  <div className="md:col-span-8">
                     <ProductSelector
@@ -813,9 +813,9 @@ export default function MultiProductSaleForm({
                   exit={{ opacity: 0, height: 0 }}
                   className="space-y-4"
                 >
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <div className="rounded-xl border border-border overflow-hidden">
                     <Table>
-                      <TableHeader className="bg-slate-50 dark:bg-slate-800">
+                      <TableHeader className="bg-muted">
                         <TableRow>
                           <TableHead className="pl-4">Producto</TableHead>
                           <TableHead className="text-center">Cant.</TableHead>
@@ -828,14 +828,14 @@ export default function MultiProductSaleForm({
                         {items.map((item, index) => (
                           <TableRow key={index} className="hover:bg-slate-50/50">
                             <TableCell className="pl-4">
-                              <div className="font-medium text-slate-900 dark:text-slate-100">{item.product_name}</div>
+                              <div className="font-medium text-foreground">{item.product_name}</div>
                               <div className="text-xs text-slate-500 font-mono">{item.product_code}</div>
                             </TableCell>
                             <TableCell className="text-center font-medium">{item.quantity}</TableCell>
                             <TableCell className="text-right text-slate-500">
                               S/ {item.unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </TableCell>
-                            <TableCell className="text-right font-bold text-slate-900 dark:text-slate-100">
+                            <TableCell className="text-right font-bold text-foreground">
                               S/ {item.total_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </TableCell>
                             <TableCell>
@@ -857,16 +857,16 @@ export default function MultiProductSaleForm({
 
                   {/* Totales Cards */}
                   <div className="grid grid-cols-2 gap-4">
-                    <Card className="border-none bg-slate-50 dark:bg-slate-800 shadow-sm">
+                    <Card className="border-none bg-muted shadow-sm">
                       <CardContent className="p-4 text-center">
                          <p className="text-xs uppercase text-slate-500 font-bold">Total Items</p>
                          <p className="text-2xl font-bold text-slate-700 dark:text-slate-300">{totals.total_items}</p>
                       </CardContent>
                     </Card>
-                    <Card className="border-none bg-indigo-50 dark:bg-indigo-900/20 shadow-sm">
+                    <Card className="border-none bg-accent shadow-sm">
                       <CardContent className="p-4 text-center">
                          <p className="text-xs uppercase text-indigo-500 font-bold">Total Venta</p>
-                         <p className="text-2xl font-bold text-indigo-700 dark:text-indigo-300">S/ {totals.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
+                         <p className="text-2xl font-bold text-primary">S/ {totals.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
                       </CardContent>
                     </Card>
                   </div>
@@ -879,7 +879,7 @@ export default function MultiProductSaleForm({
 
       {/* Información Logística y Financiera */}
       <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-         <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+         <Card className="border-none shadow-sm bg-card border-border">
             <CardHeader className="pb-3">
                <CardTitle className="text-base flex items-center gap-2">
                   <Truck className="h-4 w-4 text-slate-500" /> Logística
@@ -930,7 +930,7 @@ export default function MultiProductSaleForm({
             </CardContent>
          </Card>
 
-         <Card className="border-none shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+         <Card className="border-none shadow-sm bg-card border-border">
             <CardHeader className="pb-3">
                <CardTitle className="text-base flex items-center gap-2">
                   <Wallet className="h-4 w-4 text-slate-500" /> Detalles Financieros
@@ -1070,7 +1070,7 @@ export default function MultiProductSaleForm({
         <Button 
           type="submit" 
           disabled={loading || items.length === 0}
-          className="rounded-xl px-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+          className="rounded-xl px-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10"
         >
           {loading ? (
              <>

@@ -642,7 +642,7 @@ export default function SystemDiagnosticsPage() {
       case "running":
         return <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />
       default:
-        return <Activity className="h-4 w-4 text-gray-500" />
+        return <Activity className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -662,7 +662,7 @@ export default function SystemDiagnosticsPage() {
   const errorCount = status.tests.filter((t) => t.status === "error").length
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

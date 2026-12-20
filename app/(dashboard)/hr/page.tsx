@@ -30,10 +30,10 @@ export default function HumanResourcesPage() {
         <Button onClick={refresh}>Reintentar</Button></div>
 
     return (
-        <div className="space-y-6 p-6 max-w-[1600px] mx-auto">
+        <div className="min-w-0 space-y-6 max-w-[1600px]">
             {/* Title Section */}
             <div className="flex flex-col gap-1">
-                <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">
+                <h1 className="tracking-tight text-foreground atlas-heading">
                     Panel de Recursos Humanos
                 </h1>
                 <p className="text-muted-foreground">
@@ -42,7 +42,7 @@ export default function HumanResourcesPage() {
             </div>
 
             {/* Top Metrics Row */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="atlas-metrics">
                 <Card className="border-l-4 border-l-blue-500 shadow-sm">
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle className="text-sm font-medium">Personal Activo</CardTitle>

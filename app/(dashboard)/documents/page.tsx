@@ -247,7 +247,7 @@ export default function DocumentsPage() {
       case "cancelled":
         return <Badge variant="outline" className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800">Cancelado</Badge>
       default:
-        return <Badge variant="outline" className="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700">{status}</Badge>
+        return <Badge variant="outline" className="bg-muted text-slate-700 dark:text-slate-300 border-border">{status}</Badge>
     }
   }
 
@@ -256,26 +256,26 @@ export default function DocumentsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="h-[calc(100vh-4rem)] p-4 sm:p-6 space-y-6 overflow-y-auto"
+      className="min-w-0 space-y-6"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <FileText className="h-8 w-8 text-indigo-500" />
             Documentos
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
             Gestión y seguimiento de documentos
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={refresh} disabled={refreshing} className="rounded-xl">
             <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
             Actualizar
           </Button>
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[100px] rounded-xl bg-white dark:bg-slate-800 shadow-sm">
+            <SelectTrigger className="w-[100px] rounded-xl bg-card shadow-sm">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent>
@@ -283,7 +283,7 @@ export default function DocumentsPage() {
               <SelectItem value="2026">2026</SelectItem>
             </SelectContent>
           </Select>
-          <Button asChild className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 rounded-xl">
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 rounded-xl">
             <Link href="/documents/new">
               <Plus className="h-4 w-4 mr-2" />
               Nuevo Documento
@@ -293,34 +293,36 @@ export default function DocumentsPage() {
       </motion.div>
 
       {/* Stats Cards - Clickable */}
-      <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="atlas-metrics">
         {[
           { label: "Total", value: stats.total, icon: File, color: "blue", filter: "all" },
           { label: "Pendientes", value: stats.pending, icon: Clock, color: "amber", filter: "pending" },
           { label: "Completados", value: stats.completed, icon: CheckCircle2, color: "emerald", filter: "completed" },
           { label: "Urgentes", value: stats.urgent, icon: AlertCircle, color: "red", filter: "urgent", isUrgent: true }
         ].map((stat, i) => (
-          <Card
-            key={i}
+          <Button
+            key={stat.filter}
+            variant="outline"
+            aria-pressed={selectedStatus === stat.filter}
             onClick={() => setSelectedStatus(stat.filter)}
             className={cn(
-              "border-none shadow-sm cursor-pointer hover:scale-105 transition-all duration-200",
-              stat.isUrgent && stat.value > 0 ? "bg-red-50 dark:bg-red-900/10 ring-2 ring-red-500/20" : "bg-white/50 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-900",
-              selectedStatus === stat.filter && "ring-2 ring-indigo-500"
+              "h-auto justify-start whitespace-normal rounded-2xl bg-card p-0 text-left",
+              stat.isUrgent && stat.value > 0 && "border-destructive/50",
+              selectedStatus === stat.filter && "border-primary bg-accent ring-1 ring-primary"
             )}
           >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className={cn("p-3 rounded-xl", `bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`)}>
+            <span className="flex items-center gap-3 p-3 sm:p-4">
+              <span className={cn("hidden rounded-xl p-2 lg:block", `bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`)}>
                 <stat.icon className="h-6 w-6" />
-              </div>
-              <div>
-                <p className="text-sm text-slate-500 font-medium">{stat.label}</p>
-                <h3 className={cn("text-2xl font-bold", stat.isUrgent && stat.value > 0 ? "text-red-600" : "text-slate-800 dark:text-white")}>
+              </span>
+              <span>
+                <span className="block text-sm text-muted-foreground font-medium">{stat.label}</span>
+                <span className={cn("block text-2xl font-bold", stat.isUrgent && stat.value > 0 ? "text-red-600" : "text-slate-800 dark:text-white")}>
                   {loading ? "-" : stat.value}
-                </h3>
-              </div>
-            </CardContent>
-          </Card>
+                </span>
+              </span>
+            </span>
+          </Button>
         ))}
       </motion.div>
 
@@ -334,8 +336,8 @@ export default function DocumentsPage() {
 
       {/* Advanced Toolbar */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 space-y-4">
+        <Card className="bg-card rounded-2xl overflow-hidden">
+          <CardContent className="p-4 sm:p-6 bg-muted space-y-4">
             {/* Top Row: Search & View Toggle */}
             <div className="flex flex-col md:flex-row gap-4 justify-between">
               <div className="relative flex-1 group">
@@ -344,14 +346,14 @@ export default function DocumentsPage() {
                   placeholder="Buscar documento..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                  className="pl-10 h-11 rounded-xl bg-card border-border"
                 />
               </div>
 
               <div className="flex gap-2">
                 {/* Sort Dropdown */}
                 <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                  <SelectTrigger className="w-[180px] h-11 rounded-xl bg-white dark:bg-slate-800">
+                  <SelectTrigger className="w-[180px] h-11 rounded-xl bg-card">
                     <SelectValue placeholder="Ordenar por" />
                   </SelectTrigger>
                   <SelectContent>
@@ -362,7 +364,7 @@ export default function DocumentsPage() {
                   </SelectContent>
                 </Select>
 
-                <div className="bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-xl flex items-center gap-1">
+                <div className="bg-muted p-1 rounded-xl flex items-center gap-1">
                   <Button variant="ghost" size="icon" onClick={() => setViewMode("list")} className={cn("h-9 w-9 rounded-lg", viewMode === "list" && "bg-white dark:bg-slate-700 shadow-sm")}>
                     <List className="h-4 w-4" />
                   </Button>
@@ -376,7 +378,7 @@ export default function DocumentsPage() {
             {/* Bottom Row: Filters */}
             <div className="flex flex-wrap items-center gap-3">
               <Tabs value={selectedStatus} onValueChange={setSelectedStatus} className="w-full md:w-auto">
-                <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 h-11 rounded-xl p-1 w-full md:w-auto overflow-x-auto">
+                <TabsList className="bg-muted h-11 rounded-xl p-1 w-full md:w-auto overflow-x-auto">
                   {["all", "pending", "in_progress", "completed", "urgent"].map(status => (
                     <TabsTrigger key={status} value={status} className="rounded-lg capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-none data-[state=active]:shadow-sm">
                       {status === "all" ? "Todos" : status === "in_progress" ? "En Progreso" : status === "pending" ? "Pendientes" : status === "urgent" ? "Urgentes" : "Completados"}
@@ -404,7 +406,7 @@ export default function DocumentsPage() {
 
               {user?.role === "admin" && (
                 <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                  <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-white dark:bg-slate-800">
+                  <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-card">
                     <SelectValue placeholder="Departamento" />
                   </SelectTrigger>
                   <SelectContent>
@@ -436,7 +438,7 @@ export default function DocumentsPage() {
 
       {/* Content Area */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl overflow-hidden min-h-[400px]">
+        <Card className="bg-card rounded-2xl overflow-hidden min-h-[400px]">
           <CardContent className="p-0">
             {loading ? (
               <div className="p-6 space-y-4">
@@ -452,20 +454,20 @@ export default function DocumentsPage() {
               </div>
             ) : paginatedDocuments.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-                <div className="p-6 rounded-full bg-slate-50 dark:bg-slate-800/50 mb-4">
+                <div className="p-6 rounded-full bg-muted mb-4">
                   <FileText className="h-10 w-10 text-slate-300 dark:text-slate-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-100 mb-2">
+                <h3 className="text-lg font-semibold text-foreground mb-2">
                   No se encontraron documentos
                 </h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-sm mb-6">
+                <p className="text-muted-foreground max-w-sm mb-6">
                   Intenta ajustar los filtros de búsqueda.
                 </p>
               </div>
             ) : viewMode === "list" ? (
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
+                  <TableHeader className="bg-muted">
                     <TableRow className="border-slate-100 dark:border-slate-800">
                       <TableHead className="pl-6">Título</TableHead>
                       <TableHead className="hidden sm:table-cell">Número</TableHead>
@@ -488,7 +490,7 @@ export default function DocumentsPage() {
                         >
                           <TableCell className="pl-6 py-4">
                             <div className="flex flex-col">
-                              <Link href={`/documents/${document.id}`} className="font-medium text-slate-800 dark:text-slate-200 hover:text-indigo-600 transition-colors">
+                              <Link href={`/documents/${document.id}`} className="font-medium text-foreground hover:text-indigo-600 transition-colors">
                                 {document.title || "Sin título"}
                               </Link>
                               <div className="flex flex-wrap items-center gap-2 mt-1">
@@ -564,7 +566,7 @@ export default function DocumentsPage() {
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <Card className="h-full hover:shadow-lg transition-all duration-300 border-slate-200 dark:border-slate-700 group flex flex-col">
+                      <Card className="h-full hover:shadow-lg transition-all duration-300 border-border group flex flex-col">
                         <CardHeader className="p-4 pb-2">
                           <div className="flex justify-between items-start">
                             <div className="flex-1">
@@ -580,7 +582,7 @@ export default function DocumentsPage() {
                                   return tl && user?.department_id === document.current_department_id ? <span title={tl.message}>{tl.icon}</span> : null
                                 })()}
                               </div>
-                              <Link href={`/documents/${document.id}`} className="font-semibold text-slate-800 dark:text-slate-100 hover:text-indigo-600 line-clamp-2">
+                              <Link href={`/documents/${document.id}`} className="font-semibold text-foreground hover:text-indigo-600 line-clamp-2">
                                 {document.title || "Sin título"}
                               </Link>
                             </div>

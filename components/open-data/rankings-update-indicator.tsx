@@ -90,8 +90,8 @@ export function RankingsUpdateIndicator({ period = "6months" }: RankingsUpdateIn
           <div className="flex items-center gap-3">
             {getStatusIcon()}
             <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">Estado de los Rankings</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">{getStatusMessage()}</p>
+              <p className="text-sm font-medium text-foreground">Estado de los Rankings</p>
+              <p className="text-xs text-muted-foreground">{getStatusMessage()}</p>
             </div>
           </div>
 
@@ -105,7 +105,7 @@ export function RankingsUpdateIndicator({ period = "6months" }: RankingsUpdateIn
           </button>
         </div>
 
-        <div className="mt-3 text-xs text-slate-600 dark:text-slate-400 space-y-1 pt-3 border-t border-blue-200 dark:border-blue-800">
+        <div className="mt-3 text-xs text-muted-foreground space-y-1 pt-3 border-t border-blue-200 dark:border-blue-800">
           <p>
             Período seleccionado:{" "}
             <span className="font-semibold">

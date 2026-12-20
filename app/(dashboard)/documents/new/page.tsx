@@ -318,7 +318,7 @@ export default function NewDocumentPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-h-[calc(100vh-4rem)] p-4 sm:p-6 lg:p-8 flex justify-center items-start"
+      className="min-w-0 flex justify-center items-start"
     >
       <div className="w-full max-w-4xl space-y-6">
         {/* Header */}
@@ -327,17 +327,17 @@ export default function NewDocumentPage() {
             variant="outline"
             size="icon"
             asChild
-            className="rounded-xl h-10 w-10 bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition-all hover:-translate-x-1"
+            className="rounded-xl h-10 w-10 bg-card border-border hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition-all hover:-translate-x-1"
           >
             <Link href="/documents">
-              <ArrowLeft className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+              <ArrowLeft className="h-5 w-5 text-muted-foreground" />
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+            <h1 className="text-foreground atlas-heading">
               Nuevo Documento
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-muted-foreground mt-1">
               {user?.role === "admin" && selectedCompany
                 ? `Registrando para: ${selectedCompany.name}`
                 : "Completa la información para registrar un nuevo documento"}
@@ -346,14 +346,14 @@ export default function NewDocumentPage() {
         </div>
 
         {/* Form Card */}
-        <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden">
-          <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 p-6">
+        <Card className="bg-card rounded-2xl overflow-hidden">
+          <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800 p-6">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-primary">
                 <FileText className="h-6 w-6" />
               </div>
               <div>
-                <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-100">Información General</CardTitle>
+                <CardTitle className="text-lg font-bold text-foreground">Información General</CardTitle>
                 <CardDescription>
                   El número de documento se generará automáticamente al guardar.
                 </CardDescription>
@@ -376,7 +376,7 @@ export default function NewDocumentPage() {
                           <FormControl>
                             <Input
                               placeholder="Ej: Informe de Gestión 2024"
-                              className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                              className="h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-ring/20 transition-all"
                               {...field}
                             />
                           </FormControl>
@@ -396,7 +396,7 @@ export default function NewDocumentPage() {
                           <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Departamento Destino</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                              <SelectTrigger className="h-11 rounded-xl bg-muted border-border">
                                 <SelectValue placeholder="Seleccionar..." />
                               </SelectTrigger>
                             </FormControl>
@@ -428,7 +428,7 @@ export default function NewDocumentPage() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Visibilidad</FormLabel>
-                          <div className="flex flex-row items-center justify-between rounded-xl border border-slate-200 dark:border-slate-700 px-3 bg-slate-50 dark:bg-slate-800/50 h-11">
+                          <div className="flex flex-row items-center justify-between rounded-xl border border-border px-3 bg-muted h-11">
                             <span className="text-sm text-slate-700 dark:text-slate-300 font-medium">
                               Acceso Público
                             </span>
@@ -457,7 +457,7 @@ export default function NewDocumentPage() {
                           <FormControl>
                             <Textarea
                               placeholder="Detalles adicionales sobre el documento..."
-                              className="min-h-[120px] rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 resize-none focus:ring-2 focus:ring-indigo-500/20 transition-all"
+                              className="min-h-[120px] rounded-xl bg-muted border-border resize-none focus:ring-2 focus:ring-ring/20 transition-all"
                               {...field}
                             />
                           </FormControl>
@@ -468,13 +468,13 @@ export default function NewDocumentPage() {
                   </motion.div>
                 </div>
 
-                <div className="h-px bg-slate-100 dark:bg-slate-800 my-6" />
+                <div className="h-px bg-muted my-6" />
 
                 {/* Archivos */}
                 <div className="space-y-6">
                   <div className="flex items-center gap-2 mb-4">
                     <UploadCloud className="h-5 w-5 text-indigo-500" />
-                    <h3 className="font-semibold text-slate-800 dark:text-slate-100">Archivos Adjuntos</h3>
+                    <h3 className="font-semibold text-foreground">Archivos Adjuntos</h3>
                   </div>
 
                   {/* Archivo Principal */}
@@ -484,12 +484,12 @@ export default function NewDocumentPage() {
                       name="file"
                       render={({ field: { onChange, value, ...field } }) => (
                         <FormItem>
-                          <FormLabel className="text-sm font-medium text-slate-600 dark:text-slate-400">Archivo Principal</FormLabel>
+                          <FormLabel className="text-sm font-medium text-muted-foreground">Archivo Principal</FormLabel>
                           <FormControl>
                             <div className="relative group">
                               <Input
                                 type="file"
-                                className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/30 dark:file:text-indigo-300 transition-all bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl"
+                                className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/30 dark:file:text-indigo-300 transition-all bg-muted border-border rounded-xl"
                                 onChange={(e) => onChange(e.target.files)}
                                 {...field}
                               />
@@ -505,11 +505,11 @@ export default function NewDocumentPage() {
                   {/* Otros Adjuntos */}
                   <motion.div variants={formItemVariants}>
                     <div className="space-y-3">
-                      <label className="text-sm font-medium text-slate-600 dark:text-slate-400">Archivos Adicionales</label>
+                      <label className="text-sm font-medium text-muted-foreground">Archivos Adicionales</label>
                       <Input
                         type="file"
                         multiple
-                        className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 transition-all bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl"
+                        className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 transition-all bg-muted border-border rounded-xl"
                         onChange={handleAttachmentAdd}
                       />
                     </div>
@@ -529,10 +529,10 @@ export default function NewDocumentPage() {
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
                               exit={{ opacity: 0, scale: 0.9 }}
-                              className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800"
+                              className="flex items-center justify-between p-3 rounded-xl bg-muted border border-slate-100 dark:border-slate-800"
                             >
                               <div className="flex items-center gap-3 overflow-hidden">
-                                <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600">
+                                <div className="p-2 rounded-lg bg-accent text-indigo-600">
                                   <File className="h-4 w-4" />
                                 </div>
                                 <div className="min-w-0">
@@ -570,7 +570,7 @@ export default function NewDocumentPage() {
                   <Button
                     type="submit"
                     disabled={loading || uploading || uploadingAttachments}
-                    className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 min-w-[140px]"
+                    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[140px]"
                   >
                     {loading || uploading || uploadingAttachments ? (
                       <>

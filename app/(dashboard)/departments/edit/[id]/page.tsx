@@ -264,7 +264,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
   if (!isAdmin(currentUser)) {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Acceso Denegado</h1>
+        <h1 className="atlas-heading">Acceso Denegado</h1>
         <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
         <p className="text-sm text-muted-foreground mt-2">Tu rol actual: {currentUser.role}</p>
       </div>
@@ -283,7 +283,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
   if (!department) {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Departamento no encontrado</h1>
+        <h1 className="atlas-heading">Departamento no encontrado</h1>
         <p className="text-muted-foreground">El departamento que buscas no existe.</p>
         <Button onClick={() => router.push("/departments")} className="mt-4">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -296,7 +296,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
   const textColor = isColorDark(colorHex) ? "text-white" : "text-black"
 
   return (
-    <div className="min-h-screen space-y-6 max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div className="space-y-5 max-w-4xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <Button 
             variant="ghost" 
@@ -309,22 +309,22 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
       </div>
       
       <div className="flex flex-col gap-2 mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Editar Departamento
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground">
             Modifica la información del departamento: <span className="font-semibold text-slate-700 dark:text-slate-300">{department.name}</span>
           </p>
       </div>
 
-      <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl">
+      <Card className="shadow-xl border-border bg-card">
         <CardHeader className="border-b border-slate-100/60 dark:border-slate-800/60 pb-6">
-          <CardTitle className="text-xl font-semibold text-slate-900 dark:text-slate-100">Información del Departamento</CardTitle>
-          <CardDescription className="text-slate-500 dark:text-slate-400">Actualiza los detalles y la apariencia visual</CardDescription>
+          <CardTitle className="text-xl font-semibold text-foreground">Información del Departamento</CardTitle>
+          <CardDescription className="text-muted-foreground">Actualiza los detalles y la apariencia visual</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8 bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-xl">
+            <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted p-1 rounded-xl">
               <TabsTrigger 
                 value="basic"
                 className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all"
@@ -352,7 +352,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     disabled={saving}
                     required
                     placeholder="Ej. Recursos Humanos"
-                    className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11"
+                    className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11"
                   />
                 </div>
 
@@ -367,7 +367,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     disabled={saving}
                     rows={4}
                     placeholder="Descripción breve de las funciones de este departamento..."
-                    className="bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all resize-none"
+                    className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all resize-none"
                   />
                 </div>
               </div>
@@ -398,11 +398,11 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                         type="text"
                         value={colorHex}
                         onChange={(e) => setColorHex(e.target.value)}
-                        className="pl-10 font-mono bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11 uppercase"
+                        className="pl-10 font-mono bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11 uppercase"
                         maxLength={7}
                         />
                     </div>
-                    <div className="relative w-14 h-11 overflow-hidden rounded-xl shadow-sm border border-slate-200/60 dark:border-slate-800/60 cursor-pointer hover:scale-105 transition-transform">
+                    <div className="relative w-14 h-11 overflow-hidden rounded-xl shadow-sm border border-border cursor-pointer hover:scale-105 transition-transform">
                         <input
                         type="color"
                         value={colorHex}
@@ -417,17 +417,17 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                         title="Generar color aleatorio"
                         className="h-11 w-11 p-0 rounded-xl border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800"
                     >
-                      <RefreshCw className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+                      <RefreshCw className="h-5 w-5 text-muted-foreground" />
                     </Button>
                   </div>
                 </div>
 
                 {/* Sliders RGB */}
-                <div className="space-y-6 p-6 rounded-xl bg-slate-50/50 dark:bg-slate-900/30 border border-slate-100/60 dark:border-slate-800/60">
+                <div className="min-w-0 space-y-6 rounded-xl bg-muted border border-slate-100/60 dark:border-slate-800/60">
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="red" className="text-slate-600 dark:text-slate-400 font-medium">Rojo (R)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 text-slate-500">{colorRgb.r}</span>
+                      <Label htmlFor="red" className="text-muted-foreground font-medium">Rojo (R)</Label>
+                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.r}</span>
                     </div>
                     <Slider
                       id="red"
@@ -442,8 +442,8 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
 
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="green" className="text-slate-600 dark:text-slate-400 font-medium">Verde (G)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 text-slate-500">{colorRgb.g}</span>
+                      <Label htmlFor="green" className="text-muted-foreground font-medium">Verde (G)</Label>
+                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.g}</span>
                     </div>
                     <Slider
                       id="green"
@@ -458,8 +458,8 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
 
                   <div className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="blue" className="text-slate-600 dark:text-slate-400 font-medium">Azul (B)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-slate-200 dark:border-slate-800 text-slate-500">{colorRgb.b}</span>
+                      <Label htmlFor="blue" className="text-muted-foreground font-medium">Azul (B)</Label>
+                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.b}</span>
                     </div>
                     <Slider
                       id="blue"

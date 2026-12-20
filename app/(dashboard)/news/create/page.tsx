@@ -232,7 +232,7 @@ export default function CreateNewsPage() {
   }
 
   return (
-    <div className="min-h-screen space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-4">
         <Button 
@@ -246,10 +246,10 @@ export default function CreateNewsPage() {
       </div>
 
       <div className="flex flex-col gap-2 mb-4">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-orange-600 via-red-600 to-pink-600 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Crear Nueva Noticia
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground">
              {selectedCompany
                 ? `Publicando para: ${selectedCompany.name}`
                 : "Publicación global para toda la organización"}
@@ -257,13 +257,13 @@ export default function CreateNewsPage() {
       </div>
 
       {/* Form Card */}
-      <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl">
+      <Card className="shadow-xl border-border bg-card">
         <CardHeader className="border-b border-slate-100/60 dark:border-slate-800/60 pb-6">
-          <CardTitle className="flex items-center gap-2 text-xl text-slate-900 dark:text-slate-100">
+          <CardTitle className="flex items-center gap-2 text-xl text-foreground">
             <Newspaper className="h-5 w-5 text-orange-500" />
             <span>Contenido de la Noticia</span>
           </CardTitle>
-          <CardDescription className="text-slate-500 dark:text-slate-400">
+          <CardDescription className="text-muted-foreground">
             Completa los detalles para informar a tu equipo.
           </CardDescription>
         </CardHeader>
@@ -282,7 +282,7 @@ export default function CreateNewsPage() {
                       <Input 
                         placeholder="Ej: Nuevo horario de atención por feriados..." 
                         {...field} 
-                        className="h-12 text-lg bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 dark:focus:border-orange-600 transition-all"
+                        className="h-12 text-lg bg-card border-border focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 dark:focus:border-orange-600 transition-all"
                       />
                     </FormControl>
                     <FormDescription className="text-slate-400 text-xs">
@@ -303,7 +303,7 @@ export default function CreateNewsPage() {
                     <FormControl>
                       <Textarea
                         placeholder="Escribe aquí todos los detalles..."
-                        className="min-h-[200px] resize-y bg-white/50 dark:bg-slate-900/50 border-slate-200/60 dark:border-slate-800/60 focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 dark:focus:border-orange-600 transition-all text-base leading-relaxed p-4"
+                        className="min-h-[200px] resize-y bg-card border-border focus:ring-2 focus:ring-orange-500/20 focus:border-orange-400 dark:focus:border-orange-600 transition-all text-base leading-relaxed p-4"
                         {...field}
                       />
                     </FormControl>
@@ -320,13 +320,13 @@ export default function CreateNewsPage() {
                 control={form.control}
                 name="image"
                 render={({ field }) => (
-                  <FormItem className="bg-slate-50/50 dark:bg-slate-900/30 p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-600 transition-colors">
+                  <FormItem className="bg-muted p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-orange-400 dark:hover:border-orange-600 transition-colors">
                     <FormLabel className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-medium text-base mb-4 cursor-pointer">
                       <div className="p-2 bg-orange-100 dark:bg-orange-900/30 rounded-lg text-orange-600 dark:text-orange-400">
                         <ImageIcon className="h-5 w-5" />
                       </div>
                       Imagen Destacada
-                      <span className="text-xs font-normal text-slate-400 ml-auto bg-white dark:bg-slate-800 px-2 py-1 rounded-full border border-slate-200 dark:border-slate-700">Opcional</span>
+                      <span className="text-xs font-normal text-slate-400 ml-auto bg-card px-2 py-1 rounded-full border border-border">Opcional</span>
                     </FormLabel>
                     <FormControl>
                       <div className="space-y-4">
@@ -355,7 +355,7 @@ export default function CreateNewsPage() {
                         )}
 
                         {processing && (
-                          <div className="flex items-center justify-center h-40 bg-slate-100/50 dark:bg-slate-800/50 rounded-xl animate-pulse">
+                          <div className="flex items-center justify-center h-40 bg-muted rounded-xl animate-pulse">
                             <div className="flex flex-col items-center gap-2 text-slate-500">
                                 <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                                 <span className="text-sm font-medium">Optimizando imagen...</span>
@@ -364,7 +364,7 @@ export default function CreateNewsPage() {
                         )}
 
                         {imagePreview && !processing && (
-                          <div className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-md max-w-md mx-auto">
+                          <div className="relative group rounded-xl overflow-hidden border border-border shadow-md max-w-md mx-auto">
                             <img
                               src={imagePreview || "/placeholder.svg"}
                               alt="Preview"

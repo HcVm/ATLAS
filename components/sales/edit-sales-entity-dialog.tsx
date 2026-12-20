@@ -107,10 +107,10 @@ export function EditSalesEntityDialog({ open, onOpenChange, entity, onSuccess }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-800 dark:to-slate-700/50">
+      <DialogContent className="max-w-md bg-muted">
         <DialogHeader>
-          <DialogTitle className="text-slate-800 dark:text-slate-100">Editar Entidad de Venta</DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-300">
+          <DialogTitle className="text-foreground">Editar Entidad de Venta</DialogTitle>
+          <DialogDescription className="text-muted-foreground">
             Modifica los datos de la entidad de venta seleccionada.
           </DialogDescription>
         </DialogHeader>

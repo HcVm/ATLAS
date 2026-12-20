@@ -289,16 +289,16 @@ export default function MovementsPage() {
          initial="hidden"
          animate="visible"
          variants={containerVariants}
-         className="p-4 sm:p-6 lg:p-8 w-full max-w-full mx-auto space-y-8 min-h-[calc(100vh-4rem)]"
+         className="min-w-0 w-full space-y-5"
       >
          {/* Header */}
          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-               <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+               <h1 className="flex items-center gap-3 text-foreground atlas-heading">
                   <ArrowRight className="h-8 w-8 text-indigo-500" />
                   {getPageTitle()}
                </h1>
-               <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
+               <p className="text-sm sm:text-base text-muted-foreground mt-1">
                   Rastreo y auditoría de flujo de documentos
                </p>
             </div>
@@ -306,7 +306,7 @@ export default function MovementsPage() {
                onClick={() => fetchMovements(true)}
                disabled={refreshing}
                variant="outline"
-               className="rounded-xl border-slate-200 dark:border-slate-700 shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800"
+               className="rounded-xl border-border shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800"
             >
                <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
                {refreshing ? "Actualizando..." : "Actualizar Lista"}
@@ -315,8 +315,8 @@ export default function MovementsPage() {
 
          {/* Filters Card */}
          <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
-               <CardHeader className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/30">
+            <Card className="bg-card rounded-2xl overflow-hidden">
+               <CardHeader className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-muted">
                   <div className="flex items-center justify-between">
                      <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-700 dark:text-slate-200">
                         <Filter className="h-4 w-4" /> Filtros
@@ -326,19 +326,19 @@ export default function MovementsPage() {
                      </Badge>
                   </div>
                </CardHeader>
-               <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30">
+               <CardContent className="p-4 sm:p-6 bg-muted">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                      <div className="relative group">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
                         <Input
                            placeholder="Buscar por título, número, persona..."
-                           className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                           className="pl-10 h-11 rounded-xl bg-card border-border focus:ring-2 focus:ring-ring/20"
                            value={searchQuery}
                            onChange={(e) => setSearchQuery(e.target.value)}
                         />
                      </div>
                      <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                        <SelectTrigger className="h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                        <SelectTrigger className="h-11 rounded-xl bg-card border-border">
                            <SelectValue placeholder="Todos los departamentos" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
@@ -360,7 +360,7 @@ export default function MovementsPage() {
 
          {/* Legend Card */}
          <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-sm bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm rounded-xl">
+            <Card className="shadow-sm bg-card rounded-xl">
                <CardContent className="p-4">
                   <div className="flex flex-wrap gap-2 items-center">
                      <span className="text-xs font-semibold text-slate-500 uppercase mr-2">Departamentos:</span>
@@ -376,7 +376,7 @@ export default function MovementsPage() {
          <motion.div variants={itemVariants} className="space-y-4">
             {loading ? (
                Array.from({ length: 3 }).map((_, i) => (
-                  <Card key={i} className="border-none shadow-sm bg-white/60 dark:bg-slate-900/60 rounded-xl overflow-hidden">
+                  <Card key={i} className="shadow-sm bg-card rounded-xl overflow-hidden">
                      <CardContent className="p-6 flex gap-4">
                         <Skeleton className="h-12 w-12 rounded-full" />
                         <div className="space-y-2 flex-1">
@@ -387,9 +387,9 @@ export default function MovementsPage() {
                   </Card>
                ))
             ) : filteredMovements.length === 0 ? (
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 text-center">
+               <Card className="bg-card rounded-2xl p-12 text-center">
                   <div className="flex flex-col items-center justify-center gap-4">
-                     <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
+                     <div className="p-4 bg-muted rounded-full">
                         <RefreshCw className="h-8 w-8 text-slate-400" />
                      </div>
                      <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron movimientos</h3>
@@ -410,7 +410,7 @@ export default function MovementsPage() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.05 }}
                      >
-                        <Card className="group border-none shadow-md hover:shadow-lg transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-xl overflow-hidden hover:-translate-y-[2px]">
+                        <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden hover:-translate-y-[2px]">
                            <CardContent className="p-0">
                               <div className="flex flex-col md:flex-row">
                                  {/* Left Status Stripe */}
@@ -421,7 +421,7 @@ export default function MovementsPage() {
                                        <div className="space-y-1">
                                           {movement.documents ? (
                                              <Link href={`/documents/${movement.document_id}`} className="flex items-center gap-2 group/link">
-                                                <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 group-hover/link:text-indigo-600 transition-colors">
+                                                <h3 className="text-lg font-bold text-foreground group-hover/link:text-indigo-600 transition-colors">
                                                    {movement.documents.title || "Documento sin título"}
                                                 </h3>
                                                 <ArrowUpRight className="h-4 w-4 text-slate-400 opacity-0 group-hover/link:opacity-100 transition-opacity" />
@@ -449,7 +449,7 @@ export default function MovementsPage() {
                                        )}
                                     </div>
 
-                                    <div className="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800/50 mb-4">
+                                    <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-800/50 mb-4">
                                        <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start">
                                           <DepartmentBadge department={movement.from_departments} />
                                           <ArrowRight className="h-4 w-4 text-slate-400" />
@@ -458,7 +458,7 @@ export default function MovementsPage() {
                                     </div>
 
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
-                                       <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                                       <div className="flex items-center gap-2 text-muted-foreground">
                                           <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
                                              <User className="h-3 w-3" />
                                           </div>

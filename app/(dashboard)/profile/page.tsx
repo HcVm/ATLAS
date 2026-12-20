@@ -327,13 +327,13 @@ export default function ProfilePage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="p-6 space-y-8 min-h-screen pb-20 max-w-7xl mx-auto"
+      className="min-w-0 space-y-5 max-w-7xl"
     >
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+        <h1 className="text-foreground atlas-heading">
           Mi Perfil
         </h1>
-        <p className="text-slate-500 dark:text-slate-400">
+        <p className="text-muted-foreground">
           Gestiona tu credencial digital y configuración de cuenta
         </p>
       </div>
@@ -355,7 +355,7 @@ export default function ProfilePage() {
         {/* Right Column: Settings Tabs */}
         <div className="flex-1 min-w-0">
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
+            <TabsList className="bg-muted p-1 rounded-xl w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
               <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">
                 Información
               </TabsTrigger>
@@ -368,7 +368,7 @@ export default function ProfilePage() {
             <TabsContent value="overview" className="space-y-6 focus-visible:outline-none">
               {/* Stats Mini-Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card className="bg-white/50 dark:bg-slate-950/50 border-slate-200/50 dark:border-slate-800/50 shadow-sm hover:shadow-md transition-shadow">
+                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
                   <CardContent className="p-4 flex flex-col items-center text-center gap-2">
                     <div className="p-2 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
                       <FileText className="h-5 w-5" />
@@ -379,9 +379,9 @@ export default function ProfilePage() {
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-white/50 dark:bg-slate-950/50 border-slate-200/50 dark:border-slate-800/50 shadow-sm hover:shadow-md transition-shadow">
+                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
                   <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className="p-2 rounded-full bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400">
+                    <div className="p-2 rounded-full bg-accent text-primary">
                       <Activity className="h-5 w-5" />
                     </div>
                     <div>
@@ -390,7 +390,7 @@ export default function ProfilePage() {
                     </div>
                   </CardContent>
                 </Card>
-                <Card className="bg-white/50 dark:bg-slate-950/50 border-slate-200/50 dark:border-slate-800/50 shadow-sm hover:shadow-md transition-shadow">
+                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
                   <CardContent className="p-4 flex flex-col items-center text-center gap-2">
                     <div className="p-2 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 className="h-5 w-5" />
@@ -403,8 +403,8 @@ export default function ProfilePage() {
                 </Card>
               </div>
 
-              <Card className="border-slate-200/60 dark:border-slate-800/60 shadow-sm overflow-hidden">
-                <CardHeader className="bg-slate-50/50 dark:bg-slate-900/20 border-b border-slate-100 dark:border-slate-800">
+              <Card className="border-border shadow-sm overflow-hidden">
+                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <User className="h-5 w-5 text-indigo-500" />
                     Datos Personales
@@ -449,16 +449,16 @@ export default function ProfilePage() {
                         id="email"
                         value={profile.email}
                         disabled
-                        className="pl-9 bg-slate-50 dark:bg-slate-900/50 text-slate-500"
+                        className="pl-9 bg-muted text-slate-500"
                       />
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="bg-slate-50/30 dark:bg-slate-900/10 border-t border-slate-100 dark:border-slate-800 p-4 flex justify-end">
+                <CardFooter className="bg-muted border-t border-slate-100 dark:border-slate-800 p-4 flex justify-end">
                   <Button
                     onClick={handleSave}
                     disabled={loading}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground"
                   >
                     {loading ? (
                       <>
@@ -478,8 +478,8 @@ export default function ProfilePage() {
 
             {/* Tab 2: Security */}
             <TabsContent value="security" className="space-y-6 focus-visible:outline-none">
-              <Card className="border-slate-200/60 dark:border-slate-800/60 shadow-sm overflow-hidden border-l-4 border-l-purple-500">
-                <CardHeader className="bg-slate-50/50 dark:bg-slate-900/20 border-b border-slate-100 dark:border-slate-800">
+              <Card className="border-border shadow-sm overflow-hidden border-l-4 border-l-purple-500">
+                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                   <CardTitle className="flex items-center gap-2 text-lg">
                     <Lock className="h-5 w-5 text-purple-500" />
                     Contraseña y Seguridad
@@ -559,7 +559,7 @@ export default function ProfilePage() {
                     </div>
                   </div>
                 </CardContent>
-                <CardFooter className="bg-slate-50/30 dark:bg-slate-900/10 border-t border-slate-100 dark:border-slate-800 p-4 flex justify-between items-center">
+                <CardFooter className="bg-muted border-t border-slate-100 dark:border-slate-800 p-4 flex justify-between items-center">
                   <p className="text-xs text-slate-500 italic">
                     Último cambio: Desconocido
                   </p>
@@ -573,7 +573,7 @@ export default function ProfilePage() {
                     <Button
                       onClick={handlePasswordChange}
                       disabled={changingPassword}
-                      className="bg-purple-600 hover:bg-purple-700 text-white"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
                       {changingPassword ? "Actualizando..." : "Actualizar Contraseña"}
                     </Button>

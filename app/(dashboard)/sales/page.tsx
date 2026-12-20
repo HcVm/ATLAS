@@ -1,5 +1,6 @@
 "use client"
 
+import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { normalizeCompanyCode, resolveDocumentPrefix } from "@/lib/company-config"
 import { fetchCompanyOperationalProfile } from "@/lib/company-config-reads"
@@ -397,7 +398,7 @@ export default function SalesPage() {
   }
 
   const renderVoucherStatus = (vouchers: any[]) => {
-    if (!vouchers || vouchers.length === 0) return <Badge variant="outline" className="text-slate-400 dark:text-slate-500 border-slate-200 dark:border-slate-700">Sin comprobante</Badge>
+    if (!vouchers || vouchers.length === 0) return <Badge variant="outline" className="text-slate-400 dark:text-slate-500 border-border">Sin comprobante</Badge>
     const voucher = vouchers[0]
     if (voucher.status === "confirmed" || (voucher.admin_confirmed && voucher.accounting_confirmed)) {
       return <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800"><Check className="h-3 w-3 mr-1" /> Confirmado</Badge>
@@ -695,6 +696,10 @@ export default function SalesPage() {
     }
   }
 
+  if (user?.role === "admin" && !companyToUse && hasSalesAccess) {
+    return <CompanyPrompt area="ventas" />
+  }
+
   if (!hasSalesAccess || !companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
@@ -719,7 +724,7 @@ export default function SalesPage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
             <ShoppingCart className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Gestión de Ventas
           </h1>
@@ -737,10 +742,10 @@ export default function SalesPage() {
             </SelectContent>
           </Select>
 
-          <Button variant="outline" asChild className="rounded-xl border-slate-200 dark:border-slate-700">
+          <Button variant="outline" asChild className="rounded-xl border-border">
             <Link href="/sales/crm"><Users className="h-4 w-4 mr-2" /> CRM</Link>
           </Button>
-          <Button variant="outline" onClick={() => setShowSalesEntityManagementDialog(true)} className="rounded-xl border-slate-200 dark:border-slate-700">
+          <Button variant="outline" onClick={() => setShowSalesEntityManagementDialog(true)} className="rounded-xl border-border">
             <Users className="h-4 w-4 mr-2" /> Entidades
           </Button>
           {canModify && selectedYear === fiscalYear() && (
@@ -752,7 +757,7 @@ export default function SalesPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="atlas-metrics">
         {[
           { label: "Total Ventas", value: stats.totalSales, icon: FileText, color: "blue" },
           { label: "Monto Total", value: `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
@@ -762,8 +767,8 @@ export default function SalesPage() {
           <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{summary ? stat.value : "—"}</h3>
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
               </div>
               <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
                 <stat.icon className="h-6 w-6" />
@@ -776,7 +781,7 @@ export default function SalesPage() {
       {/* Toolbar & Search */}
       <motion.div variants={itemVariants}>
         <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
+          <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:max-w-md group flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
@@ -784,7 +789,7 @@ export default function SalesPage() {
                   placeholder="Buscar por cliente, RUC, cotización..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-indigo-500/20"
+                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
                 />
               </div>
               {searchTerm.trim().length > 0 && (
@@ -824,7 +829,7 @@ export default function SalesPage() {
         ) : filteredSales.length === 0 ? (
           <Card className="bg-card rounded-2xl p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
-              <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
+              <div className="p-4 bg-muted rounded-full">
                 <ShoppingCart className="h-8 w-8 text-slate-400" />
               </div>
               <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron ventas</h3>
@@ -853,14 +858,14 @@ export default function SalesPage() {
                         {/* Info Principal */}
                         <div className="lg:col-span-4 space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500">
+                            <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
                               {sale.sale_number || "S/N"}
                             </span>
                             <span className="text-xs text-slate-400">
                               {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
                             </span>
                           </div>
-                          <h3 className="font-bold text-slate-800 dark:text-slate-100 line-clamp-1" title={sale.entity_name}>
+                          <h3 className="font-bold text-foreground line-clamp-1" title={sale.entity_name}>
                             {sale.entity_name}
                           </h3>
                           <p className="text-sm text-slate-500">{sale.entity_ruc} • {sale.quotation_code}</p>
@@ -881,7 +886,7 @@ export default function SalesPage() {
 
                         {/* Monto y Estado */}
                         <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
-                          <p className="font-bold text-slate-800 dark:text-slate-100">
+                          <p className="font-bold text-foreground">
                             S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </p>
                           <div className="flex gap-2">
@@ -903,7 +908,7 @@ export default function SalesPage() {
                             aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
                             className="rounded-xl text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
                           >
-                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600 dark:text-indigo-400" />
+                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
                             Expediente
                           </Button>
                           <DropdownMenu>
@@ -914,7 +919,7 @@ export default function SalesPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="rounded-xl w-56">
                               <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
-                                <FolderOpen className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" /> Ver Expediente
+                                <FolderOpen className="mr-2 h-4 w-4 text-primary" /> Ver Expediente
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
                                 <Eye className="mr-2 h-4 w-4" /> Ver Detalles
@@ -1057,9 +1062,9 @@ export default function SalesPage() {
 
       {/* Details Dialog */}
       <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl p-0">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border p-0">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
+            <DialogTitle className="text-2xl font-bold text-foreground">
               Detalles de la Venta
             </DialogTitle>
           </DialogHeader>
@@ -1067,13 +1072,13 @@ export default function SalesPage() {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="space-y-6 p-6 pt-2"
+              className="min-w-0 space-y-6 pt-2"
             >
               {/* Header Summary */}
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-2xl bg-slate-50/50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
+              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-2xl bg-muted border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
-                    <h3 className="text-3xl font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-3xl font-bold text-foreground">
                       #{selectedSale.sale_number || "S/N"}
                     </h3>
                     {renderStatusBadge(selectedSale.sale_status)}
@@ -1084,8 +1089,8 @@ export default function SalesPage() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Monto Total</p>
-                  <p className="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Monto Total</p>
+                  <p className="text-4xl font-extrabold text-primary">
                     S/ {selectedSale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                   </p>
                   <div className="mt-2 flex justify-end">
@@ -1097,7 +1102,7 @@ export default function SalesPage() {
               {/* Details Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Client Card */}
-                <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm">
+                <Card className="border-border shadow-sm bg-card">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                       <Users className="h-4 w-4 text-indigo-500" /> Información del Cliente
@@ -1106,7 +1111,7 @@ export default function SalesPage() {
                   <CardContent className="space-y-3">
                     <div>
                       <Label className="text-xs text-slate-400 uppercase">Razón Social</Label>
-                      <p className="font-medium text-slate-900 dark:text-slate-100">{selectedSale.entity_name}</p>
+                      <p className="font-medium text-foreground">{selectedSale.entity_name}</p>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
@@ -1122,7 +1127,7 @@ export default function SalesPage() {
                 </Card>
 
                 {/* Logistics Card */}
-                <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm">
+                <Card className="border-border shadow-sm bg-card">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                       <Package className="h-4 w-4 text-emerald-500" /> Detalles Logísticos
@@ -1154,7 +1159,7 @@ export default function SalesPage() {
               </div>
 
               {/* Products Table */}
-              <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm overflow-hidden">
+              <Card className="border-border shadow-sm bg-card overflow-hidden">
                 <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
                   <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                     <List className="h-4 w-4 text-blue-500" /> Productos Incluidos
@@ -1162,7 +1167,7 @@ export default function SalesPage() {
                 </CardHeader>
                 <div className="p-0 overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
+                    <TableHeader className="bg-muted">
                       <TableRow>
                         <TableHead className="w-[100px]">Código</TableHead>
                         <TableHead>Descripción</TableHead>

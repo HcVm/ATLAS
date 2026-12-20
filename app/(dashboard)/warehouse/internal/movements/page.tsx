@@ -609,7 +609,7 @@ export default function InternalMovementsPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 mt-10 w-full max-w-[95%] mx-auto"
+      className="min-w-0 space-y-6 w-full"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -620,7 +620,7 @@ export default function InternalMovementsPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+            <h1 className="tracking-tight text-foreground atlas-heading">
               Movimientos de Inventario
             </h1>
             <p className="text-muted-foreground">
@@ -628,7 +628,7 @@ export default function InternalMovementsPage() {
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={handleExportCsv} className="bg-white/50 backdrop-blur-sm border-gray-200">
             <FileText className="h-4 w-4 mr-2" />
             Exportar CSV
@@ -640,9 +640,9 @@ export default function InternalMovementsPage() {
                 Registrar Movimiento
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-white/20 dark:border-slate-800 shadow-2xl">
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-card border-white/20 dark:border-slate-800 shadow-2xl">
               <DialogHeader>
-                <DialogTitle className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+                <DialogTitle className="text-xl font-bold text-foreground">
                   Registrar Nuevo Movimiento
                 </DialogTitle>
                 <DialogDescription>
@@ -946,11 +946,11 @@ export default function InternalMovementsPage() {
 
       {/* Movement History Table */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader className="bg-gray-50/30 dark:bg-slate-800/30 border-b border-gray-100 dark:border-slate-800">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-xl font-bold text-gray-800 dark:text-gray-100">Historial de Movimientos</CardTitle>
+                <CardTitle className="text-xl font-bold text-foreground">Historial de Movimientos</CardTitle>
                 <CardDescription>Todos los movimientos de inventario registrados.</CardDescription>
               </div>
               <div className="relative w-full md:w-72">
@@ -971,7 +971,7 @@ export default function InternalMovementsPage() {
                 <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
                   <Package className="h-8 w-8 text-muted-foreground" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+                <h3 className="text-lg font-semibold text-foreground">
                   {searchTerm ? "No se encontraron coincidencias" : "No hay movimientos registrados"}
                 </h3>
                 <p className="text-muted-foreground mt-1 max-w-sm mx-auto">
@@ -1044,7 +1044,7 @@ export default function InternalMovementsPage() {
                           >
                             <TableCell className="font-medium">
                               <div className="flex flex-col">
-                                <span className="font-medium text-gray-800 dark:text-gray-200">
+                                <span className="font-medium text-foreground">
                                   {format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es })}
                                 </span>
                                 <span className="text-xs text-muted-foreground">
@@ -1053,7 +1053,7 @@ export default function InternalMovementsPage() {
                               </div>
                             </TableCell>
                             <TableCell>
-                              <div className="font-medium text-gray-800 dark:text-gray-200">{movement.internal_products?.name}</div>
+                              <div className="font-medium text-foreground">{movement.internal_products?.name}</div>
                               <div className="text-sm text-muted-foreground">{movement.internal_products?.code}</div>
                             </TableCell>
                             <TableCell>

@@ -244,7 +244,7 @@ export function ChatWidget() {
     <TooltipProvider>
       {/* Botón flotante */}
       <motion.div
-        className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50"
+        className="fixed bottom-4 right-3 sm:bottom-5 sm:right-5 z-50"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ type: "spring", stiffness: 260, damping: 20 }}
@@ -254,11 +254,10 @@ export function ChatWidget() {
             <Button
               size="lg"
               className={cn(
-                "h-12 w-12 sm:h-14 sm:w-14 rounded-full shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:scale-110",
-                isChatOpen 
-                  ? "bg-gradient-to-r from-slate-800 to-slate-700 hover:from-slate-700 hover:to-slate-600 text-white" 
-                  : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white",
+                "h-11 w-11 rounded-full p-0 shadow-lg shadow-primary/20 transition-transform hover:scale-105 sm:h-12 sm:w-12",
+                isChatOpen ? "bg-secondary text-secondary-foreground" : "bg-primary text-primary-foreground",
               )}
+              aria-label={isChatOpen ? "Cerrar chat" : "Abrir chat"}
               onClick={() => setIsChatOpen(!isChatOpen)}
             >
               <AnimatePresence mode="wait">
@@ -313,11 +312,11 @@ export function ChatWidget() {
             className={cn(
               "fixed z-50 overflow-hidden flex flex-col",
               "bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 shadow-2xl",
-              "bottom-0 left-0 right-0 top-20 sm:top-auto sm:bottom-24 sm:left-auto sm:right-6 sm:w-[400px] sm:h-[600px] sm:rounded-3xl",
+              "bottom-0 left-0 right-0 top-20 sm:top-auto sm:bottom-24 sm:left-auto sm:right-6 sm:w-[400px] sm:h-[min(600px,calc(100dvh-7rem))] sm:rounded-3xl",
             )}
           >
             {/* Header */}
-            <div className="shrink-0 px-4 py-3 border-b border-slate-100/50 dark:border-slate-800/50 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+            <div className="shrink-0 px-4 py-3 border-b border-slate-100/50 dark:border-slate-800/50 bg-card">
               <div className="flex items-center gap-3">
                 {(view === "chat" || view === "new") && (
                   <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" onClick={handleBack}>
@@ -327,12 +326,12 @@ export function ChatWidget() {
 
                 {view === "list" && (
                   <>
-                    <div className="h-8 w-8 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary">
                       <MessageCircle className="h-5 w-5" />
                     </div>
                     <div className="flex-1">
                       <h3 className="font-bold text-sm bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">Chat ATLAS</h3>
-                      <p className="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:flex items-center gap-1">
+                      <p className="text-[10px] text-muted-foreground hidden sm:flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         Mensajes temporales
                       </p>
@@ -363,7 +362,7 @@ export function ChatWidget() {
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-indigo-600 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/20 dark:hover:bg-indigo-900/40" onClick={() => setView("new")}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-indigo-600 bg-indigo-50 hover:bg-accent dark:hover:bg-indigo-900/40" onClick={() => setView("new")}>
                           <Plus className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -376,7 +375,7 @@ export function ChatWidget() {
                   <>
                     <Avatar className="h-9 w-9 border-2 border-white dark:border-slate-800 shadow-sm">
                       <AvatarImage src={getConversationAvatar(currentConversation) || ""} />
-                      <AvatarFallback className="text-xs bg-gradient-to-br from-indigo-100 to-slate-100 text-indigo-600">
+                      <AvatarFallback className="text-xs bg-accent text-primary">
                         {currentConversation.is_group ? (
                           <Users className="h-4 w-4" />
                         ) : (
@@ -385,8 +384,8 @@ export function ChatWidget() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-sm truncate text-slate-800 dark:text-slate-100">{getConversationName(currentConversation)}</h3>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                      <h3 className="font-semibold text-sm truncate text-foreground">{getConversationName(currentConversation)}</h3>
+                      <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                         {!currentConversation.is_group && (
                           <>
                             <span className={cn(
@@ -475,7 +474,7 @@ export function ChatWidget() {
             </div>
 
             {/* Contenido */}
-            <div className="flex-1 overflow-hidden flex flex-col bg-slate-50/50 dark:bg-slate-900/50 relative">
+            <div className="flex-1 overflow-hidden flex flex-col bg-muted relative">
               {/* Pattern Background */}
               <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/subtle-dots.png')]"></div>
               
@@ -488,7 +487,7 @@ export function ChatWidget() {
                     </div>
                   ) : conversations.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full p-8 text-center">
-                      <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
                         <MessageCircle className="h-8 w-8 text-slate-400" />
                       </div>
                       <p className="text-sm text-slate-500 font-medium">No tienes conversaciones</p>
@@ -513,7 +512,7 @@ export function ChatWidget() {
                             <div className="relative">
                               <Avatar className="h-12 w-12 border-2 border-white dark:border-slate-900 shadow-sm">
                                 <AvatarImage src={getConversationAvatar(conv) || ""} />
-                                <AvatarFallback className="text-xs bg-gradient-to-br from-indigo-100 to-slate-100 text-indigo-600">
+                                <AvatarFallback className="text-xs bg-accent text-primary">
                                   {conv.is_group ? (
                                     <Users className="h-5 w-5" />
                                   ) : (
@@ -532,7 +531,7 @@ export function ChatWidget() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between mb-0.5">
-                                <span className="font-semibold text-sm truncate text-slate-800 dark:text-slate-200">{getConversationName(conv)}</span>
+                                <span className="font-semibold text-sm truncate text-foreground">{getConversationName(conv)}</span>
                                 {conv.last_message && (
                                   <span className="text-[10px] text-slate-400 font-medium">
                                     {formatDistanceToNow(new Date(conv.last_message.created_at), {
@@ -543,11 +542,11 @@ export function ChatWidget() {
                                 )}
                               </div>
                               <div className="flex items-center justify-between">
-                                <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-[150px] sm:max-w-[200px]">
+                                <p className="text-xs text-muted-foreground truncate max-w-[150px] sm:max-w-[200px]">
                                   {conv.last_message ? (
                                     <>
                                       {conv.last_message.sender_id === user.id && (
-                                        <span className="font-medium text-indigo-600 dark:text-indigo-400">Tú: </span>
+                                        <span className="font-medium text-primary">Tú: </span>
                                       )}
                                       {conv.last_message.content}
                                     </>
@@ -557,7 +556,7 @@ export function ChatWidget() {
                                 </p>
                                 {(conv.unread_count || 0) > 0 && (
                                   <Badge
-                                    className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-indigo-600 border-none shadow-sm shadow-indigo-500/20"
+                                    className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-indigo-600 border-none shadow-sm shadow-primary/10"
                                   >
                                     {conv.unread_count}
                                   </Badge>
@@ -609,7 +608,7 @@ export function ChatWidget() {
                                   {showAvatar && (
                                     <Avatar className="h-6 w-6 border border-white dark:border-slate-800 shadow-sm">
                                       <AvatarImage src={message.sender?.avatar_url || ""} />
-                                      <AvatarFallback className="text-[8px] bg-gradient-to-br from-indigo-100 to-slate-100 text-indigo-600">
+                                      <AvatarFallback className="text-[8px] bg-accent text-primary">
                                         {getInitials(message.sender?.full_name || "?")}
                                       </AvatarFallback>
                                     </Avatar>
@@ -620,7 +619,7 @@ export function ChatWidget() {
                                 className={cn(
                                   "max-w-[80%] sm:max-w-[75%] px-3 py-2 rounded-2xl shadow-sm relative group",
                                   isOwn 
-                                    ? "bg-indigo-600 text-white rounded-br-sm" 
+                                    ? "bg-primary text-primary-foreground rounded-br-sm"
                                     : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-100 dark:border-slate-700 rounded-bl-sm",
                                 )}
                               >
@@ -631,7 +630,7 @@ export function ChatWidget() {
                                 <div
                                   className={cn(
                                     "flex items-center gap-1 mt-1 opacity-70 select-none",
-                                    isOwn ? "justify-end text-indigo-100" : "justify-start text-slate-400"
+                                    isOwn ? "justify-end text-primary-foreground/80" : "justify-start text-slate-400"
                                   )}
                                 >
                                   <span className="text-[10px] font-medium">
@@ -649,8 +648,8 @@ export function ChatWidget() {
                   </ScrollArea>
 
                   {/* Input de mensaje */}
-                  <div className="shrink-0 p-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 relative z-20">
-                    <div className="flex items-end gap-2 bg-slate-50 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:ring-2 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/20 transition-all">
+                  <div className="shrink-0 p-3 border-t border-slate-100 dark:border-slate-800 bg-card relative z-20">
+                    <div className="flex items-end gap-2 bg-muted p-1.5 rounded-2xl border border-border focus-within:ring-2 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/20 transition-all">
                       <Textarea
                         ref={inputRef}
                         value={messageInput}
@@ -666,7 +665,7 @@ export function ChatWidget() {
                           "h-9 w-9 rounded-xl shrink-0 transition-all",
                           !messageInput.trim() 
                             ? "bg-slate-200 text-slate-400 dark:bg-slate-700 dark:text-slate-500" 
-                            : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20"
+                            : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-indigo-500/20"
                         )}
                         onClick={handleSendMessage}
                         disabled={!messageInput.trim() || isSending}
@@ -681,14 +680,14 @@ export function ChatWidget() {
               {/* Vista de nueva conversación */}
               {view === "new" && (
                 <>
-                  <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
+                  <div className="p-3 border-b border-slate-100 dark:border-slate-800 bg-card">
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                       <Input
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Buscar usuarios..."
-                        className="pl-9 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                        className="pl-9 rounded-xl bg-muted border-border"
                       />
                     </div>
 
@@ -735,7 +734,7 @@ export function ChatWidget() {
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium text-sm truncate text-slate-800 dark:text-slate-200">{u.full_name}</p>
+                              <p className="font-medium text-sm truncate text-foreground">{u.full_name}</p>
                               <p className="text-xs text-slate-500 truncate">{u.email}</p>
                             </div>
                             <div className="relative">
@@ -765,7 +764,7 @@ export function ChatWidget() {
                   {/* Botón de crear */}
                   {selectedUsers.length > 0 && (
                     <div className="shrink-0 p-3 border-t border-slate-100 dark:border-slate-800 relative z-20">
-                      <Button className="w-full rounded-xl text-sm bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-indigo-500/20" onClick={handleCreateConversation}>
+                      <Button className="w-full rounded-xl text-sm bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-primary/10" onClick={handleCreateConversation}>
                         {selectedUsers.length === 1
                           ? `Chatear con ${selectedUsers[0].full_name}`
                           : `Crear grupo (${selectedUsers.length} personas)`}

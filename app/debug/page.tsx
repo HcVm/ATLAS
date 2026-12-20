@@ -99,7 +99,7 @@ export default function DebugPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 space-y-6">
       <h1 className="text-3xl font-bold">Diagnóstico del Sistema</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

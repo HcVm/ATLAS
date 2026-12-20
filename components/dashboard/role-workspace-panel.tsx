@@ -28,7 +28,7 @@ export function RoleWorkspacePanel({
 
   return (
     <Card className="border-0 bg-transparent shadow-none">
-      <CardHeader className="flex flex-col gap-3 p-0 pb-4 xl:flex-row xl:items-center xl:justify-between">
+      <CardHeader className="flex flex-col gap-3 p-0 pb-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="text-xl">{workspace.title}</CardTitle>
@@ -46,7 +46,7 @@ export function RoleWorkspacePanel({
           type="button"
           variant="outline"
           onClick={handleOpenSearch}
-          className="shrink-0 self-start rounded-full xl:self-center"
+          className="shrink-0 self-start rounded-full 2xl:self-center"
         >
           <span className="flex items-center gap-2">
             <Search className="h-4 w-4 text-primary" />
@@ -59,7 +59,7 @@ export function RoleWorkspacePanel({
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-3">
+        <div className="grid grid-cols-2 gap-2 2xl:grid-cols-3 lg:gap-3">
           {workspace.actions.map((action) => (
             <Link
               key={action.id}

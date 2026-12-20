@@ -214,7 +214,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
                 <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Departamento Destino</FormLabel>
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
-                    <SelectTrigger className="h-12 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                    <SelectTrigger className="h-12 rounded-xl bg-muted border-border">
                       <SelectValue placeholder="Seleccionar destino..." />
                     </SelectTrigger>
                   </FormControl>
@@ -245,7 +245,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
                 <FormControl>
                   <Textarea
                     placeholder="Instrucciones o comentarios adicionales..."
-                    className="resize-none rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                    className="resize-none rounded-xl bg-muted border-border focus:ring-2 focus:ring-ring/20"
                     rows={3}
                     {...field}
                   />
@@ -261,9 +261,9 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
 
           <div className="relative group">
             <Label htmlFor="movement-attachments" className="cursor-pointer block">
-              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-8 text-center hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-all duration-300 bg-slate-50/50 dark:bg-slate-800/30">
-                <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                  <Upload className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
+              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-all duration-300 bg-muted">
+                <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
+                  <Upload className="h-6 w-6 text-primary" />
                 </div>
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                   Click para subir archivos
@@ -287,11 +287,11 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
               {attachments.map((file, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-3 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm"
+                  className="flex items-center justify-between p-3 bg-card border border-slate-100 dark:border-slate-700 rounded-xl shadow-sm"
                 >
                   <div className="flex items-center gap-3 overflow-hidden flex-1">
                     <div className="p-2 bg-slate-100 dark:bg-slate-700 rounded-lg shrink-0">
-                      <Paperclip className="h-4 w-4 text-slate-500 dark:text-slate-400" />
+                      <Paperclip className="h-4 w-4 text-muted-foreground" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate" title={file.name}>{file.name}</p>
@@ -316,7 +316,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
         <Button
           type="submit"
           disabled={loading || uploadingAttachments}
-          className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 text-base font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10 text-base font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           {loading || uploadingAttachments ? (
             <>

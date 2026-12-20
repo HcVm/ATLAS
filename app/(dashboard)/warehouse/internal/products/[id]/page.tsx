@@ -795,7 +795,7 @@ export default function InternalProductDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">{product.name}</h1>
+            <h1 className="tracking-tight atlas-heading">{product.name}</h1>
             <p className="text-muted-foreground">Código: {product.code}</p>
           </div>
         </div>

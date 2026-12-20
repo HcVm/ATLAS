@@ -372,7 +372,7 @@ function NewsDetailsDialog({
         <DialogTitle className="text-2xl font-bold mb-4">{news.title}</DialogTitle>
 
         {news.image_url && (
-          <div className="relative w-full h-64 md:h-80 mb-6 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+          <div className="relative w-full h-64 md:h-80 mb-6 rounded-xl overflow-hidden bg-muted">
             <Image
               src={news.image_url}
               alt={news.title}
@@ -386,7 +386,7 @@ function NewsDetailsDialog({
           {cleanContent}
         </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-border">
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <ZoomIn className="h-4 w-4" />
             <span>Publicado el {new Date(news.created_at || new Date()).toLocaleDateString("es-ES", { dateStyle: 'long' })}</span>

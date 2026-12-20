@@ -356,7 +356,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
 
   if (loading) {
     return (
-      <div className="w-full max-w-full p-6">
+      <div className="min-w-0 w-full">
         <div className="flex items-center gap-4 mb-6">
           <div className="h-8 w-8 bg-muted animate-pulse rounded" />
           <div className="h-8 w-48 bg-muted animate-pulse rounded" />
@@ -371,9 +371,9 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
 
   if (!product) {
     return (
-      <div className="w-full max-w-full p-6">
+      <div className="min-w-0 w-full">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-4">Producto no encontrado</h1>
+          <h1 className="mb-4 atlas-heading">Producto no encontrado</h1>
           <Button onClick={() => router.push("/warehouse/internal/products")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a productos
@@ -384,7 +384,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
   }
 
   return (
-    <div className="w-full max-w-full p-6 space-y-6">
+    <div className="min-w-0 w-full space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -392,7 +392,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
             <ArrowLeft className="h-4 w-4" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Editar Producto Interno</h1>
+            <h1 className="atlas-heading">Editar Producto Interno</h1>
             <p className="text-muted-foreground">Modificar información del producto</p>
           </div>
         </div>

@@ -254,17 +254,17 @@ export default function FixedAssetsPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 mt-10 w-full max-w-[95%] mx-auto"
+      className="min-w-0 space-y-6 w-full"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+          <h1 className="tracking-tight text-foreground atlas-heading">
             Activos Fijos
           </h1>
           <p className="text-muted-foreground">Gestión de activos fijos con depreciación - Año {selectedYear}</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
             <Link href="/warehouse/internal/fixed-assets/depreciation">
               <Calculator className="h-4 w-4 mr-2" />
@@ -285,29 +285,29 @@ export default function FixedAssetsPage() {
 
       {/* Stats Cards */}
       <motion.div variants={itemVariants} className="grid gap-4 md:grid-cols-5">
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Total Activos</CardTitle>
             <Building2 className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">{stats.total}</div>
+            <div className="text-2xl font-bold text-foreground">{stats.total}</div>
             <p className="text-xs text-muted-foreground">{stats.active} activos</p>
           </CardContent>
         </Card>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Costo Adquisición</CardTitle>
             <DollarSign className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+            <div className="text-2xl font-bold text-foreground">
               S/ {stats.totalAcquisition.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
             </div>
             <p className="text-xs text-muted-foreground">Valor total</p>
           </CardContent>
         </Card>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Depre. Acumulada</CardTitle>
             <TrendingDown className="h-4 w-4 text-orange-500" />
@@ -319,7 +319,7 @@ export default function FixedAssetsPage() {
             <p className="text-xs text-muted-foreground">Total acumulado</p>
           </CardContent>
         </Card>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Valor en Libros</CardTitle>
             <FileSpreadsheet className="h-4 w-4 text-indigo-500" />
@@ -331,13 +331,13 @@ export default function FixedAssetsPage() {
             <p className="text-xs text-muted-foreground">Saldo neto</p>
           </CardContent>
         </Card>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">Cuentas</CardTitle>
             <CardDescription className="sr-only">Categorías contables</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-gray-800 dark:text-gray-100">{accounts.length}</div>
+            <div className="text-2xl font-bold text-foreground">{accounts.length}</div>
             <p className="text-xs text-muted-foreground">Categorías contables</p>
           </CardContent>
         </Card>
@@ -345,9 +345,9 @@ export default function FixedAssetsPage() {
 
       {/* Filters */}
       <motion.div variants={itemVariants}>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
           <CardHeader>
-            <CardTitle className="text-lg font-semibold text-gray-800 dark:text-gray-100">Filtros</CardTitle>
+            <CardTitle className="text-lg font-semibold text-foreground">Filtros</CardTitle>
             <CardDescription>Busca y filtra activos fijos para encontrar lo que necesitas.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -409,11 +409,11 @@ export default function FixedAssetsPage() {
       <motion.div variants={containerVariants} className="space-y-6">
         {Object.entries(groupedByAccount).map(([accountId, { account, assets: accountAssets, totals }]) => (
           <motion.div key={accountId} variants={itemVariants}>
-            <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm overflow-hidden">
+            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm overflow-hidden">
               <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">
+                    <CardTitle className="text-lg font-bold text-foreground">
                       {account?.code} - {account?.name}
                     </CardTitle>
                     <CardDescription>
@@ -423,7 +423,7 @@ export default function FixedAssetsPage() {
                   <div className="flex flex-wrap gap-4 text-sm bg-white/50 dark:bg-slate-800/50 p-2 rounded-lg border border-gray-100 dark:border-slate-700">
                     <div>
                       <span className="text-muted-foreground mr-1">Total:</span>
-                      <span className="font-semibold text-gray-900 dark:text-gray-100">
+                      <span className="font-semibold text-foreground">
                         S/ {totals.acquisitionCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                       </span>
                     </div>
@@ -467,13 +467,13 @@ export default function FixedAssetsPage() {
                           <TableCell className="font-mono text-xs text-muted-foreground">{asset.code}</TableCell>
                           <TableCell>
                             <div>
-                              <div className="font-medium text-gray-900 dark:text-gray-100">{asset.name}</div>
+                              <div className="font-medium text-foreground">{asset.name}</div>
                               {asset.supplier_name && (
                                 <div className="text-xs text-muted-foreground">{asset.supplier_name}</div>
                               )}
                             </div>
                           </TableCell>
-                          <TableCell className="text-sm text-gray-600 dark:text-gray-400">
+                          <TableCell className="text-sm text-muted-foreground">
                             {(() => {
                               const dateStr = asset.acquisition_date
                               const [year, month, day] = dateStr.split("T")[0].split("-")
@@ -489,11 +489,11 @@ export default function FixedAssetsPage() {
                               })
                             })()}
                           </TableCell>
-                          <TableCell className="text-sm text-gray-600 dark:text-gray-400">{asset.invoice_number || "-"}</TableCell>
-                          <TableCell className="text-right font-mono text-sm text-gray-900 dark:text-gray-100">
+                          <TableCell className="text-sm text-muted-foreground">{asset.invoice_number || "-"}</TableCell>
+                          <TableCell className="text-right font-mono text-sm text-foreground">
                             S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </TableCell>
-                          <TableCell className="text-right text-sm text-gray-600 dark:text-gray-400">
+                          <TableCell className="text-right text-sm text-muted-foreground">
                             {asset.depreciation_rate}%
                           </TableCell>
                           <TableCell className="text-right font-mono text-sm text-orange-600">
@@ -515,7 +515,7 @@ export default function FixedAssetsPage() {
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48 bg-white/95 dark:bg-slate-900/95 border-gray-200 dark:border-slate-800">
+                              <DropdownMenuContent align="end" className="w-48 bg-card border-gray-200 dark:border-slate-800">
                                 <DropdownMenuLabel>Acciones</DropdownMenuLabel>
                                 <DropdownMenuItem asChild>
                                   <Link href={`/warehouse/internal/fixed-assets/${asset.id}`}>
@@ -547,12 +547,12 @@ export default function FixedAssetsPage() {
 
       {filteredAssets.length === 0 && (
         <motion.div variants={itemVariants}>
-          <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <div className="bg-gray-100 dark:bg-slate-800 p-4 rounded-full mb-4">
                 <Building2 className="h-8 w-8 text-muted-foreground" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-100">No hay activos fijos</h3>
+              <h3 className="text-lg font-semibold text-foreground">No hay activos fijos</h3>
               <p className="text-muted-foreground text-center mt-2 max-w-sm">
                 Comienza agregando tu primer activo fijo para gestionar la depreciación y el inventario.
               </p>

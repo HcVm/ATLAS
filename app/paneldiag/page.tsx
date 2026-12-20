@@ -1243,7 +1243,7 @@ export default function SecretDiagnosticsPage() {
       case "running":
         return <Loader2 className="h-4 w-4 text-blue-500 animate-spin" />
       default:
-        return <Activity className="h-4 w-4 text-gray-500" />
+        return <Activity className="h-4 w-4 text-muted-foreground" />
     }
   }
 
@@ -1261,7 +1261,7 @@ export default function SecretDiagnosticsPage() {
   // Authentication screen
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-slate-700 bg-slate-800/50 backdrop-blur">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10">
@@ -1342,7 +1342,7 @@ export default function SecretDiagnosticsPage() {
             </div>
 
             {/* Security Notice */}
-            <div className="text-xs text-slate-500 text-center pt-4 border-t border-slate-700">
+            <div className="text-xs text-muted-foreground text-center pt-4 border-t border-slate-700">
               🔒 Este panel contiene información sensible del sistema
               <br />
               Solo personal autorizado puede acceder
@@ -1358,7 +1358,7 @@ export default function SecretDiagnosticsPage() {
   const errorCount = status.tests.filter((t) => t.status === "error").length
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

@@ -644,7 +644,7 @@ export default function EtiquetadoPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
         <div className="flex items-center gap-4 mb-8">
           <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
           <div className="space-y-2">
@@ -661,22 +661,22 @@ export default function EtiquetadoPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <ScanBarcode className="h-8 w-8 text-indigo-500" />
             Etiquetado
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             Generación de códigos de barras y QR para impresión
           </p>
         </div>
       </motion.div>
 
       <Tabs defaultValue="labeling" className="w-full">
-        <TabsList className="grid w-full grid-cols-1 bg-slate-100 dark:bg-slate-800/50 p-1 rounded-xl">
+        <TabsList className="grid w-full grid-cols-1 bg-muted p-1 rounded-xl">
           <TabsTrigger
             value="labeling"
             className="flex items-center gap-2 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all"
@@ -696,43 +696,43 @@ export default function EtiquetadoPage() {
         {/* Inventory Labeling Tab */}
         <TabsContent value="labeling" className="space-y-6 mt-6">
           <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-3">
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+            <Card className="bg-card overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                 <ShoppingCart className="h-24 w-24 text-blue-500" />
               </div>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Ventas con Lotes</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Ventas con Lotes</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{sales.length}</div>
+                <div className="text-3xl font-bold text-foreground">{sales.length}</div>
                 <p className="text-xs text-slate-500 mt-1">Pendientes de etiquetado</p>
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+            <Card className="bg-card overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                 <Package className="h-24 w-24 text-emerald-500" />
               </div>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Productos</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Productos</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">
+                <div className="text-3xl font-bold text-foreground">
                   {sales.reduce((total, sale) => total + sale.sale_items.length, 0)}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">En todas las ventas</p>
               </CardContent>
             </Card>
 
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative">
+            <Card className="bg-card overflow-hidden relative">
               <div className="absolute top-0 right-0 p-4 opacity-10">
                 <Hash className="h-24 w-24 text-purple-500" />
               </div>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Series</CardTitle>
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">
+                <div className="text-3xl font-bold text-foreground">
                   {sales.reduce((total, sale) => total + getTotalSerials(sale), 0)}
                 </div>
                 <p className="text-xs text-slate-500 mt-1">Códigos únicos</p>
@@ -741,10 +741,10 @@ export default function EtiquetadoPage() {
           </motion.div>
 
           <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+            <Card className="bg-card overflow-hidden">
               <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
-                  <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600 dark:text-indigo-400">
+                <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                  <div className="p-2 bg-accent rounded-lg text-primary">
                     <Barcode className="h-5 w-5" />
                   </div>
                   Ventas con Lotes y Series
@@ -761,7 +761,7 @@ export default function EtiquetadoPage() {
                       placeholder="Buscar por número de venta, cliente, RUC, OCAM..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11"
+                      className="pl-10 rounded-xl border-border bg-muted h-11"
                     />
                   </div>
 
@@ -769,7 +769,7 @@ export default function EtiquetadoPage() {
                   <div className="lg:hidden space-y-4">
                     {filteredSales.length > 0 ? (
                       filteredSales.map((sale) => (
-                        <Card key={sale.id} className="border border-slate-200 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-900">
+                        <Card key={sale.id} className="border border-border shadow-sm bg-card">
                           <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
                             <div className="flex items-start justify-between gap-2">
                               <div className="flex-1 min-w-0">
@@ -801,7 +801,7 @@ export default function EtiquetadoPage() {
                           </CardHeader>
                           <CardContent className="p-4 space-y-4">
                             <div className="flex items-start gap-3">
-                              <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                              <div className="p-2 bg-muted rounded-lg">
                                 <Building2 className="h-4 w-4 text-slate-500" />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -811,11 +811,11 @@ export default function EtiquetadoPage() {
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+                              <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
                                 <Package className="h-4 w-4 text-slate-400" />
                                 <span className="text-xs font-medium">{sale.sale_items.length} productos</span>
                               </div>
-                              <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-lg">
+                              <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
                                 <Hash className="h-4 w-4 text-slate-400" />
                                 <span className="text-xs font-medium">{getTotalSerials(sale)} series</span>
                               </div>
@@ -832,13 +832,13 @@ export default function EtiquetadoPage() {
                                   Productos
                                 </div>
                                 {sale.sale_items.map((item) => (
-                                  <div key={item.id} className="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 space-y-2 border border-slate-100 dark:border-slate-800">
+                                  <div key={item.id} className="bg-muted rounded-lg p-3 space-y-2 border border-slate-100 dark:border-slate-800">
                                     <div>
                                       <p className="font-medium text-sm text-slate-700 dark:text-slate-200">{item.product_name}</p>
                                       <p className="text-xs text-slate-500 font-mono mt-0.5">{item.product_code}</p>
                                     </div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                      <Badge variant="outline" className="text-xs bg-white dark:bg-slate-900">
+                                      <Badge variant="outline" className="text-xs bg-card">
                                         Cant: {item.quantity}
                                       </Badge>
                                       {item.product_lots.map((lot) => (
@@ -869,7 +869,7 @@ export default function EtiquetadoPage() {
                                 size="sm"
                                 onClick={() => generateBarcodesForSale(sale)}
                                 disabled={generatingBarcodes}
-                                className="w-full rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20"
+                                className="w-full rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/10"
                               >
                                 <Barcode className="h-4 w-4 mr-2" />
                                 Generar Códigos
@@ -879,26 +879,26 @@ export default function EtiquetadoPage() {
                         </Card>
                       ))
                     ) : (
-                      <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
+                      <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
                         <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                        <p className="text-slate-500 dark:text-slate-400">No se encontraron ventas</p>
+                        <p className="text-muted-foreground">No se encontraron ventas</p>
                       </div>
                     )}
                   </div>
 
                   {/* Desktop Table */}
-                  <div className="hidden lg:block rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                  <div className="hidden lg:block rounded-xl border border-border overflow-hidden">
                     <Table>
-                      <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+                      <TableHeader className="bg-muted">
                         <TableRow>
                           <TableHead className="w-12"></TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Venta</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">OCAM</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Cliente</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">RUC</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Resumen</TableHead>
-                          <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Fecha</TableHead>
-                          <TableHead className="text-right text-slate-600 dark:text-slate-400 font-semibold">Acciones</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">Venta</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">OCAM</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">Cliente</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">RUC</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">Resumen</TableHead>
+                          <TableHead className="text-muted-foreground font-semibold">Fecha</TableHead>
+                          <TableHead className="text-right text-muted-foreground font-semibold">Acciones</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -932,10 +932,10 @@ export default function EtiquetadoPage() {
                                     <span className="text-slate-400">-</span>
                                   )}
                                 </TableCell>
-                                <TableCell className="max-w-[200px] truncate text-slate-600 dark:text-slate-300" title={sale.entity_name}>
+                                <TableCell className="max-w-[200px] truncate text-muted-foreground" title={sale.entity_name}>
                                   {sale.entity_name}
                                 </TableCell>
-                                <TableCell className="text-slate-600 dark:text-slate-300">
+                                <TableCell className="text-muted-foreground">
                                   {sale.entity_ruc || "-"}
                                 </TableCell>
                                 <TableCell>
@@ -973,7 +973,7 @@ export default function EtiquetadoPage() {
                                       size="sm"
                                       onClick={() => generateBarcodesForSale(sale)}
                                       disabled={generatingBarcodes}
-                                      className="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20"
+                                      className="rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/10"
                                     >
                                       <Barcode className="h-4 w-4 mr-2" />
                                       Generar
@@ -982,16 +982,16 @@ export default function EtiquetadoPage() {
                                 </TableCell>
                               </TableRow>
                               {expandedSale === sale.id && (
-                                <TableRow className="bg-slate-50/50 dark:bg-slate-900/50 hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
-                                  <TableCell colSpan={8} className="p-0 border-b border-slate-200 dark:border-slate-800">
+                                <TableRow className="bg-muted hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
+                                  <TableCell colSpan={8} className="p-0 border-b border-border">
                                     <div className="p-6 space-y-4">
                                       <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
                                         <FileText className="h-4 w-4 text-indigo-500" />
                                         Detalle de Productos
                                       </div>
-                                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                                      <div className="rounded-xl border border-border bg-card overflow-hidden">
                                         <Table>
-                                          <TableHeader className="bg-slate-50 dark:bg-slate-800">
+                                          <TableHeader className="bg-muted">
                                             <TableRow>
                                               <TableHead className="text-xs font-semibold text-slate-600">Código</TableHead>
                                               <TableHead className="text-xs font-semibold text-slate-600">Producto</TableHead>
@@ -1003,7 +1003,7 @@ export default function EtiquetadoPage() {
                                           <TableBody>
                                             {sale.sale_items.map((item) => (
                                               <TableRow key={item.id} className="border-slate-100 dark:border-slate-800">
-                                                <TableCell className="font-mono text-xs font-medium text-slate-600 dark:text-slate-400">
+                                                <TableCell className="font-mono text-xs font-medium text-muted-foreground">
                                                   {item.product_code}
                                                 </TableCell>
                                                 <TableCell className="text-sm text-slate-700 dark:text-slate-300 font-medium">
@@ -1070,11 +1070,11 @@ export default function EtiquetadoPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-6"
               >
-                <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden border-t-4 border-t-indigo-500">
+                <Card className="bg-card overflow-hidden border-t-4 border-t-indigo-500">
                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div>
-                        <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                           <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
                             <QrCode className="h-5 w-5" />
                           </div>
@@ -1088,14 +1088,14 @@ export default function EtiquetadoPage() {
                       </div>
                       <Button
                         onClick={handlePrint}
-                        className="rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-lg shadow-slate-900/20"
+                        className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-slate-900/20"
                       >
                         <Printer className="h-4 w-4 mr-2" />
                         Imprimir Etiquetas
                       </Button>
                     </div>
                   </CardHeader>
-                  <CardContent className="p-6 bg-slate-50 dark:bg-slate-900/50">
+                  <CardContent className="p-6 bg-muted">
                     <div ref={printRef} className="sticker-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       {barcodes.map((barcode, index) => (
                         <div

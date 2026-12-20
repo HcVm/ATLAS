@@ -285,12 +285,12 @@ export default function SupplyChainPage() {
   const kpis = summary?.kpis
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-3 text-slate-900 dark:text-slate-100">
-            <ShoppingCart className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+            <ShoppingCart className="h-8 w-8 text-primary" />
             Compras, Proveedores y Logística
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -351,7 +351,7 @@ export default function SupplyChainPage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+      <div className="atlas-metrics">
         <Card>
           <CardContent className="p-4 space-y-1">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
@@ -374,7 +374,7 @@ export default function SupplyChainPage() {
               <Boxes className="h-3.5 w-3.5 text-indigo-600" /> Reservado (Abiertos)
             </p>
             {loading ? <Skeleton className="h-7 w-24" /> : (
-              <p className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
+              <p className="text-xl font-bold text-primary">
                 {kpis?.totalReservedUnits ?? 0} unid.
               </p>
             )}
@@ -515,7 +515,7 @@ export default function SupplyChainPage() {
                             </p>
                           </TableCell>
                           <TableCell className="text-right font-medium">{row.physicalStock}</TableCell>
-                          <TableCell className="text-right text-indigo-700 dark:text-indigo-400 font-medium">
+                          <TableCell className="text-right text-primary font-medium">
                             {row.reservedStock}
                           </TableCell>
                           <TableCell className="text-right text-muted-foreground">{row.pendingLotStock}</TableCell>
@@ -555,7 +555,7 @@ export default function SupplyChainPage() {
                                   Pedidos abiertos comprometiendo {row.code}:
                                 </p>
                                 {row.committedSales.map((cs) => (
-                                  <div key={cs.saleId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white dark:bg-slate-900 border px-3 py-2">
+                                  <div key={cs.saleId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card border px-3 py-2">
                                     <div>
                                       <span className="font-mono font-semibold mr-2">{cs.saleNumber || cs.saleId.slice(0, 8)}</span>
                                       <span>{cs.entityName}</span>
@@ -737,7 +737,7 @@ export default function SupplyChainPage() {
                             <TableCell colSpan={8} className="p-3">
                               <div className="space-y-1.5 text-xs">
                                 {sup.products.map((sp) => (
-                                  <div key={sp.productId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white dark:bg-slate-900 border px-3 py-2">
+                                  <div key={sp.productId} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-card border px-3 py-2">
                                     <div>
                                       <span className="font-mono font-semibold mr-2">{sp.productCode}</span>
                                       <span>{sp.productName}</span>

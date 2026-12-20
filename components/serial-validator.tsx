@@ -143,7 +143,7 @@ export function SerialValidator() {
                 </div>
 
                 {result.isValid && (
-                  <div className="bg-white dark:bg-gray-800 rounded-lg p-4 border-2 border-green-500 dark:border-green-600">
+                  <div className="bg-card rounded-lg p-4 border-2 border-green-500 dark:border-green-600">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-green-100 dark:bg-green-900/40 rounded-full">
                         <Shield className="h-6 w-6 text-green-600 dark:text-green-400" />

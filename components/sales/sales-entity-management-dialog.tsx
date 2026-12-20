@@ -116,7 +116,7 @@ export function SalesEntityManagementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl p-0">
+      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border shadow-2xl p-0">
         <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
              <div>
@@ -140,7 +140,7 @@ export function SalesEntityManagementDialog({
                 placeholder="Buscar por nombre, RUC, dirección, email..."
                 value={entitySearchTerm}
                 onChange={(e) => setEntitySearchTerm(e.target.value)}
-                className="pl-10 h-11 rounded-xl border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20 bg-slate-50/50 dark:bg-slate-800/50"
+                className="pl-10 h-11 rounded-xl border-border focus:ring-2 focus:ring-ring/20 bg-muted"
               />
            </div>
 
@@ -158,9 +158,9 @@ export function SalesEntityManagementDialog({
                 ))}
              </div>
            ) : filteredSalesEntities.length === 0 ? (
-             <Card className="border-none shadow-none bg-slate-50/50 dark:bg-slate-800/50 rounded-xl py-12 text-center">
+             <Card className="border-none shadow-none bg-muted rounded-xl py-12 text-center">
                 <CardContent className="flex flex-col items-center gap-4">
-                   <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
+                   <div className="p-4 bg-muted rounded-full">
                       <Building2 className="h-8 w-8 text-slate-400" />
                    </div>
                    <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
@@ -174,9 +174,9 @@ export function SalesEntityManagementDialog({
                 </CardContent>
              </Card>
            ) : (
-             <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+             <div className="rounded-xl border border-border overflow-hidden shadow-sm">
                <Table>
-                 <TableHeader className="bg-slate-50 dark:bg-slate-800/80">
+                 <TableHeader className="bg-muted">
                    <TableRow>
                      <TableHead className="pl-6 font-semibold text-slate-700 dark:text-slate-200">Entidad / Razón Social</TableHead>
                      <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Identificación</TableHead>
@@ -197,7 +197,7 @@ export function SalesEntityManagementDialog({
                         >
                           <TableCell className="pl-6 py-4">
                              <div className="flex flex-col">
-                                <span className="font-semibold text-slate-900 dark:text-slate-100">{entity.name}</span>
+                                <span className="font-semibold text-foreground">{entity.name}</span>
                                 <div className="flex items-center gap-2 mt-1">
                                    <Badge variant={getClientTypeBadgeVariant(entity.client_type)} className="text-[10px] px-1.5 h-5 font-normal">
                                       {getClientTypeLabel(entity.client_type)}
@@ -213,7 +213,7 @@ export function SalesEntityManagementDialog({
                           <TableCell className="py-4">
                              <div className="flex items-center gap-2">
                                 <Hash className="h-4 w-4 text-slate-400" />
-                                <span className="font-mono text-sm text-slate-600 dark:text-slate-300">{entity.ruc}</span>
+                                <span className="font-mono text-sm text-muted-foreground">{entity.ruc}</span>
                              </div>
                           </TableCell>
                           <TableCell className="py-4">
@@ -237,7 +237,7 @@ export function SalesEntityManagementDialog({
                              {entity.fiscal_address ? (
                                 <div className="flex items-start gap-2 max-w-[200px]">
                                    <MapPin className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
-                                   <span className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">{entity.fiscal_address}</span>
+                                   <span className="text-sm text-muted-foreground line-clamp-2">{entity.fiscal_address}</span>
                                 </div>
                              ) : (
                                 <span className="text-xs text-slate-400 italic">No registrada</span>

@@ -437,7 +437,7 @@ export function AttendanceWidget() {
   const getStatusBadge = () => {
     if (!todayAttendance) {
       return (
-        <Badge variant="outline" className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        <Badge variant="outline" className="bg-muted text-muted-foreground">
           Sin marcar
         </Badge>
       )
@@ -445,7 +445,7 @@ export function AttendanceWidget() {
 
     if (!todayAttendance.check_in_time) {
       return (
-        <Badge variant="outline" className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+        <Badge variant="outline" className="bg-muted text-muted-foreground">
           Sin entrada
         </Badge>
       )
@@ -673,9 +673,9 @@ export function AttendanceWidget() {
 
     if (activeButton === "no_work_day") {
       return (
-        <div className="flex-1 text-center py-4 px-4 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50">
+        <div className="flex-1 text-center py-4 px-4 rounded-xl bg-muted backdrop-blur-sm border border-border">
           <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Día no laborable</p>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Los domingos no se trabaja</p>
+          <p className="text-xs text-muted-foreground mt-1">Los domingos no se trabaja</p>
         </div>
       )
     }
@@ -752,13 +752,13 @@ export function AttendanceWidget() {
         }
       } else if (todayAttendance.check_out_time) {
         return (
-          <div className="flex-1 text-center py-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex-1 text-center py-2 text-sm text-muted-foreground">
             Asistencia completa para hoy
           </div>
         )
       } else {
         return (
-          <div className="flex-1 text-center py-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex-1 text-center py-2 text-sm text-muted-foreground">
             <p>Esperando siguiente ventana de marcado</p>
             <p className="text-xs mt-1">
               {isSaturday()
@@ -779,7 +779,7 @@ export function AttendanceWidget() {
 
   if (loading) {
     return (
-      <Card className="shadow-lg border-slate-200 dark:border-slate-700">
+      <Card className="shadow-lg border-border">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
             <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-3/4"></div>
@@ -792,22 +792,19 @@ export function AttendanceWidget() {
   }
 
   return (
-    <Card className="shadow-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden relative group hover:shadow-slate-500/20 transition-all duration-500 bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-200/30 via-slate-100/20 to-slate-300/30 dark:from-slate-700/30 dark:via-slate-800/20 dark:to-slate-600/30 pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(148,163,184,0.15),transparent_50%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(100,116,139,0.15),transparent_50%)] pointer-events-none" />
+    <Card className="relative overflow-hidden">
 
       <CardHeader className="pb-4 relative z-10">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-gradient-to-br from-slate-600 to-slate-700 dark:from-slate-500 dark:to-slate-600 shadow-lg shadow-slate-500/30 backdrop-blur-sm">
-              <Clock className="h-5 w-5 text-white" />
+            <div className="p-2 rounded-xl bg-primary">
+              <Clock className="h-5 w-5 text-primary-foreground" />
             </div>
             <div>
-              <CardTitle className="text-xl font-bold bg-gradient-to-r from-slate-700 to-slate-900 dark:from-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
-                Control de Asistencia
+              <CardTitle className="text-base font-bold text-foreground">
+                Mi asistencia
               </CardTitle>
-              <CardDescription className="text-slate-600 dark:text-slate-400 text-sm mt-0.5">
+              <CardDescription className="text-muted-foreground text-sm mt-0.5">
                 {format(currentTime, "EEEE, dd 'de' MMMM", { locale: es })}
               </CardDescription>
             </div>
@@ -818,14 +815,13 @@ export function AttendanceWidget() {
 
       <CardContent className="space-y-6 relative z-10">
         <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-300/30 via-slate-200/30 to-slate-300/30 dark:from-slate-600/30 dark:via-slate-700/30 dark:to-slate-600/30 blur-2xl" />
-          <div className="relative text-center p-6 rounded-2xl bg-white/60 dark:bg-slate-900/60 backdrop-blur-xl border border-slate-300/50 dark:border-slate-600/50 shadow-2xl">
-            <div className="text-5xl font-bold bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900 dark:from-slate-100 dark:via-slate-200 dark:to-slate-300 bg-clip-text text-transparent font-mono tracking-tight">
+          <div className="relative rounded-xl bg-accent px-2 py-4 text-center">
+            <div className="font-mono text-3xl font-semibold tabular-nums tracking-tight text-primary">
               {format(currentTime, "HH:mm:ss")}
             </div>
-            <div className="text-sm text-slate-600 dark:text-slate-400 mt-2 font-medium flex items-center justify-center gap-2">
-              <Sparkles className="h-4 w-4 text-cyan-500" />
-              Hora actual - Perú
+            <div className="text-sm text-muted-foreground mt-2 font-medium flex items-center justify-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              Hora de Perú
             </div>
           </div>
         </div>
@@ -914,7 +910,7 @@ export function AttendanceWidget() {
         <div className="flex gap-3">{renderCheckInButtons()}</div>
 
         {todayAttendance?.check_in_location && (
-          <div className="flex items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-400 p-3 rounded-xl bg-slate-100/60 dark:bg-slate-800/60 backdrop-blur-sm border border-slate-200/50 dark:border-slate-700/50">
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground p-3 rounded-xl bg-muted backdrop-blur-sm border border-border">
             <MapPin className="h-3.5 w-3.5 text-cyan-500" />
             <span className="font-medium">Ubicación registrada correctamente</span>
           </div>

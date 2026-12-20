@@ -171,7 +171,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
   if (currentUser?.role !== "admin") {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Acceso Denegado</h1>
+        <h1 className="atlas-heading">Acceso Denegado</h1>
         <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
       </div>
     )
@@ -189,7 +189,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
   if (!user) {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Usuario no encontrado</h1>
+        <h1 className="atlas-heading">Usuario no encontrado</h1>
         <p className="text-muted-foreground">El usuario que buscas no existe.</p>
         <Button onClick={() => router.push("/users")} className="mt-4">
           <ArrowLeft className="h-4 w-4 mr-2" />
@@ -200,7 +200,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
   }
 
   return (
-    <div className="min-h-screen space-y-6 max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+    <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <Button 
             variant="ghost" 
@@ -213,25 +213,25 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
       </div>
       
       <div className="flex flex-col gap-2 mb-8">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Editar Usuario
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground">
             Gestiona la información personal, roles y permisos del usuario.
           </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl h-fit">
+      <div className="atlas-editor atlas-editor-profile">
+        <Card className="shadow-xl border-border bg-card h-fit">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-semibold text-slate-900 dark:text-slate-100">Foto de Perfil</CardTitle>
-            <CardDescription className="text-slate-500 dark:text-slate-400">Imagen visible para otros usuarios</CardDescription>
+            <CardTitle className="text-lg font-semibold text-foreground">Foto de Perfil</CardTitle>
+            <CardDescription className="text-muted-foreground">Imagen visible para otros usuarios</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col items-center space-y-6 pb-8">
             <div className="relative group">
                 <Avatar className="h-40 w-40 ring-4 ring-white dark:ring-slate-900 shadow-lg">
                 <AvatarImage src={user.avatar_url || ""} className="object-cover" />
-                <AvatarFallback className="text-4xl bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 text-slate-500 dark:text-slate-400">
+                <AvatarFallback className="text-4xl bg-muted text-muted-foreground">
                     {user.full_name
                     ?.split(" ")
                     .map((n: string) => n[0])

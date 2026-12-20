@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 
-export function CompanySelector() {
+export function CompanySelector({ prompt = false }: { prompt?: boolean }) {
   const { user, setSelectedCompanyId } = useAuth()
   const { allCompanies, selectedCompany, setSelectedCompany, refreshCompanies, createCompany, loading } = useCompany()
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -99,7 +99,7 @@ export function CompanySelector() {
 
   // Mostrar loading si está cargando
   if (loading) {
-    return <div className="w-[200px] h-9 bg-muted animate-pulse rounded-md"></div>
+    return <div className="w-9 md:w-36 h-9 bg-muted animate-pulse rounded-md"></div>
   }
 
   // Asegurar que allCompanies sea un array
@@ -109,26 +109,27 @@ export function CompanySelector() {
     <>
       {/* Botón para abrir el selector visual */}
       <Button
-        variant="outline"
-        className="flex h-9 items-center gap-2 rounded-full border-border bg-card pr-3 text-foreground hover:bg-muted"
+        variant={prompt ? "default" : "outline"}
+        aria-label={prompt ? "Seleccionar empresa" : selectedCompany ? "Cambiar empresa, " + selectedCompany.name : "Cambiar empresa, todas"}
+        className={prompt ? "rounded-full" : "flex h-9 items-center gap-2 rounded-full border-border bg-card px-2 md:px-3 text-foreground hover:bg-muted"}
         onClick={() => setDialogOpen(true)}
       >
-        {selectedCompany ? (
+        {prompt ? <><Building2 />Seleccionar empresa</> : selectedCompany ? (
           <>
             <div
-              className="flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-semibold text-white"
+              className="flex h-5 min-w-5 max-w-14 items-center justify-center truncate rounded-md px-1 text-[10px] font-semibold text-white"
               style={{ backgroundColor: selectedCompany.color || "#1348C7" }}
             >
-              {selectedCompany.code.substring(0, 2).toUpperCase()}
+              {selectedCompany.code.toUpperCase()}
             </div>
-            <span className="max-w-[130px] truncate text-xs font-medium">{selectedCompany.name}</span>
+            <span className="hidden md:inline max-w-[130px] truncate text-xs font-medium">{selectedCompany.name}</span>
           </>
         ) : (
           <>
             <div className="flex h-5 w-5 items-center justify-center rounded-md bg-primary text-[10px] font-semibold text-primary-foreground">
               G
             </div>
-            <span className="text-xs font-medium">Todas</span>
+            <span className="hidden md:inline text-xs font-medium">Todas</span>
           </>
         )}
       </Button>
@@ -137,7 +138,7 @@ export function CompanySelector() {
         setDialogOpen(open)
         if (!open) setTimeout(() => setView("list"), 300) // Reset after animation
       }}>
-        <DialogContent className="sm:max-w-[700px] border-border bg-card p-6">
+        <DialogContent className="sm:max-w-[700px] max-h-[90dvh] overflow-y-auto border-border bg-card p-4 sm:p-6">
           <DialogHeader className="mb-4">
             <DialogTitle className="text-center text-2xl font-bold tracking-tight text-foreground">
               {view === "list" ? "Seleccionar Organización" : "Nueva Organización"}
@@ -153,8 +154,8 @@ export function CompanySelector() {
             <>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                 {/* Opción General */}
-                <div
-                  className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany === null
+                <Button type="button" variant="ghost"
+                  className={`group relative h-auto min-w-0 whitespace-normal flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany === null
                     ? "border-primary bg-primary/5 ring-1 ring-primary"
                     : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                     }`}
@@ -174,13 +175,12 @@ export function CompanySelector() {
                       <Check className="h-3 w-3" />
                     </div>
                   )}
-                </div>
-
+                </Button>
                 {/* Empresas */}
                 {companies.map((company) => (
-                  <div
+                  <Button type="button" variant="ghost"
                     key={company.id}
-                    className={`group relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany?.id === company.id
+                    className={`group relative h-auto min-w-0 whitespace-normal flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border p-5 transition-colors ${selectedCompany?.id === company.id
                       ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : "border-border bg-card hover:border-primary/40 hover:bg-muted/40"
                       }`}
@@ -206,12 +206,12 @@ export function CompanySelector() {
                         <Check className="h-3 w-3" />
                       </div>
                     )}
-                  </div>
+                  </Button>
                 ))}
 
                 {/* Añadir nueva empresa */}
-                <div
-                  className="group flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border p-5 transition-colors hover:border-primary/50 hover:bg-muted/40"
+                <Button type="button" variant="ghost"
+                  className="group h-auto min-w-0 whitespace-normal flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border p-5 transition-colors hover:border-primary/50 hover:bg-muted/40"
                   onClick={() => setView("create")}
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
@@ -221,7 +221,7 @@ export function CompanySelector() {
                     <h3 className="text-sm font-semibold text-foreground group-hover:text-primary">Nueva Empresa</h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">Registrar organización</p>
                   </div>
-                </div>
+                </Button>
               </div>
 
               <div className="mt-6 flex justify-center border-t border-border pt-4">

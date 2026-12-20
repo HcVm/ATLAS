@@ -50,25 +50,25 @@ export function EventDetailsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700">
+      <DialogContent className="sm:max-w-[425px] bg-card text-foreground border-border">
         <DialogHeader>
-          <DialogTitle className="text-slate-900 dark:text-slate-100">Detalles del Evento</DialogTitle>
-          <p className="text-sm text-slate-600 dark:text-slate-400">Información detallada de tu evento.</p>
+          <DialogTitle className="text-foreground">Detalles del Evento</DialogTitle>
+          <p className="text-sm text-muted-foreground">Información detallada de tu evento.</p>
         </DialogHeader>
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-3 items-center gap-4">
             <span className="text-right font-medium text-slate-700 dark:text-slate-300">Título</span>
-            <span className="col-span-2 text-slate-900 dark:text-slate-100">{event.title}</span>
+            <span className="col-span-2 text-foreground">{event.title}</span>
           </div>
           {event.description && (
             <div className="grid grid-cols-3 items-start gap-4">
               <span className="text-right font-medium text-slate-700 dark:text-slate-300">Descripción</span>
-              <span className="col-span-2 text-slate-900 dark:text-slate-100">{event.description}</span>
+              <span className="col-span-2 text-foreground">{event.description}</span>
             </div>
           )}
           <div className="grid grid-cols-3 items-center gap-4">
             <span className="text-right font-medium text-slate-700 dark:text-slate-300">Fecha</span>
-            <span className="col-span-2 text-slate-900 dark:text-slate-100">
+            <span className="col-span-2 text-foreground">
               {format(eventDate, "PPP", { locale: es })}
             </span>
           </div>
@@ -108,7 +108,7 @@ export function EventDetailsDialog({
           <Button
             variant="outline"
             onClick={onClose}
-            className="w-full sm:w-auto bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
+            className="w-full sm:w-auto bg-muted border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-4 w-4 mr-2" />
             Cerrar

@@ -563,11 +563,11 @@ export default function InternalProductsPage() {
   if (!companyId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-6">
-        <div className="bg-slate-100 dark:bg-slate-800 p-6 rounded-full mb-6 animate-pulse">
+        <div className="bg-muted p-6 rounded-full mb-6 animate-pulse">
           <Package className="h-12 w-12 text-slate-400" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Selecciona una Empresa</h2>
-        <p className="text-slate-500 dark:text-slate-400 mt-2 max-w-md">
+        <h2 className="text-2xl font-bold text-foreground">Selecciona una Empresa</h2>
+        <p className="text-muted-foreground mt-2 max-w-md">
           Por favor, selecciona una empresa para ver y gestionar los productos internos.
         </p>
         {user?.role === "admin" && (
@@ -581,7 +581,7 @@ export default function InternalProductsPage() {
 
   if (loading && products.length === 0) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
         <div className="flex items-center gap-4 mb-8">
           <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
           <div className="space-y-2">
@@ -603,7 +603,7 @@ export default function InternalProductsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       {/* Quick Entry Dialog */}
       <QuickInternalEntryDialog
@@ -617,20 +617,20 @@ export default function InternalProductsPage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Package className="h-8 w-8 text-indigo-500" />
             Productos Internos
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Gestiona los productos de uso interno de la empresa</p>
+          <p className="text-muted-foreground mt-1">Gestiona los productos de uso interno de la empresa</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
           {selectedProductIds.length > 0 && (
-            <Button variant="outline" onClick={handleBulkPrintStickers} disabled={isBulkPrinting} className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+            <Button variant="outline" onClick={handleBulkPrintStickers} disabled={isBulkPrinting} className="border-border hover:bg-slate-50 dark:hover:bg-slate-800">
               <Printer className="h-4 w-4 mr-2" />
               Imprimir Seleccionados ({selectedProductIds.length})
             </Button>
           )}
-          <Button asChild className="shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+          <Button asChild className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
             <Link href="/warehouse/internal/products/new">
               <Plus className="h-4 w-4 mr-2" />
               Nuevo Producto
@@ -641,25 +641,25 @@ export default function InternalProductsPage() {
 
       {/* Stats Cards */}
       <motion.div variants={itemVariants} className="grid gap-6 md:grid-cols-4">
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Package className="h-16 w-16 text-indigo-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Modelos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Modelos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{stats.total}</div>
+            <div className="text-3xl font-bold text-foreground">{stats.total}</div>
             <p className="text-xs text-slate-500 mt-1">{stats.active} activos</p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <AlertTriangle className="h-16 w-16 text-amber-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Stock Bajo</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStock}</div>
@@ -667,12 +667,12 @@ export default function InternalProductsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <FileText className="h-16 w-16 text-emerald-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Valor Total</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
@@ -680,12 +680,12 @@ export default function InternalProductsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Package className="h-16 w-16 text-blue-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Categorías</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Categorías</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{categories.length}</div>
@@ -696,9 +696,9 @@ export default function InternalProductsPage() {
 
       {/* Filters */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/80 dark:bg-slate-900/80 backdrop-blur-md mb-6">
+        <Card className="bg-card mb-6">
           <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+            <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
               <Search className="h-5 w-5 text-indigo-500" />
               Filtros y Búsqueda
             </CardTitle>
@@ -712,12 +712,12 @@ export default function InternalProductsPage() {
                     placeholder="Buscar por nombre, código o descripción..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11 focus:ring-2 focus:ring-indigo-500"
+                    className="pl-10 rounded-xl border-border bg-muted h-11 focus:ring-2 focus:ring-ring"
                   />
                 </div>
               </div>
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full md:w-[240px] rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11">
+                <SelectTrigger className="w-full md:w-[240px] rounded-xl border-border bg-muted h-11">
                   <SelectValue placeholder="Todas las categorías" />
                 </SelectTrigger>
                 <SelectContent>
@@ -733,7 +733,7 @@ export default function InternalProductsPage() {
                 </SelectContent>
               </Select>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-[180px] rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 h-11">
+                <SelectTrigger className="w-full md:w-[180px] rounded-xl border-border bg-muted h-11">
                   <SelectValue placeholder="Estado" />
                 </SelectTrigger>
                 <SelectContent>
@@ -748,11 +748,11 @@ export default function InternalProductsPage() {
         </Card>
 
         {/* Products Table */}
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div>
-              <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-100">Lista de Productos</CardTitle>
-              <CardDescription className="text-slate-500 dark:text-slate-400 mt-1">
+              <CardTitle className="text-lg font-semibold text-foreground">Lista de Productos</CardTitle>
+              <CardDescription className="text-muted-foreground mt-1">
                 {totalProducts} modelos de productos - Página {page} de {totalPages}
               </CardDescription>
             </div>
@@ -794,8 +794,8 @@ export default function InternalProductsPage() {
             {/* Mobile Card View */}
             <div className="grid grid-cols-1 gap-4 md:hidden p-4">
               {filteredProducts.length === 0 ? (
-                <div className="text-center py-12 bg-slate-50 dark:bg-slate-800/30 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                  <div className="text-slate-500 dark:text-slate-400">
+                <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
+                  <div className="text-muted-foreground">
                     <Package className="h-12 w-12 mx-auto mb-3 text-slate-300" />
                     <p className="font-medium">No se encontraron productos</p>
                     <p className="text-sm mt-1">Intenta ajustar los filtros o crear un nuevo producto</p>
@@ -809,7 +809,7 @@ export default function InternalProductsPage() {
                 </div>
               ) : (
                 products.map((product) => (
-                  <Card key={product.id} className="border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+                  <Card key={product.id} className="border border-border shadow-sm overflow-hidden">
                     <div className="p-4 space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="flex items-start gap-3">
@@ -820,14 +820,14 @@ export default function InternalProductsPage() {
                             onClick={() => toggleProductSelection(product.id)}
                           >
                             {selectedProductIds.includes(product.id) ? (
-                              <CheckSquare className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                              <CheckSquare className="h-5 w-5 text-primary" />
                             ) : (
                               <Square className="h-5 w-5 text-slate-400" />
                             )}
                           </Button>
                           <div>
-                            <div className="font-bold text-slate-800 dark:text-slate-100 text-base">{product.name}</div>
-                            <div className="text-sm text-slate-500 font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded inline-block mt-1">{product.code}</div>
+                            <div className="font-bold text-foreground text-base">{product.name}</div>
+                            <div className="text-sm text-slate-500 font-mono bg-muted px-2 py-0.5 rounded inline-block mt-1">{product.code}</div>
                           </div>
                         </div>
                         <DropdownMenu>
@@ -872,7 +872,7 @@ export default function InternalProductsPage() {
                         </DropdownMenu>
                       </div>
 
-                      {product.description && <div className="text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg italic">{product.description}</div>}
+                      {product.description && <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg italic">{product.description}</div>}
 
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
@@ -923,7 +923,7 @@ export default function InternalProductsPage() {
 
                       <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
                         <div className="text-xs font-medium text-slate-500">
-                          Valor: <span className="text-slate-800 dark:text-slate-200">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</span>
+                          Valor: <span className="text-foreground">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</span>
                         </div>
                         <StickerPrintIndicator
                           productId={product.id}
@@ -942,13 +942,13 @@ export default function InternalProductsPage() {
             {/* Desktop Table View */}
             <div className="hidden md:block overflow-x-auto">
               <Table>
-                <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
+                <TableHeader className="bg-muted">
                   <TableRow>
                     <TableHead className="w-[50px] pl-4">
                       {filteredProducts.length > 0 && (
                         <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="h-8 w-8 p-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md">
                           {selectedProductIds.length === filteredProducts.length ? (
-                            <CheckSquare className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                            <CheckSquare className="h-4 w-4 text-primary" />
                           ) : (
                             <Square className="h-4 w-4 text-slate-400" />
                           )}
@@ -971,7 +971,7 @@ export default function InternalProductsPage() {
                   {filteredProducts.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={11} className="text-center py-16">
-                        <div className="flex flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+                        <div className="flex flex-col items-center justify-center text-muted-foreground">
                           <Package className="h-12 w-12 mb-4 text-slate-300 opacity-50" />
                           <p className="text-lg font-medium">No se encontraron productos</p>
                           <p className="text-sm mt-1 max-w-sm">Intenta ajustar los filtros de búsqueda o crea un nuevo producto para comenzar.</p>
@@ -989,7 +989,7 @@ export default function InternalProductsPage() {
                             onClick={() => toggleProductSelection(product.id)}
                           >
                             {selectedProductIds.includes(product.id) ? (
-                              <CheckSquare className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                              <CheckSquare className="h-4 w-4 text-primary" />
                             ) : (
                               <Square className="h-4 w-4 text-slate-400" />
                             )}
@@ -1000,7 +1000,7 @@ export default function InternalProductsPage() {
                         </TableCell>
                         <TableCell>
                           <div>
-                            <div className="font-medium text-slate-800 dark:text-slate-200">{product.name}</div>
+                            <div className="font-medium text-foreground">{product.name}</div>
                             {product.description && (
                               <div className="text-xs text-slate-500 truncate max-w-[200px] mt-0.5">
                                 {product.description}
@@ -1015,7 +1015,7 @@ export default function InternalProductsPage() {
                                 className="w-2.5 h-2.5 rounded-full shadow-sm"
                                 style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
                               />
-                              <span className="text-sm text-slate-600 dark:text-slate-300">{product.internal_product_categories.name}</span>
+                              <span className="text-sm text-muted-foreground">{product.internal_product_categories.name}</span>
                             </div>
                           )}
                         </TableCell>
@@ -1033,7 +1033,7 @@ export default function InternalProductsPage() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="text-slate-600 dark:text-slate-300">S/ {product.cost_price !== null ? product.cost_price.toFixed(2) : "N/A"}</TableCell>
+                        <TableCell className="text-muted-foreground">S/ {product.cost_price !== null ? product.cost_price.toFixed(2) : "N/A"}</TableCell>
                         <TableCell className="font-medium text-slate-700 dark:text-slate-200">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</TableCell>
                         <TableCell>
                           <Badge variant={product.is_active ? "default" : "secondary"} className={`text-xs ${product.is_active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800" : "bg-slate-100 text-slate-600"}`}>
@@ -1140,14 +1140,14 @@ export default function InternalProductsPage() {
       >
         <AlertDialogPortal>
           <AlertDialogOverlay className="bg-black/20 backdrop-blur-sm" />
-          <AlertDialogContent className="max-w-md rounded-2xl bg-white dark:bg-slate-900 border-none shadow-2xl">
+          <AlertDialogContent className="max-w-md rounded-2xl bg-card border-none shadow-2xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-500">
                 <AlertCircle className="h-5 w-5" />
                 Sticker ya ha sido impreso
               </AlertDialogTitle>
-              <AlertDialogDescription className="space-y-4 pt-2 text-slate-600 dark:text-slate-300">
-                <p>El sticker para el producto <span className="font-semibold text-slate-800 dark:text-slate-100">"{reprintConfirmDialog.product?.name}"</span> ya ha sido impreso anteriormente.</p>
+              <AlertDialogDescription className="space-y-4 pt-2 text-muted-foreground">
+                <p>El sticker para el producto <span className="font-semibold text-foreground">"{reprintConfirmDialog.product?.name}"</span> ya ha sido impreso anteriormente.</p>
                 {reprintConfirmDialog.lastPrintData && (
                   <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-sm">
                     <p className="font-semibold text-amber-900 dark:text-amber-400 mb-1">Última impresión:</p>

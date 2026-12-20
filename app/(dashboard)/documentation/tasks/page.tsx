@@ -23,26 +23,26 @@ const item = {
 
 export default function TasksDoc() {
     return (
-        <div className="flex flex-col gap-8 p-6 md:p-12 w-full">
+        <div className="atlas-guide">
             <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="flex flex-col gap-4 max-w-5xl mx-auto w-full"
             >
-                <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
+                <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-primary dark:hover:text-blue-400 transition-colors">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Volver a Documentación
                 </Link>
 
                 <div className="flex items-center gap-4">
-                    <div className="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-xl">
-                        <CheckCircle className="h-8 w-8 text-purple-600 dark:text-purple-400" />
+                    <div className="p-3 bg-accent rounded-xl">
+                        <CheckCircle className="h-8 w-8 text-primary" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+                        <h1 className="text-foreground atlas-heading">
                             Gestión de Tareas
                         </h1>
-                        <p className="text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-muted-foreground mt-1">
                             Organización personal y migración automática de pendientes
                         </p>
                     </div>
@@ -55,22 +55,22 @@ export default function TasksDoc() {
                 variants={container}
                 initial="hidden"
                 animate="show"
-                className="grid gap-8 max-w-5xl mx-auto"
+                className="grid w-full min-w-0 gap-5"
             >
                 <motion.div variants={item}>
-                    <Card className="border-l-4 border-l-purple-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card id="paso-1" className="overflow-hidden">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-purple-100 dark:bg-purple-900/50 flex items-center justify-center text-purple-600 font-bold">1</div>
+                                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold">1</div>
                                 <CardTitle className="text-xl">Tablero Personal</CardTitle>
                             </div>
-                            <CardDescription className="ml-11">
+                            <CardDescription className="sm:ml-11">
                                 ATLAS genera automáticamente un "Tablero del Día" nuevo cada madrugada.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="ml-11">
+                        <CardContent className="sm:ml-11">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="flex items-start gap-3 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                                <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
                                     <Kanban className="h-5 w-5 text-purple-500 mt-1" />
                                     <div>
                                         <h4 className="font-semibold text-slate-700 dark:text-slate-200">Metodología Kanban</h4>
@@ -79,7 +79,7 @@ export default function TasksDoc() {
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-3 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                                <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
                                     <Clock className="h-5 w-5 text-purple-500 mt-1" />
                                     <div>
                                         <h4 className="font-semibold text-slate-700 dark:text-slate-200">Registro de Tiempo</h4>
@@ -94,14 +94,14 @@ export default function TasksDoc() {
                 </motion.div>
 
                 <motion.div variants={item}>
-                    <Card className="border-l-4 border-l-yellow-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card id="paso-2" className="overflow-hidden">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-yellow-100 dark:bg-yellow-900/50 flex items-center justify-center text-yellow-600 font-bold">2</div>
+                                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-yellow-600 font-bold">2</div>
                                 <CardTitle className="text-xl">Migración Automática</CardTitle>
                             </div>
                         </CardHeader>
-                        <CardContent className="ml-11">
+                        <CardContent className="sm:ml-11">
                             <div className="flex items-center gap-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-100 dark:border-yellow-900">
                                 <Zap className="h-8 w-8 text-yellow-600" />
                                 <div>

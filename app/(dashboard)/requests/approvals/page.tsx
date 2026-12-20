@@ -334,7 +334,7 @@ export default function ApprovalsPage() {
         case "late_justification":
         case "absence_justification":
           return request.incident_date ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-slate-50 dark:bg-slate-900/50 p-2 rounded border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-2 rounded border border-slate-100 dark:border-slate-800">
               <CalendarIcon className="h-4 w-4" />
               <span>Fecha: {new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
               {request.incident_time && <span className="ml-2">Hora: {request.incident_time}</span>}
@@ -343,7 +343,7 @@ export default function ApprovalsPage() {
 
         case "overtime_request":
           return request.incident_date ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-slate-50 dark:bg-slate-900/50 p-2 rounded border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-2 rounded border border-slate-100 dark:border-slate-800">
               <Clock className="h-4 w-4" />
               <span>Fecha: {new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
               {request.incident_time && request.end_time && (
@@ -356,7 +356,7 @@ export default function ApprovalsPage() {
 
         case "permission_request":
           return request.incident_date ? (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap bg-slate-50 dark:bg-slate-900/50 p-2 rounded border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap bg-muted p-2 rounded border border-slate-100 dark:border-slate-800">
               <Calendar className="h-4 w-4" />
               <span>{new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
               {request.end_date && (
@@ -371,7 +371,7 @@ export default function ApprovalsPage() {
 
         case "equipment_request":
           return (
-            <div className="space-y-2 text-sm text-muted-foreground bg-slate-50 dark:bg-slate-900/50 p-3 rounded border border-slate-100 dark:border-slate-800">
+            <div className="space-y-2 text-sm text-muted-foreground bg-muted p-3 rounded border border-slate-100 dark:border-slate-800">
               {request.requerimiento_numero && (
                 <div className="flex justify-between">
                   <span className="text-xs uppercase tracking-wider">Requerimiento</span>
@@ -399,7 +399,7 @@ export default function ApprovalsPage() {
         whileHover={{ y: -5 }}
         transition={{ duration: 0.2 }}
       >
-        <Card className="h-full border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-lg transition-all duration-300">
+        <Card className="h-full border-border bg-card shadow-sm hover:shadow-lg transition-all duration-300">
           <CardHeader className="pb-3">
             <div className="flex items-start justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -427,7 +427,7 @@ export default function ApprovalsPage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900/30">
+            <div className="flex items-center gap-2 p-2 rounded-lg bg-muted">
               <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
                 <User className="h-4 w-4 text-slate-500" />
               </div>
@@ -438,7 +438,7 @@ export default function ApprovalsPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 italic">"{request.reason}"</p>
+              <p className="text-sm text-muted-foreground line-clamp-2 italic">"{request.reason}"</p>
               {renderTypeSpecificFields()}
             </div>
 
@@ -483,8 +483,8 @@ export default function ApprovalsPage() {
               <AlertCircle className="h-8 w-8 text-red-600 dark:text-red-400" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Acceso Restringido</h3>
-              <p className="text-slate-500 dark:text-slate-400 mt-2">
+              <h3 className="text-xl font-bold text-foreground">Acceso Restringido</h3>
+              <p className="text-muted-foreground mt-2">
                 Solo los administradores y supervisores pueden acceder al panel de aprobaciones.
               </p>
             </div>
@@ -501,12 +501,12 @@ export default function ApprovalsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <div className="relative">
-          <div className="h-16 w-16 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
+          <div className="h-16 w-16 rounded-full border-4 border-border border-t-blue-600 animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">
             <Loader2 className="h-6 w-6 text-blue-600" />
           </div>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 animate-pulse">Cargando solicitudes pendientes...</p>
+        <p className="text-muted-foreground animate-pulse">Cargando solicitudes pendientes...</p>
       </div>
     )
   }
@@ -516,14 +516,14 @@ export default function ApprovalsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-full space-y-8 p-6 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+          <h1 className="text-foreground atlas-heading">
             Aprobaciones
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-lg">
+          <p className="text-muted-foreground text-lg">
             Gestión de solicitudes de {user.role === "admin" ? "todos los departamentos" : "tu equipo"}
           </p>
         </div>
@@ -543,11 +543,11 @@ export default function ApprovalsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+            <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                  <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-1">
                     {stat.status === "TOTAL" ? filteredRequests.length : getRequestsByStatus(stat.status).length}
                   </p>
                 </div>
@@ -561,7 +561,7 @@ export default function ApprovalsPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+      <Card className="border-border bg-card shadow-sm">
         <CardContent className="p-5">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative group">
@@ -570,11 +570,11 @@ export default function ApprovalsPage() {
                 placeholder="Buscar por solicitante, razón..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-blue-500/20"
+                className="pl-10 bg-card border-border focus:ring-blue-500/20"
               />
             </div>
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full md:w-[250px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+              <SelectTrigger className="w-full md:w-[250px] bg-card border-border">
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-slate-400" />
                   <SelectValue placeholder="Filtrar por Tipo" />
@@ -594,7 +594,7 @@ export default function ApprovalsPage() {
       </Card>
 
       <Tabs defaultValue="INGRESADA" className="space-y-6">
-        <TabsList className="bg-white/50 dark:bg-slate-900/50 p-1 border border-slate-200/50 dark:border-slate-800/50 backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
+        <TabsList className="bg-card p-1 border border-border backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
           <TabsTrigger value="INGRESADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">
             Ingresadas <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">{getRequestsByStatus("INGRESADA").length}</Badge>
           </TabsTrigger>
@@ -635,15 +635,15 @@ export default function ApprovalsPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.95 }}
                 >
-                  <Card className="border-dashed border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+                  <Card className="border-dashed border-2 border-border bg-muted">
                     <CardContent className="p-12 text-center flex flex-col items-center">
-                      <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
                         <CheckCircle className="h-8 w-8 text-green-500" />
                       </div>
-                      <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                      <h3 className="text-xl font-semibold text-foreground mb-2">
                         Todo al día
                       </h3>
-                      <p className="text-slate-500 dark:text-slate-400">
+                      <p className="text-muted-foreground">
                         No hay solicitudes pendientes en esta categoría.
                       </p>
                     </CardContent>
@@ -667,15 +667,15 @@ export default function ApprovalsPage() {
                   <p className="text-muted-foreground">Cargando historial...</p>
                 </div>
               ) : filteredHistory.length === 0 ? (
-                <Card className="border-dashed border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+                <Card className="border-dashed border-2 border-border bg-muted">
                   <CardContent className="p-12 text-center flex flex-col items-center">
-                    <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
                       <History className="h-8 w-8 text-slate-400" />
                     </div>
-                    <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                    <h3 className="text-xl font-semibold text-foreground mb-2">
                       Historial vacío
                     </h3>
-                    <p className="text-slate-500 dark:text-slate-400">
+                    <p className="text-muted-foreground">
                       No se encontraron registros en el historial.
                     </p>
                   </CardContent>
@@ -698,7 +698,7 @@ export default function ApprovalsPage() {
             <DialogTitle>Actualizar Estado</DialogTitle>
             <DialogDescription>
               {selectedRequest && (
-                <span className="block mt-2 p-2 bg-slate-100 dark:bg-slate-800 rounded text-sm">
+                <span className="block mt-2 p-2 bg-muted rounded text-sm">
                   Solicitud de <strong>{selectedRequest.requester_name}</strong>
                 </span>
               )}

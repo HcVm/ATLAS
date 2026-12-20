@@ -304,12 +304,12 @@ export default function AutomationPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-3 text-slate-900 dark:text-slate-100">
-            <Sparkles className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+            <Sparkles className="h-8 w-8 text-primary" />
             Automatización e Inteligencia Artificial
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -319,7 +319,7 @@ export default function AutomationPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-white dark:bg-slate-900">
+            <SelectTrigger className="w-[155px] rounded-xl bg-card">
               <SelectValue placeholder="Ejercicio" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -362,7 +362,7 @@ export default function AutomationPage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="atlas-metrics">
         <Card className="border-red-200/80 dark:border-red-900/50">
           <CardContent className="p-4 space-y-1">
             <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
@@ -494,14 +494,14 @@ export default function AutomationPage() {
                           Responsable: <strong>{item.ownerArea}</strong>
                         </span>
                         {item.impactAmount !== null && item.impactAmount > 0 && (
-                          <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                          <span className="text-xs font-semibold text-foreground">
                             · {formatMoney(item.impactAmount)}
                           </span>
                         )}
                       </div>
                       <h3 className="font-semibold text-sm sm:text-base">{item.title}</h3>
                       <p className="text-xs text-muted-foreground">{item.description}</p>
-                      <p className="text-xs text-indigo-700 dark:text-indigo-300 pt-0.5">
+                      <p className="text-xs text-primary pt-0.5">
                         <strong>Acción recomendada:</strong> {item.playbook}
                       </p>
                     </div>
@@ -559,7 +559,7 @@ export default function AutomationPage() {
                 ))}
               </div>
 
-              <div className="min-h-[240px] max-h-[420px] overflow-y-auto rounded-xl border bg-slate-50/60 dark:bg-slate-900/40 p-4 space-y-3">
+              <div className="min-h-[240px] max-h-[420px] overflow-y-auto rounded-xl border bg-muted p-4 space-y-3">
                 {chatHistory.length === 0 ? (
                   <div className="text-center text-sm text-muted-foreground py-10">
                     Selecciona una pregunta sugerida o escribe tu consulta sobre cartera, margen, stock, despachos o cotizaciones.
@@ -578,7 +578,7 @@ export default function AutomationPage() {
                       {msg.meta && msg.meta.highlights.length > 0 && (
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {msg.meta.highlights.map((h) => (
-                            <div key={h.label} className="rounded-lg bg-slate-50 dark:bg-slate-800/70 p-2 text-xs">
+                            <div key={h.label} className="rounded-lg bg-muted p-2 text-xs">
                               <p className="text-muted-foreground">{h.label}</p>
                               <p className="font-bold">{h.value}</p>
                             </div>

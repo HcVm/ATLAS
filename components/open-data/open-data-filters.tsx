@@ -69,12 +69,12 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
     <div className="mb-8 space-y-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="p-2 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg text-indigo-600 dark:text-indigo-400">
+          <div className="p-2 bg-accent rounded-lg text-primary">
             <Filter className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-white">Filtros de Búsqueda</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Refina los resultados para encontrar datos específicos</p>
+            <h3 className="font-semibold text-foreground">Filtros de Búsqueda</h3>
+            <p className="text-xs text-muted-foreground">Refina los resultados para encontrar datos específicos</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -109,7 +109,7 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <div className="bg-slate-50/50 dark:bg-slate-900/50 rounded-xl p-6 border border-slate-200/50 dark:border-slate-800/50 backdrop-blur-sm">
+            <div className="bg-muted rounded-xl p-6 border border-border backdrop-blur-sm">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
                 
                 {/* Búsqueda General - Reducido para dar espacio */}
@@ -122,7 +122,7 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
                       placeholder="Descripción..."
                       value={filters.search}
                       onChange={(e) => handleFilterChange("search", e.target.value)}
-                      className="pl-9 bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 focus:ring-indigo-500/20 transition-all"
+                      className="pl-9 bg-white dark:bg-slate-950 border-border focus:ring-ring/20 transition-all"
                     />
                   </div>
                 </div>
@@ -137,7 +137,7 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
                       placeholder="Nombre de la entidad..."
                       value={filters.entidad}
                       onChange={(e) => handleFilterChange("entidad", e.target.value)}
-                      className="pl-9 bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 focus:ring-blue-500/20 transition-all"
+                      className="pl-9 bg-white dark:bg-slate-950 border-border focus:ring-blue-500/20 transition-all"
                     />
                   </div>
                 </div>
@@ -152,7 +152,7 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
                       placeholder="Nombre del proveedor..."
                       value={filters.proveedor}
                       onChange={(e) => handleFilterChange("proveedor", e.target.value)}
-                      className="pl-9 bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 focus:ring-purple-500/20 transition-all"
+                      className="pl-9 bg-white dark:bg-slate-950 border-border focus:ring-purple-500/20 transition-all"
                     />
                   </div>
                 </div>
@@ -167,7 +167,7 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
                         type="date"
                         value={filters.fecha_desde}
                         onChange={(e) => handleFilterChange("fecha_desde", e.target.value)}
-                        className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs px-2 h-9 w-full"
+                        className="bg-white dark:bg-slate-950 border-border text-xs px-2 h-9 w-full"
                       />
                     </div>
                     <ArrowRight className="h-3 w-3 text-slate-400 flex-shrink-0" />
@@ -177,17 +177,17 @@ export function OpenDataFilters({ searchParams }: OpenDataFiltersProps) {
                         type="date"
                         value={filters.fecha_hasta}
                         onChange={(e) => handleFilterChange("fecha_hasta", e.target.value)}
-                        className="bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs px-2 h-9 w-full"
+                        className="bg-white dark:bg-slate-950 border-border text-xs px-2 h-9 w-full"
                       />
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end mt-6 pt-4 border-t border-slate-200/50 dark:border-slate-800/50">
+              <div className="flex justify-end mt-6 pt-4 border-t border-border">
                 <Button 
                   onClick={applyFilters} 
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 px-8 transition-all hover:scale-105"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10 px-8 transition-all hover:scale-105"
                 >
                   <Search className="h-4 w-4 mr-2" />
                   Buscar Resultados

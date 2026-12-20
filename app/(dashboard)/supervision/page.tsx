@@ -227,25 +227,25 @@ export default function SupervisionPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto mb-4"></div>
-          <p className="text-slate-500 dark:text-slate-400">Cargando supervisión...</p>
+          <p className="text-muted-foreground">Cargando supervisión...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="w-full max-w-full p-4 sm:p-6 space-y-8 min-h-screen">
+    <div className="min-w-0 w-full space-y-5">
       <div className="flex flex-col space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+            <h1 className="text-foreground atlas-heading">
               Supervisión de Tareas
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-muted-foreground mt-1">
               Monitorea y gestiona las tareas de todos los empleados
             </p>
           </div>
-          <div className="flex items-center space-x-2 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm px-4 py-2 rounded-full border border-slate-200/60 dark:border-slate-800/60 shadow-sm">
+          <div className="flex items-center space-x-2 bg-card px-4 py-2 rounded-full border border-border shadow-sm">
             <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{employees.length} Empleados</span>
           </div>
@@ -253,7 +253,7 @@ export default function SupervisionPage() {
       </div>
 
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-slate-100/50 dark:bg-slate-800/50 backdrop-blur-sm p-1 rounded-xl">
+        <TabsList className="grid w-full grid-cols-4 bg-muted backdrop-blur-sm p-1 rounded-xl">
           <TabsTrigger
             value="overview"
             className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all"
@@ -281,7 +281,7 @@ export default function SupervisionPage() {
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="atlas-directory">
             <div className="lg:col-span-2">
               <TaskAnalyticsDashboard refreshTrigger={refreshTrigger} />
             </div>
@@ -292,7 +292,7 @@ export default function SupervisionPage() {
         </TabsContent>
 
         <TabsContent value="boards" className="space-y-6">
-          <div className="flex flex-col sm:flex-row gap-4 bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm p-4 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+          <div className="flex flex-col sm:flex-row gap-4 bg-card p-4 rounded-xl border border-border">
             <div className="flex-1">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -300,12 +300,12 @@ export default function SupervisionPage() {
                   placeholder="Buscar por nombre o pizarrón..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white/50 dark:bg-slate-950/50 border-slate-200/60 dark:border-slate-800/60 focus:bg-white dark:focus:bg-slate-950 transition-colors"
+                  className="pl-10 bg-card border-border focus:bg-white dark:focus:bg-slate-950 transition-colors"
                 />
               </div>
             </div>
             <Select value={selectedEmployee} onValueChange={setSelectedEmployee}>
-              <SelectTrigger className="w-full sm:w-48 bg-white/50 dark:bg-slate-950/50 border-slate-200/60 dark:border-slate-800/60">
+              <SelectTrigger className="w-full sm:w-48 bg-card border-border">
                 <SelectValue placeholder="Filtrar por empleado" />
               </SelectTrigger>
               <SelectContent>
@@ -318,7 +318,7 @@ export default function SupervisionPage() {
               </SelectContent>
             </Select>
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-48 bg-white/50 dark:bg-slate-950/50 border-slate-200/60 dark:border-slate-800/60">
+              <SelectTrigger className="w-full sm:w-48 bg-card border-border">
                 <SelectValue placeholder="Filtrar por estado" />
               </SelectTrigger>
               <SelectContent>
@@ -335,7 +335,7 @@ export default function SupervisionPage() {
             <ProgressiveList key={JSON.stringify([selectedEmployee, searchTerm, statusFilter, selectedCompany?.id])} rows={filteredBoards}>{(board) => {
               const stats = getTaskStats(board.tasks)
               return (
-                <Card key={board.id} className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 hover:shadow-xl transition-all duration-300 group">
+                <Card key={board.id} className="bg-card border-border hover:shadow-xl transition-all duration-300 group">
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center space-x-3">
@@ -349,18 +349,18 @@ export default function SupervisionPage() {
                           </AvatarFallback>
                         </Avatar>
                         <div>
-                          <CardTitle className="text-lg text-slate-800 dark:text-slate-200">{board.title}</CardTitle>
+                          <CardTitle className="text-lg text-foreground">{board.title}</CardTitle>
                           <CardDescription className="text-sm">
                             {(board.user_profile?.full_name ?? "Usuario")} • {board.user_profile?.role}
                           </CardDescription>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-xs bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                      <Badge variant="outline" className="text-xs bg-muted border-border">
                         {board.created_at && formatDateShort(new Date(board.created_at))}
                       </Badge>
                     </div>
                     {board.description && (
-                      <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 line-clamp-2">{board.description}</p>
+                      <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{board.description}</p>
                     )}
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -392,10 +392,10 @@ export default function SupervisionPage() {
                       {board.tasks.slice(0, 3).map((task) => (
                         <div
                           key={task.id}
-                          className="flex items-center justify-between p-2.5 bg-white/50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800"
+                          className="flex items-center justify-between p-2.5 bg-card rounded-lg border border-slate-100 dark:border-slate-800"
                         >
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-slate-800 dark:text-slate-200 truncate">
+                            <p className="text-sm font-medium text-foreground truncate">
                               {task.title}
                             </p>
                             <div className="flex items-center space-x-2 mt-1.5">
@@ -414,7 +414,7 @@ export default function SupervisionPage() {
                         </div>
                       ))}
                       {board.tasks.length > 3 && (
-                        <p className="text-xs text-center text-slate-500 dark:text-slate-400 py-1">+{board.tasks.length - 3} tareas más</p>
+                        <p className="text-xs text-center text-muted-foreground py-1">+{board.tasks.length - 3} tareas más</p>
                       )}
                     </div>
 
@@ -422,14 +422,14 @@ export default function SupervisionPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700"
+                        className="flex-1 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 border-border"
                         onClick={() => router.push(`/supervision/employee/${board.user_id}`)}
                       >
                         Ver Detalles
                       </Button>
                       <Button
                         size="sm"
-                        className="flex-1 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-sm"
+                        className="flex-1 bg-primary hover:bg-primary/90 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-sm"
                         onClick={() => handleAssignTask(board.user_id, board.id)}
                       >
                         Asignar Tarea
@@ -442,12 +442,12 @@ export default function SupervisionPage() {
           </div>
 
           {filteredBoards.length === 0 && (
-            <div className="text-center py-16 bg-white/40 dark:bg-slate-900/40 backdrop-blur-sm rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+            <div className="text-center py-16 bg-card rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <Users className="h-16 w-16 text-slate-300 dark:text-slate-600 mx-auto mb-4" />
-              <h3 className="text-xl font-medium text-slate-800 dark:text-slate-200 mb-2">
+              <h3 className="text-xl font-medium text-foreground mb-2">
                 No se encontraron pizarrones
               </h3>
-              <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              <p className="text-muted-foreground max-w-md mx-auto">
                 {searchTerm || selectedEmployee !== "all" || statusFilter !== "all"
                   ? "Intenta ajustar los filtros para ver más resultados."
                   : "Los empleados aún no han creado pizarrones de tareas."}

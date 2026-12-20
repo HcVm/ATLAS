@@ -157,7 +157,7 @@ export function TopProductsByAgreement({ period }: TopProductsByAgreementProps) 
                     </div>
                   </div>
 
-                  <div className="mt-3 p-2 bg-slate-50 dark:bg-slate-800 rounded text-xs">
+                  <div className="mt-3 p-2 bg-muted rounded text-xs">
                     <span className="text-muted-foreground">Monto total: </span>
                     <span className="font-medium text-green-600">{formatCurrency(product.totalAmount)}</span>
                   </div>

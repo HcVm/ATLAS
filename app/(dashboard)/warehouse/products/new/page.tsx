@@ -372,7 +372,7 @@ export default function NewProductPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
          <div className="flex items-center gap-4 mb-8">
             <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
             <div className="space-y-2">
@@ -389,7 +389,7 @@ export default function NewProductPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -404,11 +404,11 @@ export default function NewProductPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+            <h1 className="flex items-center gap-3 text-foreground atlas-heading">
                <Plus className="h-8 w-8 text-indigo-500" />
                Nuevo Producto
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">
+            <p className="text-muted-foreground mt-1">
               Registrar un nuevo ítem en el inventario
             </p>
           </div>
@@ -416,7 +416,7 @@ export default function NewProductPage() {
         <Button 
           onClick={handleSubmit} 
           disabled={saving}
-          className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 transition-all hover:scale-105"
+          className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
         >
           <Save className="h-4 w-4 mr-2" />
           {saving ? "Guardando..." : "Guardar Producto"}
@@ -424,13 +424,13 @@ export default function NewProductPage() {
       </motion.div>
 
       <form onSubmit={handleSubmit}>
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="atlas-editor">
           <div className="lg:col-span-2 space-y-6">
             {/* Información básica */}
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                      <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
                        <Package className="h-5 w-5" />
                      </div>
@@ -441,18 +441,18 @@ export default function NewProductPage() {
                  <CardContent className="p-6 space-y-4">
                    <div className="grid gap-4 md:grid-cols-2">
                      <div className="space-y-2">
-                       <Label htmlFor="name" className="text-slate-600 dark:text-slate-400">Nombre del Producto *</Label>
+                       <Label htmlFor="name" className="text-muted-foreground">Nombre del Producto *</Label>
                        <Input
                          id="name"
                          value={form.name}
                          onChange={(e) => updateForm("name", e.target.value)}
                          placeholder="Ej: Silla Giratoria"
                          required
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="code" className="text-slate-600 dark:text-slate-400">Código del Producto *</Label>
+                       <Label htmlFor="code" className="text-muted-foreground">Código del Producto *</Label>
                        <Input
                          id="code"
                          value={form.code}
@@ -463,26 +463,26 @@ export default function NewProductPage() {
                          }}
                          placeholder="Ej: PWC001"
                          required
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-mono"
+                         className="rounded-xl border-border bg-muted font-mono"
                        />
                      </div>
                    </div>
 
                    <div className="space-y-2">
-                     <Label htmlFor="description" className="text-slate-600 dark:text-slate-400">Descripción</Label>
+                     <Label htmlFor="description" className="text-muted-foreground">Descripción</Label>
                      <Textarea
                        id="description"
                        value={form.description}
                        onChange={(e) => updateForm("description", e.target.value)}
                        placeholder="Descripción detallada del producto..."
                        rows={3}
-                       className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 resize-none"
+                       className="rounded-xl border-border bg-muted resize-none"
                      />
                    </div>
 
                    <div className="grid gap-4 md:grid-cols-2">
                      <div className="space-y-2">
-                       <Label htmlFor="modelo" className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                       <Label htmlFor="modelo" className="flex items-center gap-2 text-muted-foreground">
                          <FileText className="h-3 w-3" />
                          Modelo
                        </Label>
@@ -491,11 +491,11 @@ export default function NewProductPage() {
                          value={form.modelo}
                          onChange={(e) => updateForm("modelo", e.target.value)}
                          placeholder="Ej: PWC-2024-V1"
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="ficha_tecnica" className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                       <Label htmlFor="ficha_tecnica" className="flex items-center gap-2 text-muted-foreground">
                          Ficha Técnica (URL)
                        </Label>
                        <Input
@@ -504,13 +504,13 @@ export default function NewProductPage() {
                          value={form.ficha_tecnica}
                          onChange={(e) => updateForm("ficha_tecnica", e.target.value)}
                          placeholder="https://ejemplo.com/ficha-tecnica.pdf"
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                    </div>
 
                    <div className="space-y-2">
-                     <Label htmlFor="manual" className="flex items-center gap-2 text-slate-600 dark:text-slate-400">
+                     <Label htmlFor="manual" className="flex items-center gap-2 text-muted-foreground">
                        <FileText className="h-3 w-3" />
                        Manual del Producto (URL)
                      </Label>
@@ -520,13 +520,13 @@ export default function NewProductPage() {
                        value={form.manual}
                        onChange={(e) => updateForm("manual", e.target.value)}
                        placeholder="https://ejemplo.com/manual-producto.pdf"
-                       className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                       className="rounded-xl border-border bg-muted"
                      />
                    </div>
 
                    <div className="grid gap-4 md:grid-cols-2">
                      <div className="space-y-2">
-                       <Label htmlFor="barcode" className="text-slate-600 dark:text-slate-400">Código de Barras</Label>
+                       <Label htmlFor="barcode" className="text-muted-foreground">Código de Barras</Label>
                        <Input
                          id="barcode"
                          value={form.barcode}
@@ -536,17 +536,17 @@ export default function NewProductPage() {
                            setTimeout(() => validateBarcode(newBarcode), 1000)
                          }}
                          placeholder="Escanea o ingresa el código"
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 font-mono"
+                         className="rounded-xl border-border bg-muted font-mono"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="location" className="text-slate-600 dark:text-slate-400">Ubicación</Label>
+                       <Label htmlFor="location" className="text-muted-foreground">Ubicación</Label>
                        <Input
                          id="location"
                          value={form.location}
                          onChange={(e) => updateForm("location", e.target.value)}
                          placeholder="Ej: Estante A-1"
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                    </div>
@@ -556,9 +556,9 @@ export default function NewProductPage() {
 
             {/* Inventario */}
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                      <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
                        <Layers className="h-5 w-5" />
                      </div>
@@ -569,12 +569,12 @@ export default function NewProductPage() {
                  <CardContent className="p-6 space-y-4">
                    <div className="grid gap-4 md:grid-cols-3">
                      <div className="space-y-2">
-                       <Label htmlFor="unit_of_measure" className="text-slate-600 dark:text-slate-400">Unidad de Medida</Label>
+                       <Label htmlFor="unit_of_measure" className="text-muted-foreground">Unidad de Medida</Label>
                        <Select
                          value={form.unit_of_measure}
                          onValueChange={(value) => updateForm("unit_of_measure", value)}
                        >
-                         <SelectTrigger className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                         <SelectTrigger className="rounded-xl border-border bg-muted">
                            <SelectValue />
                          </SelectTrigger>
                          <SelectContent>
@@ -591,25 +591,25 @@ export default function NewProductPage() {
                        </Select>
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="current_stock" className="text-slate-600 dark:text-slate-400">Stock Actual</Label>
+                       <Label htmlFor="current_stock" className="text-muted-foreground">Stock Actual</Label>
                        <Input
                          id="current_stock"
                          type="number"
                          min="0"
                          value={form.current_stock}
                          onChange={(e) => updateForm("current_stock", Number.parseInt(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="minimum_stock" className="text-slate-600 dark:text-slate-400">Stock Mínimo</Label>
+                       <Label htmlFor="minimum_stock" className="text-muted-foreground">Stock Mínimo</Label>
                        <Input
                          id="minimum_stock"
                          type="number"
                          min="0"
                          value={form.minimum_stock}
                          onChange={(e) => updateForm("minimum_stock", Number.parseInt(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                    </div>
@@ -619,9 +619,9 @@ export default function NewProductPage() {
 
             {/* Precios */}
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                      <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
                        <DollarSign className="h-5 w-5" />
                      </div>
@@ -632,7 +632,7 @@ export default function NewProductPage() {
                  <CardContent className="p-6 space-y-4">
                    <div className="grid gap-4 md:grid-cols-2">
                      <div className="space-y-2">
-                       <Label htmlFor="cost_price" className="text-slate-600 dark:text-slate-400">Costo Unitario (S/)</Label>
+                       <Label htmlFor="cost_price" className="text-muted-foreground">Costo Unitario (S/)</Label>
                        <Input
                          id="cost_price"
                          type="number"
@@ -640,11 +640,11 @@ export default function NewProductPage() {
                          step="0.01"
                          value={form.cost_price}
                          onChange={(e) => updateForm("cost_price", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="sale_price" className="text-slate-600 dark:text-slate-400">Precio de Venta (S/)</Label>
+                       <Label htmlFor="sale_price" className="text-muted-foreground">Precio de Venta (S/)</Label>
                        <Input
                          id="sale_price"
                          type="number"
@@ -652,14 +652,14 @@ export default function NewProductPage() {
                          step="0.01"
                          value={form.sale_price}
                          onChange={(e) => updateForm("sale_price", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                    </div>
                    {form.cost_price > 0 && form.sale_price > 0 && (
-                      <div className="p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg border border-indigo-100 dark:border-indigo-800 flex justify-between items-center">
-                         <span className="text-sm text-indigo-700 dark:text-indigo-300">Margen estimado:</span>
-                         <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                      <div className="p-3 bg-accent rounded-lg border border-indigo-100 dark:border-indigo-800 flex justify-between items-center">
+                         <span className="text-sm text-primary">Margen estimado:</span>
+                         <span className="font-bold text-primary">
                             {(((form.sale_price - form.cost_price) / form.cost_price) * 100).toFixed(1)}%
                          </span>
                       </div>
@@ -670,10 +670,10 @@ export default function NewProductPage() {
 
              {/* Dimensiones del Producto */}
              <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
-                     <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-400">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                     <div className="p-2 bg-muted rounded-lg text-muted-foreground">
                        <Box className="h-5 w-5" />
                      </div>
                      Dimensiones
@@ -683,7 +683,7 @@ export default function NewProductPage() {
                  <CardContent className="p-6 space-y-4">
                    <div className="grid gap-4 md:grid-cols-3">
                      <div className="space-y-2">
-                       <Label htmlFor="total_height" className="text-slate-600 dark:text-slate-400">Alto (cm)</Label>
+                       <Label htmlFor="total_height" className="text-muted-foreground">Alto (cm)</Label>
                        <Input
                          id="total_height"
                          type="number"
@@ -691,11 +691,11 @@ export default function NewProductPage() {
                          step="0.1"
                          value={form.total_height}
                          onChange={(e) => updateForm("total_height", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="total_width" className="text-slate-600 dark:text-slate-400">Ancho (cm)</Label>
+                       <Label htmlFor="total_width" className="text-muted-foreground">Ancho (cm)</Label>
                        <Input
                          id="total_width"
                          type="number"
@@ -703,11 +703,11 @@ export default function NewProductPage() {
                          step="0.1"
                          value={form.total_width}
                          onChange={(e) => updateForm("total_width", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                      <div className="space-y-2">
-                       <Label htmlFor="depth" className="text-slate-600 dark:text-slate-400">Profundidad (cm)</Label>
+                       <Label htmlFor="depth" className="text-muted-foreground">Profundidad (cm)</Label>
                        <Input
                          id="depth"
                          type="number"
@@ -715,7 +715,7 @@ export default function NewProductPage() {
                          step="0.1"
                          value={form.depth}
                          onChange={(e) => updateForm("depth", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                         className="rounded-xl border-border bg-muted"
                        />
                      </div>
                    </div>
@@ -728,9 +728,9 @@ export default function NewProductPage() {
           <div className="space-y-6">
             {/* Imagen del producto */}
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                      <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
                        <ImageIcon className="h-5 w-5" />
                      </div>
@@ -749,9 +749,9 @@ export default function NewProductPage() {
 
             {/* Clasificación */}
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                      <div className="p-2 bg-pink-50 dark:bg-pink-900/20 rounded-lg text-pink-600 dark:text-pink-400">
                        <Tag className="h-5 w-5" />
                      </div>
@@ -761,13 +761,13 @@ export default function NewProductPage() {
                  </CardHeader>
                  <CardContent className="p-6 space-y-4">
                    <div className="space-y-2">
-                     <Label htmlFor="brand" className="text-slate-600 dark:text-slate-400">Marca</Label>
+                     <Label htmlFor="brand" className="text-muted-foreground">Marca</Label>
                      <div className="space-y-2">
                        <Select
                          value={form.brand_id}
                          onValueChange={(value) => updateForm("brand_id", value === "none" ? "" : value)}
                        >
-                         <SelectTrigger className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                         <SelectTrigger className="rounded-xl border-border bg-muted">
                            <SelectValue placeholder="Seleccionar marca" />
                          </SelectTrigger>
                          <SelectContent>
@@ -819,12 +819,12 @@ export default function NewProductPage() {
                      </div>
                    </div>
                    <div className="space-y-2">
-                     <Label htmlFor="category" className="text-slate-600 dark:text-slate-400">Categoría</Label>
+                     <Label htmlFor="category" className="text-muted-foreground">Categoría</Label>
                      <Select
                        value={form.category_id}
                        onValueChange={(value) => updateForm("category_id", value === "none" ? "" : value)}
                      >
-                       <SelectTrigger className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                       <SelectTrigger className="rounded-xl border-border bg-muted">
                          <SelectValue placeholder="Seleccionar categoría" />
                        </SelectTrigger>
                        <SelectContent>
@@ -845,9 +845,9 @@ export default function NewProductPage() {
             </motion.div>
 
             <motion.div variants={itemVariants}>
-               <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+               <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="text-lg text-slate-800 dark:text-slate-100">Configuración</CardTitle>
+                   <CardTitle className="text-lg text-foreground">Configuración</CardTitle>
                  </CardHeader>
                  <CardContent className="p-6 space-y-6">
                    <div className="flex items-center justify-between space-x-2">
@@ -865,13 +865,13 @@ export default function NewProductPage() {
                    </div>
                    
                    <div className="space-y-2">
-                     <Label className="text-slate-600 dark:text-slate-400">Notas internas</Label>
+                     <Label className="text-muted-foreground">Notas internas</Label>
                      <Textarea
                        value={form.notes}
                        onChange={(e) => updateForm("notes", e.target.value)}
                        placeholder="Notas adicionales..."
                        rows={4}
-                       className="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 resize-none"
+                       className="rounded-xl border-border bg-muted resize-none"
                      />
                    </div>
                  </CardContent>

@@ -79,9 +79,9 @@ export default function ProductGapAnalysisPage() {
     };
 
     return (
-        <div className="container mx-auto py-8 space-y-8 animate-in fade-in duration-500">
+        <div className="min-w-0 space-y-5 animate-in fade-in duration-500">
             <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold tracking-tight bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                <h1 className="tracking-tight text-foreground atlas-heading">
                     Análisis de Brechas de Mercado
                 </h1>
                 <p className="text-muted-foreground max-w-2xl">
@@ -150,8 +150,8 @@ export default function ProductGapAnalysisPage() {
             {result && (
                 <div className="space-y-6">
                     {/* KPI Cards */}
-                    <div className="grid gap-4 md:grid-cols-4">
-                        <Card className="bg-slate-50 dark:bg-slate-900/50">
+                    <div className="atlas-metrics">
+                        <Card className="bg-muted">
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Categoría</CardTitle>
                             </CardHeader>
@@ -161,7 +161,7 @@ export default function ProductGapAnalysisPage() {
                                 </div>
                             </CardContent>
                         </Card>
-                        <Card className="bg-slate-50 dark:bg-slate-900/50">
+                        <Card className="bg-muted">
                             <CardHeader className="pb-2">
                                 <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Mercado</CardTitle>
                             </CardHeader>
@@ -262,7 +262,7 @@ export default function ProductGapAnalysisPage() {
                         </TabsContent>
 
                         <TabsContent value="no_sim" className="mt-4">
-                            <Card className="border-slate-200 dark:border-slate-800">
+                            <Card className="border-border">
                                 <CardHeader>
                                     <CardTitle className="text-slate-500 flex items-center gap-2">
                                         <Info className="h-5 w-5" />
@@ -522,7 +522,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
         <>
             <ScrollArea className="h-[600px] w-full border rounded-md relative bg-white dark:bg-background">
                 <Table>
-                    <TableHeader className="bg-slate-50 dark:bg-slate-900 sticky top-0 z-50 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800">
+                    <TableHeader className="bg-muted sticky top-0 z-50 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800">
                         <TableRow>
                             <TableHead className="w-[180px]">Marca</TableHead>
                             <TableHead className="w-[150px]">Código / Parte</TableHead>
@@ -540,10 +540,10 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                             return (
                                 <React.Fragment key={idx}>
                                     {isNewGroup && (
-                                        <TableRow className="bg-gradient-to-r from-slate-100 to-slate-50 dark:from-slate-800 dark:to-slate-900 border-t border-slate-200 dark:border-slate-700">
+                                        <TableRow className="bg-muted border-t border-border">
                                             <TableCell colSpan={hideSimilarity ? 5 : 5} className="py-3">
                                                 <div className="flex flex-col gap-2">
-                                                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                                    <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
                                                         <span className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800">
                                                             Grupo de {product.group?.id ? visibleGroupCounts[product.group.id] : 0} productos
                                                         </span>
@@ -552,7 +552,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
 
                                                     {/* Show Similarity Card HERE for the whole group */}
                                                     {!hideSimilarity && product.similarSystemProduct && (
-                                                        <div className="mt-1 flex items-start gap-4 p-3 bg-white dark:bg-black/20 rounded border border-slate-200 dark:border-slate-800/50 shadow-sm max-w-3xl">
+                                                        <div className="mt-1 flex items-start gap-4 p-3 bg-white dark:bg-black/20 rounded border border-border shadow-sm max-w-3xl">
                                                             <div className="text-xs font-medium text-muted-foreground whitespace-nowrap pt-1">Similar en DB:</div>
                                                             <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                 <div>
@@ -570,7 +570,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                                 </div>
                                                                 <div className="flex items-center gap-2 text-xs">
                                                                     <span className="text-muted-foreground">Código:</span>
-                                                                    <code className="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded font-mono text-foreground">
+                                                                    <code className="bg-muted px-1.5 py-0.5 rounded font-mono text-foreground">
                                                                         {product.similarSystemProduct.code}
                                                                     </code>
                                                                 </div>
@@ -658,7 +658,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                     {!isInGroup || !product.similarSystemProduct ? (
                                                         <div className="flex flex-col gap-2">
                                                             {product.similarSystemProduct ? (
-                                                                <div className="space-y-2 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-md border border-slate-100 dark:border-slate-800">
+                                                                <div className="space-y-2 bg-muted p-2 rounded-md border border-slate-100 dark:border-slate-800">
                                                                     <div className="flex items-center justify-between">
                                                                         <span className="font-semibold text-xs text-foreground/90">{product.similarSystemProduct.brandName}</span>
                                                                         <Badge className={`text-[10px] h-5 ${product.similarSystemProduct.similarityScore > 0.7 ? 'bg-green-500 hover:bg-green-600' :
@@ -740,7 +740,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                 <div className="flex items-center space-x-2 mr-2">
                     <Button variant="outline" size="sm" className="h-8 w-8 p-0" onClick={() => setCurrentPage(1)} disabled={currentPage === 1} title="Primera Página"><ChevronsLeft className="h-4 w-4" /></Button>
                     <Button variant="outline" size="sm" className="h-8 w-8 p-0" onClick={() => setCurrentPage(p => Math.max(1, p - 1))} disabled={currentPage === 1} title="Página Anterior"><ChevronLeft className="h-4 w-4" /></Button>
-                    <div className="text-xs font-medium bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded">Página {currentPage} de {totalPages}</div>
+                    <div className="text-xs font-medium bg-muted px-3 py-1 rounded">Página {currentPage} de {totalPages}</div>
                     <Button variant="outline" size="sm" className="h-8 w-8 p-0" onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} disabled={currentPage === totalPages} title="Siguiente Página"><ChevronRight className="h-4 w-4" /></Button>
                     <Button variant="outline" size="sm" className="h-8 w-8 p-0" onClick={() => setCurrentPage(totalPages)} disabled={currentPage === totalPages} title="Última Página"><ChevronsRight className="h-4 w-4" /></Button>
                 </div>
@@ -748,7 +748,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
 
             <Dialog open={!!verifyingProduct} onOpenChange={(open) => !open && setVerifyingProduct(null)}>
                 <DialogContent className="max-w-3xl max-h-[80vh] overflow-hidden flex flex-col">
-                    <DialogHeader className="px-6 py-4 border-b bg-slate-50/50 dark:bg-slate-900/50">
+                    <DialogHeader className="px-6 py-4 border-b bg-muted">
                         <DialogTitle>Verificación de Mercado</DialogTitle>
                         <DialogDescription>
                             Buscando coincidencias y precios en la web para este producto.
@@ -794,7 +794,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                     </DialogHeader>
 
                     <Tabs defaultValue="web" className="flex-1 overflow-hidden flex flex-col w-full h-full">
-                        <div className="px-6 border-b bg-slate-50/30 dark:bg-slate-900/30">
+                        <div className="px-6 border-b bg-muted">
                             <TabsList className="w-full justify-start h-10 p-0 bg-transparent">
                                 <TabsTrigger
                                     value="web"
@@ -909,7 +909,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
 
                                         <div className="flex justify-end gap-2 pt-2">
                                             <Button variant="outline" onClick={() => setVerifyingProduct(null)}>Cancelar</Button>
-                                            <Button onClick={executeScan} className="bg-indigo-600 hover:bg-indigo-700 text-white scan-btn">
+                                            <Button onClick={executeScan} className="bg-primary hover:bg-primary/90 text-primary-foreground scan-btn">
                                                 <Search className="mr-2 h-4 w-4" /> Buscar en Mercado
                                             </Button>
                                         </div>
@@ -1013,7 +1013,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                             </div>
                         </TabsContent>
 
-                        <TabsContent value="history" className="flex-1 overflow-y-auto p-4 mt-0 bg-slate-50/30 dark:bg-slate-900/30">
+                        <TabsContent value="history" className="flex-1 overflow-y-auto p-4 mt-0 bg-muted">
                             {loadingHistory ? (
                                 <div className="flex items-center justify-center p-12 h-full">
                                     <div className="flex flex-col items-center gap-3">
@@ -1039,7 +1039,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                     <div className="border rounded-lg overflow-hidden bg-white dark:bg-slate-950">
                                         <Table>
                                             <TableHeader>
-                                                <TableRow className="bg-slate-50 dark:bg-slate-900 hover:bg-slate-50">
+                                                <TableRow className="bg-muted hover:bg-slate-50">
                                                     <TableHead className="w-[100px]">Fecha</TableHead>
                                                     <TableHead>Entidad</TableHead>
                                                     <TableHead className="text-right">Precio Unit.</TableHead>
@@ -1058,7 +1058,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                             S/ {item.precio_unitario.toFixed(2)}
                                                         </TableCell>
                                                         <TableCell className="text-xs py-2 text-right text-muted-foreground">{item.cantidad}</TableCell>
-                                                        <TableCell className="text-xs py-2 text-right font-mono text-indigo-600 dark:text-indigo-400">
+                                                        <TableCell className="text-xs py-2 text-right font-mono text-primary">
                                                             {item.orden_compra}
                                                         </TableCell>
                                                     </TableRow>
@@ -1086,7 +1086,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                     <div className="flex-1 overflow-y-auto pr-2 space-y-6">
                         {/* 1. System Product Comparison (Review Card) */}
                         {viewingGroup?.systemProduct && (
-                            <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <div className="p-4 bg-muted rounded-lg border border-border">
                                 <h3 className="text-sm font-semibold mb-3 flex items-center gap-2">
                                     <CheckCircle className="h-4 w-4 text-green-600" />
                                     Producto Comparativo en Base de Datos

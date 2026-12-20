@@ -50,7 +50,7 @@ export function MarketTrendChart({ period }: MarketTrendChartProps) {
   }))
 
   return (
-    <Card className="border-none shadow-lg bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl">
+    <Card className="border-none shadow-lg bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-indigo-500" />

@@ -401,19 +401,19 @@ export default function ChatPage() {
 
   return (
     <TooltipProvider>
-      <div className="h-[calc(100vh-8rem)] flex flex-col pt-4 px-2 sm:px-4 space-y-4">
+      <div className="h-[calc(100dvh-6rem)] flex flex-col min-h-[410px] space-y-4">
         {/* Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md p-4 sm:p-6 rounded-3xl border border-slate-200/50 dark:border-slate-700/50 shadow-sm shrink-0"
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-card p-4 sm:p-6 rounded-3xl border border-border shadow-sm shrink-0"
         >
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-slate-800 via-slate-600 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
+            <h1 className="text-xl flex items-center gap-2 text-foreground atlas-heading">
               <MessageCircle className="h-6 w-6 text-indigo-500" />
               Chat ATLAS
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
               <Clock className="h-3.5 w-3.5" />
               Mensajes temporales (se eliminan después de 7 días)
             </p>
@@ -427,7 +427,7 @@ export default function ChatPage() {
               </TooltipTrigger>
               <TooltipContent>Actualizar conversaciones</TooltipContent>
             </Tooltip>
-            <Button onClick={() => setShowNewChatDialog(true)} className="w-full sm:w-auto rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5">
+            <Button onClick={() => setShowNewChatDialog(true)} className="w-full sm:w-auto rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:-translate-y-0.5">
               <Plus className="h-5 w-5 mr-2" />
               <span className="hidden sm:inline">Nueva conversación</span>
               <span className="sm:hidden">Nueva</span>
@@ -451,7 +451,7 @@ export default function ChatPage() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Buscar conversaciones..."
-                  className="pl-10 h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-indigo-500/20"
+                  className="pl-10 h-11 rounded-xl bg-muted border-border focus:ring-ring/20"
                 />
               </div>
             </CardHeader>
@@ -463,7 +463,7 @@ export default function ChatPage() {
                   </div>
                 ) : filteredConversations.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-8 text-center h-full">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
+                    <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
                       <MessageCircle className="h-8 w-8 text-slate-400" />
                     </div>
                     <p className="text-sm text-slate-500 font-medium">
@@ -539,7 +539,7 @@ export default function ChatPage() {
                               </p>
                               {(conv.unread_count || 0) > 0 && (
                                 <Badge
-                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-indigo-600 text-white shadow-md shadow-indigo-500/20 border-none"
+                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-indigo-600 text-white shadow-md shadow-primary/10 border-none"
                                 >
                                   {conv.unread_count}
                                 </Badge>
@@ -563,7 +563,7 @@ export default function ChatPage() {
             {currentConversation ? (
               <>
                 {/* Header del chat */}
-                <CardHeader className="py-3 px-6 border-b border-slate-100 dark:border-slate-800 shrink-0 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+                <CardHeader className="py-3 px-6 border-b border-slate-100 dark:border-slate-800 shrink-0 bg-card">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4 flex-1 min-w-0">
                       <Button
@@ -621,7 +621,7 @@ export default function ChatPage() {
                         ) : (
                           <>
                             <div className="flex items-center gap-2 group cursor-pointer" onClick={() => currentConversation.is_group && setIsEditingName(true)}>
-                              <CardTitle className="text-base sm:text-lg font-bold text-slate-800 dark:text-slate-100 truncate">
+                              <CardTitle className="text-base sm:text-lg font-bold text-foreground truncate">
                                 {getConversationName(currentConversation)}
                               </CardTitle>
                               {currentConversation.is_group && (
@@ -683,7 +683,7 @@ export default function ChatPage() {
                 </CardHeader>
 
                 {/* Mensajes */}
-                <CardContent className="flex-1 p-0 overflow-hidden bg-slate-50/30 dark:bg-slate-900/30 relative">
+                <CardContent className="flex-1 p-0 overflow-hidden bg-muted relative">
                   {/* Background pattern opcional */}
                   <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/subtle-dots.png')]"></div>
                   
@@ -704,11 +704,11 @@ export default function ChatPage() {
                       )}
                       {messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
-                          <div className="w-24 h-24 bg-indigo-50 dark:bg-indigo-900/20 rounded-full flex items-center justify-center mb-6 animate-pulse">
+                          <div className="w-24 h-24 bg-accent rounded-full flex items-center justify-center mb-6 animate-pulse">
                             <MessageCircle className="h-10 w-10 text-indigo-400" />
                           </div>
                           <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200">Comienza la conversación</h3>
-                          <p className="text-slate-500 dark:text-slate-400 max-w-xs mt-2">
+                          <p className="text-muted-foreground max-w-xs mt-2">
                             Envía un mensaje para iniciar el chat con {getConversationName(currentConversation)}.
                           </p>
                         </div>
@@ -726,7 +726,7 @@ export default function ChatPage() {
                             <div key={message.id}>
                               {showDate && (
                                 <div className="flex justify-center my-6">
-                                  <span className="text-[10px] font-medium text-slate-400 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-slate-100 dark:border-slate-700 shadow-sm uppercase tracking-wide">
+                                  <span className="text-[10px] font-medium text-slate-400 bg-card px-3 py-1 rounded-full border border-slate-100 dark:border-slate-700 shadow-sm uppercase tracking-wide">
                                     {format(new Date(message.created_at), "EEEE, d 'de' MMMM", { locale: es })}
                                   </span>
                                 </div>
@@ -760,7 +760,7 @@ export default function ChatPage() {
                                   )}
                                 >
                                   {!isOwn && currentConversation.is_group && showAvatar && (
-                                    <p className="text-[10px] font-bold mb-1 text-indigo-500 dark:text-indigo-400">
+                                    <p className="text-[10px] font-bold mb-1 text-primary">
                                       {message.sender?.full_name}
                                     </p>
                                   )}
@@ -858,8 +858,8 @@ export default function ChatPage() {
                 </CardContent>
 
                 {attachedFile && (
-                  <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-                    <div className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 bg-muted">
+                    <div className="flex items-center gap-3 p-3 rounded-xl bg-card border border-border shadow-sm">
                       {filePreview ? (
                         <div className="relative h-12 w-12 shrink-0 group">
                           <img
@@ -870,7 +870,7 @@ export default function ChatPage() {
                           <div className="absolute inset-0 bg-black/20 rounded-lg" />
                         </div>
                       ) : (
-                        <div className="h-12 w-12 shrink-0 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600">
+                        <div className="h-12 w-12 shrink-0 rounded-lg bg-accent flex items-center justify-center text-indigo-600">
                           <Paperclip className="h-6 w-6" />
                         </div>
                       )}
@@ -886,8 +886,8 @@ export default function ChatPage() {
                 )}
 
                 {/* Input de mensaje */}
-                <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
-                  <div className="flex items-end gap-3 bg-slate-50 dark:bg-slate-800/50 p-2 rounded-2xl border border-slate-200 dark:border-slate-700 focus-within:border-indigo-300 dark:focus-within:border-indigo-700 focus-within:ring-4 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/20 transition-all">
+                <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-card">
+                  <div className="flex items-end gap-3 bg-muted p-2 rounded-2xl border border-border focus-within:border-indigo-300 dark:focus-within:border-indigo-700 focus-within:ring-4 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/20 transition-all">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -937,15 +937,15 @@ export default function ChatPage() {
                 </div>
               </>
             ) : (
-              <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-slate-50/50 dark:bg-slate-900/50">
-                <div className="w-32 h-32 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center mb-6 shadow-sm">
+              <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted">
+                <div className="w-32 h-32 rounded-full bg-accent flex items-center justify-center mb-6 shadow-sm">
                   <MessageCircle className="h-16 w-16 text-indigo-400 dark:text-indigo-500" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-3">Bienvenido al Chat ATLAS</h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-md mb-8 text-lg leading-relaxed">
+                <h3 className="text-2xl font-bold text-foreground mb-3">Bienvenido al Chat ATLAS</h3>
+                <p className="text-muted-foreground max-w-md mb-8 text-lg leading-relaxed">
                   Selecciona una conversación de la lista o inicia una nueva para comenzar a chatear con tus compañeros de equipo de forma segura y efímera.
                 </p>
-                <Button onClick={() => setShowNewChatDialog(true)} size="lg" className="h-12 px-8 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl shadow-indigo-500/20 hover:-translate-y-1 transition-all">
+                <Button onClick={() => setShowNewChatDialog(true)} size="lg" className="h-12 px-8 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl shadow-primary/10 hover:-translate-y-1 transition-all">
                   <Plus className="h-5 w-5 mr-2" />
                   Nueva conversación
                 </Button>
@@ -953,7 +953,7 @@ export default function ChatPage() {
             )}
           </Card>
 
-          <Card className="w-full lg:w-72 shrink-0 flex flex-col border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-3xl hidden xl:flex">
+          <Card className="w-full lg:w-72 shrink-0 flex flex-col bg-card rounded-3xl hidden xl:flex">
             <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="text-base font-bold flex items-center gap-2">
                 <Users className="h-4 w-4 text-indigo-500" />

@@ -279,7 +279,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-6 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-6"
     >
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -289,7 +289,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
               Volver al Activo
             </Link>
           </Button>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Editar Activo Fijo
           </h1>
         </div>
@@ -310,9 +310,9 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <motion.div variants={itemVariants} className="atlas-editor">
           {/* Información básica */}
-          <Card className="lg:col-span-2 border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+          <Card className="lg:col-span-2 bg-card">
             <CardHeader>
               <CardTitle>Información del Activo</CardTitle>
               <CardDescription>Datos básicos del activo fijo</CardDescription>
@@ -448,7 +448,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
           </Card>
 
           {/* Resumen de depreciación */}
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md h-fit">
+          <Card className="bg-card h-fit">
             <CardHeader>
               <CardTitle>Resumen de Depreciación</CardTitle>
               <CardDescription>Cálculo estimado basado en los datos ingresados</CardDescription>
@@ -456,7 +456,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
             <CardContent className="space-y-4">
               {selectedAccount && (
                 <Alert className="bg-indigo-50 border-indigo-200 dark:bg-indigo-900/20 dark:border-indigo-800">
-                  <Info className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <Info className="h-4 w-4 text-primary" />
                   <AlertDescription className="text-indigo-800 dark:text-indigo-300 text-xs">
                     <strong>{selectedAccount.code}</strong>
                     <br />
@@ -516,7 +516,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     </div>
                   </>
                 )}
-                <div className="flex justify-between py-2 bg-slate-100 dark:bg-slate-800/50 rounded px-2">
+                <div className="flex justify-between py-2 bg-muted rounded px-2">
                   <span className="text-muted-foreground text-sm">Depre. Mensual Est.:</span>
                   <span className="font-bold text-amber-600 dark:text-amber-400">
                     S/ {estimatedMonthlyDep.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
@@ -529,7 +529,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
 
         {/* Valores contables */}
         <motion.div variants={itemVariants}>
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle>Valores Contables</CardTitle>
               <CardDescription>
@@ -580,9 +580,9 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                 <p className="text-xs text-muted-foreground">Valor al final de vida útil</p>
               </div>
               <div className="flex items-end">
-                <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-lg w-full border border-slate-200 dark:border-slate-700">
+                <div className="p-4 bg-muted rounded-lg w-full border border-border">
                   <p className="text-sm text-muted-foreground mb-1">Costo Total Calculado</p>
-                  <p className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                  <p className="text-2xl font-bold text-foreground">
                     S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                   </p>
                 </div>
@@ -593,7 +593,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
 
         {/* Configuración de depreciación */}
         <motion.div variants={itemVariants}>
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle>Configuración de Depreciación</CardTitle>
               <CardDescription>
@@ -634,10 +634,10 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
         </motion.div>
 
         <motion.div variants={itemVariants} className="flex justify-end gap-4 pb-10">
-          <Button type="button" variant="outline" onClick={() => router.back()} className="border-slate-200 dark:border-slate-700">
+          <Button type="button" variant="outline" onClick={() => router.back()} className="border-border">
             Cancelar
           </Button>
-          <Button type="submit" disabled={isSubmitting} className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
+          <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
             {isSubmitting ? "Guardando..." : "Guardar Cambios"}
             <Save className="h-4 w-4 ml-2" />
           </Button>

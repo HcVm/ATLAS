@@ -213,17 +213,17 @@ export default function RequestsPage() {
       switch (request.request_type) {
         case "equipment_request":
           return (
-            <div className="mt-3 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-lg border border-slate-100 dark:border-slate-800 text-sm space-y-2">
+            <div className="mt-3 p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800 text-sm space-y-2">
               {request.requerimiento_numero && (
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Requerimiento</span>
+                  <span className="text-muted-foreground text-xs uppercase tracking-wider">Requerimiento</span>
                   <span className="font-mono font-medium">{request.requerimiento_numero}</span>
                 </div>
               )}
               {request.items_requeridos && request.items_requeridos.length > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Items</span>
-                  <Badge variant="secondary" className="bg-white dark:bg-slate-800">
+                  <span className="text-muted-foreground text-xs uppercase tracking-wider">Items</span>
+                  <Badge variant="secondary" className="bg-card">
                     {request.items_requeridos.length} artículo(s)
                   </Badge>
                 </div>
@@ -243,7 +243,7 @@ export default function RequestsPage() {
         whileHover={{ y: -5 }}
         transition={{ duration: 0.2 }}
       >
-        <Card className="h-full border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
+        <Card className="h-full border-border bg-card shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
           <div className={`h-1.5 w-full bg-gradient-to-r ${requestType?.color || "from-slate-400 to-gray-400"}`} />
           <CardContent className="p-5">
             <div className="flex justify-between items-start mb-4">
@@ -257,17 +257,17 @@ export default function RequestsPage() {
             </div>
 
             <div className="space-y-2 mb-4">
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100 line-clamp-1">
+              <h3 className="font-semibold text-foreground line-clamp-1">
                 {requestType?.label || request.request_type}
               </h3>
-              <p className="text-sm text-slate-500 dark:text-slate-400 line-clamp-2 min-h-[2.5rem]">
+              <p className="text-sm text-muted-foreground line-clamp-2 min-h-[2.5rem]">
                 {request.description || request.reason || "Sin descripción"}
               </p>
             </div>
 
             {renderTypeSpecificFields()}
 
-            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <CalendarIcon className="h-3.5 w-3.5" />
                 <span>{formatDate(request.created_at)}</span>
@@ -283,7 +283,7 @@ export default function RequestsPage() {
 
             <Button
               onClick={handleViewDetails}
-              className="w-full mt-4 bg-slate-900/5 dark:bg-white/5 hover:bg-slate-900/10 dark:hover:bg-white/10 text-slate-900 dark:text-slate-100 border-0"
+              className="w-full mt-4 bg-slate-900/5 dark:bg-white/5 hover:bg-slate-900/10 dark:hover:bg-white/10 text-foreground border-0"
               variant="outline"
             >
               <Eye className="h-4 w-4 mr-2" />
@@ -299,12 +299,12 @@ export default function RequestsPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <div className="relative">
-          <div className="h-16 w-16 rounded-full border-4 border-slate-200 dark:border-slate-800 border-t-blue-600 animate-spin" />
+          <div className="h-16 w-16 rounded-full border-4 border-border border-t-blue-600 animate-spin" />
           <div className="absolute inset-0 flex items-center justify-center">
             <Loader2 className="h-6 w-6 text-blue-600" />
           </div>
         </div>
-        <p className="text-slate-500 dark:text-slate-400 animate-pulse">Cargando tus solicitudes...</p>
+        <p className="text-muted-foreground animate-pulse">Cargando tus solicitudes...</p>
       </div>
     )
   }
@@ -314,18 +314,18 @@ export default function RequestsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-full space-y-8 p-6 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+          <h1 className="text-foreground atlas-heading">
             Mis Solicitudes
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-lg">
+          <p className="text-muted-foreground text-lg">
             Gestiona y monitorea el estado de tus requerimientos
           </p>
         </div>
-        <Button asChild className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20 transition-all hover:scale-105">
+        <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105">
           <Link href="/requests/new">
             <Plus className="h-5 w-5 mr-2" />
             Nueva Solicitud
@@ -334,7 +334,7 @@ export default function RequestsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="atlas-metrics">
         {[
           { label: "Pendientes", status: "pending", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
           { label: "En Proceso", status: "in_progress", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
@@ -347,11 +347,11 @@ export default function RequestsPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+            <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
               <CardContent className="p-5 flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                  <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-1">
                     {totals.get(stat.status) ?? 0}
                   </p>
                 </div>
@@ -365,7 +365,7 @@ export default function RequestsPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm">
+      <Card className="border-border bg-card shadow-sm">
         <CardContent className="p-5">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 relative group">
@@ -374,12 +374,12 @@ export default function RequestsPage() {
                 placeholder="Buscar por asunto, descripción..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 focus:ring-blue-500/20"
+                className="pl-10 bg-card border-border focus:ring-blue-500/20"
               />
             </div>
             <div className="flex gap-4">
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-[180px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                <SelectTrigger className="w-full md:w-[180px] bg-card border-border">
                   <div className="flex items-center gap-2">
                     <Filter className="h-4 w-4 text-slate-400" />
                     <SelectValue placeholder="Estado" />
@@ -394,7 +394,7 @@ export default function RequestsPage() {
                 </SelectContent>
               </Select>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-full md:w-[200px] bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                <SelectTrigger className="w-full md:w-[200px] bg-card border-border">
                   <SelectValue placeholder="Tipo de Solicitud" />
                 </SelectTrigger>
                 <SelectContent>
@@ -419,15 +419,15 @@ export default function RequestsPage() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
           >
-            <Card className="border-dashed border-2 border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+            <Card className="border-dashed border-2 border-border bg-muted">
               <CardContent className="p-12 text-center flex flex-col items-center">
-                <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4">
+                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
                   <FileCheck className="h-8 w-8 text-slate-400" />
                 </div>
-                <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">
+                <h3 className="text-xl font-semibold text-foreground mb-2">
                   No se encontraron solicitudes
                 </h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-md mb-6">
+                <p className="text-muted-foreground max-w-md mb-6">
                   {requests.length === 0
                     ? "Aún no has creado ninguna solicitud. ¡Comienza ahora!"
                     : "No hay resultados que coincidan con tus filtros de búsqueda."}

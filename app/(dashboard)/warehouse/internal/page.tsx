@@ -395,7 +395,7 @@ export default function InternalWarehousePage() {
 
   if (loading && products.length === 0) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
         <div className="flex items-center gap-4 mb-8">
           <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
           <div className="space-y-2">
@@ -417,19 +417,19 @@ export default function InternalWarehousePage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Package className="h-8 w-8 text-indigo-500" />
             Almacén Interno
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Gestión de artículos de uso interno y activos</p>
+          <p className="text-muted-foreground mt-1">Gestión de artículos de uso interno y activos</p>
         </div>
-        <div className="flex gap-2 w-full sm:w-auto">
-          <Button asChild className="flex-1 sm:flex-none shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+          <Button asChild className="flex-1 sm:flex-none shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
             <Link href="/warehouse/internal/products/new">
               <Plus className="h-4 w-4 mr-2" />
               Nuevo Producto
@@ -438,7 +438,7 @@ export default function InternalWarehousePage() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="flex-1 sm:flex-none border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+              <Button variant="outline" className="flex-1 sm:flex-none border-border hover:bg-slate-50 dark:hover:bg-slate-800">
                 <FileText className="h-4 w-4 mr-2" />
                 Exportar
               </Button>
@@ -455,7 +455,7 @@ export default function InternalWarehousePage() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="outline" asChild className="flex-1 sm:flex-none border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+          <Button variant="outline" asChild className="flex-1 sm:flex-none border-border hover:bg-slate-50 dark:hover:bg-slate-800">
             <Link href="/warehouse/internal/movements">
               <FileText className="h-4 w-4 mr-2" />
               Movimientos
@@ -465,26 +465,26 @@ export default function InternalWarehousePage() {
       </motion.div>
 
       {/* Stats Cards */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+      <motion.div variants={itemVariants} className="atlas-metrics">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <Package className="h-16 w-16 text-indigo-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Total Productos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Total Productos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{stats.totalProducts}</div>
+            <div className="text-3xl font-bold text-foreground">{stats.totalProducts}</div>
             <p className="text-xs text-slate-500 mt-1">Modelos de productos activos</p>
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <AlertTriangle className="h-16 w-16 text-amber-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Stock Bajo</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStockItems}</div>
@@ -492,12 +492,12 @@ export default function InternalWarehousePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <BarChart3 className="h-16 w-16 text-emerald-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Valor Total</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
@@ -505,12 +505,12 @@ export default function InternalWarehousePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
           <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
             <TrendingUp className="h-16 w-16 text-blue-500" />
           </div>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-slate-600 dark:text-slate-400">Movimientos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{stats.recentMovements}</div>
@@ -522,7 +522,7 @@ export default function InternalWarehousePage() {
       {/* Main Content */}
       <motion.div variants={itemVariants}>
         <Tabs defaultValue="products" className="space-y-6">
-          <TabsList className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+          <TabsList className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm p-1 rounded-xl border border-border">
             <TabsTrigger value="products" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Productos</TabsTrigger>
             <TabsTrigger value="alerts" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">
               Alertas de Stock
@@ -546,10 +546,10 @@ export default function InternalWarehousePage() {
                   placeholder="Buscar productos por nombre o código..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 rounded-xl border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 focus:ring-2 focus:ring-indigo-500"
+                  className="pl-10 rounded-xl border-border bg-white/50 dark:bg-slate-800/50 focus:ring-2 focus:ring-ring"
                 />
               </div>
-              <Button variant="outline" asChild className="rounded-xl border-slate-200 dark:border-slate-700">
+              <Button variant="outline" asChild className="rounded-xl border-border">
                 <Link href="/warehouse/internal/products">
                   Ver Todos los Productos
                   <ArrowRight className="h-4 w-4 ml-2" />
@@ -559,7 +559,7 @@ export default function InternalWarehousePage() {
 
             {products.length > 0 && (
               <div className="flex items-center justify-between pb-4">
-                <div className="text-sm text-slate-500 dark:text-slate-400">
+                <div className="text-sm text-muted-foreground">
                   Total: {totalProductsCount} productos
                 </div>
                 <div className="flex items-center gap-2">
@@ -590,12 +590,12 @@ export default function InternalWarehousePage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProducts.map((product) => (
-                <Card key={product.id} className="group hover:shadow-xl transition-all duration-300 border-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+                <Card key={product.id} className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden">
                   <div className={`h-1 w-full ${product.current_stock <= product.minimum_stock ? 'bg-amber-500' : 'bg-emerald-500'}`} />
                   <CardHeader className="pb-3">
                     <div className="flex justify-between items-start gap-2">
                       <div className="flex-1 min-w-0">
-                        <CardTitle className="text-lg font-bold text-slate-800 dark:text-slate-100 truncate" title={product.name}>{product.name}</CardTitle>
+                        <CardTitle className="text-lg font-bold text-foreground truncate" title={product.name}>{product.name}</CardTitle>
                         <CardDescription className="text-sm font-mono mt-1 text-slate-500">CODE: {product.code}</CardDescription>
                       </div>
                       {product.internal_product_categories && (
@@ -610,8 +610,8 @@ export default function InternalWarehousePage() {
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3 pt-2">
-                      <div className="flex justify-between items-center p-2 rounded-lg bg-slate-50 dark:bg-slate-800/50">
-                        <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Stock Actual:</span>
+                      <div className="flex justify-between items-center p-2 rounded-lg bg-muted">
+                        <span className="text-sm font-medium text-muted-foreground">Stock Actual:</span>
                         <span
                           className={`font-bold ${product.current_stock <= product.minimum_stock ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400"
                             }`}
@@ -652,8 +652,8 @@ export default function InternalWarehousePage() {
             </div>
 
             {products.length > 0 && (
-              <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
-                <div className="text-sm text-slate-500 dark:text-slate-400">
+              <div className="flex items-center justify-between pt-4 border-t border-border">
+                <div className="text-sm text-muted-foreground">
                   Mostrando {((page - 1) * ITEMS_PER_PAGE) + 1} a {Math.min(page * ITEMS_PER_PAGE, totalProductsCount)} de {totalProductsCount} productos
                 </div>
                 <div className="flex items-center gap-2">
@@ -692,10 +692,10 @@ export default function InternalWarehousePage() {
             )}
 
             {filteredProducts.length === 0 && (
-              <div className="text-center py-16 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
+              <div className="text-center py-16 bg-card rounded-xl border border-dashed border-slate-300 dark:border-slate-700">
                 <Package className="h-12 w-12 text-slate-300 mx-auto mb-4" />
                 <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200">No se encontraron productos</h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2">
+                <p className="text-muted-foreground max-w-sm mx-auto mt-2">
                   Intenta con otros términos de búsqueda o agrega un nuevo producto.
                 </p>
               </div>
@@ -704,13 +704,13 @@ export default function InternalWarehousePage() {
 
           <TabsContent value="alerts" className="space-y-4">
             {stockAlerts.length === 0 ? (
-              <Card className="border-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+              <Card className="bg-card">
                 <CardContent className="flex flex-col items-center justify-center py-16">
                   <div className="bg-emerald-100 dark:bg-emerald-900/30 p-4 rounded-full mb-4">
                     <Package className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <h3 className="text-xl font-bold text-slate-800 dark:text-slate-100 mb-2">¡Todo en orden!</h3>
-                  <p className="text-slate-600 dark:text-slate-400 text-center max-w-md">
+                  <h3 className="text-xl font-bold text-foreground mb-2">¡Todo en orden!</h3>
+                  <p className="text-muted-foreground text-center max-w-md">
                     No hay productos con stock por debajo del mínimo establecido.
                   </p>
                 </CardContent>
@@ -718,7 +718,7 @@ export default function InternalWarehousePage() {
             ) : (
               <div className="space-y-4">
                 {stockAlerts.map((product) => (
-                  <Card key={product.id} className="border-l-4 border-l-amber-500 shadow-sm bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+                  <Card key={product.id} className="border-l-4 border-l-amber-500 shadow-sm bg-card overflow-hidden">
                     <CardContent className="p-4 sm:p-6">
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div className="flex items-start gap-4">
@@ -726,8 +726,8 @@ export default function InternalWarehousePage() {
                             <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-500" />
                           </div>
                           <div>
-                            <h4 className="text-lg font-bold text-slate-900 dark:text-slate-100">{product.name}</h4>
-                            <p className="text-sm font-mono text-slate-500 dark:text-slate-400">COD: {product.code}</p>
+                            <h4 className="text-lg font-bold text-foreground">{product.name}</h4>
+                            <p className="text-sm font-mono text-muted-foreground">COD: {product.code}</p>
                             <div className="mt-2 flex flex-wrap gap-2">
                               <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800">
                                 Stock Crítico
@@ -740,7 +740,7 @@ export default function InternalWarehousePage() {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-6 w-full sm:w-auto bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                        <div className="flex items-center gap-6 w-full sm:w-auto bg-muted p-3 rounded-xl">
                           <div className="text-center">
                             <p className="text-xs text-slate-500 uppercase font-semibold">Actual</p>
                             <p className="text-xl font-bold text-red-600 dark:text-red-400">
@@ -757,7 +757,7 @@ export default function InternalWarehousePage() {
                           <div className="h-8 w-px bg-slate-200 dark:bg-slate-700" />
                           <div className="text-center">
                             <p className="text-xs text-slate-500 uppercase font-semibold">Unidad</p>
-                            <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                            <p className="text-sm font-medium text-muted-foreground">
                               {product.unit_of_measure}
                             </p>
                           </div>
@@ -776,15 +776,15 @@ export default function InternalWarehousePage() {
 
           <TabsContent value="movements" className="space-y-4">
             {recentMovements.length === 0 ? (
-              <Card className="border-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+              <Card className="bg-card">
                 <CardContent className="flex flex-col items-center justify-center py-16">
-                  <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-4">
+                  <div className="bg-muted p-4 rounded-full mb-4">
                     <FileText className="h-8 w-8 text-slate-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
                     No hay movimientos recientes
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-400 text-center">
+                  <p className="text-muted-foreground text-center">
                     Los movimientos de inventario aparecerán aquí
                   </p>
                 </CardContent>
@@ -792,7 +792,7 @@ export default function InternalWarehousePage() {
             ) : (
               <div className="space-y-3">
                 {recentMovements.map((movement) => (
-                  <Card key={movement.id} className="border-none shadow-sm hover:shadow-md transition-shadow bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+                  <Card key={movement.id} className="shadow-sm hover:shadow-md transition-shadow bg-card">
                     <CardContent className="p-4 sm:p-5">
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                         <div className="flex items-start gap-4">
@@ -800,7 +800,7 @@ export default function InternalWarehousePage() {
                             {getMovementIcon(movement.movement_type)}
                           </div>
                           <div>
-                            <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">
+                            <h4 className="font-bold text-foreground text-base">
                               {movement.internal_products?.name || 'Producto desconocido'}
                             </h4>
                             <div className="flex flex-wrap gap-2 items-center mt-1">

@@ -57,7 +57,7 @@ const slides = [
         content: (
             <div className="relative z-10 flex flex-col items-center justify-center h-full text-center space-y-8">
                 {/* Background Glow Effect */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[100px] animate-pulse" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-teal-500/20 rounded-full blur-[100px] animate-pulse" />
 
                 <motion.div
                     initial={{ scale: 0.5, opacity: 0, y: 20 }}
@@ -76,7 +76,7 @@ const slides = [
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3, duration: 0.8 }}
-                        className="text-6xl md:text-8xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-br from-white via-slate-200 to-slate-500"
+                        className="text-6xl md:text-8xl font-black tracking-[0.05em] text-white"
                     >
                         ATLAS
                     </motion.h1>
@@ -90,8 +90,8 @@ const slides = [
                         <p className="text-2xl md:text-3xl font-light text-slate-300">
                             Enterprise Operating System
                         </p>
-                        <div className="h-1 w-24 bg-blue-500 mx-auto rounded-full mt-4 mb-4" />
-                        <p className="text-sm md:text-base text-slate-500 uppercase tracking-[0.3em] font-bold">
+                        <div className="h-1 w-24 bg-[#ffb673] mx-auto rounded-full mt-4 mb-4" />
+                        <p className="text-sm md:text-base text-teal-100 uppercase tracking-[0.3em] font-bold">
                             Centralización &bull; Automatización &bull; Control
                         </p>
                     </motion.div>
@@ -1524,12 +1524,12 @@ const slides = [
                 </p>
                 <div className="flex flex-col md:flex-row justify-center gap-4 pt-8">
                     <Link href="/dashboard">
-                        <Button size="lg" className="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-8 py-6 text-xl rounded-full shadow-lg shadow-blue-600/20">
+                        <Button size="lg" className="w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-6 text-xl rounded-full shadow-lg shadow-blue-600/20">
                             Ir al Dashboard
                         </Button>
                     </Link>
                     <Link href="/documentation">
-                        <Button size="lg" className="w-full md:w-auto bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 px-8 py-6 text-xl rounded-full transition-colors">
+                        <Button size="lg" className="w-full md:w-auto bg-primary hover:bg-primary/90 text-primary-foreground border border-slate-600 px-8 py-6 text-xl rounded-full transition-colors">
                             Ver Manuales
                         </Button>
                     </Link>
@@ -1551,11 +1551,11 @@ export default function PresentationPage() {
     }
 
     return (
-        <div className="h-screen w-full flex flex-col relative bg-slate-950">
+        <div className="h-dvh w-full flex flex-col relative bg-[#092f2d] text-white">
             {/* Background Effects */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                <div className="absolute top-[-10%] right-[-10%] w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-blue-500/10 rounded-full blur-[50px] md:blur-[100px]" />
-                <div className="absolute bottom-[-10%] left-[-10%] w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-purple-500/10 rounded-full blur-[50px] md:blur-[100px]" />
+                <div className="absolute top-[-10%] right-[-10%] w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-teal-500/10 rounded-full blur-[50px] md:blur-[100px]" />
+                <div className="absolute bottom-[-10%] left-[-10%] w-[250px] md:w-[500px] h-[250px] md:h-[500px] bg-orange-400/10 rounded-full blur-[50px] md:blur-[100px]" />
             </div>
 
             {/* Slide Content */}
@@ -1577,16 +1577,16 @@ export default function PresentationPage() {
             </div>
 
             {/* Navigation Controls */}
-            <div className="h-16 md:h-20 border-t border-slate-900 bg-slate-950/50 backdrop-blur-sm flex items-center justify-between px-4 md:px-8 z-20 shrink-0">
+            <div className="h-16 md:h-20 border-t border-white/10 bg-[#103b38] backdrop-blur-sm flex items-center justify-between px-4 md:px-8 z-20 shrink-0">
                 <div className="flex items-center gap-4">
-                    <span className="text-slate-500 font-mono text-xs md:text-sm">
+                    <span className="text-teal-100 font-mono text-xs md:text-sm">
                         {currentSlide + 1}/{slides.length}
                     </span>
                     <div className="hidden md:flex gap-1">
                         {slides.map((_, idx) => (
                             <div
                                 key={idx}
-                                className={`h-1.5 w-8 rounded-full transition-colors ${idx === currentSlide ? "bg-blue-500" : "bg-slate-800"
+                                className={`h-1.5 w-8 rounded-full transition-colors ${idx === currentSlide ? "bg-[#ffb673]" : "bg-white/20"
                                     }`}
                             />
                         ))}
@@ -1598,7 +1598,7 @@ export default function PresentationPage() {
                         variant="ghost"
                         onClick={prevSlide}
                         disabled={currentSlide === 0}
-                        className="text-slate-400 hover:text-white text-sm"
+                        className="text-white hover:bg-white/10 hover:text-white text-sm"
                         size="sm"
                     >
                         <ChevronLeft className="mr-2 h-4 w-4" /> <span className="hidden md:inline">Anterior</span>

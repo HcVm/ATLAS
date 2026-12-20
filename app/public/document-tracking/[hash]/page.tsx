@@ -146,7 +146,7 @@ export default function DocumentTrackingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4">
+      <div className="min-h-svh bg-background p-4">
         <div className="max-w-2xl mx-auto">
           <Card>
             <CardContent className="pt-6">
@@ -164,7 +164,7 @@ export default function DocumentTrackingPage() {
 
   if (error || !document) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4">
+      <div className="min-h-svh bg-background p-4">
         <div className="max-w-2xl mx-auto">
           <Card className="border-red-200 bg-red-50">
             <CardHeader>
@@ -185,12 +185,12 @@ export default function DocumentTrackingPage() {
   const statusBadge = statusBadges[document.status as string] || statusBadges.pending
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4">
+    <div className="min-h-svh bg-background p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Seguimiento de Documento</h1>
-          <p className="text-slate-600">Visualiza el historial de movimientos de tu documento</p>
+          <h1 className="text-3xl font-bold text-foreground mb-2">Seguimiento de Documento</h1>
+          <p className="text-muted-foreground">Visualiza el historial de movimientos de tu documento</p>
         </div>
 
         {/* Document Info */}
@@ -198,8 +198,8 @@ export default function DocumentTrackingPage() {
           <CardHeader>
             <div className="flex items-start justify-between">
               <div>
-                <CardTitle className="text-2xl text-slate-900">{document.title}</CardTitle>
-                <CardDescription className="text-slate-600">No. {document.document_number}</CardDescription>
+                <CardTitle className="text-2xl text-foreground">{document.title}</CardTitle>
+                <CardDescription className="text-muted-foreground">No. {document.document_number}</CardDescription>
               </div>
               <Badge className={statusBadge.color}>{statusBadge.label}</Badge>
             </div>
@@ -209,27 +209,27 @@ export default function DocumentTrackingPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Created Info */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-slate-600 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <Clock className="h-4 w-4" />
                   <span>Fecha de Creación</span>
                 </div>
-                <p className="text-slate-900 font-medium">
+                <p className="text-foreground font-medium">
                   {format(new Date(document.created_at), "dd 'de' MMMM 'de' yyyy 'a las' HH:mm", { locale: es })}
                 </p>
               </div>
 
               {/* Creator */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-slate-600 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <User className="h-4 w-4" />
                   <span>Creado por</span>
                 </div>
-                <p className="text-slate-900 font-medium">{document.profiles.full_name}</p>
+                <p className="text-foreground font-medium">{document.profiles.full_name}</p>
               </div>
 
               {/* Current Location */}
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-slate-600 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground text-sm">
                   <MapPin className="h-4 w-4" />
                   <span>Ubicación Actual</span>
                 </div>
@@ -238,7 +238,7 @@ export default function DocumentTrackingPage() {
                     className="h-3 w-3 rounded-full"
                     style={{ backgroundColor: document.departments.color || "#888888" }}
                   ></div>
-                  <p className="text-slate-900 font-medium">{document.departments.name}</p>
+                  <p className="text-foreground font-medium">{document.departments.name}</p>
                 </div>
               </div>
             </div>
@@ -257,7 +257,7 @@ export default function DocumentTrackingPage() {
           <Separator />
           <CardContent className="pt-6">
             {movements.length === 0 ? (
-              <p className="text-slate-600 text-center py-8">No hay movimientos registrados para este documento.</p>
+              <p className="text-muted-foreground text-center py-8">No hay movimientos registrados para este documento.</p>
             ) : (
               <div className="space-y-6">
                 {movements.map((movement, index) => (
@@ -284,14 +284,14 @@ export default function DocumentTrackingPage() {
                       {/* Movement content */}
                       <div className="flex-1 pt-1">
                         <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-foreground">
                             {movement.from_department?.name} → {movement.to_department?.name}
                           </span>
                         </div>
-                        <p className="text-sm text-slate-600 mb-2">
+                        <p className="text-sm text-muted-foreground mb-2">
                           Por: <span className="font-medium">{movement.profiles.full_name}</span>
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                           {format(new Date(movement.moved_at), "dd MMM yyyy 'a las' HH:mm", { locale: es })}
                         </p>
                         {movement.notes && (
@@ -322,7 +322,7 @@ export default function DocumentTrackingPage() {
               onClick={() => {
                 window.location.href = `/auth/login?redirect=/documents/${document.id}`
               }}
-              className="flex-shrink-0 bg-blue-600 hover:bg-blue-700 text-white"
+              className="flex-shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               Iniciar Sesión
             </Button>

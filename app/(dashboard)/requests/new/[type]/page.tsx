@@ -390,7 +390,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="space-y-8 p-6 pb-20 max-w-4xl mx-auto"
+      className="min-w-0 space-y-5 max-w-4xl"
     >
       <div className="flex flex-col gap-4">
         <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
@@ -405,10 +405,10 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
             <Icon className="h-8 w-8" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+            <h1 className="text-foreground atlas-heading">
               {requestType.title}
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-lg mt-1">
+            <p className="text-muted-foreground text-lg mt-1">
               {requestType.description}
             </p>
           </div>
@@ -424,7 +424,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
         </Alert>
       )}
 
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-lg relative overflow-hidden">
+      <Card className="border-border bg-card shadow-lg relative overflow-hidden">
         <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${requestType.gradient}`} />
         
         <CardHeader>
@@ -449,7 +449,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de la Tardanza</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input type="date" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -462,7 +462,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Hora de Llegada</FormLabel>
                           <FormControl>
-                            <Input type="time" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input type="time" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -479,7 +479,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                       <FormItem>
                         <FormLabel>Fecha de la Ausencia</FormLabel>
                         <FormControl>
-                          <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                          <Input type="date" className="bg-card" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -496,7 +496,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha del Trabajo Extra</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input type="date" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -510,7 +510,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Hora de Inicio</FormLabel>
                             <FormControl>
-                              <Input type="time" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                              <Input type="time" className="bg-card" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -523,7 +523,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Hora de Fin</FormLabel>
                             <FormControl>
-                              <Input type="time" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                              <Input type="time" className="bg-card" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -542,7 +542,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de Inicio</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input type="date" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -555,7 +555,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de Fin (opcional)</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input type="date" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -574,7 +574,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Requerimiento N°</FormLabel>
                             <FormControl>
-                              <Input placeholder="Auto-generado" disabled className="bg-slate-100 dark:bg-slate-800" {...field} />
+                              <Input placeholder="Auto-generado" disabled className="bg-muted" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -587,7 +587,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Fecha de Entrega Solicitada</FormLabel>
                             <FormControl>
-                              <Input type="date" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                              <Input type="date" className="bg-card" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -603,7 +603,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Dirigido a</FormLabel>
                             <FormControl>
-                              <Input placeholder="Nombre del responsable o área" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                              <Input placeholder="Nombre del responsable o área" className="bg-card" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -616,7 +616,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Área Solicitante</FormLabel>
                             <FormControl>
-                              <Input placeholder="Área que solicita" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                              <Input placeholder="Área que solicita" className="bg-card" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -631,7 +631,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Solicitante</FormLabel>
                           <FormControl>
-                            <Input placeholder="Nombre del solicitante" className="bg-white/50 dark:bg-slate-900/50" {...field} />
+                            <Input placeholder="Nombre del solicitante" className="bg-card" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -647,7 +647,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormControl>
                             <Textarea
                               placeholder="Describe el motivo del requerimiento"
-                              className="min-h-[80px] resize-none bg-white/50 dark:bg-slate-900/50"
+                              className="min-h-[80px] resize-none bg-card"
                               {...field}
                             />
                           </FormControl>
@@ -656,7 +656,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                       )}
                     />
 
-                    <div className="space-y-3 bg-slate-50 dark:bg-slate-900/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="space-y-3 bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
                       <div className="flex items-center justify-between">
                         <label className="text-sm font-medium">Ítems Requeridos</label>
                         <Button
@@ -676,9 +676,9 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         </Button>
                       </div>
 
-                      <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                      <div className="overflow-hidden rounded-lg border border-border">
                         <table className="w-full text-sm">
-                          <thead className="bg-slate-100 dark:bg-slate-800">
+                          <thead className="bg-muted">
                             <tr>
                               <th className="p-3 text-left font-medium w-12">#</th>
                               <th className="p-3 text-left font-medium">Especificaciones / Comentarios</th>
@@ -686,7 +686,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                               <th className="p-3 text-center font-medium w-12"></th>
                             </tr>
                           </thead>
-                          <tbody className="bg-white dark:bg-slate-900">
+                          <tbody className="bg-card">
                             {form.watch("items_requeridos")?.map((item: any, index: number) => (
                               <tr key={index} className="border-t border-slate-100 dark:border-slate-800">
                                 <td className="p-3 text-center">{index + 1}</td>
@@ -750,7 +750,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormLabel>Urgencia</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="bg-white/50 dark:bg-slate-900/50">
+                              <SelectTrigger className="bg-card">
                                 <SelectValue placeholder="Selecciona la urgencia" />
                               </SelectTrigger>
                             </FormControl>
@@ -778,7 +778,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                     <FormControl>
                       <Textarea
                         placeholder="Describe detalladamente el motivo de tu solicitud..."
-                        className="min-h-[120px] resize-none bg-white/50 dark:bg-slate-900/50 text-base"
+                        className="min-h-[120px] resize-none bg-card text-base"
                         {...field}
                       />
                     </FormControl>
@@ -795,14 +795,14 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                   </CardDescription>
                   
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-xl p-6 flex flex-col items-center justify-center bg-slate-50/50 dark:bg-slate-900/20 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors cursor-pointer" onClick={() => document.getElementById("file-upload")?.click()}>
-                      <div className="p-3 bg-white dark:bg-slate-800 rounded-full mb-3 shadow-sm">
+                    <div className="border-2 border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center bg-muted hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors cursor-pointer" onClick={() => document.getElementById("file-upload")?.click()}>
+                      <div className="p-3 bg-card rounded-full mb-3 shadow-sm">
                         <Upload className="h-6 w-6 text-blue-500" />
                       </div>
-                      <p className="text-sm font-medium text-slate-900 dark:text-white mb-1">
+                      <p className="text-sm font-medium text-foreground mb-1">
                         Haz clic para subir archivos
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-muted-foreground">
                         PDF, DOCX, JPG, PNG (Max. 10MB)
                       </p>
                       <Input
@@ -822,9 +822,9 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         </div>
                       ) : (
                         uploadedFiles.map((file, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 rounded-lg shadow-sm">
+                          <div key={index} className="flex items-center justify-between p-3 bg-card border border-slate-100 dark:border-slate-800 rounded-lg shadow-sm">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                              <div className="p-2 bg-muted rounded-lg">
                                 <FileText className="h-4 w-4 text-slate-500" />
                               </div>
                               <div className="min-w-0">

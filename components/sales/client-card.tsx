@@ -75,7 +75,7 @@ export function ClientCard({
   const status = statusConfig[lastFollowUpStatus] || statusConfig.por_contactar
 
   return (
-    <Card className="group relative overflow-hidden border-slate-200/60 dark:border-slate-700/60 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-slate-900/50 hover:-translate-y-1">
+    <Card className="group relative overflow-hidden border-border bg-card transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 dark:hover:shadow-slate-900/50 hover:-translate-y-1">
       {/* Decorative Gradient Background */}
       <div className={`absolute inset-0 bg-gradient-to-br ${status.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
       
@@ -86,14 +86,14 @@ export function ClientCard({
               <Building2 className={`h-6 w-6 ${status.color}`} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 dark:text-slate-100 line-clamp-1 leading-tight">
+              <h3 className="font-bold text-foreground line-clamp-1 leading-tight">
                 {client.name}
               </h3>
               <div className="flex items-center gap-2 mt-1">
                 <Badge variant="outline" className={`text-[10px] px-2 h-5 ${status.color} bg-white/50 dark:bg-slate-900/50 border-current/20`}>
                   {status.label}
                 </Badge>
-                <span className="text-[10px] text-slate-400 font-mono bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] text-slate-400 font-mono bg-muted px-1.5 py-0.5 rounded">
                   {client.ruc}
                 </span>
               </div>
@@ -122,7 +122,7 @@ export function ClientCard({
 
           <div className="space-y-2.5">
             {client.contact_person ? (
-              <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300 group/item">
+              <div className="flex items-center gap-3 text-sm text-muted-foreground group/item">
                 <User className="h-4 w-4 text-slate-400 group-hover/item:text-indigo-500 transition-colors flex-shrink-0" />
                 <span className="truncate font-medium">{client.contact_person}</span>
               </div>
@@ -136,7 +136,7 @@ export function ClientCard({
             {client.email && (
               <div className="flex items-center gap-3 text-sm group/item">
                  <Mail className="h-4 w-4 text-slate-400 group-hover/item:text-indigo-500 transition-colors flex-shrink-0" />
-                <a href={`mailto:${client.email}`} className="truncate text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
+                <a href={`mailto:${client.email}`} className="truncate text-muted-foreground hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                   {client.email}
                 </a>
               </div>
@@ -145,7 +145,7 @@ export function ClientCard({
             {client.fiscal_address && (
               <div className="flex items-start gap-3 text-sm group/item">
                  <MapPin className="h-4 w-4 text-slate-400 group-hover/item:text-indigo-500 transition-colors flex-shrink-0 mt-0.5" />
-                <span className="text-slate-600 dark:text-slate-300 line-clamp-2 text-xs leading-relaxed">
+                <span className="text-muted-foreground line-clamp-2 text-xs leading-relaxed">
                   {client.fiscal_address}
                 </span>
               </div>
@@ -153,10 +153,10 @@ export function ClientCard({
           </div>
       </CardContent>
 
-      <CardFooter className="relative p-0 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50">
+      <CardFooter className="relative p-0 border-t border-slate-100 dark:border-slate-800 bg-muted">
         <Button 
           variant="ghost" 
-          className="w-full h-10 rounded-none hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center justify-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400"
+          className="w-full h-10 rounded-none hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors flex items-center justify-center gap-2 text-sm font-medium text-muted-foreground"
           onClick={() => onFollowUp(client)}
         >
           <MessageSquare className="h-4 w-4" />

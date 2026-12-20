@@ -143,21 +143,21 @@ export function ClientFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl p-0">
-        <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 backdrop-blur-sm">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col bg-card border-border shadow-2xl p-0">
+        <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800 bg-muted backdrop-blur-sm">
           <DialogTitle className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
             <MessageSquare className="h-5 w-5 text-indigo-500" />
             Seguimiento - {clientName}
           </DialogTitle>
-          <DialogDescription className="text-slate-500 dark:text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             Registra y visualiza el historial de seguimiento del cliente
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 flex-1 min-h-0 overflow-hidden">
           {/* Formulario de nuevo seguimiento */}
-          <div className="flex flex-col border-r border-slate-100 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50">
-            <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-4 px-6 pt-6 flex items-center gap-2">
+          <div className="flex flex-col border-r border-slate-100 dark:border-slate-800 bg-card">
+            <h3 className="font-semibold text-foreground mb-4 px-6 pt-6 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-indigo-500" />
               Nuevo Seguimiento
             </h3>
@@ -171,7 +171,7 @@ export function ClientFollowUpDialog({
                       <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Estado *</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
-                          <SelectTrigger className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg">
+                          <SelectTrigger className="bg-card border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg">
                             <SelectValue placeholder="Selecciona un estado" />
                           </SelectTrigger>
                         </FormControl>
@@ -197,7 +197,7 @@ export function ClientFollowUpDialog({
                       <FormControl>
                         <Textarea
                           placeholder="Describe el resultado del contacto, observaciones, etc..."
-                          className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 resize-none min-h-[120px] focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                          className="bg-card border-border resize-none min-h-[120px] focus:ring-2 focus:ring-ring/20 rounded-lg"
                           {...field}
                         />
                       </FormControl>
@@ -222,8 +222,8 @@ export function ClientFollowUpDialog({
           </div>
 
           {/* Historial de seguimientos */}
-          <div className="flex flex-col bg-slate-50/30 dark:bg-slate-800/30">
-            <h3 className="font-semibold text-slate-800 dark:text-slate-100 mb-4 px-6 pt-6 flex items-center gap-2">
+          <div className="flex flex-col bg-muted">
+            <h3 className="font-semibold text-foreground mb-4 px-6 pt-6 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               Historial
             </h3>
@@ -232,7 +232,7 @@ export function ClientFollowUpDialog({
                 <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
               </div>
             ) : followUps.length === 0 ? (
-              <div className="text-center py-12 px-6 text-slate-500 dark:text-slate-400 flex-1 flex flex-col items-center justify-center">
+              <div className="text-center py-12 px-6 text-muted-foreground flex-1 flex flex-col items-center justify-center">
                 <MessageSquare className="h-12 w-12 text-slate-200 dark:text-slate-700 mb-3" />
                 <p className="font-medium">No hay historial</p>
                 <p className="text-xs mt-1 max-w-[200px]">Los seguimientos registrados aparecerán aquí</p>
@@ -243,13 +243,13 @@ export function ClientFollowUpDialog({
                   {followUps.map((followUp) => (
                     <div
                       key={followUp.id}
-                      className="border border-slate-200/60 dark:border-slate-700/60 rounded-xl p-4 space-y-3 bg-white dark:bg-slate-800 shadow-sm hover:shadow-md transition-all"
+                      className="border border-border rounded-xl p-4 space-y-3 bg-card shadow-sm hover:shadow-md transition-all"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <Badge variant={getStatusVariant(followUp.status)} className="rounded-md capitalize shadow-none">
                           {getStatusLabel(followUp.status)}
                         </Badge>
-                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-slate-100 dark:bg-slate-900 px-2 py-1 rounded-full">
+                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-muted px-2 py-1 rounded-full">
                           {followUp.created_at
                             ? new Date(followUp.created_at).toLocaleDateString("es-ES", {
                                 day: "2-digit",
@@ -261,7 +261,7 @@ export function ClientFollowUpDialog({
                         </span>
                       </div>
                       {followUp.notes && (
-                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-1 border-l-2 border-slate-100 dark:border-slate-700">
+                        <p className="text-sm text-muted-foreground leading-relaxed pl-1 border-l-2 border-slate-100 dark:border-slate-700">
                           {followUp.notes}
                         </p>
                       )}

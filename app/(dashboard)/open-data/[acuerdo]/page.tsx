@@ -209,57 +209,57 @@ async function getAcuerdoStats(acuerdoMarcoFullString: string) {
 function StatsCards({ stats, colorClass, bgClass }: { stats: any, colorClass: string, bgClass: string }) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+      <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-xl bg-gradient-to-br ${colorClass} text-white shadow-lg`}>
               <DollarSign className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Monto Total</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">S/ {(stats.totalMonto / 1000000).toFixed(1)}M</p>
+              <p className="text-sm font-medium text-muted-foreground">Monto Total</p>
+              <p className="text-2xl font-bold text-foreground">S/ {(stats.totalMonto / 1000000).toFixed(1)}M</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+      <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-xl ${bgClass} text-slate-700 dark:text-slate-200`}>
               <Building className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Entidades</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.totalEntidades}</p>
+              <p className="text-sm font-medium text-muted-foreground">Entidades</p>
+              <p className="text-2xl font-bold text-foreground">{stats.totalEntidades}</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+      <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-xl ${bgClass} text-slate-700 dark:text-slate-200`}>
               <Package className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Proveedores</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.totalProveedores}</p>
+              <p className="text-sm font-medium text-muted-foreground">Proveedores</p>
+              <p className="text-2xl font-bold text-foreground">{stats.totalProveedores}</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm hover:shadow-md transition-all">
+      <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
         <CardContent className="p-6">
           <div className="flex items-center gap-4">
             <div className={`p-3 rounded-xl ${bgClass} text-slate-700 dark:text-slate-200`}>
               <TrendingUp className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Último Mes</p>
-              <p className="text-2xl font-bold text-slate-900 dark:text-white">{stats.ordersLastMonth}</p>
+              <p className="text-sm font-medium text-muted-foreground">Último Mes</p>
+              <p className="text-2xl font-bold text-foreground">{stats.ordersLastMonth}</p>
             </div>
           </div>
         </CardContent>
@@ -293,8 +293,8 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
         <div className="p-4 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 mb-4">
           <ArrowLeft className="h-8 w-8" />
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Error al cargar los datos</h2>
-        <p className="text-slate-600 dark:text-slate-400 max-w-md text-center mb-6">{error}</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Error al cargar los datos</h2>
+        <p className="text-muted-foreground max-w-md text-center mb-6">{error}</p>
         <Button asChild>
           <Link href="/open-data">Volver a Datos Abiertos</Link>
         </Button>
@@ -303,7 +303,7 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
   }
 
   return (
-    <div className="w-full p-6 space-y-8 pb-20">
+    <div className="min-w-0 w-full space-y-5">
       {/* Header */}
       <div className="mb-8 relative overflow-hidden rounded-3xl bg-slate-900 text-white p-8 md:p-12 shadow-2xl">
         <div className={`absolute inset-0 bg-gradient-to-br ${acuerdoInfo.color} opacity-20`} />
@@ -333,7 +333,7 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
                     <Badge className="bg-emerald-500/20 text-emerald-200 border-emerald-500/50">Activo</Badge>
                   )}
                 </div>
-                <h1 className="text-3xl md:text-4xl font-bold tracking-tight">{acuerdoInfo.name}</h1>
+                <h1 className="tracking-tight atlas-heading">{acuerdoInfo.name}</h1>
                 <p className="text-lg text-slate-300 max-w-2xl leading-relaxed">{acuerdoInfo.description}</p>
               </div>
             </div>
@@ -357,11 +357,11 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
       <StatsCards stats={stats} colorClass={acuerdoInfo.color} bgClass={acuerdoInfo.bgLight} />
 
       {/* Filtros y Tabla */}
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+      <Card className="border-border bg-card shadow-sm overflow-hidden">
+        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <CardTitle className="text-xl font-bold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+              <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-slate-500" />
                 Registro de Operaciones
               </CardTitle>
@@ -373,7 +373,7 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
         </CardHeader>
         <CardContent className="p-6">
           <OpenDataFilters searchParams={resolvedSearchParams} />
-          <div className="mt-6 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-950">
+          <div className="mt-6 rounded-xl border border-border overflow-hidden bg-white dark:bg-slate-950">
             <OpenDataTable data={data} currentPage={currentPage || 1} totalPages={totalPages || 1} totalRecords={count} />
           </div>
         </CardContent>

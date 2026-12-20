@@ -109,12 +109,12 @@ const renderGradients = () => (
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-3 shadow-xl">
-        <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm mb-2">{label}</p>
+      <div className="bg-card border border-border rounded-xl p-3 shadow-xl">
+        <p className="font-semibold text-foreground text-sm mb-2">{label}</p>
         {payload.map((entry: any, index: number) => (
           <div key={index} className="flex items-center gap-2 text-xs mb-1">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color || entry.fill }} />
-            <span className="text-slate-500 dark:text-slate-400">{entry.name}:</span>
+            <span className="text-muted-foreground">{entry.name}:</span>
             <span className="font-bold text-slate-700 dark:text-slate-300">{entry.value}</span>
           </div>
         ))}
@@ -392,13 +392,13 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
   if (!selectedCompany?.id) {
     return (
-      <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200/60 dark:border-slate-800/60">
+      <Card className="bg-card border-border">
         <CardContent className="p-8 text-center">
-          <div className="w-16 h-16 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
             <Users className="h-8 w-8 text-slate-400 dark:text-slate-500" />
           </div>
-          <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">Sin Empresa Seleccionada</h3>
-          <p className="text-slate-500 dark:text-slate-400 mt-2">Selecciona una empresa para ver los análisis de rendimiento</p>
+          <h3 className="text-lg font-semibold text-foreground">Sin Empresa Seleccionada</h3>
+          <p className="text-muted-foreground mt-2">Selecciona una empresa para ver los análisis de rendimiento</p>
         </CardContent>
       </Card>
     )
@@ -408,7 +408,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {[...Array(4)].map((_, i) => (
-          <div key={i} className="h-32 rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse"></div>
+          <div key={i} className="h-32 rounded-xl bg-muted animate-pulse"></div>
         ))}
       </div>
     )
@@ -416,12 +416,12 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
   if (!analytics) {
     return (
-      <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200/60 dark:border-slate-800/60">
+      <Card className="bg-card border-border">
         <CardContent className="p-8 text-center">
           <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="h-8 w-8 text-red-400 dark:text-red-500" />
           </div>
-          <p className="text-slate-500 dark:text-slate-400">No se pudieron cargar los datos de análisis</p>
+          <p className="text-muted-foreground">No se pudieron cargar los datos de análisis</p>
         </CardContent>
       </Card>
     )
@@ -436,12 +436,12 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
             <Activity className="h-5 w-5 text-blue-500" />
             Análisis de Rendimiento
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Métricas de productividad y eficiencia del equipo
           </p>
         </div>
         <Select value={selectedPeriod} onValueChange={setSelectedPeriod}>
-          <SelectTrigger className="w-full sm:w-40 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-slate-200/60 dark:border-slate-800/60">
+          <SelectTrigger className="w-full sm:w-40 bg-card border-border">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -454,12 +454,12 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Empleados</p>
-                <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{analytics.totalEmployees}</p>
+                <p className="text-sm font-medium text-muted-foreground">Empleados</p>
+                <p className="text-2xl font-bold text-foreground mt-1">{analytics.totalEmployees}</p>
               </div>
               <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform">
                 <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -468,13 +468,13 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Tareas</p>
+                <p className="text-sm font-medium text-muted-foreground">Total Tareas</p>
                 <div className="flex items-baseline gap-2 mt-1">
-                   <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{analytics.totalTasks}</p>
+                   <p className="text-2xl font-bold text-foreground">{analytics.totalTasks}</p>
                    <p className="text-xs text-slate-400">~{analytics.avgTasksPerEmployee.toFixed(0)}/emp</p>
                 </div>
               </div>
@@ -485,12 +485,12 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Completado</p>
-                <p className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">
+                <p className="text-sm font-medium text-muted-foreground">Completado</p>
+                <p className="text-2xl font-bold text-foreground mt-1">
                   {analytics.avgCompletionRate.toFixed(0)}%
                 </p>
               </div>
@@ -502,28 +502,28 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Tiempo Promedio</p>
+                <p className="text-sm font-medium text-muted-foreground">Tiempo Promedio</p>
                 <div className="flex items-baseline gap-1 mt-1">
-                   <p className="text-2xl font-bold text-slate-800 dark:text-slate-100">{analytics.avgCompletionTime.toFixed(1)}</p>
+                   <p className="text-2xl font-bold text-foreground">{analytics.avgCompletionTime.toFixed(1)}</p>
                    <span className="text-xs text-slate-500">hrs</span>
                 </div>
               </div>
-              <div className="p-2.5 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl group-hover:scale-110 transition-transform">
-                <Clock className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <div className="p-2.5 bg-accent rounded-xl group-hover:scale-110 transition-transform">
+                <Clock className="h-5 w-5 text-primary" />
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">Tendencia</p>
+                <p className="text-sm font-medium text-muted-foreground">Tendencia</p>
                 <div className="flex items-center gap-2 mt-1">
                    <p className={`text-2xl font-bold ${analytics.productivityTrend >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
                     {Math.abs(analytics.productivityTrend).toFixed(1)}%
@@ -546,9 +546,9 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
       {/* Main Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Daily Trend Chart */}
-        <Card className="lg:col-span-2 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+        <Card className="lg:col-span-2 bg-card border-border shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+            <CardTitle className="flex items-center gap-2 text-foreground">
               <Calendar className="h-5 w-5 text-blue-500" />
               Productividad Diaria
             </CardTitle>
@@ -598,9 +598,9 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
         </Card>
 
         {/* Top Performers List */}
-        <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+        <Card className="bg-card border-border shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+            <CardTitle className="flex items-center gap-2 text-foreground">
               <Award className="h-5 w-5 text-yellow-500" />
               Top Desempeño
             </CardTitle>
@@ -610,7 +610,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
             {analytics.topPerformers.map((performer, index) => (
               <div
                 key={performer.id}
-                className="flex items-center justify-between p-3 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-white/60 dark:hover:bg-slate-900/60 transition-colors"
+                className="flex items-center justify-between p-3 bg-card rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-white/60 dark:hover:bg-slate-900/60 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
@@ -622,8 +622,8 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
                     {index + 1}
                   </div>
                   <div>
-                    <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm">{performer.name}</p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                    <p className="font-semibold text-foreground text-sm">{performer.name}</p>
+                    <p className="text-xs text-muted-foreground">
                       {performer.tasksCompleted} tareas
                     </p>
                   </div>
@@ -647,9 +647,9 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
       {/* Secondary Info */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* By Department */}
-        <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+        <Card className="bg-card border-border shadow-lg">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-slate-800 dark:text-slate-200">
+            <CardTitle className="flex items-center gap-2 text-foreground">
               <Building className="h-5 w-5 text-indigo-500" />
               Por Departamento
             </CardTitle>
@@ -662,7 +662,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
                     <span className="font-medium text-slate-700 dark:text-slate-300">{dept.department}</span>
                     <span className="text-slate-500">{dept.completionRate.toFixed(1)}%</span>
                  </div>
-                 <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                 <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-indigo-500 rounded-full" 
                       style={{ width: `${dept.completionRate}%` }}
@@ -688,10 +688,10 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
                     {analytics.weeklyComparison.improvement >= 0 ? <TrendingUp className="h-5 w-5"/> : <TrendingDown className="h-5 w-5"/>}
                  </div>
                  <div>
-                    <h4 className="font-semibold text-slate-800 dark:text-slate-200">
+                    <h4 className="font-semibold text-foreground">
                        {analytics.weeklyComparison.improvement >= 0 ? "Mejora de Productividad" : "Disminución de Productividad"}
                     </h4>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                    <p className="text-sm text-muted-foreground">
                        {Math.abs(analytics.weeklyComparison.improvement).toFixed(1)}% respecto a la semana anterior
                     </p>
                  </div>

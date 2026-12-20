@@ -54,7 +54,7 @@ function TimelineIcon({ type }: { type: TimelineEntry["type"] }) {
     case "quotation":
       return <FileText className="h-4 w-4 text-sky-600 dark:text-sky-400" />
     case "sale":
-      return <Package className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+      return <Package className="h-4 w-4 text-primary" />
     case "delivery":
       return <Truck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
     case "voucher":
@@ -119,7 +119,7 @@ export function OperationDossierDialog({
       <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl">
         <DialogHeader>
           <DialogTitle className="flex flex-wrap items-center gap-2 text-xl">
-            <FileText className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+            <FileText className="h-5 w-5 text-primary" />
             <span>
               Expediente de Operación
               {dossier?.sale.sale_number ? ` · ${dossier.sale.sale_number}` : ""}
@@ -170,12 +170,12 @@ export function OperationDossierDialog({
                 </div>
               )}
               <div className="flex items-start gap-2.5">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400 mt-0.5" />
+                <CheckCircle2 className="h-5 w-5 shrink-0 text-primary mt-0.5" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
                     Siguiente acción sugerida
                   </p>
-                  <p className="text-sm font-medium text-slate-800 dark:text-slate-100 mt-0.5">
+                  <p className="text-sm font-medium text-foreground mt-0.5">
                     {dossier.lifecycle?.summaryAction || dossier.nextAction}
                   </p>
                 </div>
@@ -216,7 +216,7 @@ export function OperationDossierDialog({
               </div>
 
               {(dossier.sale.ocam || dossier.sale.exp_siaf || dossier.sale.quotation_code) && (
-                <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                <div className="sm:col-span-2 lg:col-span-3 flex flex-wrap gap-2 pt-2 border-t border-border">
                   {dossier.sale.quotation_code && (
                     <Badge variant="secondary" className="font-mono text-xs">
                       Cotización: {dossier.sale.quotation_code}
@@ -273,7 +273,7 @@ export function OperationDossierDialog({
                           <AlertCircle className="h-4 w-4 shrink-0 text-amber-500 mt-0.5" />
                         )}
                         <div className="min-w-0">
-                          <p className="font-medium text-slate-800 dark:text-slate-100">{step.label}</p>
+                          <p className="font-medium text-foreground">{step.label}</p>
                           <p className="text-xs text-muted-foreground">{step.detail}</p>
                         </div>
                       </div>
@@ -311,7 +311,7 @@ export function OperationDossierDialog({
                   </Badge>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                  <div className="rounded-lg bg-card p-2.5 border border-border">
                     <p className="text-muted-foreground">Costo Mercancía</p>
                     <p className="font-semibold text-sm">
                       {dossier.profitability.hasCompleteCost
@@ -319,13 +319,13 @@ export function OperationDossierDialog({
                         : "Incompleto"}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                  <div className="rounded-lg bg-card p-2.5 border border-border">
                     <p className="text-muted-foreground">Comisión</p>
                     <p className="font-semibold text-sm">
                       S/ {dossier.profitability.commissionAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800">
+                  <div className="rounded-lg bg-card p-2.5 border border-border">
                     <p className="text-muted-foreground">
                       Costo Financ. ({dossier.profitability.collectionDays}d)
                     </p>
@@ -333,7 +333,7 @@ export function OperationDossierDialog({
                       S/ {dossier.profitability.financingCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
-                  <div className="col-span-2 sm:col-span-3 rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200/60 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                  <div className="col-span-2 sm:col-span-3 rounded-lg bg-card p-2.5 border border-border flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-muted-foreground">Contribución Neta Estimada</p>
                       <p
@@ -374,7 +374,7 @@ export function OperationDossierDialog({
                 <Clock className="h-4 w-4 text-slate-500" />
                 Línea de tiempo ({dossier.timeline.length})
               </h3>
-              <ol className="relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 space-y-3">
+              <ol className="relative border-l-2 border-border ml-3 space-y-3">
                 {dossier.timeline.map((entry) => (
                   <li key={entry.id} className="ml-5 relative">
                     <span className="absolute -left-[29px] top-1 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
@@ -382,7 +382,7 @@ export function OperationDossierDialog({
                     </span>
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200/70 bg-white p-3 dark:border-slate-800 dark:bg-slate-900/60">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{entry.title}</p>
+                        <p className="text-sm font-semibold text-foreground">{entry.title}</p>
                         <p className="text-xs text-muted-foreground">{entry.detail}</p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
@@ -406,7 +406,7 @@ export function OperationDossierDialog({
                   <Package className="h-4 w-4 text-slate-500" />
                   Productos ({dossier.items.length})
                 </h3>
-                <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 divide-y divide-slate-200/70 dark:divide-slate-800">
+                <div className="rounded-xl border border-border divide-y divide-slate-200/70 dark:divide-slate-800">
                   {dossier.items.map((item) => (
                     <div key={item.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                       <div className="min-w-0">

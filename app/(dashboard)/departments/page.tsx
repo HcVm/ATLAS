@@ -161,14 +161,14 @@ export default function DepartmentsPage() {
   if (user?.role !== "admin") {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Acceso Denegado</h1>
+        <h1 className="atlas-heading">Acceso Denegado</h1>
         <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="min-w-0 space-y-6">
       <Breadcrumb className="hidden md:flex">
         <BreadcrumbList>
           <BreadcrumbItem>
@@ -199,10 +199,10 @@ export default function DepartmentsPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Departamentos
           </h1>
-          <p className="text-base text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-base text-muted-foreground mt-1">
             {isGeneralView
               ? "Gestiona todos los departamentos de todas las empresas"
               : `Gestiona los departamentos de ${selectedCompany?.name || "la empresa seleccionada"}`}
@@ -253,14 +253,14 @@ export default function DepartmentsPage() {
         </Card>
       )}
 
-      <Card className="shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl overflow-hidden">
+      <Card className="shadow-xl border-border bg-card overflow-hidden">
         <CardContent className="p-6">
           <div className="flex items-center gap-4 mb-8">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
               <Input
                 placeholder="Buscar departamentos..."
-                className="pl-10 h-10 bg-white/50 dark:bg-slate-900/50 border-slate-200/50 dark:border-slate-800/50 focus:ring-2 focus:ring-slate-500/20 transition-all duration-300 rounded-xl"
+                className="pl-10 h-10 bg-card border-border focus:ring-2 focus:ring-slate-500/20 transition-all duration-300 rounded-xl"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -273,17 +273,17 @@ export default function DepartmentsPage() {
           ) : loading ? (
             <div className="text-center py-20">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto"></div>
-              <p className="mt-4 text-slate-500 dark:text-slate-400 animate-pulse">Cargando departamentos...</p>
+              <p className="mt-4 text-muted-foreground animate-pulse">Cargando departamentos...</p>
             </div>
           ) : filteredDepartments.length === 0 ? (
-            <div className="text-center py-20 bg-slate-50/30 dark:bg-slate-900/30 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-              <div className="p-4 rounded-full bg-slate-100/80 dark:bg-slate-800/80 w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-sm">
+            <div className="text-center py-20 bg-muted rounded-2xl border border-dashed border-border">
+              <div className="p-4 rounded-full bg-muted w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-sm">
                 <Building2 className="h-10 w-10 text-slate-400" />
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100 mb-2">
+              <h3 className="text-lg font-semibold text-foreground mb-2">
                 No hay departamentos
               </h3>
-              <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+              <p className="text-muted-foreground max-w-sm mx-auto">
                 {isGeneralView
                   ? "No se encontraron departamentos en el sistema."
                   : `No hay departamentos para ${selectedCompany?.name || "esta empresa"}.`}
@@ -298,11 +298,11 @@ export default function DepartmentsPage() {
                     {/* Company Header - Only show if in General View or if there are multiple companies (which shouldn't happen in single view but safe to keep) */}
                     {isGeneralView && (
                       <div className="flex items-center gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
-                        <div className="h-8 w-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+                        <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-slate-500">
                            <Building2 className="h-4 w-4" />
                         </div>
                         <div>
-                           <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                           <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
                              {group.name}
                              <Badge variant="secondary" className="text-xs font-normal bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                                 {group.departments[0].groupTotal}
@@ -314,11 +314,11 @@ export default function DepartmentsPage() {
                     )}
 
                     {/* Vista de Tabla para Escritorio (md y superior) */}
-                    <div className="hidden md:block rounded-xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden shadow-sm bg-white/40 dark:bg-slate-900/40">
+                    <div className="hidden md:block rounded-xl border border-border overflow-hidden shadow-sm bg-card">
                       <div className="overflow-x-auto">
                         <Table>
                           <TableHeader>
-                            <TableRow className="bg-slate-50/80 dark:bg-slate-900/80 border-b border-slate-200/60 dark:border-slate-800/60 hover:bg-slate-100/50 dark:hover:bg-slate-800/50">
+                            <TableRow className="bg-muted border-b border-border hover:bg-slate-100/50 dark:hover:bg-slate-800/50">
                               <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4 pl-6">
                                 Departamento
                               </TableHead>
@@ -355,28 +355,28 @@ export default function DepartmentsPage() {
                                     >
                                       <Building2 className="h-5 w-5" />
                                     </div>
-                                    <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
+                                    <div className="font-semibold text-foreground text-sm">
                                       {dept.name}
                                     </div>
                                   </div>
                                 </TableCell>
-                                <TableCell className="text-slate-500 dark:text-slate-400 text-sm p-4 max-w-xs truncate font-medium">
+                                <TableCell className="text-muted-foreground text-sm p-4 max-w-xs truncate font-medium">
                                   {dept.description || <span className="text-slate-300 dark:text-slate-600 italic">Sin descripción</span>}
                                 </TableCell>
                                 <TableCell className="p-4">
                                   <div className="flex items-center gap-2">
                                     <div
-                                      className="w-4 h-4 rounded-full border border-slate-200 dark:border-slate-800 shadow-sm ring-1 ring-white dark:ring-slate-950"
+                                      className="w-4 h-4 rounded-full border border-border shadow-sm ring-1 ring-white dark:ring-slate-950"
                                       style={{ backgroundColor: dept.color || "#6B7280" }}
                                     />
-                                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono hidden lg:inline bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">
+                                    <span className="text-xs text-muted-foreground font-mono hidden lg:inline bg-muted px-1.5 py-0.5 rounded">
                                       {dept.color || "#6B7280"}
                                     </span>
                                   </div>
                                 </TableCell>
                                 <TableCell className="p-4">
                                   <div className="flex items-center gap-2">
-                                    <div className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                                    <div className="p-1.5 rounded-lg bg-muted text-muted-foreground">
                                       <Users className="h-3.5 w-3.5" />
                                     </div>
                                     <span className="font-semibold text-slate-700 dark:text-slate-200 text-sm">
@@ -384,7 +384,7 @@ export default function DepartmentsPage() {
                                     </span>
                                   </div>
                                 </TableCell>
-                                <TableCell className="text-slate-500 dark:text-slate-400 text-xs p-4">
+                                <TableCell className="text-muted-foreground text-xs p-4">
                                   <div className="flex items-center gap-2">
                                       <Calendar className="h-3.5 w-3.5 opacity-70" />
                                       {new Date(dept.created_at).toLocaleDateString("es-ES", { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -403,7 +403,7 @@ export default function DepartmentsPage() {
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent
                                       align="end"
-                                      className="w-48 p-1 shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl rounded-xl"
+                                      className="w-48 p-1 shadow-xl border-border bg-card rounded-xl"
                                     >
                                       <DropdownMenuItem
                                         onClick={() => router.push(`/departments/edit/${dept.id}`)}
@@ -433,7 +433,7 @@ export default function DepartmentsPage() {
                     {/* Vista de Tarjetas para Móvil (hasta md) */}
                     <div className="grid grid-cols-1 gap-4 md:hidden">
                       {group.departments.map((dept) => (
-                        <div key={dept.id} className="rounded-xl border border-slate-200/60 dark:border-slate-800/60 bg-white/40 dark:bg-slate-900/40 backdrop-blur-md p-5 space-y-4 shadow-sm">
+                        <div key={dept.id} className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-sm">
                           <div className="flex justify-between items-start gap-4">
                             <div className="flex items-center gap-3 font-bold">
                               <div
@@ -445,8 +445,8 @@ export default function DepartmentsPage() {
                                 <Building2 className="h-5 w-5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                  <h3 className="flex-1 break-words text-base font-bold text-slate-900 dark:text-slate-100 leading-tight">{dept.name}</h3>
-                                  {dept.description && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-1">{dept.description}</p>}
+                                  <h3 className="flex-1 break-words text-base font-bold text-foreground leading-tight">{dept.name}</h3>
+                                  {dept.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{dept.description}</p>}
                               </div>
                             </div>
                             <DropdownMenu>
@@ -455,7 +455,7 @@ export default function DepartmentsPage() {
                                   <MoreHorizontal className="h-4 w-4" />
                                 </Button>
                               </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48 shadow-xl border-slate-200/60 dark:border-slate-800/60 bg-white/90 dark:bg-slate-950/90 backdrop-blur-xl rounded-xl">
+                              <DropdownMenuContent align="end" className="w-48 shadow-xl border-border bg-card rounded-xl">
                                 <DropdownMenuItem onClick={() => router.push(`/departments/edit/${dept.id}`)} className="py-2.5">
                                   <Edit className="mr-2 h-4 w-4 text-blue-500" /> Editar
                                 </DropdownMenuItem>
@@ -472,14 +472,14 @@ export default function DepartmentsPage() {
 
                           <div className="border-t border-slate-100/60 dark:border-slate-800/60 pt-3 space-y-2 text-sm">
                             <div className="flex justify-between items-center">
-                              <span className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-1.5">
+                              <span className="text-muted-foreground text-xs flex items-center gap-1.5">
                                 <Users className="h-3.5 w-3.5" />
                                 Usuarios
                               </span>
                               <span className="font-medium text-slate-700 dark:text-slate-200">{dept.userCount || 0}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                              <span className="text-slate-500 dark:text-slate-400 text-xs flex items-center gap-1.5">
+                              <span className="text-muted-foreground text-xs flex items-center gap-1.5">
                                   <Calendar className="h-3.5 w-3.5" />
                                   Creado
                               </span>

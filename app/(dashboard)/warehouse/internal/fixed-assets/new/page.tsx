@@ -339,19 +339,18 @@ export default function NewFixedAssetPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 mt-10 w-full max-w-[95%] mx-auto"
+      className="min-w-0 space-y-6 w-full"
     >
-      <motion.div variants={itemVariants} className="flex items-center justify-between">
+      <motion.div variants={itemVariants} className="flex flex-col items-start gap-3">
         <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
           <Link href="/warehouse/internal/fixed-assets">
             <ChevronLeft className="h-4 w-4 mr-2" />
             Volver a Activos Fijos
           </Link>
         </Button>
-        <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+        <h1 className="tracking-tight text-foreground atlas-heading">
           Nuevo Activo Fijo
         </h1>
-        <div className="w-[100px]" /> {/* Spacer for centering */}
       </motion.div>
 
       <ProductSimilarityDialog
@@ -365,12 +364,12 @@ export default function NewFixedAssetPage() {
       />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="atlas-editor">
           {/* Información básica */}
           <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
-            <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
               <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-                <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Información del Activo</CardTitle>
+                <CardTitle className="text-lg font-bold text-foreground">Información del Activo</CardTitle>
                 <CardDescription>Datos básicos del activo fijo</CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
@@ -509,9 +508,9 @@ export default function NewFixedAssetPage() {
 
           {/* Resumen de depreciación */}
           <motion.div variants={itemVariants}>
-            <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm h-full">
+            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm h-full">
               <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-                <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Resumen de Depreciación</CardTitle>
+                <CardTitle className="text-lg font-bold text-foreground">Resumen de Depreciación</CardTitle>
                 <CardDescription>Cálculo estimado basado en los datos ingresados</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4 p-6">
@@ -531,23 +530,23 @@ export default function NewFixedAssetPage() {
                 <div className="space-y-3">
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Costo Total:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <span className="font-semibold text-foreground">
                       S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Costo Unitario:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <span className="font-semibold text-foreground">
                       S/ {unitCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                     </span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Cantidad:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{formData.quantity} unidad(es)</span>
+                    <span className="font-semibold text-foreground">{formData.quantity} unidad(es)</span>
                   </div>
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Valor Residual:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <span className="font-semibold text-foreground">
                       S/{" "}
                       {(Number.parseFloat(formData.salvage_value) || 0).toLocaleString("es-PE", {
                         minimumFractionDigits: 2,
@@ -556,7 +555,7 @@ export default function NewFixedAssetPage() {
                   </div>
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Base Depreciable:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">
+                    <span className="font-semibold text-foreground">
                       S/{" "}
                       {(totalCost - (Number.parseFloat(formData.salvage_value) || 0)).toLocaleString("es-PE", {
                         minimumFractionDigits: 2,
@@ -565,7 +564,7 @@ export default function NewFixedAssetPage() {
                   </div>
                   <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
                     <span className="text-muted-foreground">Tasa Anual:</span>
-                    <span className="font-semibold text-gray-900 dark:text-gray-100">{formData.depreciation_rate || 0}%</span>
+                    <span className="font-semibold text-foreground">{formData.depreciation_rate || 0}%</span>
                   </div>
                   <div className="flex justify-between py-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg px-3 border border-orange-100 dark:border-orange-800">
                     <span className="text-orange-700 dark:text-orange-300 font-medium">Depre. Mensual Est.:</span>
@@ -580,21 +579,21 @@ export default function NewFixedAssetPage() {
         </div>
 
         <motion.div variants={itemVariants}>
-          <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm border-blue-200 dark:border-blue-900">
+          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm border-blue-200 dark:border-blue-900">
             <CardHeader className="bg-blue-50/50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
                     <Package className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Integración con Inventario Interno</CardTitle>
+                    <CardTitle className="text-lg font-bold text-foreground">Integración con Inventario Interno</CardTitle>
                     <CardDescription>
                       Registra automáticamente el activo en el inventario interno con números de serie únicos
                     </CardDescription>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 bg-white/50 dark:bg-slate-800/50 px-3 py-1.5 rounded-full border border-blue-100 dark:border-blue-900">
+                <div className="flex w-fit shrink-0 items-center gap-3 rounded-full border bg-card px-3 py-2">
                   <Label htmlFor="create_inventory_product" className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
                     Crear en inventario
                   </Label>
@@ -692,7 +691,7 @@ export default function NewFixedAssetPage() {
 
                 <div className="mt-6 p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border border-gray-200 dark:border-slate-700">
                   <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-2 text-sm">Formato de Series Generadas:</h4>
-                  <code className="text-sm bg-white dark:bg-slate-900 px-3 py-1.5 rounded border border-gray-200 dark:border-slate-700 font-mono text-gray-600 dark:text-gray-400 block w-fit">
+                  <code className="text-sm bg-card px-3 py-1.5 rounded border border-gray-200 dark:border-slate-700 font-mono text-muted-foreground block w-fit">
                     [CÓDIGO_PRODUCTO]-AF[AÑO][CORR_ACTIVO]-S[CORR_SERIE]
                   </code>
                   <p className="text-xs text-muted-foreground mt-2">Ejemplo: ARMTEC2025001-AF20250001-S0001</p>
@@ -704,9 +703,9 @@ export default function NewFixedAssetPage() {
 
         {/* Valores contables */}
         <motion.div variants={itemVariants}>
-          <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
             <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-              <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Valores Contables</CardTitle>
+              <CardTitle className="text-lg font-bold text-foreground">Valores Contables</CardTitle>
               <CardDescription>
                 Ingresa los valores de adquisición del activo. El costo total se calculará automáticamente.
               </CardDescription>
@@ -782,9 +781,9 @@ export default function NewFixedAssetPage() {
 
         {/* Configuración de depreciación */}
         <motion.div variants={itemVariants}>
-          <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
             <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-              <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Configuración de Depreciación</CardTitle>
+              <CardTitle className="text-lg font-bold text-foreground">Configuración de Depreciación</CardTitle>
               <CardDescription>
                 La tasa se establece automáticamente según la cuenta contable seleccionada
               </CardDescription>
@@ -836,7 +835,7 @@ export default function NewFixedAssetPage() {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md min-w-[150px]"
+            className="rounded-full min-w-[150px]"
           >
             {isSubmitting ? (
               <>

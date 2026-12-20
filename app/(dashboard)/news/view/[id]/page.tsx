@@ -57,7 +57,7 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold">Ver Noticia</h1>
+          <h1 className="atlas-heading">Ver Noticia</h1>
           <p className="text-muted-foreground">Detalles de la noticia</p>
         </div>
         <Alert variant="destructive">
@@ -76,7 +76,7 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
   if (!news) {
     return (
       <div className="text-center py-10">
-        <h1 className="text-2xl font-bold">Noticia no encontrada</h1>
+        <h1 className="atlas-heading">Noticia no encontrada</h1>
         <p className="text-muted-foreground">La noticia que buscas no existe o ha sido eliminada.</p>
         <Button variant="outline" className="mt-4" asChild>
           <Link href="/news">
@@ -89,7 +89,7 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
   }
 
   return (
-    <div className="min-h-screen space-y-6 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
+    <div className="min-w-0 space-y-6 max-w-5xl">
       {/* Header Navigation */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <Button
@@ -117,10 +117,10 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
-      <Card className="shadow-2xl border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl overflow-hidden rounded-2xl">
+      <Card className="shadow-2xl border-border bg-card overflow-hidden rounded-2xl">
         {/* Hero Image */}
         {news.image_url && (
-          <div className="relative w-full h-[400px] bg-slate-100 dark:bg-slate-900 group">
+          <div className="relative w-full h-[400px] bg-muted group">
             <Image
               src={news.image_url || "/placeholder.svg"}
               alt={news.title}

@@ -180,15 +180,15 @@ export default function ProductDetailPage() {
   if (!user) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
              <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
                 <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
              </div>
-             <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Acceso Restringido</CardTitle>
+             <CardTitle className="text-2xl font-bold text-foreground">Acceso Restringido</CardTitle>
           </CardHeader>
           <CardContent>
-             <p className="text-slate-500 dark:text-slate-400">
+             <p className="text-muted-foreground">
                 Usuario no autenticado
              </p>
              <Button variant="outline" className="mt-4" asChild>
@@ -202,7 +202,7 @@ export default function ProductDetailPage() {
 
   if (loading) {
     return (
-      <div className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]">
+      <div className="min-w-0 space-y-5">
          <div className="flex items-center gap-4 mb-8">
             <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
             <div className="space-y-2">
@@ -227,15 +227,15 @@ export default function ProductDetailPage() {
   if (error || !product) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
-             <div className="mx-auto p-4 bg-slate-100 dark:bg-slate-800 rounded-full mb-4">
+             <div className="mx-auto p-4 bg-muted rounded-full mb-4">
                 <Package className="h-10 w-10 text-slate-500" />
              </div>
-             <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Producto no encontrado</CardTitle>
+             <CardTitle className="text-2xl font-bold text-foreground">Producto no encontrado</CardTitle>
           </CardHeader>
           <CardContent>
-             <p className="text-slate-500 dark:text-slate-400 mb-6">
+             <p className="text-muted-foreground mb-6">
                 {error || "No se pudo cargar la información del producto."}
              </p>
              <Button asChild>
@@ -257,7 +257,7 @@ export default function ProductDetailPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -273,11 +273,11 @@ export default function ProductDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+            <h1 className="flex items-center gap-3 text-foreground atlas-heading">
                {product.name}
             </h1>
-            <div className="flex items-center gap-3 mt-1 text-slate-500 dark:text-slate-400">
-               <span className="flex items-center gap-1 text-sm font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300">
+            <div className="flex items-center gap-3 mt-1 text-muted-foreground">
+               <span className="flex items-center gap-1 text-sm font-mono bg-muted px-2 py-0.5 rounded text-muted-foreground">
                   <Hash className="h-3 w-3" />
                   {product.code}
                </span>
@@ -302,7 +302,7 @@ export default function ProductDetailPage() {
           {canEditProducts && (
             <Button
               asChild
-              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 transition-all hover:scale-105"
+              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
             >
               <Link href={`/warehouse/products/edit/${product.id}`}>
                 <Edit className="h-4 w-4 mr-2" />
@@ -319,9 +319,9 @@ export default function ProductDetailPage() {
            
            {/* Información General */}
            <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                        <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
                           <Package className="h-5 w-5" />
                        </div>
@@ -331,8 +331,8 @@ export default function ProductDetailPage() {
                  <CardContent className="p-6 space-y-6">
                     {product.description && (
                        <div>
-                          <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1 block">Descripción</label>
-                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                          <label className="text-sm font-medium text-muted-foreground mb-1 block">Descripción</label>
+                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
                              {product.description}
                           </p>
                        </div>
@@ -341,7 +341,7 @@ export default function ProductDetailPage() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                        <div className="space-y-4">
                           <div>
-                             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2 mb-1">
+                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
                                 <Barcode className="h-4 w-4" />
                                 Código de barras
                              </label>
@@ -351,7 +351,7 @@ export default function ProductDetailPage() {
                           </div>
                           
                           <div>
-                             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2 mb-1">
+                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
                                 <FileText className="h-4 w-4" />
                                 Modelo
                              </label>
@@ -363,17 +363,17 @@ export default function ProductDetailPage() {
 
                        <div className="space-y-4">
                           <div>
-                             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2 mb-1">
+                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
                                 <Layers className="h-4 w-4" />
                                 Unidad de medida
                              </label>
-                             <Badge variant="outline" className="font-normal text-slate-600 dark:text-slate-300">
+                             <Badge variant="outline" className="font-normal text-muted-foreground">
                                 {product.unit_of_measure}
                              </Badge>
                           </div>
 
                           <div>
-                             <label className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-2 mb-1">
+                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
                                 <Tag className="h-4 w-4" />
                                 Estado
                              </label>
@@ -393,10 +393,10 @@ export default function ProductDetailPage() {
 
                     {(product.ficha_tecnica || product.manual) && (
                        <>
-                          <Separator className="bg-slate-100 dark:bg-slate-800" />
+                          <Separator className="bg-muted" />
                           <div className="flex flex-wrap gap-4">
                              {product.ficha_tecnica && (
-                                <Button variant="outline" size="sm" asChild className="rounded-lg border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
                                    <a href={product.ficha_tecnica} target="_blank" rel="noopener noreferrer">
                                       <FileText className="h-4 w-4 mr-2 text-blue-500" />
                                       Ficha Técnica
@@ -405,7 +405,7 @@ export default function ProductDetailPage() {
                                 </Button>
                              )}
                              {product.manual && (
-                                <Button variant="outline" size="sm" asChild className="rounded-lg border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+                                <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
                                    <a href={product.manual} target="_blank" rel="noopener noreferrer">
                                       <FileText className="h-4 w-4 mr-2 text-orange-500" />
                                       Manual de Usuario
@@ -422,9 +422,9 @@ export default function ProductDetailPage() {
 
            {/* Stock y Precios */}
            <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                        <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
                           <DollarSign className="h-5 w-5" />
                        </div>
@@ -433,47 +433,47 @@ export default function ProductDetailPage() {
                  </CardHeader>
                  <CardContent className="p-6 space-y-6">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                       <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
                           <div className="flex items-center justify-between mb-2">
-                             <label className="text-sm font-medium text-slate-500 dark:text-slate-400">Stock Actual</label>
+                             <label className="text-sm font-medium text-muted-foreground">Stock Actual</label>
                              <Badge className={`border-none ${stockStatus.color}`}>
                                 {stockStatus.label}
                              </Badge>
                           </div>
                           <div className="flex items-end gap-2">
-                             <span className="text-3xl font-bold text-slate-800 dark:text-slate-100">{product.current_stock}</span>
-                             <span className="text-sm text-slate-500 dark:text-slate-400 mb-1">{product.unit_of_measure}</span>
+                             <span className="text-3xl font-bold text-foreground">{product.current_stock}</span>
+                             <span className="text-sm text-muted-foreground mb-1">{product.unit_of_measure}</span>
                           </div>
                           <div className="mt-2 text-xs text-slate-400">
-                             Mínimo requerido: <span className="font-medium text-slate-600 dark:text-slate-300">{product.minimum_stock} {product.unit_of_measure}</span>
+                             Mínimo requerido: <span className="font-medium text-muted-foreground">{product.minimum_stock} {product.unit_of_measure}</span>
                           </div>
                        </div>
 
-                       <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                          <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2 block">Precio de Venta</label>
+                       <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
+                          <label className="text-sm font-medium text-muted-foreground mb-2 block">Precio de Venta</label>
                           <div className="space-y-1">
                              <div className="flex items-end gap-2">
-                                <span className="text-3xl font-bold text-indigo-600 dark:text-indigo-400">
+                                <span className="text-3xl font-bold text-primary">
                                    {formatCurrency(product.sale_price)}
                                 </span>
                                 <span className="text-xs text-slate-400 mb-1">sin IGV</span>
                              </div>
-                             <p className="text-sm text-slate-600 dark:text-slate-300 font-medium">
+                             <p className="text-sm text-muted-foreground font-medium">
                                 {formatCurrency(product.sale_price * 1.18)} <span className="text-xs font-normal text-slate-400">inc. IGV</span>
                              </p>
                           </div>
                        </div>
                     </div>
 
-                    <Separator className="bg-slate-100 dark:bg-slate-800" />
+                    <Separator className="bg-muted" />
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                        <div>
-                          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Costo</label>
+                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Costo</label>
                           <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.cost_price)}</p>
                        </div>
                        <div>
-                          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Margen</label>
+                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Margen</label>
                           <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
                              {product.cost_price > 0 
                                 ? (((product.sale_price - product.cost_price) / product.cost_price) * 100).toFixed(1)
@@ -482,12 +482,12 @@ export default function ProductDetailPage() {
                           </p>
                        </div>
                        <div>
-                          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">IGV (18%)</label>
+                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">IGV (18%)</label>
                           <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.sale_price * 0.18)}</p>
                        </div>
                        <div>
-                          <label className="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Utilidad</label>
-                          <p className="text-lg font-semibold text-indigo-600 dark:text-indigo-400 mt-1">{formatCurrency(product.sale_price - product.cost_price)}</p>
+                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Utilidad</label>
+                          <p className="text-lg font-semibold text-primary mt-1">{formatCurrency(product.sale_price - product.cost_price)}</p>
                        </div>
                     </div>
                  </CardContent>
@@ -499,9 +499,9 @@ export default function ProductDetailPage() {
         <div className="space-y-6">
            {/* Imagen */}
            <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                        <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
                           <ImageIcon className="h-5 w-5" />
                        </div>
@@ -509,7 +509,7 @@ export default function ProductDetailPage() {
                     </CardTitle>
                  </CardHeader>
                  <CardContent className="p-4">
-                    <div className="aspect-square rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 flex items-center justify-center relative group">
+                    <div className="aspect-square rounded-xl overflow-hidden bg-muted border border-slate-100 dark:border-slate-800 flex items-center justify-center relative group">
                        {product.image_url ? (
                           <img
                              src={product.image_url}
@@ -529,9 +529,9 @@ export default function ProductDetailPage() {
 
            {/* Clasificación */}
            <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                        <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
                           <Tag className="h-5 w-5" />
                        </div>
@@ -540,7 +540,7 @@ export default function ProductDetailPage() {
                  </CardHeader>
                  <CardContent className="p-6 space-y-6">
                     <div>
-                       <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2 block">Marca</label>
+                       <label className="text-sm font-medium text-muted-foreground mb-2 block">Marca</label>
                        {product.brands ? (
                           <Badge
                              variant="secondary"
@@ -559,7 +559,7 @@ export default function ProductDetailPage() {
                     </div>
 
                     <div>
-                       <label className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-2 block">Categoría</label>
+                       <label className="text-sm font-medium text-muted-foreground mb-2 block">Categoría</label>
                        {product.product_categories ? (
                           <Badge
                              variant="outline"
@@ -581,10 +581,10 @@ export default function ProductDetailPage() {
 
            {/* Info Sistema */}
            <motion.div variants={itemVariants}>
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
-                       <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-400">
+                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                       <div className="p-2 bg-muted rounded-lg text-muted-foreground">
                           <Calendar className="h-5 w-5" />
                        </div>
                        Sistema
@@ -592,11 +592,11 @@ export default function ProductDetailPage() {
                  </CardHeader>
                  <CardContent className="p-6 space-y-4">
                     <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
-                       <span className="text-sm text-slate-500 dark:text-slate-400">Creado</span>
+                       <span className="text-sm text-muted-foreground">Creado</span>
                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.created_at)}</span>
                     </div>
                     <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
-                       <span className="text-sm text-slate-500 dark:text-slate-400">Actualizado</span>
+                       <span className="text-sm text-muted-foreground">Actualizado</span>
                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.updated_at)}</span>
                     </div>
                     {product.qr_code_hash && (

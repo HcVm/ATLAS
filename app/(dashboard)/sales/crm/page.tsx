@@ -327,7 +327,7 @@ export default function CRMPage() {
 
   if (!canManageClients) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-900 dark:to-slate-800/50">
+      <div className="flex items-center justify-center min-h-screen bg-muted">
         <Card className="bg-red-50/50 dark:bg-red-900/10 border-red-200 dark:border-red-900/50 backdrop-blur-sm">
           <CardContent className="pt-6">
             <p className="text-red-800 dark:text-red-200">No tienes permiso para acceder a esta sección</p>
@@ -338,8 +338,8 @@ export default function CRMPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-900 dark:to-slate-800/50">
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+    <div className="min-w-0">
+      <div className="min-w-0 w-full">
         <motion.div 
           className="space-y-8"
           variants={containerVariants}
@@ -349,16 +349,16 @@ export default function CRMPage() {
           {/* Header */}
           <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-                <Users className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+              <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+                <Users className="h-8 w-8 text-primary" />
                 CRM - Gestión de Clientes
               </h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-2 font-medium">
+              <p className="text-muted-foreground mt-2 font-medium">
                 {clients.length} cliente{clients.length !== 1 ? "s" : ""} registrado{clients.length !== 1 ? "s" : ""}
               </p>
             </div>
             <div className="flex items-center gap-3">
-               <div className="bg-slate-100 dark:bg-slate-800/50 p-1 rounded-lg flex items-center border border-slate-200 dark:border-slate-700/50">
+               <div className="bg-muted p-1 rounded-lg flex items-center border border-border">
                   <Button
                      variant="ghost"
                      size="sm"
@@ -389,7 +389,7 @@ export default function CRMPage() {
                   setEditingClient(null)
                   setShowCreateForm(true)
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white dark:bg-indigo-500 dark:hover:bg-indigo-600 shadow-lg shadow-indigo-500/20 transition-all hover:scale-105 rounded-xl h-11 px-6"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-indigo-500 dark:hover:bg-indigo-600 shadow-lg shadow-primary/10 transition-all hover:scale-105 rounded-xl h-11 px-6"
                >
                   <Plus className="h-5 w-5 mr-2" />
                   Nuevo Cliente
@@ -401,7 +401,7 @@ export default function CRMPage() {
           <motion.div variants={itemVariants}>
             <div className="relative max-w-2xl mx-auto">
               <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl blur-lg opacity-20 dark:opacity-40" />
-              <Card className="relative bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-xl rounded-2xl overflow-hidden">
+              <Card className="relative bg-card border-border rounded-2xl overflow-hidden">
                 <CardContent className="p-2">
                   <div className="relative flex items-center">
                     <Search className="absolute left-4 h-5 w-5 text-slate-400" />
@@ -431,11 +431,11 @@ export default function CRMPage() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
               >
-                <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-md border-slate-200/50 dark:border-slate-700/50">
+                <Card className="bg-card border-border">
                   <CardContent className="pt-6">
                     <div className="flex items-center justify-center py-12">
-                      <Loader2 className="h-8 w-8 animate-spin text-slate-600 dark:text-slate-400" />
-                      <span className="ml-3 text-slate-600 dark:text-slate-300">Cargando clientes...</span>
+                      <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                      <span className="ml-3 text-muted-foreground">Cargando clientes...</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -447,11 +447,11 @@ export default function CRMPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
               >
-                <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-md border-slate-200/50 dark:border-slate-700/50">
+                <Card className="bg-card border-border">
                   <CardContent className="pt-6">
                     <div className="text-center py-12">
                       <Users className="h-12 w-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-                      <p className="text-slate-600 dark:text-slate-400">
+                      <p className="text-muted-foreground">
                         {searchTerm ? "No se encontraron clientes que coincidan" : "No hay clientes registrados"}
                       </p>
                     </div>
@@ -474,22 +474,22 @@ export default function CRMPage() {
                       <motion.div key={status} variants={itemVariants} className="space-y-3">
                         <div className="flex items-center gap-3">
                           <div className="p-2 rounded-lg bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm shadow-sm">
-                            <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+                            <h2 className="text-xl font-bold text-foreground">
                               {statusLabels[status as keyof typeof statusLabels]}
                             </h2>
                           </div>
                           <Badge
                             variant="secondary"
-                            className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 font-bold px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800"
+                            className="bg-accent text-primary font-bold px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800"
                           >
                             {statusClientsCount}
                           </Badge>
                         </div>
 
                         {statusClientsCount === 0 ? (
-                          <Card className="bg-slate-50/30 dark:bg-slate-800/20 border-dashed border-slate-300 dark:border-slate-700 backdrop-blur-sm">
+                          <Card className="bg-muted border-dashed border-slate-300 dark:border-slate-700 backdrop-blur-sm">
                             <CardContent className="pt-6">
-                              <p className="text-center text-slate-500 dark:text-slate-400 text-sm">
+                              <p className="text-center text-muted-foreground text-sm">
                                 No hay clientes en este estado
                               </p>
                             </CardContent>
@@ -519,9 +519,9 @@ export default function CRMPage() {
                               ))}
                             </div>
                            ) : (
-                              <div className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm rounded-xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                              <div className="bg-card rounded-xl border border-border overflow-hidden">
                                  <Table>
-                                    <TableHeader className="bg-slate-50/50 dark:bg-slate-800/50">
+                                    <TableHeader className="bg-muted">
                                        <TableRow>
                                           <TableHead>Cliente</TableHead>
                                           <TableHead>RUC</TableHead>
@@ -537,7 +537,7 @@ export default function CRMPage() {
                                                 {client.name}
                                              </TableCell>
                                              <TableCell className="font-mono text-xs text-slate-500">{client.ruc}</TableCell>
-                                             <TableCell className="text-slate-600 dark:text-slate-300">{client.contact_person || "---"}</TableCell>
+                                             <TableCell className="text-muted-foreground">{client.contact_person || "---"}</TableCell>
                                              <TableCell className="text-slate-500 text-xs">{client.email || "---"}</TableCell>
                                              <TableCell className="text-right">
                                                 <div className="flex items-center justify-end gap-2">
@@ -625,15 +625,15 @@ export default function CRMPage() {
       <AlertDialog open={!!deletingClient} onOpenChange={(open) => !open && setDeletingClient(null)}>
         <AlertDialogPortal>
           <AlertDialogOverlay className="backdrop-blur-sm bg-black/40" />
-          <AlertDialogContent className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-slate-200 dark:border-slate-700 shadow-2xl">
+          <AlertDialogContent className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-border shadow-2xl">
             <AlertDialogHeader>
               <AlertDialogTitle className="text-slate-900 dark:text-slate-50">Eliminar Cliente</AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-600 dark:text-slate-400">
+              <AlertDialogDescription className="text-muted-foreground">
                 ¿Estás seguro de que deseas eliminar a {deletingClient?.name}? Esta acción no se puede deshacer.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="border-slate-200 dark:border-slate-700 bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</AlertDialogCancel>
+              <AlertDialogCancel className="border-border bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800">Cancelar</AlertDialogCancel>
               <AlertDialogAction onClick={handleDeleteClient} className="bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-600/20">
                 Eliminar
               </AlertDialogAction>
@@ -644,10 +644,10 @@ export default function CRMPage() {
 
       {/* Letter Number Input Dialog */}
       <Dialog open={showLetterNumberDialog} onOpenChange={setShowLetterNumberDialog}>
-        <DialogContent className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-slate-200 dark:border-slate-700 shadow-2xl">
+        <DialogContent className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-md border-border shadow-2xl">
           <DialogHeader>
             <DialogTitle className="text-slate-900 dark:text-slate-50">Número de Carta</DialogTitle>
-            <DialogDescription className="text-slate-600 dark:text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Ingresa el número de carta para {clientForLetter?.name}. Este número se guardará y se usará para futuras impresiones.
             </DialogDescription>
           </DialogHeader>
@@ -658,11 +658,11 @@ export default function CRMPage() {
               value={letterNumberInput}
               onChange={(e) => setLetterNumberInput(e.target.value)}
               placeholder="Ej: NºARM-001-2024"
-              className="mt-2 bg-white/50 dark:bg-slate-900/50"
+              className="mt-2 bg-card"
             />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowLetterNumberDialog(false)} className="bg-transparent border-slate-200 dark:border-slate-700">
+            <Button variant="outline" onClick={() => setShowLetterNumberDialog(false)} className="bg-transparent border-border">
               Cancelar
             </Button>
             <Button onClick={handleLetterNumberSubmit} disabled={isGeneratingLetter} className="bg-slate-900 dark:bg-slate-50 dark:text-slate-900">

@@ -250,12 +250,12 @@ export default function CommercialIntelligencePage() {
   const kpis = summary?.kpis
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-3 text-slate-900 dark:text-slate-100">
-            <BarChart3 className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+            <BarChart3 className="h-8 w-8 text-primary" />
             Inteligencia Comercial
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -265,7 +265,7 @@ export default function CommercialIntelligencePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-white dark:bg-slate-900">
+            <SelectTrigger className="w-[155px] rounded-xl bg-card">
               <SelectValue placeholder="Ejercicio" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -319,7 +319,7 @@ export default function CommercialIntelligencePage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+      <div className="atlas-metrics">
         <Card>
           <CardContent className="p-4 space-y-1">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
@@ -388,7 +388,7 @@ export default function CommercialIntelligencePage() {
               <Users className="h-3.5 w-3.5" /> Oportunidades CRM
             </p>
             {loading ? <Skeleton className="h-7 w-20" /> : (
-              <p className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
+              <p className="text-xl font-bold text-primary">
                 {kpis?.marketOpportunityCount ?? 0}
               </p>
             )}
@@ -462,7 +462,7 @@ export default function CommercialIntelligencePage() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">
@@ -806,7 +806,7 @@ export default function CommercialIntelligencePage() {
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-sm">
                         <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Mínimo</p><p className="font-bold">{formatMoney(benchmark.min)}</p></div>
                         <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Percentil 25</p><p className="font-bold">{formatMoney(benchmark.p25)}</p></div>
-                        <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 dark:border-indigo-900 dark:bg-indigo-950/30 p-3"><p className="text-xs text-indigo-700 dark:text-indigo-300">Mediana</p><p className="font-bold text-indigo-800 dark:text-indigo-200">{formatMoney(benchmark.median)}</p></div>
+                        <div className="rounded-lg border border-indigo-200 bg-indigo-50/60 dark:border-indigo-900 dark:bg-indigo-950/30 p-3"><p className="text-xs text-primary">Mediana</p><p className="font-bold text-indigo-800 dark:text-indigo-200">{formatMoney(benchmark.median)}</p></div>
                         <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Percentil 75</p><p className="font-bold">{formatMoney(benchmark.p75)}</p></div>
                         <div className="rounded-lg border p-3"><p className="text-xs text-muted-foreground">Máximo</p><p className="font-bold">{formatMoney(benchmark.max)}</p></div>
                       </div>

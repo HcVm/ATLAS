@@ -214,10 +214,10 @@ export default function NewInternalProductPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex items-center justify-between">
-        <Button variant="outline" asChild className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">
+        <Button variant="outline" asChild className="border-border hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">
           <Link href="/warehouse/internal/products">
             <ChevronLeft className="h-4 w-4 mr-2" />
             Volver a Productos
@@ -228,22 +228,22 @@ export default function NewInternalProductPage() {
 
       <motion.div variants={itemVariants}>
         <div className="flex flex-col gap-2 mb-8">
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
              <Package className="h-8 w-8 text-indigo-500" />
              Nuevo Producto Interno
           </h1>
-          <p className="text-slate-500 dark:text-slate-400">
+          <p className="text-muted-foreground">
             Crea un nuevo producto para gestión interna. El stock se agregará mediante movimientos de entrada.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="atlas-editor">
             {/* Left Column - Main Info */}
             <div className="lg:col-span-2 space-y-6">
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+              <Card className="bg-card overflow-hidden">
                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                  <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                  <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                     <Box className="h-5 w-5 text-indigo-500" />
                     Información Principal
                   </CardTitle>
@@ -259,7 +259,7 @@ export default function NewInternalProductPage() {
                         onChange={handleChange}
                         placeholder="Ej: Laptop HP ProBook 450 G9"
                         required
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500 bg-slate-50/50 dark:bg-slate-800/50"
+                        className="h-11 rounded-xl border-border focus:ring-2 focus:ring-ring bg-muted"
                       />
                     </div>
                     
@@ -272,7 +272,7 @@ export default function NewInternalProductPage() {
                         onOpenChange={setCategorySelectOpen}
                         required
                       >
-                        <SelectTrigger className="h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                        <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
                           <SelectValue placeholder="Seleccionar categoría" />
                         </SelectTrigger>
                         <SelectContent>
@@ -305,7 +305,7 @@ export default function NewInternalProductPage() {
                       onChange={handleChange}
                       placeholder="Descripción detallada, especificaciones técnicas, etc."
                       rows={4}
-                      className="min-h-[100px] rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 resize-y focus:ring-2 focus:ring-indigo-500"
+                      className="min-h-[100px] rounded-xl border-border bg-muted resize-y focus:ring-2 focus:ring-ring"
                     />
                   </div>
 
@@ -319,10 +319,10 @@ export default function NewInternalProductPage() {
                           value={generatedCodeDisplay} 
                           readOnly 
                           disabled 
-                          className="pl-10 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500"
+                          className="pl-10 h-11 rounded-xl bg-muted border-border text-slate-500"
                         />
                       </div>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">El código se genera automáticamente al guardar.</p>
+                      <p className="text-xs text-muted-foreground">El código se genera automáticamente al guardar.</p>
                     </div>
 
                     <div className="space-y-2">
@@ -332,7 +332,7 @@ export default function NewInternalProductPage() {
                         value={formData.location}
                         onChange={handleChange}
                         placeholder="Ej: Almacén Principal, Estante A1"
-                        className="h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
+                        className="h-11 rounded-xl border-border bg-muted"
                       />
                     </div>
                   </div>
@@ -342,9 +342,9 @@ export default function NewInternalProductPage() {
 
             {/* Right Column - Configuration */}
             <div className="space-y-6">
-              <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden h-full">
+              <Card className="bg-card overflow-hidden h-full">
                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                  <CardTitle className="text-lg font-semibold text-slate-800 dark:text-slate-100">Configuración</CardTitle>
+                  <CardTitle className="text-lg font-semibold text-foreground">Configuración</CardTitle>
                   <CardDescription>Tipo y parámetros de inventario</CardDescription>
                 </CardHeader>
                 <CardContent className="p-6 space-y-6">
@@ -404,7 +404,7 @@ export default function NewInternalProductPage() {
                         onValueChange={(value) => handleSelectChange("unit_of_measure", value)}
                         required
                       >
-                        <SelectTrigger className="h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                        <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
                           <SelectValue placeholder="Selecciona una unidad" />
                         </SelectTrigger>
                         <SelectContent>
@@ -428,7 +428,7 @@ export default function NewInternalProductPage() {
                           onChange={handleChange}
                           placeholder="0.00"
                           min="0"
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
+                          className="h-11 rounded-xl border-border bg-muted"
                         />
                       </div>
                       <div className="space-y-2">
@@ -440,7 +440,7 @@ export default function NewInternalProductPage() {
                           onChange={handleChange}
                           placeholder="0"
                           min="0"
-                          className="h-11 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50"
+                          className="h-11 rounded-xl border-border bg-muted"
                         />
                       </div>
                     </div>
@@ -451,7 +451,7 @@ export default function NewInternalProductPage() {
           </div>
 
           <div className="flex justify-end pt-4">
-            <Button type="submit" disabled={isSubmitting} size="lg" className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 min-w-[150px]">
+            <Button type="submit" disabled={isSubmitting} size="lg" className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[150px]">
               {isSubmitting ? (
                 <>
                   <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>

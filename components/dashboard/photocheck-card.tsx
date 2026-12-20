@@ -58,7 +58,7 @@ export function PhotocheckCard({
                 return (
                     <Badge
                         variant="secondary"
-                        className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-0"
+                        className="bg-muted text-slate-700 dark:text-slate-200 border-0"
                     >
                         USUARIO
                     </Badge>
@@ -73,7 +73,7 @@ export function PhotocheckCard({
     return (
         <div className={`w-full ${className}`}>
             <motion.div
-                className="relative rounded-[24px] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border border-slate-200 dark:border-slate-800 h-full"
+                className="relative rounded-[24px] overflow-hidden bg-white dark:bg-slate-950 shadow-2xl border border-border h-full"
                 whileHover={{ y: compact ? 0 : -5 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
@@ -101,7 +101,7 @@ export function PhotocheckCard({
                         <div className="p-1 rounded-full bg-white dark:bg-slate-950 shadow-xl">
                             <Avatar className={`${compact ? 'h-24 w-24' : 'h-32 w-32'} border-4 border-slate-50 dark:border-slate-900 transition-all`}>
                                 <AvatarImage src={profile.avatar_url || "/placeholder.svg"} className="object-cover" />
-                                <AvatarFallback className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-4xl">
+                                <AvatarFallback className="bg-muted text-slate-700 dark:text-slate-200 font-bold text-4xl">
                                     {profile.full_name
                                         ? profile.full_name
                                             .split(" ")
@@ -124,7 +124,7 @@ export function PhotocheckCard({
                             {profile.full_name}
                         </h2>
                         <div className="flex justify-center pt-1">{getRoleBadge(user.role)}</div>
-                        <div className="flex justify-center items-center gap-1.5 pt-2 text-xs text-slate-500 dark:text-slate-400 font-medium opacity-80">
+                        <div className="flex justify-center items-center gap-1.5 pt-2 text-xs text-muted-foreground font-medium opacity-80">
                             <Calendar className="w-3.5 h-3.5" />
                             <span>
                                 Miembro desde{" "}
@@ -135,11 +135,11 @@ export function PhotocheckCard({
 
                     <div className="w-full space-y-3">
                         <div className={`flex items-center gap-3 ${compact ? 'p-2.5' : 'p-3'} rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/50`}>
-                            <div className="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/20 text-indigo-600 dark:text-indigo-400">
+                            <div className="p-2 rounded-lg bg-accent text-primary">
                                 <Building2 className="h-4 w-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wide">
+                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                                     Departamento
                                 </p>
                                 <p className="font-semibold text-slate-700 dark:text-slate-200 truncate text-sm">
@@ -153,7 +153,7 @@ export function PhotocheckCard({
                                 <Mail className="h-4 w-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wide">
+                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                                     Email
                                 </p>
                                 <p className="font-semibold text-slate-700 dark:text-slate-200 truncate text-xs sm:text-sm">
@@ -167,7 +167,7 @@ export function PhotocheckCard({
                                 <QrCode className="h-4 w-4" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wide">
+                                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
                                     ID Usuario
                                 </p>
                                 <p className="font-mono font-medium text-slate-700 dark:text-slate-200 truncate text-xs">

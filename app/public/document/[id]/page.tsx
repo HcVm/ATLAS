@@ -878,7 +878,7 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
                         size="sm"
                         onClick={() => setDownloadFormOpen(true)}
                         disabled={downloadLoading}
-                        className="bg-blue-600 hover:bg-blue-700 w-full sm:w-auto"
+                        className="bg-primary hover:bg-primary/90 w-full sm:w-auto"
                       >
                         <Download className="mr-1 h-4 w-4" />
                         {downloadLoading ? "Procesando..." : "Descargar"}

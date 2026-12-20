@@ -173,7 +173,7 @@ export default function BrandAlertsPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full p-6 space-y-8 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
       <div className="mb-8">
@@ -192,8 +192,8 @@ export default function BrandAlertsPage() {
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-slate-800 dark:text-slate-100">Alertas de Marca</h1>
-              <p className="text-slate-500 dark:text-slate-400 font-medium">
+              <h1 className="text-foreground atlas-heading">Alertas de Marca</h1>
+              <p className="text-muted-foreground font-medium">
                 Monitoreo estratégico de ventas y competencia
               </p>
             </div>
@@ -208,11 +208,11 @@ export default function BrandAlertsPage() {
       </div>
 
       {/* Gestión de Alertas */}
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl shadow-sm overflow-hidden">
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/20">
+      <Card className="border-border bg-card shadow-sm overflow-hidden">
+        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl font-bold text-slate-800 dark:text-slate-100">Gestión de Alertas</CardTitle>
+              <CardTitle className="text-xl font-bold text-foreground">Gestión de Alertas</CardTitle>
               <CardDescription className="mt-1">
                 Administra las incidencias detectadas en los acuerdos marco
               </CardDescription>
@@ -221,7 +221,7 @@ export default function BrandAlertsPage() {
         </CardHeader>
         <CardContent className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5 bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-xl">
+            <TabsList className="grid w-full grid-cols-5 bg-muted p-1 rounded-xl">
               <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all">Todas</TabsTrigger>
               <TabsTrigger value="pending" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all text-orange-600 dark:text-orange-400">Pendientes</TabsTrigger>
               <TabsTrigger value="attended" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all text-green-600 dark:text-green-400">Atendidas</TabsTrigger>
@@ -257,7 +257,7 @@ export default function BrandAlertsPage() {
 
               {/* === REPORTE CON FILTROS === */}
               <TabsContent value="report" className="mt-0">
-                <Card className="border border-slate-200 dark:border-slate-800 shadow-none bg-slate-50/50 dark:bg-slate-900/50">
+                <Card className="border border-border shadow-none bg-muted">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-lg">
                       <FileDown className="h-5 w-5 text-indigo-500" />
@@ -278,7 +278,7 @@ export default function BrandAlertsPage() {
                             <Button
                               variant="outline"
                               role="combobox"
-                              className="w-full justify-between bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800"
+                              className="w-full justify-between bg-white dark:bg-slate-950 border-border"
                             >
                               {selectedBrands.length > 0
                                 ? `${selectedBrands.length} marca${selectedBrands.length > 1 ? "s" : ""} seleccionada${selectedBrands.length > 1 ? "s" : ""}`
@@ -352,7 +352,7 @@ export default function BrandAlertsPage() {
                                     <span className="text-xs text-muted-foreground">Desde</span>
                                     <input
                                       type="date"
-                                      className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                      className="w-full rounded-md border border-border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                       onChange={(e) => setDateRange({ ...dateRange, start: e.target.value ? new Date(e.target.value) : null })}
                                     />
                                   </div>
@@ -360,7 +360,7 @@ export default function BrandAlertsPage() {
                                     <span className="text-xs text-muted-foreground">Hasta</span>
                                     <input
                                       type="date"
-                                      className="w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                                      className="w-full rounded-md border border-border bg-transparent px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                                       onChange={(e) => setDateRange({ ...dateRange, end: e.target.value ? new Date(e.target.value) : null })}
                                     />
                                   </div>
@@ -380,7 +380,7 @@ export default function BrandAlertsPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center py-6 space-y-4 bg-white dark:bg-slate-950 rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
+                    <div className="flex flex-col items-center justify-center py-6 space-y-4 bg-white dark:bg-slate-950 rounded-xl border border-dashed border-border">
                       {/* ESTADO */}
                       <div className="text-sm text-center min-h-[24px]">
                         {loadingReport ? (
@@ -407,7 +407,7 @@ export default function BrandAlertsPage() {
                           generatePDFWithMotives()
                         }}
                         disabled={!reportData || isGeneratingPDF || loadingReport}
-                        className="min-w-[200px] bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+                        className="min-w-[200px] bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
                         size="lg"
                       >
                         {isGeneratingPDF ? (
@@ -435,7 +435,7 @@ export default function BrandAlertsPage() {
       {showObservationModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
           <Card className="w-full max-w-2xl max-h-[80vh] overflow-y-auto border-0 shadow-2xl">
-            <CardHeader className="bg-slate-50 dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800">
+            <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="text-xl">Notas y Observaciones</CardTitle>
               <CardDescription>
                 Se han detectado alertas observadas o atendidas. Por favor, detalla los motivos o notas para incluirlo en el reporte.
@@ -451,7 +451,7 @@ export default function BrandAlertsPage() {
                   : "Escribe una nota de atención (opcional)..."
 
                 return (
-                  <div key={alertId} className="space-y-2 p-4 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-xl">
+                  <div key={alertId} className="space-y-2 p-4 bg-muted border border-border rounded-xl">
                     <div className="flex items-center justify-between mb-2">
                       <Badge variant="outline" className={`
                         ${isObserved ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-green-50 text-green-700 border-green-200"}
@@ -474,14 +474,14 @@ export default function BrandAlertsPage() {
                 )
               })}
             </CardContent>
-            <CardFooter className="flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 p-4 bg-slate-50 dark:bg-slate-900">
+            <CardFooter className="flex justify-end gap-3 border-t border-slate-100 dark:border-slate-800 p-4 bg-muted">
               <Button variant="outline" onClick={() => setShowObservationModal(false)} className="bg-white dark:bg-slate-950">
                 Cancelar
               </Button>
               <Button onClick={() => {
                 setShowObservationModal(false)
                 generatePDFWithMotives()
-              }} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+              }} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 Confirmar y Generar
               </Button>
             </CardFooter>

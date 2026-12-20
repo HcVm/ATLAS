@@ -26,7 +26,7 @@ export function RequestFormFields({ form, requestType }: RequestFormFieldsProps)
             <FormControl>
               <Input placeholder="Resumen breve de tu solicitud" {...field} className={inputClasses} />
             </FormControl>
-            <FormDescription className="text-slate-500 dark:text-slate-400">Un título descriptivo para tu solicitud</FormDescription>
+            <FormDescription className="text-muted-foreground">Un título descriptivo para tu solicitud</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -45,7 +45,7 @@ export function RequestFormFields({ form, requestType }: RequestFormFieldsProps)
                 {...field}
               />
             </FormControl>
-            <FormDescription className="text-slate-500 dark:text-slate-400">Proporciona todos los detalles relevantes</FormDescription>
+            <FormDescription className="text-muted-foreground">Proporciona todos los detalles relevantes</FormDescription>
             <FormMessage />
           </FormItem>
         )}
@@ -156,13 +156,13 @@ function AbsenceJustificationFields({ form }: { form: any }) {
         control={form.control}
         name="medical_certificate"
         render={({ field }) => (
-          <FormItem className="flex flex-row items-start space-x-3 space-y-0 bg-slate-50/50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-200/50 dark:border-slate-800/50">
+          <FormItem className="flex flex-row items-start space-x-3 space-y-0 bg-muted p-4 rounded-xl border border-border">
             <FormControl>
               <Checkbox checked={field.value} onCheckedChange={field.onChange} />
             </FormControl>
             <div className="space-y-1 leading-none">
               <FormLabel className="text-slate-700 dark:text-slate-300">Tengo certificado médico disponible</FormLabel>
-              <FormDescription className="text-slate-500 dark:text-slate-400">
+              <FormDescription className="text-muted-foreground">
                 Marca esta casilla si tienes un certificado médico que respalda tu ausencia
               </FormDescription>
             </div>
@@ -420,7 +420,7 @@ function EquipmentRequestFields({ form }: { form: any }) {
                 {...field}
               />
             </FormControl>
-            <FormDescription className="text-slate-500 dark:text-slate-400">
+            <FormDescription className="text-muted-foreground">
               Describe cómo este equipo/material mejorará tu productividad o resolverá un problema específico
             </FormDescription>
             <FormMessage />

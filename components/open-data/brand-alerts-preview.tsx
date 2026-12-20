@@ -81,10 +81,10 @@ export async function BrandAlertsPreview() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
       {/* Resumen de Alertas */}
-      <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden h-full">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 border-b border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-900/20">
-          <CardTitle className="text-base font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+      <Card className="bg-card border-border shadow-sm overflow-hidden h-full">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 border-b border-slate-100 dark:border-slate-700/50 bg-muted">
+          <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-accent text-primary">
               <TrendingUp className="h-4 w-4" />
             </div>
             Resumen de Alertas
@@ -94,7 +94,7 @@ export async function BrandAlertsPreview() {
         <CardContent className="p-6">
           <div className="flex items-end justify-between mb-6">
             <div>
-              <div className="text-4xl font-bold text-slate-900 dark:text-white">{stats.totalAlerts}</div>
+              <div className="text-4xl font-bold text-foreground">{stats.totalAlerts}</div>
               <p className="text-xs text-slate-500 font-medium uppercase tracking-wide mt-1">Total Detectado</p>
             </div>
             <div className="flex gap-2">
@@ -136,15 +136,15 @@ export async function BrandAlertsPreview() {
       </Card>
 
       {/* Alertas Recientes */}
-      <Card className="bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden h-full">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 border-b border-slate-100 dark:border-slate-700/50 bg-slate-50/50 dark:bg-slate-900/20">
-          <CardTitle className="text-base font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+      <Card className="bg-card border-border shadow-sm overflow-hidden h-full">
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 border-b border-slate-100 dark:border-slate-700/50 bg-muted">
+          <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
               <Clock className="h-4 w-4" />
             </div>
             Alertas Recientes
           </CardTitle>
-          <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400">
+          <Badge variant="outline" className="bg-card border-border text-muted-foreground">
             {stats.recentAlerts.length} nuevas
           </Badge>
         </CardHeader>
@@ -172,13 +172,13 @@ export async function BrandAlertsPreview() {
                       <div className={`w-1.5 h-1.5 rounded-full ${alert.status === "pending" ? "bg-orange-500" :
                           alert.status === "attended" ? "bg-green-500" : "bg-red-500"
                         }`} />
-                      <span className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+                      <span className="text-xs text-muted-foreground capitalize">
                         {alert.status === "pending" ? "Pendiente" :
                           alert.status === "attended" ? "Atendida" : "Rechazada"}
                       </span>
                     </div>
                   </div>
-                  <div className="text-[10px] font-medium text-slate-400 whitespace-nowrap bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
+                  <div className="text-[10px] font-medium text-slate-400 whitespace-nowrap bg-muted px-2 py-1 rounded">
                     {new Date(alert.created_at).toLocaleDateString()}
                   </div>
                 </div>
@@ -186,11 +186,11 @@ export async function BrandAlertsPreview() {
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center px-4">
-              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
                 <AlertTriangle className="h-6 w-6 text-slate-400" />
               </div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-200">No hay alertas recientes</p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-[200px]">
+              <p className="text-sm font-medium text-foreground">No hay alertas recientes</p>
+              <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">
                 El sistema te notificará cuando se detecten movimientos de las marcas monitoreadas.
               </p>
             </div>

@@ -317,7 +317,7 @@ export function NotificationDropdown({ revision, invalidate, onCountChange }: No
   return (
     <div className="w-80 sm:w-96 p-2">
       <div className="flex items-center justify-between px-2 py-1">
-        <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">Notificaciones</h3>
+        <h3 className="text-lg font-semibold text-foreground">Notificaciones</h3>
         <div className="flex gap-1 items-center">
           <div className="flex items-center gap-1 text-xs text-slate-400">
             <Clock className="h-3 w-3" />
@@ -358,7 +358,7 @@ export function NotificationDropdown({ revision, invalidate, onCountChange }: No
       <Separator className="my-2 bg-slate-200 dark:bg-slate-700" />
 
       <Tabs defaultValue="all" value={activeTab} onValueChange={tab => { if (tab !== activeTab) { setLoading(true); setPage(1); setActiveTab(tab) } }} className="w-full">
-        <TabsList className="mb-2 bg-slate-100 dark:bg-slate-800 w-full grid grid-cols-3 h-8">
+        <TabsList className="mb-2 bg-muted w-full grid grid-cols-3 h-8">
           <TabsTrigger
             value="all"
             className="data-[state=active]:bg-slate-200 data-[state=active]:text-slate-800 dark:data-[state=active]:bg-slate-700 dark:data-[state=active]:text-slate-100 transition-all duration-200 text-xs h-7"

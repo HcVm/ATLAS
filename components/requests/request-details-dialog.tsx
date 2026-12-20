@@ -184,7 +184,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[85vh] p-0 gap-0 overflow-hidden border-slate-200/50 dark:border-slate-800/50 bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl">
+      <DialogContent className="sm:max-w-[700px] max-h-[85vh] p-0 gap-0 overflow-hidden border-border bg-card">
         <DialogHeader className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-start gap-4">
             <div className={`p-3 rounded-xl ${requestType?.bg || "bg-slate-100"} ${requestType?.color}`}>
@@ -210,17 +210,17 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
         <ScrollArea className="max-h-[60vh] p-6">
           <div className="space-y-8">
             {/* Información del solicitante */}
-            <div className="bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-              <h4 className="font-semibold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
+            <div className="bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide mb-3">
                 Solicitante
               </h4>
               <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+                  <div className="h-10 w-10 rounded-full bg-card flex items-center justify-center border border-border">
                     <User className="h-5 w-5 text-slate-400" />
                   </div>
                   <div>
-                    <p className="font-medium text-slate-900 dark:text-white">
+                    <p className="font-medium text-foreground">
                       {request.requester_name || request.profiles?.full_name}
                     </p>
                     <div className="flex items-center gap-1 text-xs text-slate-500">
@@ -230,7 +230,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                   </div>
                 </div>
                 {request.department_name && (
-                  <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border">
                     <Building className="h-4 w-4 text-slate-400" />
                     <span>{request.department_name}</span>
                   </div>
@@ -240,7 +240,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
 
             {/* Detalles de la solicitud */}
             <div className="space-y-4">
-              <h4 className="font-semibold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
                 Detalles de la Solicitud
               </h4>
 
@@ -260,7 +260,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                         <label className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1 block">
                           Fecha {request.request_type.includes("justification") ? "del Incidente" : "de Inicio"}
                         </label>
-                        <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-medium">
+                        <div className="flex items-center gap-2 text-foreground font-medium">
                           <CalendarIcon className="h-4 w-4 text-slate-400" />
                           <span>{formatDate(request.incident_date)}</span>
                           {request.incident_time && (
@@ -277,7 +277,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                         <label className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1 block">
                           Fecha de Fin
                         </label>
-                        <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-medium">
+                        <div className="flex items-center gap-2 text-foreground font-medium">
                           <CalendarIcon className="h-4 w-4 text-slate-400" />
                           <span>{formatDate(request.end_date)}</span>
                           {request.end_time && (
@@ -294,7 +294,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                 {/* Detalles de equipos */}
                 {request.request_type === "equipment_request" && (
                   <div className="space-y-4 mt-4">
-                    <div className="bg-slate-50 dark:bg-slate-900/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                    <div className="bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
                       <h5 className="font-semibold text-sm mb-3">Información Adicional</h5>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 text-sm">
                         {request.dirigido_a && (
@@ -327,8 +327,8 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                     </div>
 
                     {request.items_requeridos && request.items_requeridos.length > 0 && (
-                      <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-                        <div className="bg-slate-100 dark:bg-slate-900 p-3 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                      <div className="border border-border rounded-xl overflow-hidden">
+                        <div className="bg-muted p-3 border-b border-border flex justify-between items-center">
                           <span className="font-semibold text-sm">Artículos Requeridos</span>
                           <Badge variant="secondary">{request.items_requeridos.length}</Badge>
                         </div>
@@ -337,11 +337,11 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
                             <div key={index} className="p-3 bg-white dark:bg-slate-950/50 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
                               <div className="flex justify-between items-start mb-1">
                                 <span className="font-medium text-sm">Item #{index + 1}</span>
-                                <span className="text-xs bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-400">
+                                <span className="text-xs bg-muted px-2 py-0.5 rounded text-muted-foreground">
                                   Cant: {item.cantidad}
                                 </span>
                               </div>
-                              <p className="text-sm text-slate-600 dark:text-slate-300">{item.especificaciones}</p>
+                              <p className="text-sm text-muted-foreground">{item.especificaciones}</p>
                             </div>
                           ))}
                         </div>
@@ -355,18 +355,18 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
             {/* Archivos adjuntos */}
             {request.supporting_documents && request.supporting_documents.length > 0 && (
               <>
-                <Separator className="bg-slate-100 dark:bg-slate-800" />
+                <Separator className="bg-muted" />
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
                     Archivos Adjuntos ({request.supporting_documents.length})
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {request.supporting_documents.map((url: string, index: number) => {
                       const fileName = getFileNameFromUrl(url)
                       return (
-                        <div key={index} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-lg group hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+                        <div key={index} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900/50 border border-border rounded-lg group hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
                           <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-blue-600 dark:text-blue-400">
+                            <div className="p-2 bg-muted rounded-lg text-blue-600 dark:text-blue-400">
                               <FileText className="h-4 w-4" />
                             </div>
                             <span className="text-sm truncate font-medium text-slate-700 dark:text-slate-300">{fileName}</span>
@@ -400,9 +400,9 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
             {/* Comentarios del revisor */}
             {request.review_comments && (
               <>
-                <Separator className="bg-slate-100 dark:bg-slate-800" />
+                <Separator className="bg-muted" />
                 <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
                     Comentarios del Revisor
                   </h4>
                   <div className={`p-4 rounded-xl border ${
@@ -460,7 +460,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
 
         {/* Footer con acciones principales */}
         {showActions && !action && (request.status === "INGRESADA" || request.status === "ingresada" || request.status === "EN_GESTION" || request.status === "en_gestion") && (
-          <DialogFooter className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
+          <DialogFooter className="p-4 border-t border-slate-100 dark:border-slate-800 bg-muted">
             <Button 
               variant="outline" 
               className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/50"

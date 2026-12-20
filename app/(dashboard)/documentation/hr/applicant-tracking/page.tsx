@@ -23,26 +23,26 @@ const item = {
 
 export default function ApplicantTrackingDoc() {
     return (
-        <div className="flex flex-col gap-8 p-6 md:p-12 w-full">
+        <div className="atlas-guide">
             <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 className="flex flex-col gap-4 max-w-5xl mx-auto w-full"
             >
-                <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors">
+                <Link href="/documentation" className="inline-flex items-center text-sm text-slate-500 hover:text-primary dark:hover:text-blue-400 transition-colors">
                     <ArrowLeft className="h-4 w-4 mr-2" />
                     Volver a Documentación
                 </Link>
 
                 <div className="flex items-center gap-4">
-                    <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl">
-                        <Users className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                    <div className="p-3 bg-accent rounded-xl">
+                        <Users className="h-8 w-8 text-primary" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+                        <h1 className="text-foreground atlas-heading">
                             Reclutamiento y Selección (ATS)
                         </h1>
-                        <p className="text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-muted-foreground mt-1">
                             Sistema integral de seguimiento de candidatos y gestión de vacantes
                         </p>
                     </div>
@@ -55,22 +55,22 @@ export default function ApplicantTrackingDoc() {
                 variants={container}
                 initial="hidden"
                 animate="show"
-                className="grid gap-8 max-w-5xl mx-auto"
+                className="grid w-full min-w-0 gap-5"
             >
                 <motion.div variants={item}>
-                    <Card className="border-l-4 border-l-blue-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card id="paso-1" className="overflow-hidden">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900/50 flex items-center justify-center text-blue-600 font-bold">1</div>
+                                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold">1</div>
                                 <CardTitle className="text-xl">Tablero Kanban</CardTitle>
                             </div>
-                            <CardDescription className="ml-11">
+                            <CardDescription className="sm:ml-11">
                                 Visualización interactiva del flujo de postulantes.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="ml-11">
+                        <CardContent className="sm:ml-11">
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="flex items-start gap-3 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                                <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
                                     <Kanban className="h-5 w-5 text-blue-500 mt-1" />
                                     <div>
                                         <h4 className="font-semibold text-slate-700 dark:text-slate-200">Arrastrar y Soltar</h4>
@@ -79,7 +79,7 @@ export default function ApplicantTrackingDoc() {
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex items-start gap-3 p-3 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800">
+                                <div className="flex items-start gap-3 p-3 bg-card rounded-lg border border-border">
                                     <Filter className="h-5 w-5 text-blue-500 mt-1" />
                                     <div>
                                         <h4 className="font-semibold text-slate-700 dark:text-slate-200">Filtros Rápidos</h4>
@@ -94,20 +94,20 @@ export default function ApplicantTrackingDoc() {
                 </motion.div>
 
                 <motion.div variants={item}>
-                    <Card className="border-l-4 border-l-indigo-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card id="paso-2" className="overflow-hidden">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-indigo-600 font-bold">2</div>
+                                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold">2</div>
                                 <CardTitle className="text-xl">Gestión de Vacantes</CardTitle>
                             </div>
-                            <CardDescription className="ml-11">
+                            <CardDescription className="sm:ml-11">
                                 Administración de ofertas laborales activas e históricas.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="ml-11">
+                        <CardContent className="sm:ml-11">
                             <div className="space-y-4">
-                                <div className="flex items-center gap-3 p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
-                                    <UserPlus className="h-5 w-5 text-indigo-600" />
+                                <div className="flex items-center gap-3 p-3 bg-accent rounded-lg">
+                                    <UserPlus className="h-5 w-5 text-primary" />
                                     <p className="text-sm text-indigo-900 dark:text-indigo-200">
                                         Use <strong>"Nueva Vacante"</strong> para definir título, departamento, salario y ubicación. Cada vacante genera un enlace público único.
                                     </p>
@@ -123,28 +123,28 @@ export default function ApplicantTrackingDoc() {
                 </motion.div>
 
                 <motion.div variants={item}>
-                    <Card className="border-l-4 border-l-emerald-500 shadow-lg hover:shadow-xl transition-shadow duration-300">
+                    <Card id="paso-3" className="overflow-hidden">
                         <CardHeader>
                             <div className="flex items-center gap-3">
-                                <div className="h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-900/50 flex items-center justify-center text-emerald-600 font-bold">3</div>
+                                <div className="h-8 w-8 rounded-full bg-accent flex items-center justify-center text-primary font-bold">3</div>
                                 <CardTitle className="text-xl">Base de Talentos</CardTitle>
                             </div>
                         </CardHeader>
-                        <CardContent className="ml-11">
+                        <CardContent className="sm:ml-11">
                             <div className="flex flex-col gap-3">
-                                <p className="text-sm text-slate-600 dark:text-slate-300">
+                                <p className="text-sm text-muted-foreground">
                                     La pestaña <strong>"Lista Candidatos"</strong> funciona como un repositorio histórico completo.
                                 </p>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <div className="p-3 border rounded bg-slate-50 dark:bg-slate-900 text-sm">
-                                        <div className="flex items-center gap-2 mb-1 text-slate-900 dark:text-slate-100 font-medium">
+                                    <div className="p-3 border rounded bg-muted text-sm">
+                                        <div className="flex items-center gap-2 mb-1 text-foreground font-medium">
                                             <CheckCircle className="h-4 w-4 text-emerald-500" />
                                             Historial
                                         </div>
                                         Acceda a datos de contacto y CVs de postulantes anteriores.
                                     </div>
-                                    <div className="p-3 border rounded bg-slate-50 dark:bg-slate-900 text-sm">
-                                        <div className="flex items-center gap-2 mb-1 text-slate-900 dark:text-slate-100 font-medium">
+                                    <div className="p-3 border rounded bg-muted text-sm">
+                                        <div className="flex items-center gap-2 mb-1 text-foreground font-medium">
                                             <XCircle className="h-4 w-4 text-red-500" />
                                             Calificación
                                         </div>

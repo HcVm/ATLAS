@@ -287,7 +287,7 @@ export default function PersonnelPage() {
     return (
         <div className="space-y-6">
             <div className="flex flex-col gap-2">
-                <h1 className="text-3xl font-bold tracking-tight">Directorio de Personal - {selectedCompany.name}</h1>
+                <h1 className="tracking-tight atlas-heading">Directorio de Personal - {selectedCompany.name}</h1>
                 <p className="text-muted-foreground">
                     Gestión de empleados, roles y departamentos.
                 </p>
@@ -296,7 +296,7 @@ export default function PersonnelPage() {
             {/* Dashboard Stats */}
             {/* Dashboard Stats */}
             <motion.div
-                className="grid gap-4 md:grid-cols-4"
+                className="atlas-metrics"
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
@@ -416,7 +416,7 @@ export default function PersonnelPage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                        className="atlas-directory"
                     >
                         {[1, 2, 3, 4].map(i => (
                             <Card key={i} className="animate-pulse">
@@ -445,7 +445,7 @@ export default function PersonnelPage() {
                         initial="hidden"
                         animate="visible"
                         exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                        className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+                        className="atlas-directory"
                     >
                         {filteredEmployees.map((employee) => (
                             <motion.div key={employee.id} variants={itemVariants} layoutId={employee.id} className="h-full">
@@ -529,7 +529,7 @@ export default function PersonnelPage() {
 
                                         {/* Info Cards */}
                                         <div className="w-full space-y-2 text-sm">
-                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/50">
+                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
                                                 <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 shrink-0">
                                                     <Building2 className="h-3.5 w-3.5" />
                                                 </div>
@@ -541,7 +541,7 @@ export default function PersonnelPage() {
                                                 </div>
                                             </div>
 
-                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-100 dark:border-slate-800/50">
+                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
                                                 <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 shrink-0">
                                                     <Mail className="h-3.5 w-3.5" />
                                                 </div>

@@ -117,7 +117,7 @@ const AttachmentsList = ({ attachments }: { attachments: MovementAttachment[] })
     <div className="mt-2 space-y-2">
       {invoices.length > 0 && (
         <div className="space-y-1">
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Facturas ({invoices.length}):</p>
+          <p className="text-xs text-muted-foreground font-medium">Facturas ({invoices.length}):</p>
           {invoices.slice(0, 1).map((attachment) => (
             <div key={attachment.id} className="flex items-center gap-2 p-1.5 bg-orange-50 dark:bg-orange-900/10 rounded-lg border border-orange-100 dark:border-orange-900/30">
               <FileText className="h-3 w-3 text-orange-600 dark:text-orange-400 flex-shrink-0" />
@@ -153,7 +153,7 @@ const AttachmentsList = ({ attachments }: { attachments: MovementAttachment[] })
 
       {otherAttachments.length > 0 && (
         <div className="space-y-1">
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">Adjuntos ({otherAttachments.length}):</p>
+          <p className="text-xs text-muted-foreground font-medium">Adjuntos ({otherAttachments.length}):</p>
           {otherAttachments.slice(0, 1).map((attachment) => (
             <div key={attachment.id} className="flex items-center gap-2 p-1.5 bg-blue-50 dark:bg-blue-900/10 rounded-lg border border-blue-100 dark:border-blue-900/30">
               <Paperclip className="h-3 w-3 text-blue-600 dark:text-blue-400 flex-shrink-0" />
@@ -518,21 +518,21 @@ export default function InventoryPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <ClipboardList className="h-8 w-8 text-indigo-500" />
             Movimientos de Inventario
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             Historial de entradas, salidas y ajustes de inventario
           </p>
         </div>
         <Button
           onClick={() => setShowMovementForm(true)}
-          className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 transition-all hover:scale-105"
+          className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
         >
           <Plus className="h-4 w-4 mr-2" />
           Nuevo Movimiento
@@ -540,11 +540,11 @@ export default function InventoryPage() {
       </motion.div>
 
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
             <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
-              <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
-                <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600 dark:text-slate-400">
+              <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                <div className="p-2 bg-muted rounded-lg text-muted-foreground">
                   <Filter className="h-5 w-5" />
                 </div>
               {exporting ? "Exportando…" : "Filtros y Búsqueda"}
@@ -555,7 +555,7 @@ export default function InventoryPage() {
                   size="sm"
                   onClick={exportToCSV}
                   disabled={!canExport}
-                  className="rounded-lg border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                  className="rounded-lg border-border hover:bg-slate-50 dark:hover:bg-slate-800 text-muted-foreground"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   CSV
@@ -565,7 +565,7 @@ export default function InventoryPage() {
                   size="sm"
                   onClick={exportToExcel}
                   disabled={!canExport}
-                  className="rounded-lg border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300"
+                  className="rounded-lg border-border hover:bg-slate-50 dark:hover:bg-slate-800 text-muted-foreground"
                 >
                   <Download className="h-4 w-4 mr-2" />
                   Excel
@@ -582,12 +582,12 @@ export default function InventoryPage() {
                     placeholder="Buscar por producto, orden, entidad..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50"
+                    className="pl-10 rounded-xl border-border bg-muted"
                   />
                 </div>
               </div>
               <Select value={movementTypeFilter} onValueChange={setMovementTypeFilter}>
-                <SelectTrigger className="w-full sm:w-48 rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                <SelectTrigger className="w-full sm:w-48 rounded-xl border-border bg-muted">
                   <SelectValue placeholder="Tipo de movimiento" />
                 </SelectTrigger>
                 <SelectContent>
@@ -612,7 +612,7 @@ export default function InventoryPage() {
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: "auto", opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-800"
+                className="p-4 bg-muted rounded-xl border border-slate-100 dark:border-slate-800"
               >
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 mb-3 text-slate-700 dark:text-slate-300 font-medium">
@@ -620,29 +620,29 @@ export default function InventoryPage() {
                     Filtros de Fecha
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="atlas-metrics">
                     <div>
-                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Desde</div>
+                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Desde</div>
                       <Input
                         type="date"
                         value={dateFrom}
                         onChange={(e) => setDateFrom(e.target.value)}
-                        className="rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className="rounded-lg border-border bg-card"
                       />
                     </div>
                     <div>
-                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Hasta</div>
+                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Hasta</div>
                       <Input
                         type="date"
                         value={dateTo}
                         onChange={(e) => setDateTo(e.target.value)}
-                        className="rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+                        className="rounded-lg border-border bg-card"
                       />
                     </div>
                     <div>
-                      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Filtros Rápidos</div>
+                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Filtros Rápidos</div>
                       <Select value={dateFilter} onValueChange={setDateFilter} disabled={!!(dateFrom || dateTo)}>
-                        <SelectTrigger className="rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+                        <SelectTrigger className="rounded-lg border-border bg-card">
                           <SelectValue placeholder="Período" />
                         </SelectTrigger>
                         <SelectContent>
@@ -666,7 +666,7 @@ export default function InventoryPage() {
                   </div>
 
                   {(dateFrom || dateTo) && (
-                    <div className="text-xs text-indigo-600 dark:text-indigo-400 font-medium bg-indigo-50 dark:bg-indigo-900/20 p-2 rounded-lg inline-block">
+                    <div className="text-xs text-primary font-medium bg-accent p-2 rounded-lg inline-block">
                       Rango: {dateFrom || "Inicio"} → {dateTo || "Fin"}
                     </div>
                   )}
@@ -678,20 +678,20 @@ export default function InventoryPage() {
       </motion.div>
 
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold w-[140px]">Fecha</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Producto</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Tipo</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Cantidad</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Precios</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold min-w-[200px]">Detalles</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Usuario</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold">Adjuntos</TableHead>
-                  <TableHead className="text-slate-600 dark:text-slate-400 font-semibold text-right">Acciones</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold w-[140px]">Fecha</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Producto</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Tipo</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Cantidad</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Precios</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold min-w-[200px]">Detalles</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Usuario</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold">Adjuntos</TableHead>
+                  <TableHead className="text-muted-foreground font-semibold text-right">Acciones</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -710,7 +710,7 @@ export default function InventoryPage() {
                       </TableCell>
                       <TableCell>
                         <div>
-                          <div className="font-medium text-slate-800 dark:text-slate-200">
+                          <div className="font-medium text-foreground">
                             {movement.products?.name ?? "Producto eliminado"}
                           </div>
                           <div className="flex items-center gap-2 mt-1">
@@ -804,7 +804,7 @@ export default function InventoryPage() {
                             </div>
                           )}
                           {movement.reason && (
-                            <div className="text-slate-600 dark:text-slate-400 text-xs italic bg-slate-50 dark:bg-slate-800/50 p-1.5 rounded border border-slate-100 dark:border-slate-800">
+                            <div className="text-muted-foreground text-xs italic bg-muted p-1.5 rounded border border-slate-100 dark:border-slate-800">
                               "{movement.reason}"
                             </div>
                           )}
@@ -813,10 +813,10 @@ export default function InventoryPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div className="h-6 w-6 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center text-[10px] font-bold text-indigo-700 dark:text-indigo-400">
+                          <div className="h-6 w-6 rounded-full bg-accent flex items-center justify-center text-[10px] font-bold text-primary">
                             {movement.profiles?.full_name?.charAt(0) || "U"}
                           </div>
-                          <span className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[100px]" title={movement.profiles?.full_name || "Usuario eliminado"}>
+                          <span className="text-xs text-muted-foreground truncate max-w-[100px]" title={movement.profiles?.full_name || "Usuario eliminado"}>
                             {movement.profiles?.full_name?.split(' ')[0] || "Usuario"}
                           </span>
                         </div>
@@ -863,10 +863,10 @@ export default function InventoryPage() {
                   <TableRow>
                     <TableCell colSpan={9} className="text-center py-16">
                       <div className="flex flex-col items-center justify-center text-slate-400">
-                        <div className="h-16 w-16 bg-slate-50 dark:bg-slate-800/50 rounded-full flex items-center justify-center mb-4">
+                        <div className="h-16 w-16 bg-muted rounded-full flex items-center justify-center mb-4">
                           <ClipboardList className="h-8 w-8 text-slate-300" />
                         </div>
-                        <p className="text-lg font-medium text-slate-600 dark:text-slate-300">No se encontraron movimientos</p>
+                        <p className="text-lg font-medium text-muted-foreground">No se encontraron movimientos</p>
                         <p className="text-sm">
                           {!hasFilters
                             ? "No hay movimientos registrados en el sistema."

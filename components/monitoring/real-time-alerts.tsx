@@ -330,7 +330,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
         {visibleAlerts.length === 0 ? (
           <div className="text-center py-6">
             <Bell className="h-12 w-12 text-gray-400 dark:text-gray-500 mx-auto mb-4" />
-            <p className="text-gray-500 dark:text-gray-400">No hay alertas activas</p>
+            <p className="text-muted-foreground">No hay alertas activas</p>
             <p className="text-sm text-gray-400 dark:text-gray-500">Todo está funcionando correctamente</p>
           </div>
         ) : (
@@ -346,7 +346,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
                     <div className="flex-shrink-0 mt-1">{getAlertIcon(alert.type)}</div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center space-x-2 mb-1">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-100">{alert.title}</h4>
+                        <h4 className="font-medium text-foreground">{alert.title}</h4>
                         <Badge variant="outline" className="text-xs">
                           {alert.severity === "critical"
                             ? "Crítico"
@@ -357,7 +357,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
                                 : "Bajo"}
                         </Badge>
                       </div>
-                      <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">{alert.description}</p>
+                      <p className="text-sm text-muted-foreground mb-2">{alert.description}</p>
                       {alert.employee && (
                         <div className="flex items-center space-x-2">
                           <Avatar className="h-6 w-6">
@@ -369,7 +369,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
                                 .join("")}
                             </AvatarFallback>
                           </Avatar>
-                          <span className="text-xs text-gray-500 dark:text-gray-400">{alert.employee.name}</span>
+                          <span className="text-xs text-muted-foreground">{alert.employee.name}</span>
                         </div>
                       )}
                     </div>
@@ -389,7 +389,7 @@ export function RealTimeAlerts({ refreshTrigger, onAlertClick }: RealTimeAlertsP
               </div>
             ))}
             {visibleAlerts.length > 10 && (
-              <p className="text-center text-sm text-gray-500 dark:text-gray-400 pt-2">
+              <p className="text-center text-sm text-muted-foreground pt-2">
                 +{visibleAlerts.length - 10} alertas más
               </p>
             )}

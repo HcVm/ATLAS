@@ -303,7 +303,7 @@ function FloorPlanVisualization({
     <TooltipProvider>
       <div className="relative flex flex-col gap-2">
         {/* SVG del plano */}
-        <div className="relative bg-white/50 dark:bg-slate-950/50 rounded-lg border-2 border-slate-200 dark:border-slate-800 p-3 overflow-visible backdrop-blur-sm">
+        <div className="relative bg-card rounded-lg border-2 border-border p-3 overflow-visible backdrop-blur-sm">
           <svg
             viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
             className="w-full h-full"
@@ -461,7 +461,7 @@ function FloorPlanVisualization({
           )}
 
           {/* Porcentaje */}
-          <div className="absolute bottom-3 left-3 bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-[10px] px-2 py-0.5 rounded shadow-sm font-mono flex items-center gap-1 z-10">
+          <div className="absolute bottom-3 left-3 bg-card border border-border text-[10px] px-2 py-0.5 rounded shadow-sm font-mono flex items-center gap-1 z-10">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: deptColor }} />
             {Math.round(fillPercentage)}% cap.
           </div>
@@ -480,7 +480,7 @@ function FloorPlanVisualization({
               </span>
             </span>
           </div>
-          <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden relative">
+          <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden relative">
             <div className="absolute top-0 left-0 h-full transition-all duration-500" style={{ width: `${(stats.furnitureCount / maxCount) * 100}%`, backgroundColor: deptColor, opacity: 0.3 }} />
             <div className="absolute top-0 left-0 h-full transition-all duration-500" style={{ width: `${(stats.equipmentCount / maxCount) * 100}%`, backgroundColor: deptColor }} />
           </div>
@@ -498,14 +498,14 @@ function EquipmentCounter({
   stats: DepartmentStats
 }) {
   return (
-    <div className="flex gap-4 p-3 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+    <div className="flex gap-4 p-3 bg-muted rounded-lg border border-border">
       <div className="flex items-center gap-2">
         <div className="p-2 rounded-lg" style={{ backgroundColor: `${department.color || "#3b82f6"}20` }}>
           <Armchair className="w-4 h-4" style={{ color: department.color || "#3b82f6" }} />
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Mobiliario</span>
-          <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{stats.furnitureCount}</span>
+          <span className="text-[10px] text-muted-foreground font-medium">Mobiliario</span>
+          <span className="text-sm font-bold text-foreground">{stats.furnitureCount}</span>
         </div>
       </div>
 
@@ -514,8 +514,8 @@ function EquipmentCounter({
           <Monitor className="w-4 h-4" style={{ color: department.color || "#3b82f6" }} />
         </div>
         <div className="flex flex-col">
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Equipos</span>
-          <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{stats.equipmentCount}</span>
+          <span className="text-[10px] text-muted-foreground font-medium">Equipos</span>
+          <span className="text-sm font-bold text-foreground">{stats.equipmentCount}</span>
         </div>
       </div>
 
@@ -525,8 +525,8 @@ function EquipmentCounter({
             <Printer className="w-4 h-4" style={{ color: department.color || "#3b82f6" }} />
           </div>
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">Impresoras</span>
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{stats.printers}</span>
+            <span className="text-[10px] text-muted-foreground font-medium">Impresoras</span>
+            <span className="text-sm font-bold text-foreground">{stats.printers}</span>
           </div>
         </div>
       )}
@@ -750,7 +750,7 @@ export default function EquipmentByDepartmentPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-6 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-6"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -761,13 +761,13 @@ export default function EquipmentByDepartmentPage() {
               Volver al Almacén
             </Link>
           </Button>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Building2 className="h-8 w-8 text-blue-600" />
             Mobiliario y Equipos
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Visualiza y gestiona los equipos asignados a cada departamento</p>
+          <p className="text-muted-foreground mt-1">Visualiza y gestiona los equipos asignados a cada departamento</p>
         </div>
-        <Button asChild className="shadow-lg shadow-blue-500/20 bg-blue-600 hover:bg-blue-700 text-white border-none">
+        <Button asChild className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
           <Link href="/warehouse/internal/products/new">
             <Plus className="h-4 w-4 mr-2" />
             Nuevo Equipo
@@ -779,7 +779,7 @@ export default function EquipmentByDepartmentPage() {
         {departmentStats.map((dept) => (
           <Card
             key={dept.id}
-            className="group hover:shadow-xl transition-all duration-300 border-none bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden cursor-pointer h-fit hover:scale-[1.02]"
+            className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden cursor-pointer h-fit hover:scale-[1.02]"
             onClick={() => setSelectedDept(dept.id)}
           >
             <CardHeader className="pb-3">
@@ -823,7 +823,7 @@ export default function EquipmentByDepartmentPage() {
 
       {/* Filters */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+        <Card className="bg-card">
           <CardHeader>
             <CardTitle>Buscar y Filtrar</CardTitle>
             <CardDescription>Encuentra equipos específicos por nombre, código o serial</CardDescription>
@@ -837,12 +837,12 @@ export default function EquipmentByDepartmentPage() {
                     placeholder="Buscar por nombre, código o serial..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9 bg-white/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700"
+                    className="pl-9 bg-white/50 dark:bg-slate-800/50 border-border"
                   />
                 </div>
               </div>
               <Select value={selectedDept} onValueChange={setSelectedDept}>
-                <SelectTrigger className="w-full sm:w-[250px] bg-white/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                <SelectTrigger className="w-full sm:w-[250px] bg-white/50 dark:bg-slate-800/50 border-border">
                   <SelectValue placeholder="Todos los departamentos" />
                 </SelectTrigger>
                 <SelectContent>
@@ -865,16 +865,16 @@ export default function EquipmentByDepartmentPage() {
 
       {/* Equipment Table */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader>
             <CardTitle>Listado de Equipos</CardTitle>
             <CardDescription>{filteredEquipment.length} equipos encontrados</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="rounded-md border border-slate-200 dark:border-slate-700 overflow-x-auto">
+            <div className="rounded-md border border-border overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="hover:bg-transparent border-slate-200 dark:border-slate-700">
+                  <TableRow className="hover:bg-transparent border-border">
                     <TableHead>Código</TableHead>
                     <TableHead>Equipo</TableHead>
                     <TableHead>Tipo</TableHead>
@@ -898,25 +898,25 @@ export default function EquipmentByDepartmentPage() {
                     </TableRow>
                   ) : (
                     filteredEquipment.map((eq) => (
-                      <TableRow key={eq.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                      <TableRow key={eq.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-border">
                         <TableCell className="font-mono text-sm text-slate-500">{eq.code}</TableCell>
                         <TableCell>
                           <div>
-                            <div className="font-medium text-slate-900 dark:text-slate-100">{eq.name}</div>
+                            <div className="font-medium text-foreground">{eq.name}</div>
                             {eq.internal_product_categories && (
                               <div className="text-xs text-muted-foreground">{eq.internal_product_categories.name}</div>
                             )}
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className="text-xs capitalize bg-slate-50 dark:bg-slate-900/50">
+                          <Badge variant="outline" className="text-xs capitalize bg-muted">
                             {eq.equipmentType?.replace("_", " ") || "otro"}
                           </Badge>
                         </TableCell>
                         <TableCell className="font-mono text-sm">{eq.serial_number || "-"}</TableCell>
                         <TableCell>
                           {eq.departmentName && eq.departmentId ? (
-                            <Badge variant="outline" className="bg-white dark:bg-slate-900">
+                            <Badge variant="outline" className="bg-card">
                               <div
                                 className="w-2 h-2 rounded-full mr-2"
                                 style={{ backgroundColor: eq.internal_product_categories?.color || "#6B7280" }}

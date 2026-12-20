@@ -327,7 +327,7 @@ export default function EmployeeDetailPage() {
 
   if (error) {
     return (
-      <div className="w-full max-w-full p-6">
+      <div className="min-w-0 w-full">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-red-600 mb-2">Error</h2>
           <p className="text-gray-600 mb-4">{error}</p>
@@ -350,7 +350,7 @@ export default function EmployeeDetailPage() {
 
   if (!employee) {
     return (
-      <div className="w-full max-w-full p-6">
+      <div className="min-w-0 w-full">
         <div className="text-center">
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Empleado no encontrado</h2>
           <p className="text-gray-600 mb-4">El empleado solicitado no existe o no tienes permisos para verlo.</p>
@@ -361,7 +361,7 @@ export default function EmployeeDetailPage() {
   }
 
   return (
-    <div className="w-full max-w-full p-6 space-y-6">
+    <div className="min-w-0 w-full space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
@@ -380,7 +380,7 @@ export default function EmployeeDetailPage() {
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">{employee.full_name}</h1>
+              <h1 className="text-gray-900 atlas-heading">{employee.full_name}</h1>
               <p className="text-gray-600">
                 {employee.role} • {employee.email}
               </p>
@@ -407,7 +407,7 @@ export default function EmployeeDetailPage() {
       </div>
 
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="atlas-metrics">
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
@@ -464,7 +464,7 @@ export default function EmployeeDetailPage() {
         </TabsList>
 
         <TabsContent value="boards" className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>{(board) => (
               <Card key={board.id} className="hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-3">

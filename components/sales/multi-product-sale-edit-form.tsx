@@ -375,23 +375,23 @@ export default function MultiProductSaleEditForm({ sale, onSuccess, onCancel }: 
           required
         />
         {formData.entity_name && (
-          <div className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <div className="p-3 bg-muted rounded-lg">
             <div className="space-y-3">
               <div className="break-words">
-                <span className="font-medium text-slate-600 dark:text-slate-400 block">Razón Social:</span>
-                <p className="text-slate-900 dark:text-slate-100 break-all overflow-wrap-anywhere">
+                <span className="font-medium text-muted-foreground block">Razón Social:</span>
+                <p className="text-foreground break-all overflow-wrap-anywhere">
                   {formData.entity_name}
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <span className="font-medium text-slate-600 dark:text-slate-400 block">RUC:</span>
-                  <p className="text-slate-900 dark:text-slate-100">{formData.entity_ruc}</p>
+                  <span className="font-medium text-muted-foreground block">RUC:</span>
+                  <p className="text-foreground">{formData.entity_ruc}</p>
                 </div>
                 {formData.entity_executing_unit && (
                   <div className="break-words">
-                    <span className="font-medium text-slate-600 dark:text-slate-400 block">Unidad Ejecutora:</span>
-                    <p className="text-slate-900 dark:text-slate-100 break-all overflow-wrap-anywhere">
+                    <span className="font-medium text-muted-foreground block">Unidad Ejecutora:</span>
+                    <p className="text-foreground break-all overflow-wrap-anywhere">
                       {formData.entity_executing_unit}
                     </p>
                   </div>
@@ -606,8 +606,8 @@ export default function MultiProductSaleEditForm({ sale, onSuccess, onCancel }: 
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="text-center p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                  <p className="text-sm text-slate-600 dark:text-slate-400">Total Items</p>
+                <div className="text-center p-3 bg-muted rounded-lg">
+                  <p className="text-sm text-muted-foreground">Total Items</p>
                   <p className="text-xl font-bold dark:text-white">{totals.total_items}</p>
                 </div>
                 <div className="text-center p-3 bg-primary/10 dark:bg-primary/20 rounded-lg">

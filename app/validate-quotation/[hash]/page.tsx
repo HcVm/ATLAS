@@ -80,7 +80,7 @@ export default function ValidateQuotationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="flex items-center justify-center p-8">
             <div className="flex items-center space-x-3">
@@ -95,7 +95,7 @@ export default function ValidateQuotationPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 to-pink-100 flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-2xl border-red-200">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
@@ -106,8 +106,8 @@ export default function ValidateQuotationPage() {
           </CardHeader>
           <CardContent className="text-center">
             <div className="space-y-4">
-              <p className="text-sm text-gray-600">La cotización no pudo ser validada. Esto puede deberse a:</p>
-              <ul className="text-sm text-gray-600 space-y-1 text-left max-w-md mx-auto">
+              <p className="text-sm text-muted-foreground">La cotización no pudo ser validada. Esto puede deberse a:</p>
+              <ul className="text-sm text-muted-foreground space-y-1 text-left max-w-md mx-auto">
                 <li>• El código QR ha expirado</li>
                 <li>• El hash de validación es inválido</li>
                 <li>• La cotización ha sido desactivada</li>
@@ -125,11 +125,11 @@ export default function ValidateQuotationPage() {
 
   if (!validation) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-slate-100 flex items-center justify-center p-4">
+      <div className="min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="text-center p-8">
             <XCircle className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-lg font-medium text-gray-600">No se encontró la validación</p>
+            <p className="text-lg font-medium text-muted-foreground">No se encontró la validación</p>
           </CardContent>
         </Card>
       </div>
@@ -137,7 +137,7 @@ export default function ValidateQuotationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 p-4">
+    <div className="min-h-svh bg-background p-4">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header de validación exitosa */}
         <Card className="border-green-200 bg-green-50">
@@ -167,29 +167,29 @@ export default function ValidateQuotationPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-600">Número:</span>
+                <span className="font-medium text-muted-foreground">Número:</span>
                 <Badge variant="outline" className="text-lg font-bold">
                   {validation.quotationNumber}
                 </Badge>
               </div>
               <Separator />
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-600">Monto Total:</span>
+                <span className="font-medium text-muted-foreground">Monto Total:</span>
                 <span className="text-2xl font-bold text-green-600">{formatCurrency(validation.totalAmount)}</span>
               </div>
               <Separator />
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-600">Fecha de Cotización:</span>
+                <span className="font-medium text-muted-foreground">Fecha de Cotización:</span>
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-gray-500" />
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
                   <span className="font-semibold">{formatDate(validation.quotationDate)}</span>
                 </div>
               </div>
               <Separator />
               <div className="flex justify-between items-center">
-                <span className="font-medium text-gray-600">Creado por:</span>
+                <span className="font-medium text-muted-foreground">Creado por:</span>
                 <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-gray-500" />
+                  <User className="h-4 w-4 text-muted-foreground" />
                   <span className="font-semibold">{validation.createdBy}</span>
                 </div>
               </div>
@@ -211,7 +211,7 @@ export default function ValidateQuotationPage() {
                   Cliente:
                 </h4>
                 <p className="font-medium text-lg">{validation.clientName}</p>
-                <p className="text-sm text-gray-600">RUC: {validation.clientRuc}</p>
+                <p className="text-sm text-muted-foreground">RUC: {validation.clientRuc}</p>
               </div>
               <Separator />
               <div>
@@ -220,7 +220,7 @@ export default function ValidateQuotationPage() {
                   Empresa:
                 </h4>
                 <p className="font-medium text-lg">{validation.companyName}</p>
-                <p className="text-sm text-gray-600">RUC: {validation.companyRuc}</p>
+                <p className="text-sm text-muted-foreground">RUC: {validation.companyRuc}</p>
               </div>
             </CardContent>
           </Card>
@@ -230,7 +230,7 @@ export default function ValidateQuotationPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-indigo-600" />
+              <Shield className="h-5 w-5 text-primary" />
               Información de Seguridad
             </CardTitle>
             <CardDescription>Detalles técnicos sobre la validación y autenticidad del documento</CardDescription>
@@ -243,7 +243,7 @@ export default function ValidateQuotationPage() {
                   <span className="font-medium text-gray-700">Hash de Validación:</span>
                 </div>
                 <div className="bg-gray-100 p-3 rounded-lg">
-                  <code className="text-xs font-mono break-all text-gray-800">{validation.validationHash}</code>
+                  <code className="text-xs font-mono break-all text-foreground">{validation.validationHash}</code>
                 </div>
               </div>
 
@@ -272,17 +272,17 @@ export default function ValidateQuotationPage() {
             <div className="grid gap-4 md:grid-cols-3">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <Hash className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-gray-600">Encriptación</p>
+                <p className="text-sm font-medium text-muted-foreground">Encriptación</p>
                 <p className="text-xs text-blue-800 font-semibold">SHA-256</p>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-gray-600">Estado</p>
+                <p className="text-sm font-medium text-muted-foreground">Estado</p>
                 <p className="text-xs text-green-800 font-semibold">VÁLIDO</p>
               </div>
               <div className="text-center p-4 bg-purple-50 rounded-lg">
                 <Shield className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-gray-600">Verificación</p>
+                <p className="text-sm font-medium text-muted-foreground">Verificación</p>
                 <p className="text-xs text-purple-800 font-semibold">AUTÉNTICO</p>
               </div>
             </div>
@@ -308,9 +308,9 @@ export default function ValidateQuotationPage() {
         {/* Footer informativo */}
         <Card className="bg-gray-50">
           <CardContent className="text-center p-6">
-            <p className="text-sm text-gray-600 mb-2">Sistema de Validación de Cotizaciones - ATLAS</p>
-            <p className="text-xs text-gray-500">Validación realizada el {formatDateTime(getCurrentDateTimeISO())}</p>
-            <p className="text-xs text-gray-500 mt-1">Todos los derechos reservados © {new Date().getFullYear()}</p>
+            <p className="text-sm text-muted-foreground mb-2">Sistema de Validación de Cotizaciones - ATLAS</p>
+            <p className="text-xs text-muted-foreground">Validación realizada el {formatDateTime(getCurrentDateTimeISO())}</p>
+            <p className="text-xs text-muted-foreground mt-1">Todos los derechos reservados © {new Date().getFullYear()}</p>
           </CardContent>
         </Card>
       </div>

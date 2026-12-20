@@ -193,7 +193,7 @@ export default function InternalMovementDetailPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 mt-10 w-full max-w-[95%] mx-auto"
+      className="min-w-0 space-y-6 w-full"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex items-center justify-between">
@@ -205,7 +205,7 @@ export default function InternalMovementDetailPage() {
             </Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+            <h1 className="tracking-tight text-foreground atlas-heading">
               Detalle del Movimiento
             </h1>
             <p className="text-muted-foreground font-mono text-sm mt-1">ID: {movement.id.slice(-8)}</p>

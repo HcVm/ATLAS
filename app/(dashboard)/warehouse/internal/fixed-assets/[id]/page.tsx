@@ -148,7 +148,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-6 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-6"
     >
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
@@ -158,12 +158,12 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
               Volver a Activos Fijos
             </Link>
           </Button>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Detalle del Activo
           </h1>
         </div>
         <div className="flex gap-2 w-full sm:w-auto">
-          <Button asChild className="flex-1 sm:flex-none shadow-lg shadow-indigo-500/20 bg-indigo-600 hover:bg-indigo-700 text-white border-none">
+          <Button asChild className="flex-1 sm:flex-none shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
             <Link href={`/warehouse/internal/fixed-assets/edit/${asset.id}`}>
               <Edit className="h-4 w-4 mr-2" />
               Editar Activo
@@ -174,11 +174,11 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
 
       <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Información del activo */}
-        <Card className="lg:col-span-2 border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="lg:col-span-2 bg-card overflow-hidden">
           <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">{asset.name}</CardTitle>
+                <CardTitle className="text-2xl font-bold text-foreground">{asset.name}</CardTitle>
                 <CardDescription className="font-mono mt-1 text-slate-500">{asset.code}</CardDescription>
               </div>
               <Badge className={`${statusLabels[asset.status]?.color} text-sm px-3 py-1 shadow-none`}>
@@ -188,7 +188,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
           </CardHeader>
           <CardContent className="space-y-8 pt-6">
             {asset.description && (
-              <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl text-slate-600 dark:text-slate-300 text-sm">
+              <div className="bg-muted p-4 rounded-xl text-muted-foreground text-sm">
                 {asset.description}
               </div>
             )}
@@ -196,15 +196,15 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
               <div className="space-y-6">
                 <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <Building2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                  <div className="p-2.5 bg-accent rounded-xl group-hover:scale-110 transition-transform duration-300">
+                    <Building2 className="h-5 w-5 text-primary" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Cuenta Contable</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Cuenta Contable</p>
+                    <p className="font-semibold text-foreground">
                       {asset.fixed_asset_accounts?.code}
                     </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                    <p className="text-sm text-muted-foreground">
                        {asset.fixed_asset_accounts?.name}
                     </p>
                   </div>
@@ -215,8 +215,8 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     <Calendar className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Fecha de Adquisición</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100 capitalize">
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Fecha de Adquisición</p>
+                    <p className="font-semibold text-foreground capitalize">
                       {format(new Date(asset.acquisition_date), "dd 'de' MMMM, yyyy", { locale: es })}
                     </p>
                   </div>
@@ -227,10 +227,10 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Factura / Proveedor</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">{asset.invoice_number || "Sin factura"}</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Factura / Proveedor</p>
+                    <p className="font-semibold text-foreground">{asset.invoice_number || "Sin factura"}</p>
                     <div className="flex flex-col mt-0.5">
-                      <span className="text-sm text-slate-600 dark:text-slate-400">{asset.supplier_name}</span>
+                      <span className="text-sm text-muted-foreground">{asset.supplier_name}</span>
                       {asset.supplier_ruc && <span className="text-xs font-mono text-slate-400">{asset.supplier_ruc}</span>}
                     </div>
                   </div>
@@ -243,8 +243,8 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     <MapPin className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Ubicación</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">{asset.current_location || "Sin ubicación"}</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Ubicación</p>
+                    <p className="font-semibold text-foreground">{asset.current_location || "Sin ubicación"}</p>
                   </div>
                 </div>
 
@@ -253,8 +253,8 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     <Building2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Departamento</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">{asset.departments?.name || "Sin asignar"}</p>
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Departamento</p>
+                    <p className="font-semibold text-foreground">{asset.departments?.name || "Sin asignar"}</p>
                   </div>
                 </div>
 
@@ -263,13 +263,13 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     <TrendingDown className="h-5 w-5 text-rose-600 dark:text-rose-400" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-0.5">Depreciación</p>
-                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Depreciación</p>
+                    <p className="font-semibold text-foreground">
                       {asset.depreciation_method === "linear" ? "Línea Recta" : asset.depreciation_method}
                     </p>
-                    <div className="flex gap-3 mt-1 text-sm text-slate-600 dark:text-slate-400">
-                      <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-xs">Tasa: {asset.depreciation_rate}%</span>
-                      <span className="bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-xs">Vida útil: {asset.fixed_asset_accounts?.useful_life_years} años</span>
+                    <div className="flex gap-3 mt-1 text-sm text-muted-foreground">
+                      <span className="bg-muted px-2 py-0.5 rounded text-xs">Tasa: {asset.depreciation_rate}%</span>
+                      <span className="bg-muted px-2 py-0.5 rounded text-xs">Vida útil: {asset.fixed_asset_accounts?.useful_life_years} años</span>
                     </div>
                   </div>
                 </div>
@@ -279,38 +279,38 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
         </Card>
 
         {/* Resumen de valores */}
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden h-fit">
-          <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 pb-4">
+        <Card className="bg-card overflow-hidden h-fit">
+          <CardHeader className="bg-muted pb-4">
             <CardTitle className="text-lg">Valores Contables</CardTitle>
           </CardHeader>
           <CardContent className="space-y-5 pt-6">
             <div className="space-y-3">
               <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Saldos Iniciales</span>
+                <span className="text-sm text-muted-foreground">Saldos Iniciales</span>
                 <span className="font-mono text-slate-700 dark:text-slate-200">
                   S/ {(asset.initial_balance || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Compras</span>
+                <span className="text-sm text-muted-foreground">Compras</span>
                 <span className="font-mono text-slate-700 dark:text-slate-200">
                   S/ {(asset.purchases || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between items-center py-3 bg-indigo-50/50 dark:bg-indigo-900/10 px-3 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
                 <span className="text-sm font-semibold text-indigo-900 dark:text-indigo-100">Costo Total</span>
-                <span className="font-mono font-bold text-indigo-700 dark:text-indigo-300">
+                <span className="font-mono font-bold text-primary">
                   S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Valor Residual</span>
+                <span className="text-sm text-muted-foreground">Valor Residual</span>
                 <span className="font-mono text-slate-700 dark:text-slate-200">
                   S/ {(asset.salvage_value || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </span>
               </div>
               <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Depre. Acumulada</span>
+                <span className="text-sm text-muted-foreground">Depre. Acumulada</span>
                 <span className="font-mono text-amber-600 dark:text-amber-400 font-medium">
                   - S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </span>
@@ -334,7 +334,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                   %
                 </span>
               </div>
-              <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-3 overflow-hidden shadow-inner">
+              <div className="w-full bg-muted rounded-full h-3 overflow-hidden shadow-inner">
                 <div
                   className="bg-gradient-to-r from-amber-500 to-orange-600 h-full rounded-full transition-all duration-1000 ease-out"
                   style={{
@@ -349,7 +349,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
 
       {/* Historial de depreciación */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader>
             <CardTitle>Historial de Depreciación</CardTitle>
             <CardDescription>Registro mensual de la depreciación del activo</CardDescription>
@@ -363,19 +363,19 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                     const yearTotal = records.reduce((sum, r) => sum + r.depreciation_amount, 0)
                     return (
                       <div key={year} className="space-y-4">
-                        <div className="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
+                        <div className="flex items-center justify-between bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-slate-400" />
                             <h4 className="font-bold text-slate-700 dark:text-slate-200">Año {year}</h4>
                           </div>
-                          <Badge variant="outline" className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 font-mono">
+                          <Badge variant="outline" className="bg-card border-border font-mono">
                             Total: S/ {yearTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </Badge>
                         </div>
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div className="rounded-xl border border-border overflow-hidden">
                           <Table>
-                            <TableHeader className="bg-slate-50 dark:bg-slate-800/50">
-                              <TableRow className="border-slate-200 dark:border-slate-800">
+                            <TableHeader className="bg-muted">
+                              <TableRow className="border-border">
                                 <TableHead className="w-[100px]">Mes</TableHead>
                                 <TableHead className="text-right">Saldo Inicial</TableHead>
                                 <TableHead className="text-right">Depreciación</TableHead>
@@ -387,7 +387,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                               {records
                                 .sort((a, b) => a.month - b.month)
                                 .map((record) => (
-                                  <TableRow key={record.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-slate-200 dark:border-slate-800">
+                                  <TableRow key={record.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-border">
                                     <TableCell className="font-medium">{MONTHS[record.month - 1]}</TableCell>
                                     <TableCell className="text-right font-mono text-slate-500">
                                       S/ {record.opening_balance.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
@@ -414,12 +414,12 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                   })}
               </div>
             ) : (
-              <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/50">
-                <div className="bg-slate-100 dark:bg-slate-800 p-4 rounded-full mb-4">
+              <div className="flex flex-col items-center justify-center py-12 text-center border-2 border-dashed border-border rounded-xl bg-muted">
+                <div className="bg-muted p-4 rounded-full mb-4">
                   <TrendingDown className="h-8 w-8 text-slate-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">No hay registros de depreciación</h3>
-                <p className="text-slate-500 dark:text-slate-400 max-w-sm mt-2 mb-6">
+                <h3 className="text-lg font-semibold text-foreground">No hay registros de depreciación</h3>
+                <p className="text-muted-foreground max-w-sm mt-2 mb-6">
                   Este activo aún no tiene cálculos de depreciación registrados. Utiliza la herramienta de cálculo para generarlos.
                 </p>
                 <Button asChild variant="outline" className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 hover:text-indigo-800 dark:border-indigo-800 dark:text-indigo-400 dark:hover:bg-indigo-950">

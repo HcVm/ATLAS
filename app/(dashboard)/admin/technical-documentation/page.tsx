@@ -1679,7 +1679,7 @@ function TechBadge({ value }: { value: string }) {
     // If has logo, show a more visual mini-card
     if (logo) {
         return (
-            <div className="group flex flex-col items-center p-2.5 bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-850 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200 min-w-[72px]">
+            <div className="group flex flex-col items-center p-2.5 bg-gradient-to-b from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-850 rounded-lg border border-border hover:border-blue-300 dark:hover:border-blue-600 hover:shadow-md transition-all duration-200 min-w-[72px]">
                 <div className="relative w-7 h-7 mb-1.5 group-hover:scale-110 transition-transform duration-200">
                     <Image
                         src={logo}
@@ -1688,7 +1688,7 @@ function TechBadge({ value }: { value: string }) {
                         className="object-contain"
                     />
                 </div>
-                <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400 text-center leading-tight">
+                <span className="text-[10px] font-medium text-muted-foreground text-center leading-tight">
                     {value}
                 </span>
             </div>
@@ -1699,7 +1699,7 @@ function TechBadge({ value }: { value: string }) {
     return (
         <Badge
             variant="secondary"
-            className="font-mono text-xs py-1 px-2 bg-slate-100 dark:bg-slate-800"
+            className="font-mono text-xs py-1 px-2 bg-muted"
         >
             {value}
         </Badge>
@@ -1712,7 +1712,7 @@ function TechValueDisplay({ value }: { value: string }) {
 
     if (logo) {
         return (
-            <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-850 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200">
+            <div className="flex items-center gap-3 p-3 bg-muted rounded-lg border border-border hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-200">
                 <div className="relative w-8 h-8 flex-shrink-0">
                     <Image
                         src={logo}
@@ -1739,7 +1739,7 @@ function TechStackShowcase() {
         <div className="w-full">
             <div className="flex items-center gap-2 mb-4">
                 <div className="h-6 w-1 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full" />
-                <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">Stack Tecnológico</h3>
+                <h3 className="text-lg font-bold text-foreground">Stack Tecnológico</h3>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                 {techStackData.map((tech, index) => (
@@ -1751,7 +1751,7 @@ function TechStackShowcase() {
                         whileHover={{ scale: 1.05, y: -4 }}
                         className="group relative"
                     >
-                        <div className="flex flex-col items-center p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300">
+                        <div className="flex flex-col items-center p-4 bg-card rounded-xl border border-border shadow-sm hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-600 transition-all duration-300">
                             <div className="relative w-10 h-10 mb-2">
                                 <Image
                                     src={tech.logo}
@@ -1777,7 +1777,7 @@ function TechStackShowcase() {
 function InfoCard({ layer }: { layer: TechLayer }) {
     return (
         <Card className="h-full border-l-4 border-l-current shadow-sm hover:shadow-md transition-shadow" style={{ color: "inherit", borderColor: "currentColor" }}>
-            <div className="p-4 h-full bg-white dark:bg-slate-900 rounded-r-lg border border-slate-200 dark:border-slate-800 border-l-0 text-slate-800 dark:text-slate-200">
+            <div className="p-4 h-full bg-card rounded-r-lg border border-border border-l-0 text-foreground">
                 <div className="flex items-center gap-2 mb-4">
                     <layer.icon className={`h-5 w-5 ${layer.color}`} />
                     <h4 className="font-semibold text-sm uppercase tracking-wider opacity-70">{layer.title}</h4>
@@ -1813,11 +1813,11 @@ export default function TechnicalDocsPage() {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-slate-500 dark:from-white dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-                            <Code className="h-8 w-8 text-slate-800 dark:text-slate-200" />
+                        <h1 className="flex items-center gap-3 text-foreground atlas-heading">
+                            <Code className="h-8 w-8 text-foreground" />
                             Especificaciones Técnicas
                         </h1>
-                        <p className="text-slate-500 dark:text-slate-400 mt-2">
+                        <p className="text-muted-foreground mt-2">
                             Vista de arquitectura interna, diagramas de flujo y componentes del sistema ATLAS.
                             <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
                                 <Lock className="w-3 h-3 mr-1" />
@@ -1832,7 +1832,7 @@ export default function TechnicalDocsPage() {
 
                     {/* Sidebar Navigation */}
                     <Card className="lg:col-span-3 xl:col-span-2 overflow-hidden h-fit lg:sticky lg:top-6">
-                        <CardHeader className="bg-slate-50 dark:bg-slate-900/50 pb-4">
+                        <CardHeader className="bg-muted pb-4">
                             <CardTitle className="text-sm font-medium uppercase tracking-wider text-slate-500">Módulos del Sistema</CardTitle>
                         </CardHeader>
                         <div className="flex flex-row lg:flex-col overflow-x-auto lg:overflow-visible p-2 gap-2 lg:gap-0 lg:space-y-1">
@@ -1864,13 +1864,13 @@ export default function TechnicalDocsPage() {
                                 className="space-y-8"
                             >
                                 {/* Module Header */}
-                                <div className="bg-white dark:bg-slate-900 p-6 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-start gap-4">
-                                    <div className="p-3 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                                <div className="bg-card p-6 rounded-xl border border-border shadow-sm flex items-start gap-4">
+                                    <div className="p-3 bg-muted rounded-lg">
                                         <selectedModule.icon className="h-8 w-8 text-slate-700 dark:text-slate-300" />
                                     </div>
                                     <div>
-                                        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{selectedModule.name}</h2>
-                                        <p className="text-slate-500 dark:text-slate-400 mt-1">{selectedModule.description}</p>
+                                        <h2 className="text-2xl font-bold text-foreground">{selectedModule.name}</h2>
+                                        <p className="text-muted-foreground mt-1">{selectedModule.description}</p>
                                     </div>
                                 </div>
 
@@ -1883,11 +1883,11 @@ export default function TechnicalDocsPage() {
                                 {selectedModule.subModules && (
                                     <div className="space-y-12 mb-12">
                                         {selectedModule.subModules.map((sub, index) => (
-                                            <div key={index} className="space-y-6 pt-6 first:pt-0 border-t first:border-0 border-slate-200 dark:border-slate-800">
+                                            <div key={index} className="space-y-6 pt-6 first:pt-0 border-t first:border-0 border-border">
                                                 <div className="flex items-center gap-3">
                                                     <div className="h-8 w-1 bg-gradient-to-b from-blue-500 to-purple-500 rounded-full" />
                                                     <div>
-                                                        <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">{sub.title}</h3>
+                                                        <h3 className="text-xl font-bold text-foreground">{sub.title}</h3>
                                                         {sub.description && <p className="text-sm text-slate-500">{sub.description}</p>}
                                                     </div>
                                                 </div>
@@ -1901,7 +1901,7 @@ export default function TechnicalDocsPage() {
                                                                 Flujo
                                                             </h4>
                                                         </div>
-                                                        <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900/50 overflow-hidden p-4 shadow-sm">
+                                                        <div className="border border-border rounded-xl bg-white dark:bg-slate-900/50 overflow-hidden p-4 shadow-sm">
                                                             <MermaidDiagram chart={sub.mermaid} />
                                                         </div>
                                                     </div>
@@ -1937,15 +1937,15 @@ export default function TechnicalDocsPage() {
                                                             {sub.details.map((detail, dIdx) => (
                                                                 <Card key={dIdx} className={`${detail.type === 'warning' ? 'border-l-4 border-l-red-500 bg-red-50/50 dark:bg-red-900/10' : ''}`}>
                                                                     <CardHeader className="pb-2 p-4">
-                                                                        <CardTitle className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+                                                                        <CardTitle className="text-sm font-semibold text-foreground">
                                                                             {detail.title}
                                                                         </CardTitle>
                                                                     </CardHeader>
                                                                     <CardContent className="p-4 pt-0">
-                                                                        {detail.content && <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">{detail.content}</p>}
+                                                                        {detail.content && <p className="text-xs text-muted-foreground mb-2">{detail.content}</p>}
 
                                                                         {detail.type === 'list' && detail.items && (
-                                                                            <ul className="list-disc list-inside text-xs text-slate-600 dark:text-slate-400 space-y-1 ml-2">
+                                                                            <ul className="list-disc list-inside text-xs text-muted-foreground space-y-1 ml-2">
                                                                                 {detail.items.map((item, i) => (
                                                                                     <li key={i}>{item}</li>
                                                                                 ))}
@@ -1981,7 +1981,7 @@ export default function TechnicalDocsPage() {
                                                     </h3>
                                                     <Badge variant="outline" className="text-[10px] font-mono">Mermaid.js Render</Badge>
                                                 </div>
-                                                <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900/50 overflow-hidden p-4 shadow-sm">
+                                                <div className="border border-border rounded-xl bg-white dark:bg-slate-900/50 overflow-hidden p-4 shadow-sm">
                                                     <MermaidDiagram chart={selectedModule.mermaid} />
                                                 </div>
                                             </div>
@@ -2019,15 +2019,15 @@ export default function TechnicalDocsPage() {
                                                     {selectedModule.details.map((detail, idx) => (
                                                         <Card key={idx} className={`${detail.type === 'warning' ? 'border-l-4 border-l-red-500 bg-red-50/50 dark:bg-red-900/10' : ''}`}>
                                                             <CardHeader className="pb-2">
-                                                                <CardTitle className="text-base font-semibold text-slate-800 dark:text-slate-200">
+                                                                <CardTitle className="text-base font-semibold text-foreground">
                                                                     {detail.title}
                                                                 </CardTitle>
                                                             </CardHeader>
                                                             <CardContent>
-                                                                {detail.content && <p className="text-sm text-slate-600 dark:text-slate-400 mb-2">{detail.content}</p>}
+                                                                {detail.content && <p className="text-sm text-muted-foreground mb-2">{detail.content}</p>}
 
                                                                 {detail.type === 'list' && detail.items && (
-                                                                    <ul className="list-disc list-inside text-sm text-slate-600 dark:text-slate-400 space-y-1 ml-2">
+                                                                    <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 ml-2">
                                                                         {detail.items.map((item, i) => (
                                                                             <li key={i}>{item}</li>
                                                                         ))}
@@ -2058,7 +2058,7 @@ export default function TechnicalDocsPage() {
                                         </CardTitle>
                                     </CardHeader>
                                     <CardContent>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        <p className="text-sm text-muted-foreground leading-relaxed">
                                             La implementación de este módulo sigue los principios de <strong>Separation of Concerns</strong>.
                                             El Frontend se encarga exclusivamente de la presentación y captura de eventos, delegando la lógica de negocio compleja a Server Actions o Endpoints API.
                                             La Base de Datos utiliza <strong>Row Level Security (RLS)</strong> como capa final de protección, asegurando que ninguna consulta pueda exponer datos no autorizados, independientemente de la lógica de aplicación.

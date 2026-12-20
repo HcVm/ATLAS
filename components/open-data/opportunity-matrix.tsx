@@ -40,7 +40,7 @@ export function OpportunityMatrix({ period }: OpportunityMatrixProps) {
   if (loading) return <div className="h-[400px] flex items-center justify-center"><Loader2 className="animate-spin text-emerald-500" /></div>
 
   return (
-    <Card className="border-none shadow-lg bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl">
+    <Card className="border-none shadow-lg bg-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Target className="h-5 w-5 text-emerald-500" />
@@ -78,8 +78,8 @@ export function OpportunityMatrix({ period }: OpportunityMatrixProps) {
                     if (active && payload && payload.length) {
                         const data = payload[0].payload;
                         return (
-                            <div className="bg-white/95 dark:bg-slate-900/95 p-3 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl">
-                                <p className="font-bold text-slate-800 dark:text-slate-200">{data.name}</p>
+                            <div className="bg-card p-3 border border-border rounded-xl shadow-xl">
+                                <p className="font-bold text-foreground">{data.name}</p>
                                 <p className="text-xs text-slate-500">Órdenes: {data.x.toLocaleString()}</p>
                                 <p className="text-xs text-slate-500">Ticket Prom: S/ {data.y.toLocaleString()}</p>
                                 <p className="text-xs font-semibold text-emerald-600">Total: S/ {data.z.toLocaleString()}</p>

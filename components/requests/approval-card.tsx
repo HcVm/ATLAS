@@ -98,7 +98,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
       case "late_justification":
       case "absence_justification":
         return request.incident_date ? (
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CalendarIcon className="h-4 w-4" />
             <span>Fecha: {new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
             {request.incident_time && <span className="ml-2">Hora: {request.incident_time}</span>}
@@ -107,7 +107,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
 
       case "overtime_request":
         return request.incident_date ? (
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
             <span>Fecha: {new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
             {request.incident_time && request.end_time && (
@@ -120,7 +120,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
 
       case "permission_request":
         return request.incident_date ? (
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 flex-wrap">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
             <Calendar className="h-4 w-4" />
             <span>{new Date(request.incident_date).toLocaleDateString("es-ES")}</span>
             {request.end_date && (
@@ -135,7 +135,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
 
       case "equipment_request":
         return (
-          <div className="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+          <div className="space-y-2 text-sm text-muted-foreground">
             {request.requerimiento_numero && (
               <div>
                 <span className="font-medium text-slate-700 dark:text-slate-300">Requerimiento:</span> {request.requerimiento_numero}
@@ -165,7 +165,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
   }
 
   return (
-    <Card className="group relative overflow-hidden border-slate-200/60 dark:border-slate-800/60 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl hover:shadow-xl hover:border-slate-300/60 transition-all duration-300">
+    <Card className="group relative overflow-hidden border-border bg-card hover:shadow-xl hover:border-slate-300/60 transition-all duration-300">
       <div className={`absolute top-0 left-0 w-1 h-full ${requestType?.color.split(" ")[0].replace("bg-", "bg-opacity-80 bg-")} transition-all duration-300 group-hover:w-1.5`} />
       
       <CardHeader className="pb-3 pl-5">
@@ -175,7 +175,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
               <Icon className="h-4 w-4" />
             </div>
             <div className="flex-1">
-              <CardTitle className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              <CardTitle className="text-base font-semibold text-foreground">
                 {requestType?.label || request.request_type}
               </CardTitle>
               <div className="flex items-center gap-2 mt-1.5">
@@ -184,7 +184,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
                     Expirada
                   </Badge>
                 )}
-                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium px-2 py-0.5 rounded-full bg-slate-100/50 dark:bg-slate-800/50 border border-slate-200/50 dark:border-slate-700/50">
+                <span className="text-xs text-muted-foreground font-medium px-2 py-0.5 rounded-full bg-muted border border-border">
                    {request.status}
                 </span>
               </div>
@@ -195,7 +195,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
       
       <CardContent className="pl-5">
         <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 bg-slate-50/50 dark:bg-slate-900/50 p-2 rounded-lg border border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-muted p-2 rounded-lg border border-slate-100 dark:border-slate-800">
             <User className="h-4 w-4 text-slate-400" />
             <span className="font-medium text-slate-700 dark:text-slate-300">{request.requester_name}</span>
             {request.department_name && (
@@ -206,7 +206,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
             )}
           </div>
 
-          <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2 leading-relaxed">
+          <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
             {request.reason}
           </p>
 
@@ -248,7 +248,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
               <Button
                 size="sm"
                 onClick={() => onViewDetails(request)}
-                className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md shadow-blue-500/20 border-0"
+                className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md shadow-primary/10 border-0"
               >
                 <Clock className="h-3.5 w-3.5 mr-1.5" />
                 Gestionar

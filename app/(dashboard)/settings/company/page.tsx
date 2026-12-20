@@ -36,7 +36,7 @@ export default function CompanySettingsPage() {
   }
 
   return (
-    <div className="space-y-8 p-6 pb-20">
+    <div className="min-w-0 space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <Button asChild variant="ghost" size="sm" className="-ml-2 mb-1 text-muted-foreground">
@@ -45,7 +45,7 @@ export default function CompanySettingsPage() {
               Configuración
             </Link>
           </Button>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+          <h1 className="tracking-tight text-foreground atlas-heading">
             Configuración de Empresas (Perú)
           </h1>
           <p className="text-sm text-muted-foreground">

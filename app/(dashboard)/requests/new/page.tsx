@@ -97,7 +97,7 @@ export default function NewRequestPage() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full max-w-full space-y-8 p-6 pb-20"
+      className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
       <div className="flex flex-col gap-4">
@@ -108,10 +108,10 @@ export default function NewRequestPage() {
           </Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+          <h1 className="text-foreground atlas-heading">
             Nueva Solicitud
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 text-lg mt-1">
+          <p className="text-muted-foreground text-lg mt-1">
             Selecciona el tipo de trámite que deseas realizar
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function NewRequestPage() {
               transition={{ delay: index * 0.1 }}
               onClick={() => handleSelectType(type.id)}
             >
-              <Card className="h-full cursor-pointer group hover:shadow-xl transition-all duration-300 border-slate-200/50 dark:border-slate-800/50 bg-white/70 dark:bg-slate-950/70 backdrop-blur-xl overflow-hidden relative">
+              <Card className="h-full cursor-pointer group hover:shadow-xl transition-all duration-300 border-border bg-card overflow-hidden relative">
                 <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${type.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
 
                 <CardHeader className="pb-4">
@@ -161,13 +161,13 @@ export default function NewRequestPage() {
                           Urgente
                         </Badge>
                       )}
-                      <Badge variant="outline" className="text-[10px] bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+                      <Badge variant="outline" className="text-[10px] bg-muted border-border">
                         <Clock className="h-3 w-3 mr-1 text-slate-400" />
                         {type.timeLimit}
                       </Badge>
                     </div>
                   </div>
-                  <CardTitle className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <CardTitle className="text-lg font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
                     {type.title}
                   </CardTitle>
                   <CardDescription className="line-clamp-2">
@@ -177,11 +177,11 @@ export default function NewRequestPage() {
 
                 <CardContent>
                   <div className="space-y-4">
-                    <p className="text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
+                    <p className="text-xs text-muted-foreground bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
                       {type.details}
                     </p>
                     <Button
-                      className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-slate-200 border-0 shadow-lg shadow-slate-900/10 group-hover:shadow-blue-500/20 transition-all duration-300"
+                      className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-slate-200 border-0 shadow-lg shadow-slate-900/10 group-hover:shadow-primary/10 transition-all duration-300"
                     >
                       Iniciar Solicitud
                       <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
@@ -195,19 +195,19 @@ export default function NewRequestPage() {
       </div>
 
       {/* Help Section */}
-      <Card className="border-slate-200/50 dark:border-slate-800/50 bg-white/40 dark:bg-slate-950/40 backdrop-blur-sm">
+      <Card className="border-border bg-card">
         <CardContent className="p-6 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="space-y-1 text-center md:text-left">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white">¿No encuentras lo que buscas?</h3>
-            <p className="text-slate-500 dark:text-slate-400 text-sm max-w-xl">
+            <h3 className="text-lg font-semibold text-foreground">¿No encuentras lo que buscas?</h3>
+            <p className="text-muted-foreground text-sm max-w-xl">
               Si tienes dudas sobre qué tipo de solicitud elegir o necesitas asistencia personalizada, nuestro equipo de soporte está disponible.
             </p>
           </div>
           <div className="flex gap-3">
-            <Button variant="outline" asChild className="bg-white dark:bg-slate-900">
+            <Button variant="outline" asChild className="bg-card">
               <Link href="/documentation">Ver Guías</Link>
             </Button>
-            <Button variant="outline" asChild className="bg-white dark:bg-slate-900">
+            <Button variant="outline" asChild className="bg-card">
               <Link href="/support">Contactar Soporte</Link>
             </Button>
           </div>

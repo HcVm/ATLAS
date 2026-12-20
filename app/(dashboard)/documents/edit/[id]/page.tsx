@@ -178,7 +178,7 @@ export default function EditDocumentPage() {
       initial="hidden" 
       animate="visible" 
       variants={containerVariants}
-      className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto space-y-6"
+      className="min-w-0 max-w-5xl space-y-6"
     >
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -187,15 +187,15 @@ export default function EditDocumentPage() {
                variant="outline" 
                size="icon" 
                onClick={() => router.back()} 
-               className="rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 shadow-sm hover:translate-x-[-2px] transition-transform"
+               className="rounded-xl bg-card border-border shadow-sm hover:translate-x-[-2px] transition-transform"
             >
-               <ArrowLeft className="h-5 w-5 text-slate-600 dark:text-slate-400" />
+               <ArrowLeft className="h-5 w-5 text-muted-foreground" />
             </Button>
             <div>
-               <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+               <h1 className="text-foreground atlas-heading">
                   Editar Documento
                </h1>
-               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+               <p className="text-sm text-muted-foreground mt-1">
                   Actualiza la información y configuración
                </p>
             </div>
@@ -203,7 +203,7 @@ export default function EditDocumentPage() {
          <Button 
             onClick={handleSave} 
             disabled={saving}
-            className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 min-w-[140px]"
+            className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[140px]"
          >
             {saving ? (
                <>
@@ -218,7 +218,7 @@ export default function EditDocumentPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-slate-100/50 dark:bg-slate-800/50 p-1 rounded-xl w-full flex justify-start overflow-x-auto">
+        <TabsList className="bg-muted p-1 rounded-xl w-full flex justify-start overflow-x-auto">
           <TabsTrigger value="general" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm px-6">
             <FileText className="h-4 w-4 mr-2" /> Información General
           </TabsTrigger>
@@ -233,8 +233,8 @@ export default function EditDocumentPage() {
         <div className="mt-6">
            <TabsContent value="general">
              <motion.div variants={itemVariants}>
-                <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <Card className="bg-card rounded-2xl overflow-hidden">
+                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                       <CardTitle className="text-lg font-bold">Detalles Básicos</CardTitle>
                       <CardDescription>Información principal del documento.</CardDescription>
                    </CardHeader>
@@ -246,7 +246,7 @@ export default function EditDocumentPage() {
                                id="title"
                                value={title}
                                onChange={(e) => setTitle(e.target.value)}
-                               className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700"
+                               className="h-11 rounded-xl bg-muted border-border"
                             />
                          </div>
                          <div className="space-y-2">
@@ -255,7 +255,7 @@ export default function EditDocumentPage() {
                                id="documentNumber"
                                value={documentNumber}
                                onChange={(e) => setDocumentNumber(e.target.value)}
-                               className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700"
+                               className="h-11 rounded-xl bg-muted border-border"
                             />
                          </div>
                       </div>
@@ -266,14 +266,14 @@ export default function EditDocumentPage() {
                             id="description"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            className="min-h-[120px] rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 resize-none"
+                            className="min-h-[120px] rounded-xl bg-muted border-border resize-none"
                          />
                       </div>
 
                       <div className="space-y-2">
                          <Label htmlFor="department" className="font-semibold text-slate-700 dark:text-slate-300">Departamento Actual</Label>
                          <Select value={departmentId} onValueChange={setDepartmentId}>
-                            <SelectTrigger className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700">
+                            <SelectTrigger className="h-11 rounded-xl bg-muted border-border">
                                <SelectValue placeholder="Seleccionar..." />
                             </SelectTrigger>
                             <SelectContent className="rounded-xl">
@@ -290,15 +290,15 @@ export default function EditDocumentPage() {
 
            <TabsContent value="access">
              <motion.div variants={itemVariants}>
-                <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <Card className="bg-card rounded-2xl overflow-hidden">
+                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                       <CardTitle className="text-lg font-bold">Configuración de Visibilidad</CardTitle>
                       <CardDescription>Controla quién puede ver este documento.</CardDescription>
                    </CardHeader>
                    <CardContent className="p-6 space-y-6">
-                      <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                      <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted">
                          <div className="space-y-0.5">
-                            <Label htmlFor="isPublic" className="text-base font-semibold text-slate-800 dark:text-slate-200">Acceso Público</Label>
+                            <Label htmlFor="isPublic" className="text-base font-semibold text-foreground">Acceso Público</Label>
                             <p className="text-sm text-slate-500">Permitir acceso mediante QR sin inicio de sesión.</p>
                          </div>
                          <Checkbox
@@ -310,8 +310,8 @@ export default function EditDocumentPage() {
                       </div>
 
                       {isPublic ? (
-                         <div className="bg-indigo-50 dark:bg-indigo-900/20 p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 flex gap-3">
-                            <CheckCircle2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400 mt-0.5" />
+                         <div className="bg-accent p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 flex gap-3">
+                            <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
                             <div>
                                <h4 className="font-semibold text-indigo-900 dark:text-indigo-100">Acceso Público Habilitado</h4>
                                <p className="text-sm text-indigo-800 dark:text-indigo-200 mt-1">
@@ -320,11 +320,11 @@ export default function EditDocumentPage() {
                             </div>
                          </div>
                       ) : (
-                         <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex gap-3">
-                            <Shield className="h-5 w-5 text-slate-500 dark:text-slate-400 mt-0.5" />
+                         <div className="bg-muted p-4 rounded-xl border border-border flex gap-3">
+                            <Shield className="h-5 w-5 text-muted-foreground mt-0.5" />
                             <div>
-                               <h4 className="font-semibold text-slate-800 dark:text-slate-200">Acceso Restringido</h4>
-                               <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                               <h4 className="font-semibold text-foreground">Acceso Restringido</h4>
+                               <p className="text-sm text-muted-foreground mt-1">
                                   Solo usuarios autenticados del sistema pueden acceder.
                                </p>
                             </div>
@@ -337,15 +337,15 @@ export default function EditDocumentPage() {
 
            <TabsContent value="certification">
              <motion.div variants={itemVariants}>
-                <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-slate-50/50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                <Card className="bg-card rounded-2xl overflow-hidden">
+                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
                       <CardTitle className="text-lg font-bold">Datos de Certificación</CardTitle>
                       <CardDescription>Configura este documento como certificado oficial.</CardDescription>
                    </CardHeader>
                    <CardContent className="p-6 space-y-6">
-                      <div className="flex items-center justify-between p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+                      <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted">
                          <div className="space-y-0.5">
-                            <Label htmlFor="isCertified" className="text-base font-semibold text-slate-800 dark:text-slate-200">Es un Certificado</Label>
+                            <Label htmlFor="isCertified" className="text-base font-semibold text-foreground">Es un Certificado</Label>
                             <p className="text-sm text-slate-500">Habilita campos especiales de verificación.</p>
                          </div>
                          <Checkbox

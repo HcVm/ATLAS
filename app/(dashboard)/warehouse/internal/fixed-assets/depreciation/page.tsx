@@ -210,7 +210,7 @@ export default function DepreciationCalculatorPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="space-y-6 mt-10 w-full max-w-[95%] mx-auto"
+      className="min-w-0 space-y-6 w-full"
     >
       <motion.div variants={itemVariants} className="flex items-center justify-between">
         <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
@@ -219,7 +219,7 @@ export default function DepreciationCalculatorPage() {
             Volver a Activos Fijos
           </Link>
         </Button>
-        <h1 className="text-3xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">
+        <h1 className="tracking-tight text-foreground atlas-heading">
           Calcular Depreciación
         </h1>
         <div className="w-[100px]" /> {/* Spacer for centering */}
@@ -227,9 +227,9 @@ export default function DepreciationCalculatorPage() {
 
       {/* Configuración */}
       <motion.div variants={itemVariants}>
-        <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+        <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
           <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-            <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Configuración del Cálculo</CardTitle>
+            <CardTitle className="text-lg font-bold text-foreground">Configuración del Cálculo</CardTitle>
             <CardDescription>
               Selecciona el período y método para calcular la depreciación mensual de los activos fijos
             </CardDescription>
@@ -345,10 +345,10 @@ export default function DepreciationCalculatorPage() {
 
       {/* Información */}
       <motion.div variants={itemVariants}>
-        <Alert className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm">
+        <Alert className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
           <FileSpreadsheet className="h-4 w-4 text-indigo-500" />
-          <AlertTitle className="font-semibold text-gray-800 dark:text-gray-100">Métodos de Depreciación</AlertTitle>
-          <AlertDescription className="space-y-2 text-gray-600 dark:text-gray-300">
+          <AlertTitle className="font-semibold text-foreground">Métodos de Depreciación</AlertTitle>
+          <AlertDescription className="space-y-2 text-muted-foreground">
             <p>
               <strong>Mensual (÷12):</strong> Divide la depreciación anual entre 12 meses iguales. Es el método más común
               y simplificado.
@@ -366,7 +366,7 @@ export default function DepreciationCalculatorPage() {
         <motion.div variants={containerVariants} className="space-y-4">
           {/* Resumen */}
           <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-green-500">
+            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-green-500">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -377,7 +377,7 @@ export default function DepreciationCalculatorPage() {
                 </div>
               </CardContent>
             </Card>
-            <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-red-500">
+            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-red-500">
               <CardContent className="pt-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -389,7 +389,7 @@ export default function DepreciationCalculatorPage() {
               </CardContent>
             </Card>
             {results.skipped > 0 && (
-              <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-yellow-500">
+              <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm border-l-4 border-l-yellow-500">
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
@@ -442,9 +442,9 @@ export default function DepreciationCalculatorPage() {
           {/* Tabla de resultados */}
           {results.results && results.results.length > 0 && (
             <motion.div variants={itemVariants}>
-              <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-white/20 dark:border-slate-800 shadow-sm overflow-hidden">
+              <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm overflow-hidden">
                 <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-                  <CardTitle className="text-lg font-bold text-gray-800 dark:text-gray-100">Detalle de Depreciación</CardTitle>
+                  <CardTitle className="text-lg font-bold text-foreground">Detalle de Depreciación</CardTitle>
                   <CardDescription>
                     {MONTHS[Number.parseInt(selectedMonth)].label} {selectedYear}
                   </CardDescription>
@@ -464,7 +464,7 @@ export default function DepreciationCalculatorPage() {
                       <TableBody>
                         {results.results.map((result: any) => (
                           <TableRow key={result.asset_id} className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors border-gray-100 dark:border-slate-800">
-                            <TableCell className="font-medium text-gray-900 dark:text-gray-100">
+                            <TableCell className="font-medium text-foreground">
                               {result.asset_name}
                               {result.is_first_month && (
                                 <Badge variant="secondary" className="ml-2 text-xs bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border-blue-200 dark:border-blue-800">
@@ -473,7 +473,7 @@ export default function DepreciationCalculatorPage() {
                               )}
                             </TableCell>
                             <TableCell>
-                              <Badge variant="outline" className="text-xs border-gray-300 dark:border-slate-600 text-gray-600 dark:text-gray-400">
+                              <Badge variant="outline" className="text-xs border-gray-300 dark:border-slate-600 text-muted-foreground">
                                 {result.calculation_method === "daily"
                                   ? result.is_first_month
                                     ? `Diario (${result.days_in_month}/${result.total_days_in_month}d)`
@@ -483,7 +483,7 @@ export default function DepreciationCalculatorPage() {
                                     : "Mensual"}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-right font-mono font-medium text-gray-900 dark:text-gray-100">
+                            <TableCell className="text-right font-mono font-medium text-foreground">
                               S/ {result.depreciation_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </TableCell>
                             <TableCell className="text-right font-mono text-orange-600 dark:text-orange-500">
@@ -497,7 +497,7 @@ export default function DepreciationCalculatorPage() {
                         <TableRow className="bg-gray-50 dark:bg-slate-800/50 font-bold border-t border-gray-200 dark:border-slate-800">
                           <TableCell>TOTAL</TableCell>
                           <TableCell />
-                          <TableCell className="text-right font-mono text-gray-900 dark:text-gray-100">
+                          <TableCell className="text-right font-mono text-foreground">
                             S/ {totalDepreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </TableCell>
                           <TableCell className="text-right text-gray-400">-</TableCell>
@@ -514,7 +514,7 @@ export default function DepreciationCalculatorPage() {
           {/* Activos Omitidos */}
           {results.skippedDetails && results.skippedDetails.length > 0 && (
             <motion.div variants={itemVariants}>
-              <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-yellow-200 dark:border-yellow-900/50 shadow-sm">
+              <Card className="bg-card border-yellow-200 dark:border-yellow-900/50 shadow-sm">
                 <CardHeader className="bg-yellow-50/30 dark:bg-yellow-900/10 border-b border-yellow-100 dark:border-yellow-900/30">
                   <CardTitle className="text-yellow-700 dark:text-yellow-500">Activos Omitidos</CardTitle>
                   <CardDescription className="text-yellow-600/80 dark:text-yellow-500/80">
@@ -540,7 +540,7 @@ export default function DepreciationCalculatorPage() {
           {/* Errores */}
           {results.errorDetails && results.errorDetails.length > 0 && (
             <motion.div variants={itemVariants}>
-              <Card className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-red-200 dark:border-red-900/50 shadow-sm">
+              <Card className="bg-card border-red-200 dark:border-red-900/50 shadow-sm">
                 <CardHeader className="bg-red-50/30 dark:bg-red-900/10 border-b border-red-100 dark:border-red-900/30">
                   <CardTitle className="text-red-700 dark:text-red-500">Errores en el Proceso</CardTitle>
                 </CardHeader>

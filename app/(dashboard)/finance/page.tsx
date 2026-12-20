@@ -265,11 +265,11 @@ export default function FinancePage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold flex items-center gap-3 text-slate-900 dark:text-slate-100">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <DollarSign className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
             Rentabilidad y Gestión Financiera
           </h1>
@@ -280,7 +280,7 @@ export default function FinancePage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-white dark:bg-slate-900">
+            <SelectTrigger className="w-[155px] rounded-xl bg-card">
               <SelectValue placeholder="Ejercicio" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -443,7 +443,7 @@ export default function FinancePage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
+      <div className="atlas-metrics">
         <Card>
           <CardContent className="p-4 space-y-1">
             <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
@@ -480,7 +480,7 @@ export default function FinancePage() {
               <Wallet className="h-3.5 w-3.5 text-indigo-600" /> Contribución Neta
             </p>
             {loading ? <Skeleton className="h-7 w-28" /> : (
-              <p className="text-xl font-bold text-indigo-700 dark:text-indigo-400">
+              <p className="text-xl font-bold text-primary">
                 {formatMoney(summary.totalNetContribution)}
               </p>
             )}
@@ -583,7 +583,7 @@ export default function FinancePage() {
                   { label: "Deuda Vencida Real", count: summary.overdueDebtCount, amount: summary.overdueDebtAmount, color: "bg-red-500" },
                   { label: "En Despacho", count: summary.inTransitCount, amount: summary.inTransitAmount, color: "bg-sky-500" },
                 ].map((row) => (
-                  <div key={row.label} className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/70 dark:border-slate-800 p-2.5">
+                  <div key={row.label} className="flex items-center justify-between gap-2 rounded-lg border border-border p-2.5">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${row.color}`} />
                       <div className="min-w-0">
@@ -602,7 +602,7 @@ export default function FinancePage() {
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             {/* Aging */}
             <Card>
               <CardHeader>
@@ -649,7 +649,7 @@ export default function FinancePage() {
                 {(["government", "private"] as const).map((k) => {
                   const seg = summary.byClientType[k]
                   return (
-                    <div key={k} className="rounded-xl border border-slate-200/70 dark:border-slate-800 p-3.5 space-y-2">
+                    <div key={k} className="rounded-xl border border-border p-3.5 space-y-2">
                       <div className="flex items-center justify-between">
                         <Badge variant="secondary">{seg.label}</Badge>
                         <span className="text-xs text-muted-foreground">{seg.count} oper.</span>

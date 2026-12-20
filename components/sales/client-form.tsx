@@ -136,12 +136,12 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl p-0">
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card border-border shadow-2xl p-0">
         <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
           <DialogTitle className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
             {isEditing ? "Editar Cliente" : "Crear Nuevo Cliente"}
           </DialogTitle>
-          <DialogDescription className="text-slate-500 dark:text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             {isEditing ? "Actualiza la información del cliente" : "Registra un nuevo cliente (entidad) en el sistema"}
           </DialogDescription>
         </DialogHeader>
@@ -158,7 +158,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormControl>
                       <Input
                         placeholder="Nombre completo de la entidad"
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
                         {...field}
                       />
                     </FormControl>
@@ -176,7 +176,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormControl>
                       <Input 
                         placeholder="20123456789" 
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg font-mono" 
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg font-mono"
                         {...field} 
                       />
                     </FormControl>
@@ -193,7 +193,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Tipo de Cliente *</FormLabel>
                     <Select value={field.value || "private"} onValueChange={field.onChange}>
                       <FormControl>
-                        <SelectTrigger className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg">
+                        <SelectTrigger className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg">
                           <SelectValue placeholder="Selecciona un tipo" />
                         </SelectTrigger>
                       </FormControl>
@@ -216,7 +216,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormControl>
                       <Input
                         placeholder="Ej: 001, 002, etc."
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
                         {...field}
                         value={field.value || ""}
                       />
@@ -235,7 +235,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormControl>
                       <Input
                         placeholder="Dirección fiscal de la entidad"
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
                         {...field}
                         value={field.value || ""}
                       />
@@ -255,7 +255,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                       <Input
                         placeholder="correo@ejemplo.com"
                         type="email"
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
                         {...field}
                         value={field.value || ""}
                       />
@@ -274,7 +274,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                     <FormControl>
                       <Input
                         placeholder="Nombre de la persona de contacto"
-                        className="bg-slate-50/50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 h-10 focus:ring-2 focus:ring-indigo-500/20 rounded-lg"
+                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
                         {...field}
                         value={field.value || ""}
                       />
@@ -290,7 +290,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg px-6"
+                className="border-border hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg px-6"
               >
                 Cancelar
               </Button>

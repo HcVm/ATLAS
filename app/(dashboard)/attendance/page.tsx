@@ -394,12 +394,12 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
   }
 
   return (
-    <div className="w-full p-6 space-y-6">
+    <div className="min-w-0 w-full space-y-6">
       <div className="flex flex-col space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Análisis de Asistencia</h1>
-            <p className="text-gray-600 dark:text-gray-400">Monitorea y analiza la asistencia de todos los empleados</p>
+            <h1 className="text-foreground atlas-heading">Análisis de Asistencia</h1>
+            <p className="text-muted-foreground">Monitorea y analiza la asistencia de todos los empleados</p>
           </div>
           <div className="flex items-center space-x-2">
             <Clock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -464,7 +464,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
 
         <TabsContent value="overview" className="space-y-6">
           {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="atlas-metrics">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Empleados Totales</CardTitle>
@@ -515,7 +515,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
             </Card>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="atlas-metrics">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">Cumplimiento Almuerzo</CardTitle>
@@ -562,7 +562,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
           </div>
 
           {/* Quick Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Asistencia por Departamento</CardTitle>
@@ -614,7 +614,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
         </TabsContent>
 
         <TabsContent value="charts" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle>Asistencia Diaria (Últimos 7 días)</CardTitle>

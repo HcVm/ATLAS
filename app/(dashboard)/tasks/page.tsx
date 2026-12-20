@@ -649,7 +649,7 @@ export default function TasksPage() {
       <div className="min-h-screen p-4 sm:p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400"></div>
-          <p className="text-slate-600 dark:text-slate-300">Cargando pizarrones...</p>
+          <p className="text-muted-foreground">Cargando pizarrones...</p>
         </div>
       </div>
     )
@@ -659,7 +659,7 @@ export default function TasksPage() {
 
   return (
     <motion.div
-      className="w-full max-w-full p-6 space-y-8"
+      className="min-w-0 w-full space-y-5"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -667,20 +667,20 @@ export default function TasksPage() {
       {/* Header */}
       <motion.div
         variants={itemVariants}
-        className="flex flex-col sm:flex-row items-center justify-between gap-6 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm p-8 rounded-3xl border border-slate-200/50 dark:border-slate-700/50 shadow-xl"
+        className="flex flex-col xl:flex-row xl:items-center justify-between gap-4"
       >
         <div className="flex-1">
-          <h1 className="text-4xl font-extrabold bg-gradient-to-r from-slate-800 via-slate-600 to-slate-500 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent">
+          <h1 className="text-foreground atlas-heading">
             Pizarrones de Tareas
           </h1>
-          <p className="text-slate-600 dark:text-slate-400 mt-2 flex items-center gap-2 text-lg">
+          <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
             <Clock className="h-5 w-5 text-indigo-500" />
-            Gestiona tu día a día con eficacia
+            Organiza las tareas por fecha y equipo.
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-3 items-center">
-          <div className="flex items-center gap-2 bg-white dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
+        <div className="flex flex-wrap gap-2 items-center">
+          <div className="flex items-center gap-2 bg-card p-1.5 rounded-xl border border-border shadow-sm">
             <Input
               type="date"
               value={selectedDate}
@@ -689,12 +689,12 @@ export default function TasksPage() {
             />
           </div>
 
-          <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+          <div className="flex bg-muted p-1.5 rounded-xl border border-border">
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setLayoutMode("list")}
-              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "list" ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 font-medium" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
+              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "list" ? "bg-card shadow-sm text-primary font-semibold" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
             >
               <ListIcon className="h-4 w-4 mr-2" />
               Lista
@@ -703,7 +703,7 @@ export default function TasksPage() {
               variant="ghost"
               size="sm"
               onClick={() => setLayoutMode("kanban")}
-              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "kanban" ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400 font-medium" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
+              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "kanban" ? "bg-card shadow-sm text-primary font-semibold" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
             >
               <LayoutGrid className="h-4 w-4 mr-2" />
               Tablero
@@ -712,7 +712,7 @@ export default function TasksPage() {
 
           {canViewAllBoards && (
             <Select value={viewMode} onValueChange={(value: "my" | "all") => setViewMode(value)}>
-              <SelectTrigger className="w-[180px] bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 h-12 rounded-xl">
+              <SelectTrigger className="w-[180px] bg-card border-border h-12 rounded-xl">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -728,7 +728,7 @@ export default function TasksPage() {
               variant="outline"
               size="icon"
               onClick={forceMigration}
-              className="h-12 w-12 rounded-xl border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 transition-colors"
+              className="h-12 w-12 rounded-xl border-border hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 transition-colors"
               title="Forzar migración"
             >
               <ArrowRight className="h-5 w-5" />
@@ -740,18 +740,18 @@ export default function TasksPage() {
       {/* Create Today Board Button */}
       {needsTodayBoard && (
         <motion.div variants={itemVariants}>
-          <Card className="border-dashed border-2 border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-900/10 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all duration-300 group cursor-pointer">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <div className="w-20 h-20 rounded-full bg-white dark:bg-slate-800 shadow-lg flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-                <Calendar className="h-10 w-10 text-indigo-500" />
+          <Card className="border-primary/20 bg-accent/60">
+            <CardContent className="flex flex-col items-start p-5 sm:p-6">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-card text-primary">
+                <Calendar className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2">Comienza tu día</h3>
-              <p className="text-slate-600 dark:text-slate-400 text-center mb-8 max-w-md">
-                No tienes un pizarrón activo para hoy. Crea uno nuevo para empezar a organizar tus tareas y aumentar tu productividad.
+              <h3 className="text-2xl font-bold text-foreground mb-2">Comienza tu día</h3>
+              <p className="text-muted-foreground text-sm mb-4 max-w-md">
+                Crea el pizarrón de hoy para empezar a asignar tareas.
               </p>
               <Button
                 onClick={createTodayBoard}
-                className="h-12 px-8 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1"
+                className="rounded-full px-5"
               >
                 <Plus className="h-5 w-5 mr-2" />
                 Crear Pizarrón de Hoy
@@ -761,13 +761,13 @@ export default function TasksPage() {
         </motion.div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(250px,28%)_minmax(0,1fr)]">
         {/* Boards List */}
-        <motion.div variants={itemVariants} className="lg:col-span-1">
-          <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-2xl">
-            <CardHeader className="bg-gradient-to-r from-slate-50 to-white dark:from-slate-800 dark:to-slate-900 border-b border-slate-100 dark:border-slate-800 p-6">
-              <CardTitle className="flex items-center gap-3 text-lg font-bold text-slate-800 dark:text-slate-200">
-                <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400">
+        <motion.div variants={itemVariants} className="min-w-0 xl:sticky xl:top-20 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto">
+          <Card className="bg-card overflow-hidden rounded-2xl">
+            <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800 p-6">
+              <CardTitle className="flex items-center gap-3 text-lg font-bold text-foreground">
+                <div className="p-2 rounded-lg bg-accent text-primary">
                   <Calendar className="h-5 w-5" />
                 </div>
                 Historial de Pizarrones
@@ -780,10 +780,10 @@ export default function TasksPage() {
               <div className="max-h-[600px] overflow-y-auto p-4 space-y-3 custom-scrollbar">
                 {boards.length === 0 ? (
                   <div className="text-center py-12 px-6">
-                    <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4">
+                    <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
                       <Calendar className="h-8 w-8 text-slate-400" />
                     </div>
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">No hay pizarrones para esta fecha</p>
+                    <p className="text-muted-foreground font-medium">No hay pizarrones para esta fecha</p>
                   </div>
                 ) : (
                   boards.map((board) => {
@@ -819,7 +819,7 @@ export default function TasksPage() {
                           </div>
                           <div className="flex items-center gap-2">
                             {board.status === "closed" ? (
-                              <Badge variant="secondary" className="bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                              <Badge variant="secondary" className="bg-slate-200 dark:bg-slate-700 text-muted-foreground">
                                 Cerrado
                               </Badge>
                             ) : (
@@ -832,7 +832,7 @@ export default function TasksPage() {
                           <div className="space-y-3">
                             <div className="flex justify-between items-center text-xs font-medium">
                               <span className="text-slate-500">Progreso diario</span>
-                              <span className="text-indigo-600 dark:text-indigo-400">{progress}%</span>
+                              <span className="text-primary">{progress}%</span>
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                               <motion.div
@@ -862,7 +862,7 @@ export default function TasksPage() {
         </motion.div>
 
         {/* Tasks Area */}
-        <motion.div variants={itemVariants} className="lg:col-span-2">
+        <motion.div variants={itemVariants} className="min-w-0">
           {currentBoard ? (
             layoutMode === "kanban" ? (
               <div className="overflow-x-auto pb-4 custom-scrollbar">
@@ -877,7 +877,7 @@ export default function TasksPage() {
                           </div>
                           Pendientes
                         </h3>
-                        <Badge variant="outline" className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 font-mono">
+                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
                           {tasksByStatus.pending.length}
                         </Badge>
                       </div>
@@ -912,15 +912,15 @@ export default function TasksPage() {
                                             {task.priority}
                                           </Badge>
                                           {task.estimated_time && (
-                                            <div className="flex items-center text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded-md">
+                                            <div className="flex items-center text-xs font-medium text-muted-foreground bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded-md">
                                               <Clock className="h-3 w-3 mr-1.5" />
                                               {task.estimated_time}m
                                             </div>
                                           )}
                                         </div>
-                                        <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-2 leading-tight">{task.title}</h4>
+                                        <h4 className="font-bold text-foreground mb-2 leading-tight">{task.title}</h4>
                                         {task.description && (
-                                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">{task.description}</p>
+                                          <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{task.description}</p>
                                         )}
                                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
                                           <div className="flex items-center gap-2">
@@ -966,7 +966,7 @@ export default function TasksPage() {
                           </div>
                           En Progreso
                         </h3>
-                        <Badge variant="outline" className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 font-mono">
+                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
                           {tasksByStatus.in_progress.length}
                         </Badge>
                       </div>
@@ -1001,15 +1001,15 @@ export default function TasksPage() {
                                             {task.priority}
                                           </Badge>
                                           {task.estimated_time && (
-                                            <div className="flex items-center text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded-md">
+                                            <div className="flex items-center text-xs font-medium text-muted-foreground bg-slate-100 dark:bg-slate-700/50 px-2 py-1 rounded-md">
                                               <Clock className="h-3 w-3 mr-1.5" />
                                               {task.estimated_time}m
                                             </div>
                                           )}
                                         </div>
-                                        <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-2 leading-tight">{task.title}</h4>
+                                        <h4 className="font-bold text-foreground mb-2 leading-tight">{task.title}</h4>
                                         {task.description && (
-                                          <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3 leading-relaxed">{task.description}</p>
+                                          <p className="text-xs text-muted-foreground line-clamp-2 mb-3 leading-relaxed">{task.description}</p>
                                         )}
                                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
                                           <div className="flex items-center gap-2">
@@ -1055,7 +1055,7 @@ export default function TasksPage() {
                           </div>
                           Completadas
                         </h3>
-                        <Badge variant="outline" className="bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 font-mono">
+                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
                           {tasksByStatus.completed.length}
                         </Badge>
                       </div>
@@ -1096,7 +1096,7 @@ export default function TasksPage() {
                                             </div>
                                           )}
                                         </div>
-                                        <h4 className="font-bold text-slate-500 dark:text-slate-400 mb-2 leading-tight line-through decoration-slate-400">{task.title}</h4>
+                                        <h4 className="font-bold text-muted-foreground mb-2 leading-tight line-through decoration-slate-400">{task.title}</h4>
                                         <div className="flex items-center justify-end mt-2">
                                           <div className="text-xs text-slate-400">
                                             Finalizada hace {format(new Date(task.completed_at || new Date()), "m")} min
@@ -1117,11 +1117,11 @@ export default function TasksPage() {
                 </DragDropContext>
               </div>
             ) : (
-              <Card className="border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+              <Card className="bg-card">
                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
-                      <CardTitle className="flex items-center gap-3 text-2xl font-bold text-slate-800 dark:text-slate-200">
+                      <CardTitle className="flex items-center gap-3 text-2xl font-bold text-foreground">
                         {currentBoard.title}
                         <div className="flex items-center gap-2">
                           <Badge className={`
@@ -1134,7 +1134,7 @@ export default function TasksPage() {
                       </CardTitle>
 
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-                        <div className="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                        <div className="bg-muted p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                           <div className="text-2xl font-bold text-slate-700 dark:text-slate-200">{boardStats.total}</div>
                           <div className="text-xs font-medium text-slate-500 uppercase tracking-wider mt-1">Total</div>
                         </div>
@@ -1154,8 +1154,8 @@ export default function TasksPage() {
 
                       <div className="space-y-2 mt-6">
                         <div className="flex justify-between items-center">
-                          <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Progreso General</span>
-                          <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{boardProgress}%</span>
+                          <span className="text-sm font-medium text-muted-foreground">Progreso General</span>
+                          <span className="text-sm font-bold text-primary">{boardProgress}%</span>
                         </div>
                         <Progress value={boardProgress} className="h-3 rounded-full bg-slate-100 dark:bg-slate-700" />
                       </div>
@@ -1164,15 +1164,15 @@ export default function TasksPage() {
                     {canEditBoard && (
                       <Dialog open={isCreateTaskOpen} onOpenChange={setIsCreateTaskOpen}>
                         <DialogTrigger asChild>
-                          <Button className="h-12 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all hover:-translate-y-0.5 ml-6">
+                          <Button className="h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 hover:shadow-indigo-500/40 transition-all hover:-translate-y-0.5 ml-6">
                             <Plus className="h-5 w-5 mr-2" />
                             Nueva Tarea
                           </Button>
                         </DialogTrigger>
 
-                        <DialogContent className="sm:max-w-[600px] rounded-2xl border-none shadow-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl">
+                        <DialogContent className="sm:max-w-[600px] rounded-2xl bg-card">
                           <DialogHeader>
-                            <DialogTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Crear Nueva Tarea</DialogTitle>
+                            <DialogTitle className="text-2xl font-bold text-foreground">Crear Nueva Tarea</DialogTitle>
                             <DialogDescription className="text-slate-500">Agrega una nueva tarea al pizarrón</DialogDescription>
                           </DialogHeader>
 
@@ -1184,7 +1184,7 @@ export default function TasksPage() {
                                 value={newTask.title}
                                 onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
                                 placeholder="Ej: Revisar documentación mensual"
-                                className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-indigo-500"
+                                className="h-11 rounded-xl bg-muted border-border focus:ring-ring"
                               />
                             </div>
 
@@ -1195,7 +1195,7 @@ export default function TasksPage() {
                                 value={newTask.description}
                                 onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
                                 placeholder="Detalles adicionales sobre la tarea..."
-                                className="min-h-[100px] rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-indigo-500 resize-none"
+                                className="min-h-[100px] rounded-xl bg-muted border-border focus:ring-ring resize-none"
                               />
                             </div>
 
@@ -1206,7 +1206,7 @@ export default function TasksPage() {
                                   value={newTask.priority}
                                   onValueChange={(value: any) => setNewTask({ ...newTask, priority: value })}
                                 >
-                                  <SelectTrigger className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700">
+                                  <SelectTrigger className="h-11 rounded-xl bg-muted border-border">
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -1228,7 +1228,7 @@ export default function TasksPage() {
                                     value={newTask.estimated_time}
                                     onChange={(e) => setNewTask({ ...newTask, estimated_time: e.target.value })}
                                     placeholder="60"
-                                    className="h-11 pl-10 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-indigo-500"
+                                    className="h-11 pl-10 rounded-xl bg-muted border-border focus:ring-ring"
                                   />
                                 </div>
                               </div>
@@ -1241,7 +1241,7 @@ export default function TasksPage() {
                                 type="time"
                                 value={newTask.due_time}
                                 onChange={(e) => setNewTask({ ...newTask, due_time: e.target.value })}
-                                className="h-11 rounded-xl bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-indigo-500"
+                                className="h-11 rounded-xl bg-muted border-border focus:ring-ring"
                               />
                             </div>
                           </div>
@@ -1250,7 +1250,7 @@ export default function TasksPage() {
                             <Button variant="ghost" onClick={() => setIsCreateTaskOpen(false)} className="rounded-xl h-11 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600">
                               Cancelar
                             </Button>
-                            <Button onClick={createTask} disabled={!newTask.title.trim()} className="rounded-xl h-11 bg-indigo-600 hover:bg-indigo-700 text-white px-8 shadow-lg shadow-indigo-500/20">
+                            <Button onClick={createTask} disabled={!newTask.title.trim()} className="rounded-xl h-11 bg-primary hover:bg-primary/90 text-primary-foreground px-8 shadow-lg shadow-primary/10">
                               Crear Tarea
                             </Button>
                           </DialogFooter>
@@ -1262,12 +1262,12 @@ export default function TasksPage() {
 
                 <CardContent className="space-y-4 p-6">
                   {tasks.length === 0 ? (
-                    <div className="text-center py-16 bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800">
-                      <div className="w-20 h-20 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center mx-auto mb-4">
+                    <div className="text-center py-16 bg-muted rounded-2xl border border-dashed border-border">
+                      <div className="w-20 h-20 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
                         <AlertCircle className="h-10 w-10 text-indigo-400" />
                       </div>
                       <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200">No hay tareas</h3>
-                      <p className="text-slate-500 dark:text-slate-400 max-w-sm mx-auto mt-2">Este pizarrón está vacío. ¡Crea tu primera tarea para comenzar!</p>
+                      <p className="text-muted-foreground max-w-sm mx-auto mt-2">Este pizarrón está vacío. ¡Crea tu primera tarea para comenzar!</p>
                     </div>
                   ) : (
                     tasks.map((task) => {
@@ -1278,7 +1278,7 @@ export default function TasksPage() {
                       const isMigratedFromPast = task.migrated_from_board && task.migrated_from_date
 
                       return (
-                        <div key={task.id} className="group flex flex-col sm:flex-row gap-4 p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-700 transition-all duration-200">
+                        <div key={task.id} className="group flex flex-col sm:flex-row gap-4 p-5 rounded-xl border border-border bg-card hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-700 transition-all duration-200">
                           <div className={`w-1.5 self-stretch rounded-full priority-${task.priority}`} />
 
                           <div className="flex-1">
@@ -1310,10 +1310,10 @@ export default function TasksPage() {
                             </div>
 
                             {task.description && (
-                              <p className="text-sm text-slate-600 dark:text-slate-400 mb-3 line-clamp-2">{task.description}</p>
+                              <p className="text-sm text-muted-foreground mb-3 line-clamp-2">{task.description}</p>
                             )}
 
-                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-500 dark:text-slate-400 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/50">
+                            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground mt-3 pt-3 border-t border-slate-100 dark:border-slate-800/50">
                               {task.estimated_time && (
                                 <div className="flex items-center gap-1.5">
                                   <Clock className="h-3.5 w-3.5 text-indigo-400" />
@@ -1375,13 +1375,13 @@ export default function TasksPage() {
               </Card>
             )
           ) : (
-            <Card className="border-none shadow-xl bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm">
+            <Card className="bg-card">
               <CardContent className="flex flex-col items-center justify-center py-24">
-                <div className="w-24 h-24 rounded-full bg-indigo-50 dark:bg-indigo-900/20 flex items-center justify-center mb-6 animate-pulse">
+                <div className="w-24 h-24 rounded-full bg-accent flex items-center justify-center mb-6 animate-pulse">
                   <LayoutGrid className="h-12 w-12 text-indigo-300" />
                 </div>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-200 mb-2">Selecciona un pizarrón</h3>
-                <p className="text-slate-500 dark:text-slate-400 text-center max-w-md">
+                <h3 className="text-2xl font-bold text-foreground mb-2">Selecciona un pizarrón</h3>
+                <p className="text-muted-foreground text-center max-w-md">
                   Elige un pizarrón de la lista de la izquierda para ver y gestionar las tareas, o crea uno nuevo si no tienes ninguno para hoy.
                 </p>
               </CardContent>

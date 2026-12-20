@@ -536,7 +536,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto rounded-2xl border-none shadow-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl">
+      <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto rounded-2xl border-none shadow-2xl bg-card">
         <DialogHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
           <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
              <ArrowRightLeft className="h-6 w-6 text-indigo-500" />
@@ -557,26 +557,26 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
             <div className="space-y-6">
               {/* Sección Producto */}
               <div className="space-y-4">
-                 <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
+                 <div className="flex items-center gap-2 text-primary font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
                     <Package className="h-4 w-4" />
                     Selección de Producto
                  </div>
                  
                  <div className="space-y-2">
-                   <Label htmlFor="product_id" className="text-slate-600 dark:text-slate-400">Producto *</Label>
+                   <Label htmlFor="product_id" className="text-muted-foreground">Producto *</Label>
                    <Popover open={productComboOpen} onOpenChange={setProductComboOpen}>
                      <PopoverTrigger asChild>
                        <Button
                          variant="outline"
                          role="combobox"
                          aria-expanded={productComboOpen}
-                         className="w-full justify-between bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                         className="w-full justify-between bg-muted border-border rounded-xl h-11"
                        >
                          <span className="truncate text-slate-700 dark:text-slate-200">{getSelectedProductDisplay()}</span>
                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                        </Button>
                      </PopoverTrigger>
-                     <PopoverContent className="w-[400px] p-0 rounded-xl border-slate-200 dark:border-slate-700" align="start">
+                     <PopoverContent className="w-[400px] p-0 rounded-xl border-border" align="start">
                        <Command>
                          <CommandInput placeholder="Buscar producto por código o nombre..." className="h-11" />
                          <CommandList>
@@ -632,7 +632,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                        </div>
                        <div className="grid grid-cols-2 gap-4 text-sm">
                          <div>
-                           <Label className="text-slate-500 dark:text-slate-400 text-xs">Stock actual</Label>
+                           <Label className="text-muted-foreground text-xs">Stock actual</Label>
                            <div className="flex items-center gap-2 mt-1">
                              <span className="font-medium text-slate-700 dark:text-slate-200 text-lg">
                                {selectedProductData.current_stock}
@@ -642,20 +642,20 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                            </div>
                          </div>
                          <div>
-                           <Label className="text-slate-500 dark:text-slate-400 text-xs">Stock mínimo</Label>
+                           <Label className="text-muted-foreground text-xs">Stock mínimo</Label>
                            <p className="font-medium text-slate-700 dark:text-slate-200 mt-1">
                              {selectedProductData.minimum_stock} {selectedProductData.unit_of_measure}
                            </p>
                          </div>
                          <div className="pt-2 border-t border-blue-100 dark:border-blue-900/30">
-                           <Label className="text-slate-500 dark:text-slate-400 flex items-center gap-1 text-xs">
+                           <Label className="text-muted-foreground flex items-center gap-1 text-xs">
                              <DollarSign className="h-3 w-3" />
                              Costo Unitario
                            </Label>
                            <p className="font-medium text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(selectedProductData.cost_price)}</p>
                          </div>
                          <div className="pt-2 border-t border-blue-100 dark:border-blue-900/30">
-                           <Label className="text-slate-500 dark:text-slate-400 flex items-center gap-1 text-xs">
+                           <Label className="text-muted-foreground flex items-center gap-1 text-xs">
                              <DollarSign className="h-3 w-3" />
                              Precio Venta
                            </Label>
@@ -669,19 +669,19 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
               {/* Sección Tipo y Cantidad */}
               <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
+                <div className="flex items-center gap-2 text-primary font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
                     <ArrowRightLeft className="h-4 w-4" />
                     Detalles del Movimiento
                  </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="movement_type" className="text-slate-600 dark:text-slate-400">Tipo de Movimiento *</Label>
+                  <Label htmlFor="movement_type" className="text-muted-foreground">Tipo de Movimiento *</Label>
                   <Select
                     value={formData.movement_type}
                     onValueChange={(value) => setFormData((prev) => ({ ...prev, movement_type: value }))}
                     required
                   >
-                    <SelectTrigger className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11">
+                    <SelectTrigger className="bg-muted border-border rounded-xl h-11">
                       <SelectValue placeholder="Seleccionar tipo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -709,7 +709,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="quantity" className="text-slate-600 dark:text-slate-400">
+                    <Label htmlFor="quantity" className="text-muted-foreground">
                       {formData.movement_type === "ajuste" ? "Nuevo Stock *" : "Cantidad *"}
                     </Label>
                     <Input
@@ -720,12 +720,12 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                       required
                       min="1"
                       max={formData.movement_type === "salida" ? selectedProductData?.current_stock : undefined}
-                      className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                      className="bg-muted border-border rounded-xl h-11"
                     />
                   </div>
                   {formData.movement_type === "entrada" && (
                     <div>
-                      <Label htmlFor="entry_price" className="text-slate-600 dark:text-slate-400">Precio de Entrada *</Label>
+                      <Label htmlFor="entry_price" className="text-muted-foreground">Precio de Entrada *</Label>
                       <Input
                         id="entry_price"
                         type="number"
@@ -734,14 +734,14 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                         onChange={(e) => setFormData((prev) => ({ ...prev, entry_price: e.target.value }))}
                         placeholder="0.00"
                         required
-                        className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                        className="bg-muted border-border rounded-xl h-11"
                       />
                       <p className="text-[10px] text-slate-400 mt-1">Actualiza el costo del producto</p>
                     </div>
                   )}
                   {formData.movement_type === "salida" && (
                     <div>
-                      <Label htmlFor="exit_price" className="text-slate-600 dark:text-slate-400">Precio de Salida *</Label>
+                      <Label htmlFor="exit_price" className="text-muted-foreground">Precio de Salida *</Label>
                       <Input
                         id="exit_price"
                         type="number"
@@ -750,7 +750,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                         onChange={(e) => setFormData((prev) => ({ ...prev, exit_price: e.target.value }))}
                         placeholder="0.00"
                         required
-                        className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                        className="bg-muted border-border rounded-xl h-11"
                       />
                       <p className="text-[10px] text-slate-400 mt-1">Precio de venta unitario</p>
                     </div>
@@ -759,15 +759,15 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
                 {formData.movement_type === "entrada" && (
                   <div className="space-y-4 pt-2">
-                     <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
+                     <div className="flex items-center gap-2 text-primary font-medium pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
                         <Paperclip className="h-4 w-4" />
                         Documentación
                      </div>
 
                     <div className="space-y-4">
                       <div>
-                        <Label className="text-slate-600 dark:text-slate-400 mb-2 block">Factura(s)</Label>
-                        <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => document.getElementById("invoices")?.click()}>
+                        <Label className="text-muted-foreground mb-2 block">Factura(s)</Label>
+                        <div className="border-2 border-dashed border-border rounded-xl p-4 flex flex-col items-center justify-center text-center bg-slate-50/50 hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => document.getElementById("invoices")?.click()}>
                            <UploadCloud className="h-8 w-8 text-indigo-400 mb-2" />
                            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">Click para subir facturas</p>
                            <p className="text-xs text-slate-400 mt-1">PDF, JPG, PNG (Max 10MB)</p>
@@ -783,14 +783,14 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                       </div>
 
                       <div>
-                        <Label className="text-slate-600 dark:text-slate-400 mb-2 block">Otros Adjuntos</Label>
+                        <Label className="text-muted-foreground mb-2 block">Otros Adjuntos</Label>
                         <div className="flex items-center gap-2">
                            <Button
                              type="button"
                              variant="outline"
                              size="sm"
                              onClick={() => document.getElementById("attachments")?.click()}
-                             className="rounded-lg border-slate-200 dark:border-slate-700 text-slate-600"
+                             className="rounded-lg border-border text-slate-600"
                            >
                              <Paperclip className="h-4 w-4 mr-2" />
                              Seleccionar archivos
@@ -809,11 +809,11 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                     </div>
 
                     {attachments.length > 0 && (
-                      <div className="space-y-2 bg-slate-50 dark:bg-slate-800/30 p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                      <div className="space-y-2 bg-muted p-3 rounded-xl border border-slate-100 dark:border-slate-800">
                         <Label className="text-xs font-medium text-slate-500 uppercase tracking-wider">Archivos ({attachments.length})</Label>
                         <div className="space-y-2 max-h-32 overflow-y-auto">
                           {attachments.map(({ file, type }, index) => (
-                            <div key={index} className="flex items-center justify-between p-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
+                            <div key={index} className="flex items-center justify-between p-2 bg-card rounded-lg border border-slate-100 dark:border-slate-700 shadow-sm">
                               <div className="flex items-center gap-3 flex-1 min-w-0">
                                 <div className={`p-1.5 rounded-md ${type === 'factura' ? 'bg-orange-50 text-orange-600' : 'bg-blue-50 text-blue-600'}`}>
                                    <FileText className="h-4 w-4" />
@@ -849,14 +849,14 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
                 {formData.movement_type !== "entrada" && (
                   <div className="space-y-2">
-                    <Label htmlFor="attachments-other" className="text-slate-600 dark:text-slate-400">Adjuntar Documentos</Label>
+                    <Label htmlFor="attachments-other" className="text-muted-foreground">Adjuntar Documentos</Label>
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={() => document.getElementById("attachments-other")?.click()}
-                        className="rounded-lg border-slate-200 dark:border-slate-700 text-slate-600"
+                        className="rounded-lg border-border text-slate-600"
                       >
                         <Paperclip className="h-4 w-4 mr-2" />
                         Seleccionar archivos
@@ -876,27 +876,27 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
                 {formData.movement_type === "entrada" && (
                   <div>
-                    <Label htmlFor="supplier" className="text-slate-600 dark:text-slate-400">Proveedor</Label>
+                    <Label htmlFor="supplier" className="text-muted-foreground">Proveedor</Label>
                     <Input
                       id="supplier"
                       value={formData.supplier}
                       onChange={(e) => setFormData((prev) => ({ ...prev, supplier: e.target.value }))}
                       placeholder="Nombre del proveedor"
-                      className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                      className="bg-muted border-border rounded-xl h-11"
                     />
                   </div>
                 )}
 
                 {formData.movement_type === "ajuste" && (
                   <div>
-                    <Label htmlFor="reason" className="text-slate-600 dark:text-slate-400">Motivo del Ajuste *</Label>
+                    <Label htmlFor="reason" className="text-muted-foreground">Motivo del Ajuste *</Label>
                     <Input
                       id="reason"
                       value={formData.reason}
                       onChange={(e) => setFormData((prev) => ({ ...prev, reason: e.target.value }))}
                       placeholder="Ej: Inventario físico, merma, etc."
                       required
-                      className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                      className="bg-muted border-border rounded-xl h-11"
                     />
                   </div>
                 )}
@@ -906,7 +906,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
             <div className="space-y-6">
               {formData.movement_type === "salida" && (
                 <div className="space-y-4">
-                  <h4 className="font-medium flex items-center gap-2 text-indigo-600 dark:text-indigo-400 pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
+                  <h4 className="font-medium flex items-center gap-2 text-primary pb-2 border-b border-indigo-100 dark:border-indigo-900/30">
                     <Truck className="h-4 w-4" />
                     Información de Salida
                   </h4>
@@ -932,7 +932,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                                 handleSaleNumberSearch()
                               }
                             }}
-                            className="bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-800 rounded-lg h-10 text-sm"
+                            className="bg-card border-emerald-200 dark:border-emerald-800 rounded-lg h-10 text-sm"
                           />
                           <Button
                             type="button"
@@ -949,29 +949,29 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                   </Card>
 
                   <div>
-                    <Label htmlFor="purchase_order_number" className="text-slate-600 dark:text-slate-400">Número de Orden de Compra *</Label>
+                    <Label htmlFor="purchase_order_number" className="text-muted-foreground">Número de Orden de Compra *</Label>
                     <Input
                       id="purchase_order_number"
                       value={formData.purchase_order_number}
                       onChange={(e) => setFormData((prev) => ({ ...prev, purchase_order_number: e.target.value }))}
                       placeholder="Ej: OC-2024-001"
                       required
-                      className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                      className="bg-muted border-border rounded-xl h-11"
                     />
                   </div>
 
                   <div className="relative">
-                    <Label htmlFor="destination_entity_name" className="text-slate-600 dark:text-slate-400">Nombre de la Entidad/Cliente *</Label>
+                    <Label htmlFor="destination_entity_name" className="text-muted-foreground">Nombre de la Entidad/Cliente *</Label>
                     <Input
                       id="destination_entity_name"
                       value={formData.destination_entity_name}
                       onChange={(e) => handleEntityNameChange(e.target.value)}
                       placeholder="Nombre del cliente o entidad"
                       required
-                      className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                      className="bg-muted border-border rounded-xl h-11"
                     />
                     {showEntitySuggestions && filteredSuggestions.length > 0 && (
-                      <div className="absolute z-10 w-full mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-40 overflow-y-auto">
+                      <div className="absolute z-10 w-full mt-1 bg-card border border-border rounded-xl shadow-lg max-h-40 overflow-y-auto">
                         {filteredSuggestions.map((suggestion, index) => (
                           <button
                             key={index}
@@ -994,14 +994,14 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
 
                     <div className="space-y-4 pl-6 border-l-2 border-slate-100 dark:border-slate-800 ml-2">
                       <div>
-                        <Label htmlFor="destination_department_id" className="text-slate-600 dark:text-slate-400">Departamento</Label>
+                        <Label htmlFor="destination_department_id" className="text-muted-foreground">Departamento</Label>
                         <Select
                           value={formData.destination_department_id}
                           onValueChange={(value) =>
                             setFormData((prev) => ({ ...prev, destination_department_id: value }))
                           }
                         >
-                          <SelectTrigger className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11">
+                          <SelectTrigger className="bg-muted border-border rounded-xl h-11">
                             <SelectValue placeholder="Seleccionar departamento" />
                           </SelectTrigger>
                           <SelectContent>
@@ -1015,13 +1015,13 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                       </div>
 
                       <div>
-                        <Label htmlFor="destination_address" className="text-slate-600 dark:text-slate-400">Dirección Específica</Label>
+                        <Label htmlFor="destination_address" className="text-muted-foreground">Dirección Específica</Label>
                         <Input
                           id="destination_address"
                           value={formData.destination_address}
                           onChange={(e) => setFormData((prev) => ({ ...prev, destination_address: e.target.value }))}
                           placeholder="Dirección completa del destino"
-                          className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl h-11"
+                          className="bg-muted border-border rounded-xl h-11"
                         />
                       </div>
                     </div>
@@ -1030,36 +1030,36 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
               )}
 
               <div>
-                <Label htmlFor="notes" className="text-slate-600 dark:text-slate-400">Notas Adicionales</Label>
+                <Label htmlFor="notes" className="text-muted-foreground">Notas Adicionales</Label>
                 <Textarea
                   id="notes"
                   value={formData.notes}
                   onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
                   placeholder="Información adicional (opcional)"
                   rows={3}
-                  className="bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 rounded-xl resize-none"
+                  className="bg-muted border-border rounded-xl resize-none"
                 />
               </div>
             </div>
           </div>
 
           {formData.quantity && selectedProductData && (
-            <Card className="bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 shadow-none rounded-xl mt-6">
+            <Card className="bg-muted border-border shadow-none rounded-xl mt-6">
               <CardContent className="pt-4 pb-4">
-                <h4 className="font-medium mb-3 flex items-center gap-2 text-slate-800 dark:text-slate-200">
+                <h4 className="font-medium mb-3 flex items-center gap-2 text-foreground">
                    <Info className="h-4 w-4 text-indigo-500" />
                    Resumen del Movimiento
                 </h4>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Cantidad</span>
+                    <span className="text-muted-foreground text-xs uppercase tracking-wider">Cantidad</span>
                     <p className="font-bold text-lg text-slate-700 dark:text-slate-200">
                       {formData.quantity} <span className="text-sm font-normal text-slate-500">{selectedProductData.unit_of_measure}</span>
                     </p>
                   </div>
                   {formData.entry_price && formData.movement_type === "entrada" && (
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Total Entrada</span>
+                      <span className="text-muted-foreground text-xs uppercase tracking-wider">Total Entrada</span>
                       <p className="font-bold text-lg text-emerald-600 dark:text-emerald-400">
                         {formatCurrency(Number.parseFloat(formData.entry_price) * Number.parseInt(formData.quantity))}
                       </p>
@@ -1067,15 +1067,15 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                   )}
                   {formData.exit_price && formData.movement_type === "salida" && (
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Total Salida</span>
-                      <p className="font-bold text-lg text-indigo-600 dark:text-indigo-400">
+                      <span className="text-muted-foreground text-xs uppercase tracking-wider">Total Salida</span>
+                      <p className="font-bold text-lg text-primary">
                         {formatCurrency(Number.parseFloat(formData.exit_price) * Number.parseInt(formData.quantity))}
                       </p>
                     </div>
                   )}
                   {attachments.length > 0 && (
                     <div>
-                      <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Adjuntos</span>
+                      <span className="text-muted-foreground text-xs uppercase tracking-wider">Adjuntos</span>
                       <div className="flex items-center gap-2 mt-1">
                          <Paperclip className="h-4 w-4 text-slate-400" />
                          <p className="font-medium">{attachments.length} archivo(s)</p>
@@ -1083,9 +1083,9 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
                     </div>
                   )}
                   <div>
-                    <span className="text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Tipo</span>
+                    <span className="text-muted-foreground text-xs uppercase tracking-wider">Tipo</span>
                     <div className="mt-1">
-                       <Badge variant="outline" className="capitalize bg-white dark:bg-slate-900">
+                       <Badge variant="outline" className="capitalize bg-card">
                           {formData.movement_type}
                        </Badge>
                     </div>
@@ -1109,7 +1109,7 @@ export function MovementFormDialog({ open, onClose, onSubmit, selectedProduct }:
             <Button 
                type="submit" 
                disabled={isSubmitting || uploadingAttachments}
-               className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+               className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10"
             >
               {isSubmitting ? (
                 <>

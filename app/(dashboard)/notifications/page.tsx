@@ -270,10 +270,10 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="container mx-auto py-6 sm:py-10 px-3 sm:px-4 min-h-screen">
+    <div className="min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-4">
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl sm:text-3xl font-bold flex items-center gap-2 sm:gap-3">
+          <h1 className="flex items-center gap-2 sm:gap-3 atlas-heading">
             <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-lg">
               <Bell className="h-4 w-4 sm:h-6 sm:w-6" />
             </div>
@@ -308,7 +308,7 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      <Card className="shadow-xl border-0 bg-gradient-to-br from-white to-slate-50/50 dark:from-slate-900 dark:to-slate-800/50 backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
+      <Card className="shadow-xl border-0 bg-muted backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
         <CardHeader className="pb-3 p-4 sm:p-6">
           <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-lg self-start">
@@ -317,13 +317,13 @@ export default function NotificationsPage() {
             <span className="sm:hidden text-slate-700 dark:text-slate-200">Notificaciones</span>
             <span className="hidden sm:inline text-slate-700 dark:text-slate-200">Centro de notificaciones</span>
           </CardTitle>
-          <CardDescription className="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+          <CardDescription className="text-sm sm:text-base text-muted-foreground">
             Revisa tus notificaciones y actualizaciones del sistema
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4 sm:p-6">
           <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-4 bg-gradient-to-r from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 w-full grid grid-cols-3">
+            <TabsList className="mb-4 bg-muted w-full grid grid-cols-3">
               <TabsTrigger
                 value="all"
                 className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-600 data-[state=active]:to-slate-700 data-[state=active]:text-white transition-all duration-300 text-xs sm:text-sm text-slate-600"
@@ -382,7 +382,7 @@ export default function NotificationsPage() {
                   </div>
                 ) : notifications.length === 0 ? (
                   <div className="text-center py-10">
-                    <div className="p-3 sm:p-4 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-700 w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 flex items-center justify-center">
+                    <div className="p-3 sm:p-4 rounded-full bg-muted w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 flex items-center justify-center">
                       <Bell className="h-8 w-8 sm:h-12 sm:w-12 text-slate-400 opacity-60" />
                     </div>
                     <p className="mt-2 text-slate-500 text-base sm:text-lg">

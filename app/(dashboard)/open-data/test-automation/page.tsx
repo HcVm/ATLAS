@@ -102,14 +102,14 @@ export default function TestAutomationPage() {
     }
 
     return (
-        <div className="min-h-screen bg-slate-50/50 dark:bg-slate-950/50 p-6 md:p-12 space-y-8">
+        <div className="mx-auto max-w-5xl space-y-5">
 
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
-                    <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-cyan-500">
+                    <h1 className="text-foreground atlas-heading">
                         Laboratorio de Automatización OCDS
                     </h1>
-                    <p className="text-slate-500 dark:text-slate-400 mt-2">
+                    <p className="text-muted-foreground mt-2">
                         Prueba de concepto para la ingestión automática de datos de Perú Compras.
                     </p>
                 </div>
@@ -121,7 +121,7 @@ export default function TestAutomationPage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
                 {/* Control Panel */}
-                <Card className="lg:col-span-1 border-slate-200 dark:border-slate-800 shadow-xl shadow-blue-900/5 overflow-hidden">
+                <Card className="lg:col-span-1 border-border shadow-xl shadow-blue-900/5 overflow-hidden">
                     <div className="absolute top-0 right-0 p-4 opacity-5">
                         <RefreshCw className="w-24 h-24" />
                     </div>
@@ -143,7 +143,7 @@ export default function TestAutomationPage() {
                                 placeholder="https://api.perucompras.../data.json"
                                 value={url}
                                 onChange={(e) => setUrl(e.target.value)}
-                                className="font-mono text-sm bg-slate-50 dark:bg-slate-900 border-slate-200 focus:ring-blue-500"
+                                className="font-mono text-sm bg-muted border-slate-200 focus:ring-blue-500"
                             />
                             <p className="text-[10px] text-slate-400">
                                 Pega aquí el enlace directo al JSON de Perú Compras o de la API OCDS.
@@ -151,7 +151,7 @@ export default function TestAutomationPage() {
                         </div>
 
                         <Button
-                            className="w-full bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/20 text-white font-medium transition-all hover:scale-[1.02]"
+                            className="w-full bg-primary hover:bg-primary/90 shadow-lg shadow-primary/10 text-primary-foreground font-medium transition-all hover:scale-[1.02]"
                             onClick={handleSync}
                             disabled={loading}
                         >
@@ -197,22 +197,22 @@ export default function TestAutomationPage() {
                 <div className="lg:col-span-2 space-y-6">
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <Card className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm">
+                        <Card className="bg-card">
                             <CardContent className="p-6 flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-medium text-slate-500">Total Registros (Test)</p>
-                                    <h3 className="text-3xl font-bold text-slate-800 dark:text-slate-100">{stats.count.toLocaleString()}</h3>
+                                    <h3 className="text-3xl font-bold text-foreground">{stats.count.toLocaleString()}</h3>
                                 </div>
                                 <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
                                     <Database className="h-6 w-6" />
                                 </div>
                             </CardContent>
                         </Card>
-                        <Card className="bg-white/60 dark:bg-slate-900/60 backdrop-blur-sm">
+                        <Card className="bg-card">
                             <CardContent className="p-6 flex items-center justify-between">
                                 <div>
                                     <p className="text-sm font-medium text-slate-500">Última Actualización</p>
-                                    <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">{stats.lastUpdate}</h3>
+                                    <h3 className="text-lg font-bold text-foreground">{stats.lastUpdate}</h3>
                                 </div>
                                 <div className="h-12 w-12 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                                     <CheckCircle2 className="h-6 w-6" />
@@ -221,16 +221,16 @@ export default function TestAutomationPage() {
                         </Card>
                     </div>
 
-                    <Card className="border-slate-200 dark:border-slate-800">
+                    <Card className="border-border">
                         <CardHeader>
                             <CardTitle>Vista Previa de Datos</CardTitle>
                             <CardDescription>Últimos 10 registros insertados en `open_data_entries_test`</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="rounded-md border border-slate-200 dark:border-slate-800 overflow-hidden">
+                            <div className="rounded-md border border-border overflow-hidden">
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-sm text-left">
-                                        <thead className="bg-slate-50 dark:bg-slate-900 text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-800">
+                                        <thead className="bg-muted text-muted-foreground font-medium border-b border-border">
                                             <tr>
                                                 <th className="px-4 py-3">Orden</th>
                                                 <th className="px-4 py-3">Publicación</th>
@@ -251,7 +251,7 @@ export default function TestAutomationPage() {
                                                 entries.map((entry) => (
                                                     <tr key={entry.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-900/50 transition-colors">
                                                         <td className="px-4 py-3 font-mono text-xs">{entry.orden_electronica}</td>
-                                                        <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                                                        <td className="px-4 py-3 text-muted-foreground">
                                                             {format(new Date(entry.fecha_publicacion), "dd MMM yyyy", { locale: es })}
                                                         </td>
                                                         <td className="px-4 py-3 font-medium text-emerald-600 dark:text-emerald-400">

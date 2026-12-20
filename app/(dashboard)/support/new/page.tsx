@@ -200,7 +200,7 @@ export default function NewSupportTicketPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="container mx-auto p-6 max-w-4xl min-h-[calc(100vh-4rem)]"
+      className="min-w-0 max-w-4xl"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
@@ -211,17 +211,17 @@ export default function NewSupportTicketPage() {
               Volver a Soporte
             </Link>
           </Button>
-          <h1 className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Ticket className="h-8 w-8 text-blue-600" />
             Nuevo Ticket
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">Describe tu problema o solicitud de soporte</p>
+          <p className="text-muted-foreground mt-1">Describe tu problema o solicitud de soporte</p>
         </div>
       </motion.div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <motion.div variants={itemVariants}>
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <HelpCircle className="h-5 w-5 text-blue-500" />
@@ -298,7 +298,7 @@ export default function NewSupportTicketPage() {
 
         {/* Adjuntos */}
         <motion.div variants={itemVariants}>
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+          <Card className="bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Upload className="h-5 w-5 text-blue-500" />
@@ -307,7 +307,7 @@ export default function NewSupportTicketPage() {
               <CardDescription>Puedes subir capturas de pantalla o documentos relacionados</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-6 text-center hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+              <div className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                 <input
                   id="attachments"
                   type="file"
@@ -336,7 +336,7 @@ export default function NewSupportTicketPage() {
                   <Label>Archivos seleccionados:</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {attachments.map((attachment, index) => (
-                      <div key={index} className="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm">
+                      <div key={index} className="flex items-center gap-3 p-3 bg-card border border-border rounded-lg shadow-sm">
                         {attachment.preview ? (
                           <img
                             src={attachment.preview || "/placeholder.svg"}
@@ -376,12 +376,12 @@ export default function NewSupportTicketPage() {
 
         {/* Botones */}
         <motion.div variants={itemVariants} className="flex justify-end gap-4 pb-10">
-          <Button type="button" variant="outline" asChild className="border-slate-200 dark:border-slate-700">
+          <Button type="button" variant="outline" asChild className="border-border">
             <Link href="/support">
               Cancelar
             </Link>
           </Button>
-          <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-500/20">
+          <Button type="submit" disabled={loading} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
             {loading ? "Creando..." : "Crear Ticket"}
           </Button>
         </motion.div>

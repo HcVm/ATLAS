@@ -287,7 +287,7 @@ export default function JobDetailPage() {
     if (!job) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-                <h2 className="text-2xl font-bold text-slate-900">Vacante no encontrada</h2>
+                <h2 className="text-2xl font-bold text-foreground">Vacante no encontrada</h2>
                 <Button asChild variant="outline">
                     <Link href="/public/jobs">Volver al listado</Link>
                 </Button>
@@ -297,21 +297,21 @@ export default function JobDetailPage() {
 
     if (success) {
         return (
-            <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+            <div className="min-h-svh bg-background flex items-center justify-center p-6">
                 <Card className="max-w-lg w-full text-center p-8 border-none shadow-xl">
                     <div className="flex justify-center mb-6">
                         <div className="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center shadow-inner">
                             <CheckCircle2 className="h-12 w-12 text-green-600" />
                         </div>
                     </div>
-                    <CardTitle className="text-3xl font-bold mb-2 text-slate-900">¡Aplicación Enviada!</CardTitle>
-                    <CardDescription className="text-lg text-slate-600">
+                    <CardTitle className="text-3xl font-bold mb-2 text-foreground">¡Aplicación Enviada!</CardTitle>
+                    <CardDescription className="text-lg text-muted-foreground">
                         Gracias por postular al puesto de <strong>{job.title}</strong>.
                     </CardDescription>
-                    <p className="text-slate-500 mt-4 mb-8">
+                    <p className="text-muted-foreground mt-4 mb-8">
                         Hemos recibido tu CV y pretensiones salariales. Nuestro equipo de Talento revisará tu perfil y te contactaremos prontamente.
                     </p>
-                    <Button asChild size="lg" className="w-full bg-slate-900 hover:bg-slate-800">
+                    <Button asChild size="lg" className="w-full bg-primary hover:bg-primary/90">
                         <Link href="/public/jobs">Ver más vacantes</Link>
                     </Button>
                 </Card>
@@ -326,7 +326,7 @@ export default function JobDetailPage() {
     // ... (skipping down to Header render)
 
     return (
-        <div className="min-h-screen bg-slate-50 font-sans">
+        <div className="min-h-svh bg-background font-sans">
             {/* Hero Section */}
             <motion.div
                 initial={{ opacity: 0, y: -20 }}
@@ -362,9 +362,9 @@ export default function JobDetailPage() {
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: 0.2, duration: 0.4 }}
                         >
-                            <Avatar className="h-24 w-24 border-4 border-white/10 shadow-xl rounded-2xl bg-white">
+                            <Avatar className="h-24 w-24 border-4 border-white/10 shadow-xl rounded-2xl bg-card">
                                 <AvatarImage src={job.companies?.logo_url || ''} alt={job.companies?.name} className="object-contain p-2" />
-                                <AvatarFallback className="bg-indigo-50 text-indigo-700 text-2xl font-bold rounded-2xl">
+                                <AvatarFallback className="bg-accent text-indigo-700 text-2xl font-bold rounded-2xl">
                                     {job.companies?.name ? job.companies.name.substring(0, 2).toUpperCase() : <Building2 className="h-10 w-10" />}
                                 </AvatarFallback>
                             </Avatar>
@@ -417,16 +417,16 @@ export default function JobDetailPage() {
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.5, duration: 0.5 }}
-                            className="bg-white p-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100"
+                            className="bg-card p-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100"
                         >
-                            <h2 className="flex items-center gap-3 text-2xl font-bold text-slate-900 mb-8 pb-4 border-b border-slate-100">
-                                <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                            <h2 className="flex items-center gap-3 text-2xl font-bold text-foreground mb-8 pb-4 border-b border-slate-100">
+                                <div className="p-2 bg-accent text-primary rounded-lg">
                                     <Briefcase className="h-6 w-6" />
                                 </div>
                                 Descripción del Puesto
                             </h2>
 
-                            <div className="prose prose-slate prose-lg max-w-none text-slate-600 leading-relaxed whitespace-pre-wrap break-words w-full overflow-hidden">
+                            <div className="prose prose-slate prose-lg max-w-none text-muted-foreground leading-relaxed whitespace-pre-wrap break-words w-full overflow-hidden">
                                 {job.description}
                             </div>
                         </motion.div>
@@ -438,9 +438,9 @@ export default function JobDetailPage() {
                             transition={{ delay: 0.7, duration: 0.5 }}
                             className="border-t border-slate-200 pt-8 mt-8 pl-2"
                         >
-                            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center text-slate-500 text-sm">
+                            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center text-muted-foreground text-sm">
                                 <span>¿Conoces a alguien ideal para este puesto?</span>
-                                <Button variant="outline" size="sm" className="rounded-full bg-white text-slate-600 border-slate-200 hover:border-indigo-200 hover:text-indigo-600 hover:bg-indigo-50" onClick={() => {
+                                <Button variant="outline" size="sm" className="rounded-full bg-card text-muted-foreground border-slate-200 hover:border-indigo-200 hover:text-primary hover:bg-accent" onClick={() => {
                                     navigator.clipboard.writeText(window.location.href)
                                     toast({ title: "Enlace copiado", description: "El enlace ha sido copiado al portapapeles." })
                                 }}>
@@ -480,7 +480,7 @@ export default function JobDetailPage() {
                                             Completa el formulario para iniciar tu proceso de selección.
                                         </p>
                                     </div>
-                                    <CardContent className="p-8 bg-white">
+                                    <CardContent className="p-8 bg-card">
                                         <Form {...form}>
                                             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                                                 <div className="grid grid-cols-2 gap-4">
@@ -489,7 +489,7 @@ export default function JobDetailPage() {
                                                         name="first_name"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Nombre</FormLabel>
+                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Nombre</FormLabel>
                                                                 <FormControl>
                                                                     <Input placeholder="Tu nombre" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                                 </FormControl>
@@ -502,7 +502,7 @@ export default function JobDetailPage() {
                                                         name="last_name"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Apellido</FormLabel>
+                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Apellido</FormLabel>
                                                                 <FormControl>
                                                                     <Input placeholder="Tu apellido" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                                 </FormControl>
@@ -517,7 +517,7 @@ export default function JobDetailPage() {
                                                     name="email"
                                                     render={({ field }) => (
                                                         <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Email</FormLabel>
+                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Email</FormLabel>
                                                             <FormControl>
                                                                 <Input placeholder="ejemplo@correo.com" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                             </FormControl>
@@ -531,7 +531,7 @@ export default function JobDetailPage() {
                                                     name="phone"
                                                     render={({ field }) => (
                                                         <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Teléfono</FormLabel>
+                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Teléfono</FormLabel>
                                                             <FormControl>
                                                                 <Input placeholder="+51 999 999 999" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                             </FormControl>
@@ -545,7 +545,7 @@ export default function JobDetailPage() {
                                                     name="salary_expectation"
                                                     render={({ field }) => (
                                                         <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Pretensión Salarial (S/.)</FormLabel>
+                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Pretensión Salarial (S/.)</FormLabel>
                                                             <FormControl>
                                                                 <Input placeholder="Ej. 3500" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                             </FormControl>
@@ -556,7 +556,7 @@ export default function JobDetailPage() {
 
                                                 <div className="space-y-4 pt-2">
                                                     <div className="space-y-2">
-                                                        <Label htmlFor="cv-upload" className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">CV (Obligatorio)</Label>
+                                                        <Label htmlFor="cv-upload" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">CV (Obligatorio)</Label>
                                                         <div className={`
                                                         border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer relative group h-[140px]
                                                         ${resumeFile ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300'}
@@ -587,7 +587,7 @@ export default function JobDetailPage() {
 
                                                     {/* CertiJoven moved to collapsible or refined styling to save space? Kept standard for now but refined look */}
                                                     <div className="space-y-2">
-                                                        <Label htmlFor="certi-upload" className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">Certificado (Opcional)</Label>
+                                                        <Label htmlFor="certi-upload" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Certificado (Opcional)</Label>
                                                         <div className={`
                                                         border-2 border-dashed rounded-xl p-4 flex items-center gap-4 transition-all cursor-pointer relative group bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300
                                                         ${certiFile ? 'border-orange-300 bg-orange-50/50' : 'border-slate-200'}
@@ -622,7 +622,7 @@ export default function JobDetailPage() {
                                                     name="linkedin_url"
                                                     render={({ field }) => (
                                                         <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-slate-500 ml-1">LinkedIn (Opcional)</FormLabel>
+                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">LinkedIn (Opcional)</FormLabel>
                                                             <FormControl>
                                                                 <Input placeholder="https://linkedin.com/in/..." {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
                                                             </FormControl>

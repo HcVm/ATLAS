@@ -1,5 +1,6 @@
 "use client"
 
+import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { usePersistedState } from "@/hooks/use-persisted-state"
 import { getCommercialPermissions } from "@/lib/role-capabilities"
@@ -212,15 +213,15 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="bg-card border-input">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-slate-900 dark:text-slate-100">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
+          <AlertDialogTitle className="text-foreground">{title}</AlertDialogTitle>
+          <AlertDialogDescription className="text-muted-foreground">
             {description}
             <br />
             <span className="font-medium text-slate-700 dark:text-slate-300">{itemName}</span>
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isDeleting} className="border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <AlertDialogCancel disabled={isDeleting} className="border-border hover:bg-slate-100 dark:hover:bg-slate-800">
             Cancelar
           </AlertDialogCancel>
           <AlertDialogAction
@@ -503,6 +504,10 @@ export default function QuotationsPage() {
     }
   }
 
+  if (user?.role === "admin" && !companyToUse && hasQuotationsAccess) {
+    return <CompanyPrompt area="cotizaciones" />
+  }
+
   if (!hasQuotationsAccess || !companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
@@ -527,7 +532,7 @@ export default function QuotationsPage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
             <FileText className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Cotizaciones
           </h1>
@@ -558,7 +563,7 @@ export default function QuotationsPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="atlas-metrics">
         {[
           { label: "Total Cotizaciones", value: stats.totalQuotations, icon: FileText, color: "blue" },
           { label: "Monto Cotizado", value: `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
@@ -568,8 +573,8 @@ export default function QuotationsPage() {
           <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-slate-800 dark:text-slate-100 mt-1">{summary ? stat.value : "—"}</h3>
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
               </div>
               <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
                 <stat.icon className="h-6 w-6" />
@@ -582,7 +587,7 @@ export default function QuotationsPage() {
       {/* Toolbar & Search */}
       <motion.div variants={itemVariants}>
         <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
+          <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:max-w-md group flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
@@ -590,7 +595,7 @@ export default function QuotationsPage() {
                   placeholder="Buscar por cliente, RUC, número..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-indigo-500/20"
+                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
                 />
               </div>
               {searchTerm.trim().length > 0 && (
@@ -630,7 +635,7 @@ export default function QuotationsPage() {
         ) : filteredQuotations.length === 0 ? (
           <Card className="bg-card rounded-2xl p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
-              <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
+              <div className="p-4 bg-muted rounded-full">
                 <FileText className="h-8 w-8 text-slate-400" />
               </div>
               <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron cotizaciones</h3>
@@ -666,14 +671,14 @@ export default function QuotationsPage() {
                           {/* Info Principal */}
                           <div className="lg:col-span-4 space-y-1">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-500">
+                              <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
                                 {quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}
                               </span>
                               <span className="text-xs text-slate-400">
                                 {format(new Date(quotation.quotation_date), "dd MMM yyyy", { locale: es })}
                               </span>
                             </div>
-                            <h3 className="font-bold text-slate-800 dark:text-slate-100 line-clamp-1" title={quotation.entity_name}>
+                            <h3 className="font-bold text-foreground line-clamp-1" title={quotation.entity_name}>
                               {quotation.entity_name}
                             </h3>
                             <p className="text-sm text-slate-500">{quotation.entity_ruc}</p>
@@ -691,7 +696,7 @@ export default function QuotationsPage() {
 
                           {/* Monto y Estado */}
                           <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
-                            <p className="font-bold text-slate-800 dark:text-slate-100">
+                            <p className="font-bold text-foreground">
                               S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </p>
                             <div className="flex gap-2 items-center">
@@ -735,7 +740,7 @@ export default function QuotationsPage() {
                                     disabled={duplicatingId === quotation.id}
                                     onClick={() => void handleDuplicateQuotation(quotation)}
                                   >
-                                    <Copy className="mr-2 h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                                    <Copy className="mr-2 h-4 w-4 text-primary" />
                                     {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
                                   </DropdownMenuItem>
                                 )}
@@ -889,7 +894,7 @@ export default function QuotationsPage() {
               ))}
             </div>
             <div className="flex justify-end pt-4">
-              <Button onClick={updateQuotationStatus} className="rounded-xl bg-indigo-600 hover:bg-indigo-700">
+              <Button onClick={updateQuotationStatus} className="rounded-xl bg-primary hover:bg-primary/90">
                 Confirmar Cambio
               </Button>
             </div>
@@ -899,9 +904,9 @@ export default function QuotationsPage() {
 
       {/* Details Dialog */}
       <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-        <DialogContent className="max-w-6xl max-h-[95vh] overflow-hidden rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50 shadow-2xl p-0">
+        <DialogContent className="max-w-6xl max-h-[95vh] overflow-hidden rounded-2xl bg-card border-border p-0">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
+            <DialogTitle className="text-2xl font-bold text-foreground">
               Detalles de Cotización
             </DialogTitle>
           </DialogHeader>
@@ -909,7 +914,7 @@ export default function QuotationsPage() {
           {selectedQuotation && (
             <Tabs defaultValue="details" className="w-full">
               <div className="px-6">
-                <TabsList className="grid w-full grid-cols-2 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <TabsList className="grid w-full grid-cols-2 rounded-xl bg-muted">
                   <TabsTrigger value="details" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">
                     <FileText className="h-4 w-4 mr-2" /> Detalles
                   </TabsTrigger>
@@ -923,10 +928,10 @@ export default function QuotationsPage() {
 
               <TabsContent value="details" className="max-h-[70vh] overflow-y-auto p-6 pt-4 space-y-6">
                 {/* Header Summary */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-2xl bg-slate-50/50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-2xl bg-muted border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3">
-                      <h3 className="text-3xl font-bold text-slate-900 dark:text-white">
+                      <h3 className="text-3xl font-bold text-foreground">
                         {selectedQuotation.quotation_number || `#${selectedQuotation.id.slice(0, 8)}`}
                       </h3>
                       {getStatusBadge(selectedQuotation.status)}
@@ -937,8 +942,8 @@ export default function QuotationsPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Cotizado</p>
-                    <p className="text-4xl font-extrabold text-indigo-600 dark:text-indigo-400">
+                    <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Total Cotizado</p>
+                    <p className="text-4xl font-extrabold text-primary">
                       S/ {getQuotationDisplayData(selectedQuotation).totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                     </p>
                   </div>
@@ -946,7 +951,7 @@ export default function QuotationsPage() {
 
                 {/* Client & Delivery Info */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60">
+                  <Card className="border-border shadow-sm bg-card">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                         <Users className="h-4 w-4 text-indigo-500" /> Cliente
@@ -955,7 +960,7 @@ export default function QuotationsPage() {
                     <CardContent className="space-y-3">
                       <div>
                         <Label className="text-xs text-slate-400 uppercase">Razón Social</Label>
-                        <p className="font-medium text-slate-900 dark:text-slate-100">{selectedQuotation.entity_name}</p>
+                        <p className="font-medium text-foreground">{selectedQuotation.entity_name}</p>
                       </div>
                       <div>
                         <Label className="text-xs text-slate-400 uppercase">RUC</Label>
@@ -963,14 +968,14 @@ export default function QuotationsPage() {
                       </div>
                       <div>
                         <Label className="text-xs text-slate-400 uppercase">Dirección Fiscal</Label>
-                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                        <p className="text-sm text-muted-foreground">
                           {selectedQuotation.sales_entities?.fiscal_address || "No especificada"}
                         </p>
                       </div>
                     </CardContent>
                   </Card>
 
-                  <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60">
+                  <Card className="border-border shadow-sm bg-card">
                     <CardHeader className="pb-3">
                       <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                         <MapPin className="h-4 w-4 text-emerald-500" /> Entrega
@@ -979,7 +984,7 @@ export default function QuotationsPage() {
                     <CardContent className="space-y-3">
                       <div>
                         <Label className="text-xs text-slate-400 uppercase">Lugar de Entrega</Label>
-                        <p className="text-sm text-slate-600 dark:text-slate-400">{selectedQuotation.delivery_location}</p>
+                        <p className="text-sm text-muted-foreground">{selectedQuotation.delivery_location}</p>
                       </div>
                       {selectedQuotation.route_distance_km && (
                         <div className="grid grid-cols-2 gap-4 pt-2">
@@ -1000,7 +1005,7 @@ export default function QuotationsPage() {
                 </div>
 
                 {/* Items List */}
-                <Card className="border-slate-200/60 dark:border-slate-700/60 shadow-sm bg-white/60 dark:bg-slate-900/60 overflow-hidden">
+                <Card className="border-border shadow-sm bg-card overflow-hidden">
                   <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
                     <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
                       <Package className="h-4 w-4 text-blue-500" /> Items ({selectedQuotation.items_count || selectedQuotation.quotation_items?.length || 0})
@@ -1008,7 +1013,7 @@ export default function QuotationsPage() {
                   </CardHeader>
                   <div className="p-0 overflow-x-auto">
                     <Table>
-                      <TableHeader className="bg-slate-50/50 dark:bg-slate-900/50">
+                      <TableHeader className="bg-muted">
                         <TableRow>
                           <TableHead>Producto</TableHead>
                           <TableHead className="text-right">Cantidad</TableHead>
@@ -1079,7 +1084,7 @@ export default function QuotationsPage() {
               </TabsContent>
             </Tabs>
           )}
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex justify-end">
+          <div className="p-4 border-t border-slate-100 dark:border-slate-800 bg-muted flex justify-end">
             <Button variant="outline" onClick={() => setShowDetailsDialog(false)} className="rounded-xl">Cerrar</Button>
           </div>
         </DialogContent>

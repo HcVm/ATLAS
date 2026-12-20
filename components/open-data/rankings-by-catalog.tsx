@@ -46,12 +46,12 @@ const renderGradients = () => (
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border border-slate-200/60 dark:border-slate-800/60 rounded-xl p-3 shadow-xl">
-        <p className="font-semibold text-slate-800 dark:text-slate-200 text-sm mb-2">{label}</p>
+      <div className="bg-card border border-border rounded-xl p-3 shadow-xl">
+        <p className="font-semibold text-foreground text-sm mb-2">{label}</p>
         {payload.map((entry: any, index: number) => (
           <div key={index} className="flex items-center gap-2 text-xs mb-1">
             <div className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color || entry.fill }} />
-            <span className="text-slate-500 dark:text-slate-400">{entry.name}:</span>
+            <span className="text-muted-foreground">{entry.name}:</span>
             <span className="font-bold text-slate-700 dark:text-slate-300">
                {entry.name === "Monto" ? `S/ ${entry.value}M` : entry.value.toLocaleString()}
             </span>
@@ -110,7 +110,7 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
     return (
        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 animate-pulse">
           {[...Array(4)].map((_, i) => (
-             <div key={i} className="h-32 bg-slate-100 dark:bg-slate-800 rounded-xl"></div>
+             <div key={i} className="h-32 bg-muted rounded-xl"></div>
           ))}
        </div>
     )
@@ -130,8 +130,8 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
 
   if (!data || data.rankings.length === 0) {
     return (
-      <Card className="bg-white/50 dark:bg-slate-900/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60">
-         <CardContent className="p-12 text-center text-slate-500 dark:text-slate-400">
+      <Card className="bg-card border-border">
+         <CardContent className="p-12 text-center text-muted-foreground">
             No hay datos disponibles para el período seleccionado
          </CardContent>
       </Card>
@@ -175,54 +175,54 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
     <div className="space-y-6">
       {/* Main Stats Section */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-5">
             <div className="flex justify-between items-start mb-2">
                <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:scale-110 transition-transform">
                   <Layers className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                </div>
-               <span className="text-xs font-medium px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Total</span>
+               <span className="text-xs font-medium px-2 py-1 rounded-full bg-muted text-muted-foreground">Total</span>
             </div>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{data.stats.totalCatalogs}</div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Catálogos Activos</div>
+            <div className="text-3xl font-bold text-foreground">{data.stats.totalCatalogs}</div>
+            <div className="text-sm text-muted-foreground mt-1">Catálogos Activos</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-5">
             <div className="flex justify-between items-start mb-2">
                <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg group-hover:scale-110 transition-transform">
                   <Package className="h-5 w-5 text-green-600 dark:text-green-400" />
                </div>
             </div>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{data.stats.totalProducts.toLocaleString()}</div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Productos Únicos</div>
+            <div className="text-3xl font-bold text-foreground">{data.stats.totalProducts.toLocaleString()}</div>
+            <div className="text-sm text-muted-foreground mt-1">Productos Únicos</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-5">
             <div className="flex justify-between items-start mb-2">
                <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg group-hover:scale-110 transition-transform">
                   <ShoppingCart className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                </div>
             </div>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">{(data.stats.totalUnits / 1000).toFixed(0)}K</div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Unidades Vendidas</div>
+            <div className="text-3xl font-bold text-foreground">{(data.stats.totalUnits / 1000).toFixed(0)}K</div>
+            <div className="text-sm text-muted-foreground mt-1">Unidades Vendidas</div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg hover:shadow-xl transition-all duration-300 group">
+        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
           <CardContent className="p-5">
             <div className="flex justify-between items-start mb-2">
                <div className="p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg group-hover:scale-110 transition-transform">
                   <DollarSign className="h-5 w-5 text-orange-600 dark:text-orange-400" />
                </div>
             </div>
-            <div className="text-3xl font-bold text-slate-800 dark:text-slate-100">
+            <div className="text-3xl font-bold text-foreground">
               S/ {(data.stats.totalAmount / 1000000).toFixed(1)}M
             </div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 mt-1">Monto Total</div>
+            <div className="text-sm text-muted-foreground mt-1">Monto Total</div>
           </CardContent>
         </Card>
       </div>
@@ -230,9 +230,9 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
       {/* Main Analysis - Three Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column - Top Catalogs */}
-        <Card className="lg:col-span-2 bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+        <Card className="lg:col-span-2 bg-card border-border shadow-lg">
           <CardHeader>
-            <CardTitle className="text-lg text-slate-800 dark:text-slate-200">Top 8 Catálogos por Unidades</CardTitle>
+            <CardTitle className="text-lg text-foreground">Top 8 Catálogos por Unidades</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={350}>
@@ -249,9 +249,9 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
         </Card>
 
         {/* Right Column - Distribution */}
-        <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+        <Card className="bg-card border-border shadow-lg">
           <CardHeader>
-            <CardTitle className="text-lg text-slate-800 dark:text-slate-200">Distribución por Acuerdo</CardTitle>
+            <CardTitle className="text-lg text-foreground">Distribución por Acuerdo</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={350}>
@@ -276,7 +276,7 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
                {agreementChartData.map((entry, index) => (
                   <div key={index} className="flex items-center gap-1.5 text-xs">
                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                     <span className="text-slate-600 dark:text-slate-400">{entry.name}</span>
+                     <span className="text-muted-foreground">{entry.name}</span>
                   </div>
                ))}
             </div>
@@ -285,9 +285,9 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
       </div>
 
       {/* Estados de Orden Analysis */}
-      <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg border-l-4 border-l-blue-500">
+      <Card className="bg-card border-border shadow-lg border-l-4 border-l-blue-500">
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2 text-slate-800 dark:text-slate-200">
+          <CardTitle className="text-lg flex items-center gap-2 text-foreground">
             <AlertCircle className="h-5 w-5 text-blue-500" />
             Análisis de Estados de Orden
           </CardTitle>
@@ -297,18 +297,18 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
             {stateChartData.map((state) => (
               <div
                 key={state.name}
-                className="p-4 bg-white/40 dark:bg-slate-900/40 rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-white/60 dark:hover:bg-slate-900/60 transition-colors"
+                className="p-4 bg-card rounded-xl border border-slate-100 dark:border-slate-800 hover:bg-white/60 dark:hover:bg-slate-900/60 transition-colors"
               >
                 <div className="flex justify-between items-start">
-                   <div className="text-2xl font-bold text-slate-800 dark:text-slate-200">
+                   <div className="text-2xl font-bold text-foreground">
                      {(state.value as number).toLocaleString()}
                    </div>
-                   <Badge variant="secondary" className="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                   <Badge variant="secondary" className="bg-muted text-muted-foreground">
                       {state.percentage}%
                    </Badge>
                 </div>
-                <div className="text-sm font-medium text-slate-600 dark:text-slate-400 mt-2">{state.name}</div>
-                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-3 overflow-hidden">
+                <div className="text-sm font-medium text-muted-foreground mt-2">{state.name}</div>
+                <div className="w-full h-1.5 bg-muted rounded-full mt-3 overflow-hidden">
                    <div 
                      className="h-full bg-blue-500 rounded-full" 
                      style={{ width: `${state.percentage}%` }}
@@ -321,26 +321,26 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
       </Card>
 
       {/* Detailed Rankings Table */}
-      <Card className="bg-white/50 dark:bg-slate-950/50 backdrop-blur-xl border-slate-200/60 dark:border-slate-800/60 shadow-lg">
+      <Card className="bg-card border-border shadow-lg">
         <CardHeader>
-          <CardTitle className="text-lg text-slate-800 dark:text-slate-200">Catálogos Detallados</CardTitle>
+          <CardTitle className="text-lg text-foreground">Catálogos Detallados</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             {data.rankings.map((catalog, index) => (
               <div
                 key={`${catalog.codigo_acuerdo_marco}-${catalog.catalog}`}
-                className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-white/40 dark:bg-slate-900/40 hover:bg-white/80 dark:hover:bg-slate-900/80 transition-all duration-200"
+                className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-card hover:bg-white/80 dark:hover:bg-slate-900/80 transition-all duration-200"
               >
                 <div className="flex items-start justify-between mb-3 cursor-pointer" onClick={() => toggleCatalogExpansion(`${catalog.codigo_acuerdo_marco}-${catalog.catalog}`)}>
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm">
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-muted text-muted-foreground font-bold text-sm">
                        {index + 1}
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-semibold text-slate-800 dark:text-slate-200 text-base">{catalog.catalog}</h3>
+                      <h3 className="font-semibold text-foreground text-base">{catalog.catalog}</h3>
                       <div className="flex items-center gap-3 mt-2 flex-wrap">
-                        <Badge variant="outline" className="text-xs border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                        <Badge variant="outline" className="text-xs border-border bg-muted">
                           {catalog.codigo_acuerdo_marco}
                         </Badge>
                         <div className="flex items-center gap-1 text-xs text-slate-500">
@@ -379,14 +379,14 @@ export function RankingsByCatalog({ period }: RankingsByCatalogProps) {
                       {catalog.products.slice(0, 5).map((product, productIndex) => (
                         <div
                           key={`${product.nro_parte}-${productIndex}`}
-                          className="text-sm p-3 bg-slate-50/50 dark:bg-slate-800/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                          className="text-sm p-3 bg-muted rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         >
                           <div className="flex justify-between items-start mb-1 gap-4">
                             <div className="flex-1">
-                              <span className="font-medium text-slate-800 dark:text-slate-200 block">
+                              <span className="font-medium text-foreground block">
                                 {productIndex + 1}. {product.nro_parte}
                               </span>
-                              <span className="text-xs text-slate-500 dark:text-slate-400 block mt-0.5 line-clamp-1">
+                              <span className="text-xs text-muted-foreground block mt-0.5 line-clamp-1">
                                  {product.descripcion}
                               </span>
                             </div>

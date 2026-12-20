@@ -45,15 +45,15 @@ export default function ManualOperationsPage() {
   if (!hasSalesAccess || !selectedCompany) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
             <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
                <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Acceso Restringido</CardTitle>
+            <CardTitle className="text-2xl font-bold text-foreground">Acceso Restringido</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-muted-foreground">
               {!hasSalesAccess
                 ? "No tienes los permisos necesarios para acceder al módulo de operaciones manuales."
                 : "Por favor, selecciona una empresa para continuar con las operaciones."}
@@ -69,25 +69,25 @@ export default function ManualOperationsPage() {
       initial="hidden" 
       animate="visible" 
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="min-w-0 space-y-5"
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
+          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
             <Settings2 className="h-8 w-8 text-indigo-500" />
             Operaciones Manuales
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
-            Gestión documental personalizada para <span className="font-semibold text-indigo-600 dark:text-indigo-400">{selectedCompany?.name}</span>
+          <p className="text-muted-foreground mt-1">
+            Gestión documental personalizada para <span className="font-semibold text-primary">{selectedCompany?.name}</span>
           </p>
         </div>
         <Dialog open={showNewCCIDialog} onOpenChange={setShowNewCCIDialog}>
           <DialogTrigger asChild>
-            <Button className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20 px-6">
+            <Button className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 px-6">
               <Plus className="h-4 w-4 mr-2" /> Crear Carta CCI Manual
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-slate-200/50 dark:border-slate-700/50">
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold flex items-center gap-2">
                 <FileSignature className="h-6 w-6 text-indigo-500" />
@@ -108,20 +108,20 @@ export default function ManualOperationsPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <motion.div variants={itemVariants}>
-           <Card className="h-full border-none shadow-lg bg-white/60 dark:bg-slate-900/60 backdrop-blur-md overflow-hidden group hover:shadow-xl transition-all duration-300">
+           <Card className="h-full bg-card overflow-hidden group hover:shadow-md transition-all duration-300">
              <div className="h-2 w-full bg-gradient-to-r from-indigo-500 to-purple-500" />
              <CardHeader>
-               <div className="mb-4 p-3 bg-indigo-50 dark:bg-indigo-900/20 w-fit rounded-xl">
-                 <FileText className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
+               <div className="mb-4 p-3 bg-accent w-fit rounded-xl">
+                 <FileText className="h-8 w-8 text-primary" />
                </div>
-               <CardTitle className="text-xl text-slate-800 dark:text-slate-100">Cartas CCI Manuales</CardTitle>
+               <CardTitle className="text-xl text-foreground">Cartas CCI Manuales</CardTitle>
                <CardDescription className="text-slate-500">
                  Generación libre de documentos de acreditación bancaria
                </CardDescription>
              </CardHeader>
              <CardContent className="space-y-6">
-               <div className="bg-slate-50/80 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-100 dark:border-slate-800">
-                 <p className="text-sm text-slate-600 dark:text-slate-300 mb-3 font-medium">
+               <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-800">
+                 <p className="text-sm text-muted-foreground mb-3 font-medium">
                    Funcionalidades principales:
                  </p>
                  <ul className="space-y-3">
@@ -139,7 +139,7 @@ export default function ManualOperationsPage() {
                  </ul>
                </div>
                <Button
-                 className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900"
+                 className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-slate-100 dark:text-slate-900"
                  onClick={() => setShowNewCCIDialog(true)}
                >
                  Comenzar Proceso <Plus className="h-4 w-4 ml-2" />
@@ -149,36 +149,36 @@ export default function ManualOperationsPage() {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-           <Card className="h-full border-none shadow-lg bg-gradient-to-br from-slate-50 to-white dark:from-slate-900 dark:to-slate-800/50 backdrop-blur-md">
+           <Card className="h-full border-none shadow-lg bg-muted backdrop-blur-md">
              <CardHeader>
                <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 w-fit rounded-xl">
                  <Info className="h-8 w-8 text-blue-600 dark:text-blue-400" />
                </div>
-               <CardTitle className="text-xl text-slate-800 dark:text-slate-100">Guía de Uso</CardTitle>
+               <CardTitle className="text-xl text-foreground">Guía de Uso</CardTitle>
                <CardDescription>
                  ¿Cuándo utilizar operaciones manuales?
                </CardDescription>
              </CardHeader>
              <CardContent className="space-y-6">
                <div className="space-y-4">
-                 <div className="flex gap-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                 <div className="flex gap-4 p-4 rounded-xl bg-card shadow-sm border border-slate-100 dark:border-slate-700">
                    <div className="shrink-0">
                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600">1</span>
                    </div>
                    <div>
-                     <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Clientes sin Venta Registrada</h4>
+                     <h4 className="font-semibold text-foreground text-sm">Clientes sin Venta Registrada</h4>
                      <p className="text-sm text-slate-500 mt-1">
                        Ideal para adelantar documentación administrativa antes de formalizar la venta en el sistema.
                      </p>
                    </div>
                  </div>
 
-                 <div className="flex gap-4 p-4 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700">
+                 <div className="flex gap-4 p-4 rounded-xl bg-card shadow-sm border border-slate-100 dark:border-slate-700">
                    <div className="shrink-0">
                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600">2</span>
                    </div>
                    <div>
-                     <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">Correcciones Específicas</h4>
+                     <h4 className="font-semibold text-foreground text-sm">Correcciones Específicas</h4>
                      <p className="text-sm text-slate-500 mt-1">
                        Cuando se requiere una carta con datos ligeramente diferentes a la venta original por solicitud de la entidad.
                      </p>

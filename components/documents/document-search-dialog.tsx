@@ -206,13 +206,13 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700">
-        <DialogHeader className="border-b border-slate-200 dark:border-slate-700 pb-4">
-          <DialogTitle className="text-slate-800 dark:text-slate-100 flex items-center gap-2">
+      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col bg-card border-border">
+        <DialogHeader className="border-b border-border pb-4">
+          <DialogTitle className="text-foreground flex items-center gap-2">
             <Search className="h-5 w-5" />
             Buscar Documento
           </DialogTitle>
-          <DialogDescription className="text-slate-600 dark:text-slate-400">
+          <DialogDescription className="text-muted-foreground">
             {user?.role === "admin"
               ? "Busca cualquier documento en el sistema"
               : user?.role === "supervisor"
@@ -229,7 +229,7 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
               placeholder="Ingrese número de documento (ej: DOC-001)"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-slate-200 dark:border-slate-700 focus:border-slate-400 focus:ring-slate-400/20 transition-all duration-300 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              className="pl-10 border-border focus:border-slate-400 focus:ring-slate-400/20 transition-all duration-300 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
               autoFocus
             />
           </div>
@@ -238,19 +238,19 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
           <div className="flex-1 overflow-y-auto pr-2 space-y-3">
             {loading && (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-slate-600 dark:text-slate-300" />
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             )}
 
             {!loading && !hasSearched && (
-              <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+              <div className="text-center py-8 text-muted-foreground">
                 <FileText className="h-12 w-12 mx-auto opacity-40 mb-3" />
                 <p className="text-sm">Ingresa un número de documento para buscar</p>
               </div>
             )}
 
             {!loading && hasSearched && results.length === 0 && (
-              <div className="text-center py-8 text-slate-500 dark:text-slate-400">
+              <div className="text-center py-8 text-muted-foreground">
                 <FileText className="h-12 w-12 mx-auto opacity-40 mb-3" />
                 <p className="text-sm">No se encontraron documentos</p>
               </div>
@@ -262,17 +262,17 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
               return (
                 <Card
                   key={doc.id}
-                  className="bg-gradient-to-br from-slate-50 to-slate-100/50 dark:from-slate-700/50 dark:to-slate-600/50 border-slate-200 dark:border-slate-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
+                  className="bg-muted border-slate-200 dark:border-slate-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
                 >
                   <CardContent className="p-4">
                     <div className="space-y-3">
                       {/* Header */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-slate-800 dark:text-slate-100 truncate group-hover:text-primary transition-colors">
+                          <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
                             {doc.title || "Sin título"}
                           </h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-400 font-mono">
+                          <p className="text-sm text-muted-foreground font-mono">
                             {doc.document_number}
                           </p>
                         </div>
@@ -283,7 +283,7 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
                       <div className="grid grid-cols-2 gap-3 text-sm">
                         {/* Location */}
                         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <MapPin className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                          <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                           <span className="truncate">
                             {doc.departments?.name || "Sin departamento"}
                           </span>
@@ -291,13 +291,13 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
 
                         {/* Creator */}
                         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <User className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                          <User className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                           <span className="truncate">{doc.profiles?.full_name || "Usuario"}</span>
                         </div>
 
                         {/* Date */}
                         <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <Calendar className="h-4 w-4 text-slate-500 dark:text-slate-400 flex-shrink-0" />
+                          <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />
                           <span className="truncate">
                             {doc.created_at ? format(new Date(doc.created_at), "dd/MM/yyyy", { locale: es }) : "-"}
                           </span>

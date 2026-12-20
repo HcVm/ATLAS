@@ -463,7 +463,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
                                 Detalles de por qué esta alerta fue observada
                               </DialogDescription>
                             </DialogHeader>
-                            <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-md text-sm whitespace-pre-line space-y-2">
+                            <div className="bg-muted p-4 rounded-md text-sm whitespace-pre-line space-y-2">
                               {alert.notes ? (
                                 alert.notes.split(/\s+/).map((word, index) =>
                                   word.startsWith("http") ? (
@@ -512,7 +512,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
                             <div className="grid grid-cols-2 gap-4">
                               <div>
                                 <label className="text-sm font-medium">Orden Electrónica</label>
-                                <div className="font-mono text-sm p-2 bg-gray-100 dark:bg-gray-800 rounded">
+                                <div className="font-mono text-sm p-2 bg-muted rounded">
                                   {editingAlert?.orden_electronica}
                                 </div>
                               </div>
@@ -524,13 +524,13 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
                             <div className="grid grid-cols-2 gap-4">
                               <div>
                                 <label className="text-sm font-medium">Proveedor</label>
-                                <div className="text-sm p-2 bg-gray-100 dark:bg-gray-800 rounded">
+                                <div className="text-sm p-2 bg-muted rounded">
                                   {editingAlert?.razon_social_proveedor || "N/A"}
                                 </div>
                               </div>
                               <div>
                                 <label className="text-sm font-medium">RUC</label>
-                                <div className="font-mono text-sm p-2 bg-gray-100 dark:bg-gray-800 rounded">
+                                <div className="font-mono text-sm p-2 bg-muted rounded">
                                   {editingAlert?.ruc_proveedor || "N/A"}
                                 </div>
                               </div>
@@ -618,7 +618,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium">Orden Electrónica</label>
-                <div className="font-mono text-sm p-2 bg-gray-100 dark:bg-gray-800 rounded">
+                <div className="font-mono text-sm p-2 bg-muted rounded">
                   {observingAlert?.orden_electronica}
                 </div>
               </div>

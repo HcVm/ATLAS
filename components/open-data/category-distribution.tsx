@@ -200,7 +200,7 @@ export function CategoryDistribution({ period }: CategoryDistributionProps) {
               {data.map((category, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-700 rounded-lg border hover:shadow-md transition-shadow"
+                  className="flex items-center justify-between p-4 bg-muted rounded-lg border hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center gap-4 flex-1">
                     <div className="flex items-center justify-center w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-full">

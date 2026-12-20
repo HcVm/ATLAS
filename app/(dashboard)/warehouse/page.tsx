@@ -1,5 +1,6 @@
 "use client"
 
+import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { useSummary } from "@/hooks/use-warehouse-data"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -92,10 +93,10 @@ export default function WarehousePage() {
             <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
                <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Acceso Restringido</CardTitle>
+            <CardTitle className="text-2xl font-bold text-foreground">Acceso Restringido</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-muted-foreground">
               No tienes los permisos necesarios para acceder al módulo de almacén.
             </p>
           </CardContent>
@@ -104,18 +105,22 @@ export default function WarehousePage() {
     )
   }
 
+  if (user?.role === "admin" && !companyToUse) {
+    return <CompanyPrompt area="el inventario" />
+  }
+
   if (!companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
         <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
-            <div className="mx-auto p-4 bg-slate-100 dark:bg-slate-800 rounded-full mb-4">
+            <div className="mx-auto p-4 bg-muted rounded-full mb-4">
                <Warehouse className="h-10 w-10 text-slate-500" />
             </div>
-            <CardTitle className="text-2xl font-bold text-slate-800 dark:text-slate-100">Sin Empresa</CardTitle>
+            <CardTitle className="text-2xl font-bold text-foreground">Sin Empresa</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-muted-foreground">
                {user?.role === "admin"
                  ? "Selecciona una empresa para ver su inventario."
                  : "No tienes una empresa asignada. Contacta al administrador."}
@@ -136,7 +141,7 @@ export default function WarehousePage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
             <Warehouse className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Almacén General
           </h1>
@@ -181,7 +186,7 @@ export default function WarehousePage() {
       </motion.div>
 
       {/* Estadísticas principales */}
-      <motion.div variants={itemVariants} className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div variants={itemVariants} className="atlas-metrics">
          {loading ? (
             [...Array(4)].map((_, i) => (
                <Card key={i} className="bg-card">
@@ -196,8 +201,8 @@ export default function WarehousePage() {
                <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-blue-50/50 dark:bg-blue-900/10 backdrop-blur-md">
                   <CardContent className="p-5 flex items-center justify-between">
                      <div>
-                        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Total Productos</p>
-                        <h3 className="text-3xl font-bold text-blue-700 dark:text-blue-300 mt-1">{stats.totalProducts}</h3>
+                        <p className="text-sm font-medium text-muted-foreground">Total Productos</p>
+                        <h3 className="text-3xl font-bold text-foreground mt-1">{stats.totalProducts}</h3>
                      </div>
                      <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-blue-500">
                         <Package className="h-6 w-6" />
@@ -208,8 +213,8 @@ export default function WarehousePage() {
                <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-emerald-50/50 dark:bg-emerald-900/10 backdrop-blur-md">
                   <CardContent className="p-5 flex items-center justify-between">
                      <div>
-                        <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Valor Total</p>
-                        <h3 className="text-3xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{formatCurrency(stats.totalValue)}</h3>
+                        <p className="text-sm font-medium text-muted-foreground">Valor Total</p>
+                        <h3 className="text-3xl font-bold text-foreground mt-1">{formatCurrency(stats.totalValue)}</h3>
                      </div>
                      <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-emerald-500">
                         <DollarSign className="h-6 w-6" />
@@ -220,8 +225,8 @@ export default function WarehousePage() {
                <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-amber-50/50 dark:bg-amber-900/10 backdrop-blur-md">
                   <CardContent className="p-5 flex items-center justify-between">
                      <div>
-                        <p className="text-sm font-medium text-amber-600 dark:text-amber-400">Stock Bajo</p>
-                        <h3 className="text-3xl font-bold text-amber-700 dark:text-amber-300 mt-1">{stats.lowStockProducts}</h3>
+                        <p className="text-sm font-medium text-muted-foreground">Stock Bajo</p>
+                        <h3 className="text-3xl font-bold text-foreground mt-1">{stats.lowStockProducts}</h3>
                      </div>
                      <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-amber-500">
                         <AlertTriangle className="h-6 w-6" />
@@ -232,8 +237,8 @@ export default function WarehousePage() {
                <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-red-50/50 dark:bg-red-900/10 backdrop-blur-md">
                   <CardContent className="p-5 flex items-center justify-between">
                      <div>
-                        <p className="text-sm font-medium text-red-600 dark:text-red-400">Sin Stock</p>
-                        <h3 className="text-3xl font-bold text-red-700 dark:text-red-300 mt-1">{stats.outOfStockProducts}</h3>
+                        <p className="text-sm font-medium text-muted-foreground">Sin Stock</p>
+                        <h3 className="text-3xl font-bold text-foreground mt-1">{stats.outOfStockProducts}</h3>
                      </div>
                      <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-red-500">
                         <TrendingUp className="h-6 w-6" />
@@ -244,7 +249,7 @@ export default function WarehousePage() {
          )}
       </motion.div>
 
-      <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         {/* Productos con mayor stock */}
         <motion.div variants={itemVariants}>
            <Card className="h-full bg-card overflow-hidden">
@@ -277,11 +282,11 @@ export default function WarehousePage() {
                          className="flex items-center justify-between p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                        >
                          <div className="flex items-center gap-4">
-                           <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center text-sm font-bold shadow-inner">
+                           <div className="w-8 h-8 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-bold shadow-inner">
                              {index + 1}
                            </div>
                            <div>
-                             <div className="font-semibold text-slate-800 dark:text-slate-200">{product.name}</div>
+                             <div className="font-semibold text-foreground">{product.name}</div>
                              <div className="text-xs text-slate-500 font-mono">{product.code}</div>
                            </div>
                          </div>
@@ -291,7 +296,7 @@ export default function WarehousePage() {
                        </div>
                      ))
                    ) : (
-                     <div className="text-center text-slate-500 dark:text-slate-400 py-12 flex flex-col items-center">
+                     <div className="text-center text-muted-foreground py-12 flex flex-col items-center">
                         <Package className="h-10 w-10 text-slate-300 mb-2" />
                         <p>No hay productos registrados</p>
                      </div>
@@ -348,7 +353,7 @@ export default function WarehousePage() {
                              )}
                            </div>
                            <div>
-                             <div className="font-medium text-slate-800 dark:text-slate-200">
+                             <div className="font-medium text-foreground">
                                {movement.products?.name || "Producto eliminado"}
                              </div>
                              <div className="text-xs text-slate-500 flex items-center gap-1">
@@ -370,7 +375,7 @@ export default function WarehousePage() {
                        </div>
                      ))
                    ) : (
-                     <div className="text-center text-slate-500 dark:text-slate-400 py-12 flex flex-col items-center">
+                     <div className="text-center text-muted-foreground py-12 flex flex-col items-center">
                         <History className="h-10 w-10 text-slate-300 mb-2" />
                         <p>No hay movimientos recientes</p>
                      </div>
@@ -386,55 +391,55 @@ export default function WarehousePage() {
       <motion.div variants={itemVariants}>
         <Card className="bg-card overflow-hidden">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
+            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
                <Zap className="h-5 w-5 text-yellow-500" /> Acciones Rápidas
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
               <Link href="/warehouse/products/new" className="group">
-                 <div className="h-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-orange-500 dark:hover:border-orange-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
+                 <div className="h-full p-4 rounded-xl border border-border bg-card hover:border-orange-500 dark:hover:border-orange-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
                     <div className="p-3 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 group-hover:bg-orange-600 group-hover:text-white transition-colors">
                        <Plus className="h-6 w-6" />
                     </div>
                     <div>
-                       <h4 className="font-semibold text-slate-800 dark:text-slate-200">Nuevo Producto</h4>
+                       <h4 className="font-semibold text-foreground">Nuevo Producto</h4>
                        <p className="text-xs text-slate-500">Registrar item</p>
                     </div>
                  </div>
               </Link>
 
               <Link href="/warehouse/inventory" className="group">
-                 <div className="h-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 dark:hover:border-blue-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
+                 <div className="h-full p-4 rounded-xl border border-border bg-card hover:border-blue-500 dark:hover:border-blue-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
                     <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                        <Eye className="h-6 w-6" />
                     </div>
                     <div>
-                       <h4 className="font-semibold text-slate-800 dark:text-slate-200">Ver Inventario</h4>
+                       <h4 className="font-semibold text-foreground">Ver Inventario</h4>
                        <p className="text-xs text-slate-500">Consultar stock</p>
                     </div>
                  </div>
               </Link>
 
               <Link href="/warehouse/products?filter=low-stock" className="group">
-                 <div className="h-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-amber-500 dark:hover:border-amber-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
+                 <div className="h-full p-4 rounded-xl border border-border bg-card hover:border-amber-500 dark:hover:border-amber-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
                     <div className="p-3 rounded-lg bg-amber-50 dark:bg-amber-900/20 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
                        <AlertTriangle className="h-6 w-6" />
                     </div>
                     <div>
-                       <h4 className="font-semibold text-slate-800 dark:text-slate-200">Stock Bajo</h4>
+                       <h4 className="font-semibold text-foreground">Stock Bajo</h4>
                        <p className="text-xs text-slate-500">Alertas activas</p>
                     </div>
                  </div>
               </Link>
 
               <Link href="/warehouse/lots-serials" className="group">
-                 <div className="h-full p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-purple-500 dark:hover:border-purple-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
+                 <div className="h-full p-4 rounded-xl border border-border bg-card hover:border-purple-500 dark:hover:border-purple-500 transition-all flex items-center gap-4 shadow-sm hover:shadow-md">
                     <div className="p-3 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-purple-600 group-hover:bg-purple-600 group-hover:text-white transition-colors">
                        <Barcode className="h-6 w-6" />
                     </div>
                     <div>
-                       <h4 className="font-semibold text-slate-800 dark:text-slate-200">Lotes y Series</h4>
+                       <h4 className="font-semibold text-foreground">Lotes y Series</h4>
                        <p className="text-xs text-slate-500">Trazabilidad</p>
                     </div>
                  </div>

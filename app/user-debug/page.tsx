@@ -62,7 +62,7 @@ export default function UserDebugPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-10 space-y-6">
       <h1 className="text-3xl font-bold">Diagnóstico de Usuario</h1>
 
       <Card>
@@ -165,7 +165,7 @@ export default function UserDebugPage() {
                 <p>
                   <strong>{p.email}</strong> - {p.full_name} - <span className="font-bold">{p.role}</span>
                 </p>
-                <p className="text-sm text-gray-600">ID: {p.id}</p>
+                <p className="text-sm text-muted-foreground">ID: {p.id}</p>
               </div>
             ))}
           </div>
