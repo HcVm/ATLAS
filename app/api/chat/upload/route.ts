@@ -33,8 +33,8 @@ export async function POST(request: NextRequest) {
     }
 
     // Generate unique filename
-    const fileExt = file.name.split(".").pop()
-    const fileName = `${conversationId}/${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
+    const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
+    const fileName = `${conversationId}/${crypto.randomUUID()}.${fileExt}`
 
     // Upload to Supabase Storage
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -49,13 +49,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Failed to upload file" }, { status: 500 })
     }
 
-    // Get public URL
-    const {
-      data: { publicUrl },
-    } = supabase.storage.from("chat-files").getPublicUrl(fileName)
+    // La ruta comprueba la sesión en cada descarga.
+    const fileUrl = "/api/files/chat-files/" + fileName
 
     return NextResponse.json({
-      url: publicUrl,
+      url: fileUrl,
       name: file.name,
       type: file.type,
       size: file.size,

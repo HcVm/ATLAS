@@ -31,16 +31,16 @@ export async function persistAttachment(
     }
     uploaded.add(path)
   }
-  const { data: { publicUrl } } = bucket.getPublicUrl(path)
+  const fileUrl = "/api/files/inventory-attachments/" + path
   const table = client.from("inventory_movement_attachments")
   const { error } = await table.insert({
-    id, movement_id: movementId, file_name: file.name, file_url: publicUrl,
+    id, movement_id: movementId, file_name: file.name, file_url: fileUrl,
     file_size: file.size, file_type: file.type, attachment_type: type, uploaded_by: userId,
   })
   if (error) {
     if (error.code !== "23505") throw error
     const { data } = await table.select("id").eq("id", id).eq("movement_id", movementId)
-      .eq("uploaded_by", userId).eq("file_url", publicUrl).maybeSingle()
+      .eq("uploaded_by", userId).eq("file_url", fileUrl).maybeSingle()
     if (!data) throw error
   }
   uploaded.delete(path)

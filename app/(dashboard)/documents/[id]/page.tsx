@@ -326,6 +326,8 @@ export default function DocumentDetailsPage() {
 
   const getStorageDetails = (fileUrl: string) => {
     try {
+      const internal = fileUrl.match(/^\/api\/files\/(documents|document_attachments)\/(.+)$/)
+      if (internal) return { bucket: internal[1], path: internal[2] }
       if (fileUrl.startsWith("http")) {
         const url = new URL(fileUrl)
         const match = url.pathname.match(/\/storage\/v1\/object\/public\/([^/]+)\/(.+)/)

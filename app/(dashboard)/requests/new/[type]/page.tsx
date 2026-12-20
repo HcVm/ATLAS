@@ -278,7 +278,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
 
       if (uploadedFiles.length > 0) {
         for (const file of uploadedFiles) {
-          const fileName = `${user.id}/${Date.now()}-${file.name}`
+          const fileName = `${user.id}/${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`
 
           const { data: uploadData, error: uploadError } = await supabase.storage
             .from("request-attachments")
@@ -305,11 +305,9 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
             }
           }
 
-          const {
-            data: { publicUrl },
-          } = supabase.storage.from("request-attachments").getPublicUrl(fileName)
+          const fileUrl = "/api/files/request-attachments/" + fileName
 
-          attachmentUrls.push(publicUrl)
+          attachmentUrls.push(fileUrl)
         }
       }
 

@@ -233,19 +233,18 @@ export function CompanyProfileManager() {
 
     setUploadingAsset(kind)
     try {
-      const ext = file.name.split(".").pop() || "png"
+      const ext = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "png"
       const folder = kind === "logo" ? "logos" : "firmas"
       const filePath = `${folder}/${activeCompanyId}-${kind}-${Date.now()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
-        .from("images")
-        .upload(filePath, file, { cacheControl: "3600", upsert: true })
+        .from(kind === "logo" ? "images" : "documents")
+        .upload(filePath, file, { upsert: false })
 
       if (uploadError) throw uploadError
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("images").getPublicUrl(filePath)
+      const publicUrl = kind === "logo" ? supabase.storage.from("images").getPublicUrl(filePath).data.publicUrl
+        : "/api/files/documents/" + filePath
 
       if (kind === "logo") {
         setForm((prev) => ({ ...prev, logo_url: publicUrl }))

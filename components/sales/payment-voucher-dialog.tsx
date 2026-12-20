@@ -111,7 +111,7 @@ export default function PaymentVoucherDialog({
 
     try {
       // Upload file to Supabase Storage
-      const fileExt = file.name.split(".").pop()
+      const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
       const fileName = `${sale.id}_${Date.now()}.${fileExt}`
       const filePath = `payment-vouchers/${fileName}`
 
@@ -119,10 +119,8 @@ export default function PaymentVoucherDialog({
 
       if (uploadError) throw uploadError
 
-      // Get public URL
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("payment-vouchers").getPublicUrl(filePath)
+      // La ruta comprueba la sesión en cada descarga.
+      const fileUrl = "/api/files/payment-vouchers/" + filePath
 
       // Save voucher record to database
       const { data: voucherData, error: dbError } = await supabase
@@ -130,7 +128,7 @@ export default function PaymentVoucherDialog({
         .insert({
           sale_id: sale.id,
           file_name: file.name,
-          file_url: publicUrl,
+          file_url: fileUrl,
           uploaded_by: user.id,
           status: "pending",
           admin_confirmed: false,
@@ -144,7 +142,7 @@ export default function PaymentVoucherDialog({
 
       if (dbError) throw dbError
       onVoucherUploaded(sale.id, {
-        id: voucherData.id, status: "pending", file_name: file.name, file_url: publicUrl,
+        id: voucherData.id, status: "pending", file_name: file.name, file_url: fileUrl,
         uploaded_by: user.id, uploaded_at: voucherData.uploaded_at ?? new Date().toISOString(),
         admin_confirmed: false, accounting_confirmed: false, profiles: { full_name: user.full_name },
       })

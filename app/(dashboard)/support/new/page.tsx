@@ -88,7 +88,7 @@ export default function NewSupportTicketPage() {
   const uploadAttachments = async (ticketId: string) => {
     const uploadPromises = attachments.map(async (attachment) => {
       const fileExt = attachment.file.name.split(".").pop()
-      const fileName = `${ticketId}/${Date.now()}.${fileExt}`
+      const fileName = `${ticketId}/${crypto.randomUUID()}.${fileExt}`
 
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from("support-attachments")
@@ -99,12 +99,12 @@ export default function NewSupportTicketPage() {
         throw uploadError
       }
 
-      const { data: urlData } = supabase.storage.from("support-attachments").getPublicUrl(fileName)
+      const fileUrl = "/api/files/support-attachments/" + fileName
 
       const { error: dbError } = await supabase.from("support_attachments").insert({
         ticket_id: ticketId,
         file_name: attachment.file.name,
-        file_url: urlData.publicUrl,
+        file_url: fileUrl,
         file_size: attachment.file.size,
         file_type: attachment.file.type,
         uploaded_by: user!.id,

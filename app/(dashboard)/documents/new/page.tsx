@@ -119,8 +119,8 @@ export default function NewDocumentPage() {
 
   const uploadFile = async (file: File): Promise<string | null> => {
     try {
-      const fileExt = file.name.split(".").pop()
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
+      const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
+      const fileName = `${crypto.randomUUID()}.${fileExt}`
       const filePath = `documents/${fileName}`
 
       const { error: uploadError } = await supabase.storage.from("documents").upload(filePath, file)
@@ -129,8 +129,8 @@ export default function NewDocumentPage() {
         throw new Error("Error al subir el archivo: " + uploadError.message)
       }
 
-      const { data: urlData } = supabase.storage.from("documents").getPublicUrl(filePath)
-      return urlData.publicUrl
+      const fileUrl = "/api/files/documents/" + filePath
+      return fileUrl
     } catch (error: any) {
       console.error("Error uploading file:", error)
       toast({

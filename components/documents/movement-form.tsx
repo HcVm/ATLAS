@@ -104,18 +104,18 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
     setUploadingAttachments(true)
     try {
       for (const file of attachments) {
-        const fileExt = file.name.split(".").pop()
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
+        const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
+        const fileName = `${crypto.randomUUID()}.${fileExt}`
         const filePath = `${user?.id}/${fileName}`
         const { error: uploadError } = await supabase.storage.from("document_attachments").upload(filePath, file)
         if (uploadError) throw uploadError
-        const { data: { publicUrl } } = supabase.storage.from("document_attachments").getPublicUrl(filePath)
+        const fileUrl = "/api/files/document_attachments/" + filePath
 
         await supabase.from("document_attachments").insert({
           document_id: documentId,
           movement_id: movementId,
           file_name: file.name,
-          file_url: publicUrl,
+          file_url: fileUrl,
           file_size: file.size,
           file_type: file.type,
           uploaded_by: user!.id,

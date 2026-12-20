@@ -376,9 +376,11 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
       }
 
       // Crear URL firmada de corta duración para visualización
-      const { data: signedUrlData, error: signedUrlError } = await supabasePublic.storage
-        .from("documents")
-        .createSignedUrl(filePath, 300) // 5 minutos
+      const { data: signedUrlData, error: signedUrlError } = filePath.startsWith("/api/files/")
+        ? { data: { signedUrl: filePath }, error: null }
+        : await supabasePublic.storage
+          .from("documents")
+          .createSignedUrl(filePath, 300) // 5 minutos
 
       if (signedUrlData?.signedUrl) {
         // Usar la URL firmada directamente con parámetros para deshabilitar herramientas
@@ -481,13 +483,16 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
         }
       }
 
-      const { data: signedUrlData, error: signedUrlError } = await supabasePublic.storage
-        .from("documents")
-        .createSignedUrl(filePath, 60)
+      const { data: signedUrlData, error: signedUrlError } = filePath.startsWith("/api/files/")
+        ? { data: { signedUrl: filePath }, error: null }
+        : await supabasePublic.storage
+          .from("documents")
+          .createSignedUrl(filePath, 60)
 
       if (signedUrlData?.signedUrl) {
         // Descargar el archivo original
         const response = await fetch(signedUrlData.signedUrl)
+        if (!response.ok) throw new Error("Documento no disponible")
         const originalBlob = await response.blob()
 
         // Mostrar el popup con la información de descarga (con mayor duración y prioridad)
@@ -577,9 +582,11 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
       }
 
       // Crear URL firmada
-      const { data: signedUrlData, error: signedUrlError } = await supabasePublic.storage
-        .from(bucketName)
-        .createSignedUrl(filePath, 60)
+      const { data: signedUrlData, error: signedUrlError } = filePath.startsWith("/api/files/")
+        ? { data: { signedUrl: filePath }, error: null }
+        : await supabasePublic.storage
+          .from(bucketName)
+          .createSignedUrl(filePath, 60)
 
       if (signedUrlError) {
         console.error("Error creating signed URL:", signedUrlError)
@@ -589,6 +596,7 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
       if (signedUrlData?.signedUrl) {
         // Descargar el archivo original
         const response = await fetch(signedUrlData.signedUrl)
+        if (!response.ok) throw new Error("Documento no disponible")
         const originalBlob = await response.blob()
 
         // Crear opciones para la marca de agua

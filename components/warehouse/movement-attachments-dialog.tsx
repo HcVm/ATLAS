@@ -149,7 +149,7 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
 
     try {
       for (const { file, type } of newFiles) {
-        const fileExt = file.name.split(".").pop()
+        const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
         const filePath = `${user?.id}/${fileName}`
 
@@ -160,14 +160,12 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
           throw uploadError
         }
 
-        const {
-          data: { publicUrl },
-        } = supabase.storage.from("inventory-attachments").getPublicUrl(filePath)
+        const fileUrl = "/api/files/inventory-attachments/" + filePath
 
         const { error: dbError } = await supabase.from("inventory_movement_attachments").insert({
           movement_id: movementId,
           file_name: file.name,
-          file_url: publicUrl,
+          file_url: fileUrl,
           file_size: file.size,
           file_type: file.type,
           attachment_type: type,
@@ -208,7 +206,7 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
     try {
       setUploading(true)
 
-      const fileExt = newFile.name.split(".").pop()
+      const fileExt = newFile.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
       const filePath = `${user?.id}/${fileName}`
 
@@ -219,15 +217,13 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
         throw uploadError
       }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("inventory-attachments").getPublicUrl(filePath)
+      const fileUrl = "/api/files/inventory-attachments/" + filePath
 
       const { error: dbError } = await supabase
         .from("inventory_movement_attachments")
         .update({
           file_name: newFile.name,
-          file_url: publicUrl,
+          file_url: fileUrl,
           file_size: newFile.size,
           file_type: newFile.type,
           attachment_type: attachmentType,
