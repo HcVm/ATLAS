@@ -479,7 +479,7 @@ const DeliveryCard = memo(
     onEditDelivery: (delivery: Delivery) => void
     onViewDetails: (delivery: Delivery) => void
     isDraggable?: boolean
-    onMoveCard?: (deliveryId: string, newStatus: string) => Promise<void>
+    onMoveCard: (deliveryId: string, newStatus: string) => Promise<void>
   }) => {
     const isDelivered = delivery.delivery_status === "delivered"
     const isSignedGuide = delivery.delivery_status === "signed_guide"
@@ -614,7 +614,7 @@ const DeliveryCard = memo(
             )}
           </div>
 
-          {canEditDeliveryStatus && onMoveCard && (
+          {canEditDeliveryStatus && !isSignedGuide && !isCancelled && (
             <div
               className="pt-2 border-t border-slate-100 dark:border-slate-700/50 mt-2"
               onClick={(e) => e.stopPropagation()}
@@ -654,7 +654,7 @@ const DeliveryCard = memo(
           key={delivery.id}
           draggableId={delivery.id}
           index={index}
-          isDragDisabled={!canEditDeliveryStatus}
+          isDragDisabled={!canEditDeliveryStatus || isSignedGuide || isCancelled}
         >
           {(provided, snapshot) => cardContent(provided, snapshot)}
         </Draggable>
@@ -1122,6 +1122,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                                     canViewAllSales={canViewAllSales}
                                     onEditDelivery={handleEditDelivery}
                                     onViewDetails={handleViewDetails}
+                                    onMoveCard={handleMoveCard}
                                     isDraggable={true}
                                   />
                                 ))}

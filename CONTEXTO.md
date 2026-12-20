@@ -53,6 +53,12 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-20 · codex/atlas-andes · Cierre en Chrome de aprobaciones y Kanban
+
+- Con las sesiones definitivas y las políticas RLS de ATLASedu, supervisión aprobó la solicitud de Ventas y administración la ejecutó. Se verificaron ambos estados y la identidad de cada revisor en la base. Ambos tenían asignaciones temporales para el tipo y departamento correspondientes.
+- Se conectó el selector de estado que faltaba en las tarjetas del tablero. Se desactivaron selector y arrastre en entregas firmadas o canceladas. En Chrome, supervisión llevó una entrega de DM1 desde pendiente hasta guía firmada mediante el selector. Se confirmaron los cuatro estados en la base, cuatro entradas de historial del supervisor, una sola cobranza y el bloqueo final de la tarjeta.
+- Compilación de producción aislada, TypeScript sin errores y 130 pruebas aprobadas. Se retiraron y verificaron todos los registros temporales de esta prueba. Sin cambios en políticas ni migraciones. Siguiente paso — Revisar la rama para integración y probar el arrastre manual y los adjuntos de entregas indicados en el plan.
+
 ### 2026-12-20 · codex/atlas-andes · Escrituras por rol en DM1
 
 - Se probaron tres solicitudes. En Chrome, supervisión aprobó la solicitud de Ventas y administración la ejecutó. En sesiones de prueba también se verificaron gestión, aprobación, ejecución, rechazo motivado y bloqueo de decisiones obsoletas. Se corrigieron los filtros y estados del solicitante, los avisos de error y la cola del supervisor. La acción de servidor valida la sesión, la empresa, la asignación activa por área y tipo, y la versión. La comprobación inicial de Chrome utilizó una acción provisional con delegación. Se sustituyó por escrituras con la sesión del revisor y las políticas RLS originales.
@@ -60,7 +66,6 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 - Inventario incluyó 14 series, partición de lotes, asignación repetida y entrega. En un lote pendiente se lanzaron dos ingresos y dos salidas concurrentes. Se registró un solo movimiento en cada sentido. Se corrigieron duplicados por reintento, comprobación de saldo y autoría del movimiento. La reversión de cambios de lote se probó localmente con conflictos simulados. Son varias escrituras con compensación, aún no una transacción única.
 - Se retiraron los registros temporales, la asignación del supervisor y el archivo de Storage. Sin migraciones aplicadas ni cambios de políticas en ATLASedu. TypeScript sin errores, compilación aislada de 193 páginas y 130 pruebas aprobadas. El resto de pruebas comerciales se realizó por clientes autenticados y funciones de la aplicación, no mediante un recorrido completo de cada pantalla.
 - Seguimiento del 20 de diciembre en codex/atlas-andes — Se comprobó el historial de migraciones y las políticas de ATLASedu. Faltaban los atributos de demostración y empresa en app_metadata del supervisor. Se completaron en Auth y se retiró del repositorio la migración de entregas sin aplicarla. La cuenta ya ve sus entregas. Se confirmó con sesiones autenticadas una tercera venta, supervisión de cotización, cinco series asignadas, salida por Almacén, cuatro cambios de estado por supervisión, guía firmada y cobro pagado por Contabilidad. Se repitió la cadena de solicitudes y el rechazo bajo RLS con asignaciones temporales para ambos revisores. No se conservan asignaciones ni datos temporales. TypeScript y 130 pruebas aprobadas.
-- Siguiente paso — Repetir desde Chrome la firma de una entrega por supervisión y las aprobaciones sin delegación. La creación de otra venta de prueba se interrumpió por límite de la revisión automática. Para probar la cadena hay que configurar antes ambos aprobadores en DM1. No se modificaron las políticas ni se aplicaron migraciones.
 
 ### 2026-12-20 · codex/atlas-andes · Fichas, listados, guías y pruebas de escritura
 
