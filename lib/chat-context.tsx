@@ -107,6 +107,8 @@ function SessionChat({ children }: { children: React.ReactNode }) {
   const unreadTotal = conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0)
   const [hasOlderMessages, setHasOlderMessages] = useState(false)
   const inboxRequest = useRef<AbortController | null>(null)
+  const historySnapshot = useRef<ChatMessage[]>([])
+  useEffect(() => { historySnapshot.current = messages }, [messages])
   const historyRequest = useRef<AbortController | null>(null)
   const seenEvents = useRef(new Set<string>())
   useEffect(() => () => {
@@ -167,17 +169,31 @@ function SessionChat({ children }: { children: React.ReactNode }) {
     }
   }, [user?.id])
 
-  const loadMessages = useCallback(async (conversationId: string, offset = 0) => {
+  const loadMessages = useCallback(async (conversationId: string, offset = 0, reconnect = false) => {
     if (offset && historyRequest.current) return false
     historyRequest.current?.abort()
     const request = new AbortController()
     historyRequest.current = request
+    const before = reconnect ? new Set(historySnapshot.current.map(m => m.id)) : null
     try {
       const response = await fetch(`/api/chat/messages?conversation_id=${conversationId}&offset=${offset}&limit=50&newest=1`,
         { signal: request.signal })
       if (!response.ok) throw new Error("Failed to load messages")
       const { messages: rows }: { messages: ChatMessage[] } = await response.json()
       if (request.signal.aborted || currentConversationRef.current?.id !== conversationId) return false
+      // Keep older pages if the new window overlaps. A long disconnect requires
+      // restarting pagination, otherwise the offset would skip the gap.
+      if (before) {
+        const overlap = rows.some(row => before.has(row.id))
+        setHasOlderMessages(hadMore => rows.length === 50 && (!overlap || hadMore))
+        setMessages(prev => {
+          const ids = new Set(rows.map(row => row.id))
+          const older = overlap && rows.length === 50 ? prev.filter(m => before.has(m.id) && !ids.has(m.id)) : []
+          const live = prev.filter(m => !before.has(m.id) && !ids.has(m.id))
+          return [...older, ...rows, ...live]
+        })
+        return true
+      }
       setHasOlderMessages(rows.length === 50)
       setMessages(prev => {
         const ids = new Set(prev.map(m => m.id))
@@ -497,6 +513,20 @@ function SessionChat({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!user) return
 
+    let disconnected = false
+    let disposed = false
+    const recover = async () => {
+      if (disposed) return
+      const room = currentConversationRef.current?.id
+      void loadConversations()
+      if (!room || !(await loadMessages(room, 0, true))) return
+      if (!disposed && currentConversationRef.current?.id === room && !document.hidden &&
+          (isChatOpenRef.current || window.location.pathname === "/chat")) {
+        await markAsRead(room)
+      }
+    }
+    window.addEventListener?.("online", recover)
+
     const participantsChannel = supabase
       .channel(`chat_participants_${user.id}`)
       .on(
@@ -556,7 +586,14 @@ function SessionChat({ children }: { children: React.ReactNode }) {
           if (visible && incoming) await markAsRead(conversation.id)
         },
       )
-      .subscribe()
+      .subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          if (disconnected) void recover()
+          disconnected = false
+        } else {
+          disconnected = true
+        }
+      })
 
     presenceChannelRef.current = supabase
       .channel("online_users")
@@ -591,12 +628,14 @@ function SessionChat({ children }: { children: React.ReactNode }) {
     updatePresence(true)
 
     return () => {
+      disposed = true
+      window.removeEventListener?.("online", recover)
       participantsChannel?.unsubscribe()
       channelRef.current?.unsubscribe()
       presenceChannelRef.current?.unsubscribe()
       updatePresence(false)
     }
-  }, [user?.id, loadConversations, updatePresence, markAsRead, playNotificationSound])
+  }, [user?.id, loadConversations, loadMessages, updatePresence, markAsRead, playNotificationSound])
 
   useEffect(() => {
     const handleVisibilityChange = () => {

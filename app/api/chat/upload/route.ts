@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     // Validate file size (max 5MB)
     const maxSize = 5 * 1024 * 1024 // 5MB
     if (file.size > maxSize) {
-      return NextResponse.json({ error: "File size exceeds 10MB limit" }, { status: 400 })
+      return NextResponse.json({ error: "El archivo supera el límite de 5 MB" }, { status: 400 })
     }
 
     // Generate unique filename

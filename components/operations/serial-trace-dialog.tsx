@@ -73,15 +73,18 @@ export function SerialTraceDialog({
 }: SerialTraceDialogProps) {
   const [record, setRecord] = useState<SerialTraceabilityRecord | null>(null)
   const [loading, setLoading] = useState(false)
+  const [failed, setFailed] = useState(false)
   const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
+    setFailed(false)
     if (!open || !serialOrId) {
       setRecord(null)
       setNotFound(false)
       return
     }
     const controller = new AbortController()
+    setRecord(null)
     setLoading(true)
     setNotFound(false)
     readSerialTraceability(serialOrId, companyId, controller.signal)
@@ -96,7 +99,7 @@ export function SerialTraceDialog({
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setNotFound(true)
+          setFailed(true)
           setRecord(null)
         }
       })
@@ -131,6 +134,9 @@ export function SerialTraceDialog({
           </div>
         )}
 
+        {failed && !loading && (
+          <p role="alert">No se pudo consultar la serie. Vuelve a intentarlo.</p>
+        )}
         {notFound && !loading && (
           <div
             role="status"
@@ -143,6 +149,11 @@ export function SerialTraceDialog({
 
         {record && !loading && (
           <div className="space-y-5">
+            {record.unavailable.length > 0 && (
+              <p role="alert" className="rounded-xl border border-amber-500 p-3 text-sm">
+                Historial parcial. No se pudo consultar {record.unavailable.join(", ")}.
+              </p>
+            )}
             {/* Summary Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
               <div className="rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/50 space-y-1">
@@ -207,7 +218,7 @@ export function SerialTraceDialog({
               </h3>
               {record.supportTickets.length === 0 ? (
                 <p className="text-xs text-muted-foreground rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-3">
-                  No se encontraron tickets que mencionen esta serie.
+                  {record.unavailable.includes("Soporte") ? "Soporte no disponible." : "No se encontraron tickets que mencionen esta serie."}
                 </p>
               ) : (
                 <div className="space-y-2">

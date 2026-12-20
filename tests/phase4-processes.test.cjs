@@ -163,6 +163,24 @@ test("evaluateOperationLifecycle separa bloqueo documental de deuda vencida por 
   assert.equal(cancelled.blockKind, "cancelled")
 })
 
+test("Las series conservan signos literales en la búsqueda exacta y distinguen un error de una ausencia", async () => {
+  let failure = false
+  const trace = load("lib/serial-traceability.ts", {
+    "@/lib/supabase": { supabase: client((table, methods, calls) => {
+      assert.equal(table, "product_serials")
+      assert.deepEqual(methods.eq, ["company_id","demo"])
+      if (!methods.ilike) assert.ok(calls.some(([name,args]) =>
+        name === "eq" && args[0] === "serial_number" && args[1] === "QA_123"))
+      return failure ? {error:new Error("lectura interrumpida")} : {data:[]}
+    }) },
+    "@/lib/global-search": { sanitizeSearchTerm: text => text.replace("_"," ") },
+    "@/lib/role-capabilities": capabilities,
+  })
+  assert.equal(await trace.readSerialTraceability(" QA_123 ","demo"),null)
+  failure = true
+  await assert.rejects(trace.readSerialTraceability("QA_123","demo"), /lectura interrumpida/)
+})
+
 test("readSerialTraceability reúne lote, venta, garantía, entrega y tickets tolerando RLS", async () => {
   const db = client((table) => {
     if (table === "product_serials") {
@@ -263,6 +281,7 @@ test("readSerialTraceability reúne lote, venta, garantía, entrega y tickets to
   assert.equal(rec.serial.serial_number, "SN-ABC-001")
   assert.equal(rec.lot.lot_number, "L-2026-01")
   assert.equal(rec.product, null) // RLS tolerada
+  assert.deepEqual(rec.unavailable, ["Producto"])
   assert.equal(rec.sale.warranty_number, "CG-2026-009")
   assert.equal(rec.supportTickets.length, 1)
   assert.deepEqual(

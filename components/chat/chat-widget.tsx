@@ -1,5 +1,7 @@
 "use client"
 
+import { useChatDraft } from "@/hooks/use-chat-draft"
+
 import type React from "react"
 import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
@@ -68,7 +70,7 @@ export function ChatWidget() {
   } = useChat()
 
   const [view, setView] = useState<"list" | "chat" | "new">("list")
-  const [messageInput, setMessageInput] = useState("")
+  const { messageInput, setMessageInput, sent } = useChatDraft(currentConversation?.id)
   const [searchQuery, setSearchQuery] = useState("")
   const [searchResults, setSearchResults] = useState<ChatParticipant[]>([])
   const [selectedUsers, setSelectedUsers] = useState<ChatParticipant[]>([])
@@ -109,7 +111,7 @@ export function ChatWidget() {
     try {
       setIsSending(true)
       await sendMessage(messageInput)
-      setMessageInput("")
+      sent()
       inputRef.current?.focus()
     } catch (error) {
       console.error("Error sending message:", error)

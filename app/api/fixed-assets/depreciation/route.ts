@@ -2,6 +2,11 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
+import type { Database } from "@/lib/database.types"
+
+type LedgerRow = Database["public"]["Tables"]["depreciation_records"]["Row"]
+const money = (value: number) => Math.round(value * 100) / 100
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
@@ -84,9 +89,11 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json()
-    const { company_id, year, month, asset_ids, calculation_method, account_id } = body
+    const { company_id, asset_ids, calculation_method, account_id } = body
+    const year = Number(body.year)
+    const month = Number(body.month)
 
-    if (!company_id || !year || !month) {
+    if (!company_id || !Number.isInteger(year) || year < 1 || !Number.isInteger(month) || month < 1 || month > 12) {
       return NextResponse.json({ error: "Faltan campos requeridos (company_id, year, month)" }, { status: 400 })
     }
 
@@ -206,52 +213,63 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        // Determinar saldos
-        const previousAccumulated = lastRecord ? lastRecord.accumulated_depreciation : 0
-        const openingBalance = lastRecord ? lastRecord.closing_balance : asset.book_value
+        // Insert a missing period before later entries, never after their closing balance.
+        const later: LedgerRow[] = []
+        if (latest !== null && latest > period) {
+          const { data, error, count } = await supabase.from("depreciation_records")
+            .select("*", { count: "exact" }).eq("fixed_asset_id", asset.id).eq("company_id", company_id)
+            .or(`year.gt.${year},and(year.eq.${year},month.gt.${month})`)
+            .order("year").order("month").order("id")
+          if (error) throw error
+          if (!data?.length || count !== data.length) throw new Error("Historial de depreciación incompleto")
+          later.push(...data)
+        }
+        const openingBalance = later[0]?.opening_balance ?? lastRecord?.closing_balance ?? asset.book_value ?? asset.acquisition_cost
+        const previousAccumulated = later.length
+          ? money(later[0].accumulated_depreciation - later[0].depreciation_amount)
+          : lastRecord?.accumulated_depreciation ?? 0
+        if (!Number.isFinite(openingBalance) || !Number.isFinite(previousAccumulated) || previousAccumulated < 0) {
+          throw new Error("Saldo de depreciación inválido")
+        }
 
         // Verificar que no se deprecie más del valor depreciable
         const maxDepreciation = Math.max(0, depreciableBase - previousAccumulated)
         const actualDepreciation = Math.min(monthlyDepreciation, maxDepreciation)
 
-        const newAccumulated = previousAccumulated + actualDepreciation
-        const closingBalance = asset.acquisition_cost - newAccumulated
+        const newAccumulated = money(previousAccumulated + actualDepreciation)
+        const closingBalance = money(asset.acquisition_cost - newAccumulated)
 
         const noteText = isFirstMonth
           ? `Método: ${methodToUse === "daily" ? "Diario" : "Mensual"} - Primer mes: ${actualDaysUsed}/${getDaysInMonth(year, month)} días (desde ${acquisitionDate.toLocaleDateString("es-PE")})`
           : `Método: ${methodToUse === "daily" ? `Diario (${actualDaysUsed} días)` : "Mensual (/12)"}`
 
-        // Insertar registro de depreciación
-        const { error: insertError } = await supabase
-          .from("depreciation_records")
-          .insert({
-            fixed_asset_id: asset.id,
-            year,
-            month,
-            opening_balance: openingBalance,
-            depreciation_amount: actualDepreciation,
-            accumulated_depreciation: newAccumulated,
-            closing_balance: closingBalance,
-            company_id,
-            calculated_by: user.id,
-            notes: noteText,
-          })
-          .select("id")
-          .single()
-
-        if (insertError) {
-          errors.push({ asset_id: asset.id, asset_name: asset.name, error: insertError.message })
-          continue
+        const entry = {
+          fixed_asset_id: asset.id, year, month, opening_balance: openingBalance,
+          depreciation_amount: actualDepreciation, accumulated_depreciation: newAccumulated,
+          closing_balance: closingBalance, company_id, calculated_by: user.id, notes: noteText,
         }
+        let cumulative = newAccumulated
+        let balance = closingBalance
+        const adjusted = later.map(row => {
+          const opening = balance
+          const amount = Math.min(row.depreciation_amount, Math.max(0, money(depreciableBase - cumulative)))
+          cumulative = money(cumulative + amount)
+          balance = money(asset.acquisition_cost - cumulative)
+          return { ...row, opening_balance: opening, depreciation_amount: amount,
+            accumulated_depreciation: cumulative, closing_balance: balance }
+        })
+        // One statement for the new period and every affected ledger entry.
+        const ledger = supabase.from("depreciation_records")
+        const saved = adjusted.length
+          ? await ledger.upsert([{ ...entry, id: crypto.randomUUID(), calculated_at: new Date().toISOString() },
+              ...adjusted], { onConflict: "id" }).select("id")
+          : await ledger.insert(entry).select("id").single()
+        if (saved.error) throw saved.error
 
-        // Actualizar el activo con los nuevos valores
-        await supabase
-          .from("fixed_assets")
-          .update({
-            accumulated_depreciation: newAccumulated,
-            book_value: closingBalance,
-          })
-          .eq("id", asset.id)
+        const updated = await supabase.from("fixed_assets")
+          .update({ accumulated_depreciation: cumulative, book_value: balance })
+          .eq("id", asset.id).eq("company_id", company_id).select("id").single()
+        if (updated.error) throw new Error("Se registró la depreciación. Revisa el saldo del activo antes de continuar.")
 
         results.push({
           asset_id: asset.id,

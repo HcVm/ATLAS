@@ -1,3 +1,5 @@
+import { absenceDate, attendanceExclusions } from "@/lib/attendance-alerts"
+import { readRows } from "@/lib/list-reads"
 import { type NextRequest, NextResponse } from "next/server"
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import { createServerClient } from "@supabase/ssr"
@@ -69,7 +71,8 @@ export async function GET(request: NextRequest) {
   })
 
   try {
-    const { date: todayLima, hour: currentHour, minute: currentMinute } = getLimaDateTimeParts()
+    const now = new Date()
+    const { date: todayLima, hour: currentHour, minute: currentMinute } = getLimaDateTimeParts(now)
     const summary = {
       dateLima: todayLima,
       hourLima: currentHour,
@@ -83,7 +86,7 @@ export async function GET(request: NextRequest) {
       summary.lateNotifications = await checkLateArrivals(supabaseAdmin, todayLima)
     }
 
-    if ((currentHour === 17 && currentMinute >= 30) || currentHour === 18) {
+    if (absenceDate(now) && currentHour <= 18) {
       summary.missingNotifications = await checkMissingAttendance(supabaseAdmin, todayLima)
       summary.incompleteNotifications = await checkIncompleteAttendance(supabaseAdmin, todayLima)
     }
@@ -106,7 +109,8 @@ async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: strin
     .eq("is_late", true)
     .eq("late_notification_sent", false)
 
-  if (error || !lateArrivals || lateArrivals.length === 0) return 0
+  if (error) throw error
+  if (!lateArrivals || lateArrivals.length === 0) return 0
 
   const notifications = lateArrivals.map((att) => ({
     user_id: att.user_id,
@@ -132,33 +136,13 @@ async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: strin
 }
 
 async function checkMissingAttendance(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
-  const { data: employees, error: empError } = await supabaseAdmin
-    .from("profiles")
-    .select("id, full_name, email, company_id, role")
-    .neq("role", "admin")
-
-  if (empError || !employees || employees.length === 0) return 0
-
-  const [{ data: todayAttendance }, { data: existingNotifs }] = await Promise.all([
-    supabaseAdmin
-      .from("attendance")
-      .select("user_id, check_in_time")
-      .eq("attendance_date", todayLima),
-    supabaseAdmin
-      .from("notifications")
-      .select("user_id")
-      .eq("type", "attendance_missing")
-      .gte("created_at", `${todayLima}T05:00:00Z`),
+  const [employees, excluded] = await Promise.all([
+    readRows<{ id: string; company_id: string | null }>((from, to) =>
+      supabaseAdmin.from("profiles").select("id, company_id")
+        .neq("role", "admin").order("id").range(from, to)),
+    attendanceExclusions(supabaseAdmin, todayLima),
   ])
-
-  const attendedIds = new Set(
-    (todayAttendance ?? []).filter((a) => Boolean(a.check_in_time)).map((a) => a.user_id),
-  )
-  const alreadyNotifiedIds = new Set((existingNotifs ?? []).map((n) => n.user_id))
-
-  const toNotify = employees.filter(
-    (emp) => !attendedIds.has(emp.id) && !alreadyNotifiedIds.has(emp.id),
-  )
+  const toNotify = employees.filter(emp => !excluded.has(emp.id))
   if (toNotify.length === 0) return 0
 
   const notifications = toNotify.map((emp) => ({
@@ -185,7 +169,8 @@ async function checkIncompleteAttendance(supabaseAdmin: SupabaseClient, todayLim
     .is("check_out_time", null)
     .eq("incomplete_notification_sent", false)
 
-  if (error || !incomplete || incomplete.length === 0) return 0
+  if (error) throw error
+  if (!incomplete || incomplete.length === 0) return 0
 
   const notifications = incomplete.map((att) => ({
     user_id: att.user_id,

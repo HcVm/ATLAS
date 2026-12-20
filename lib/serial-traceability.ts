@@ -67,6 +67,7 @@ export interface SerialTraceabilityRecord {
     priority: string | null
     created_at: string | null
   }>
+  unavailable: string[]
   events: SerialTraceEvent[]
 }
 
@@ -102,24 +103,27 @@ export async function readSerialTraceability(
     if (companyId) q = q.eq("company_id", companyId)
     if (signal) q = q.abortSignal(signal)
     const { data, error } = await q
-    if (error || !data || data.length === 0) return null
+    if (error) throw error
+    if (!data) throw new Error("Respuesta incompleta de series")
+    if (data.length === 0) return null
     serialRow = data[0] as SerialTraceabilityRecord["serial"]
   } else {
     const clean = sanitizeSearchTerm(raw)
-    if (clean.length < 2) return null
 
     let exactQuery = supabase
       .from("product_serials")
       .select("id, serial_number, product_id, product_code, product_name, lot_id, sale_id, status, created_at")
-      .eq("serial_number", clean)
+      .eq("serial_number", raw)
       .limit(1)
     if (companyId) exactQuery = exactQuery.eq("company_id", companyId)
     if (signal) exactQuery = exactQuery.abortSignal(signal)
     const { data: exactData, error: exactErr } = await exactQuery
-    if (exactErr) return null
+    if (exactErr) throw exactErr
+    if (!exactData) throw new Error("Respuesta incompleta de series")
     if (exactData && exactData.length > 0) {
       serialRow = exactData[0] as SerialTraceabilityRecord["serial"]
     } else {
+      if (clean.length < 2) return null
       let fuzzyQuery = supabase
         .from("product_serials")
         .select("id, serial_number, product_id, product_code, product_name, lot_id, sale_id, status, created_at")
@@ -129,7 +133,9 @@ export async function readSerialTraceability(
       if (companyId) fuzzyQuery = fuzzyQuery.eq("company_id", companyId)
       if (signal) fuzzyQuery = fuzzyQuery.abortSignal(signal)
       const { data: fuzzyData, error: fuzzyErr } = await fuzzyQuery
-      if (fuzzyErr || !fuzzyData || fuzzyData.length === 0) return null
+      if (fuzzyErr) throw fuzzyErr
+      if (!fuzzyData) throw new Error("Respuesta incompleta de series")
+      if (fuzzyData.length === 0) return null
       serialRow = fuzzyData[0] as SerialTraceabilityRecord["serial"]
     }
   }
@@ -142,6 +148,7 @@ export async function readSerialTraceability(
           .from("product_lots")
           .select("id, lot_number, quantity, status, generated_date, ingress_date, delivery_date")
           .eq("id", serialRow.lot_id)
+        if (companyId) q = q.eq("company_id", companyId)
         if (signal) q = q.abortSignal(signal)
         return q.maybeSingle()
       })()
@@ -153,6 +160,7 @@ export async function readSerialTraceability(
           .from("products")
           .select("id, code, name, current_stock")
           .eq("id", serialRow.product_id)
+        if (companyId) q = q.eq("company_id", companyId)
         if (signal) q = q.abortSignal(signal)
         return q.maybeSingle()
       })()
@@ -166,6 +174,7 @@ export async function readSerialTraceability(
             "id, sale_number, sale_date, entity_name, entity_ruc, ocam, exp_siaf, sale_status, total_sale, warranty_number, linked_warranty_number",
           )
           .eq("id", serialRow.sale_id)
+        if (companyId) q = q.eq("company_id", companyId)
         if (signal) q = q.abortSignal(signal)
         return q.maybeSingle()
       })()
@@ -206,6 +215,9 @@ export async function readSerialTraceability(
     ticketsPromise,
   ])
 
+  const unavailable = [lotRes, productRes, saleRes, deliveriesRes, ticketsRes].flatMap((result, i) =>
+    result.status === "rejected" || result.value.error ? [["Lote", "Producto", "Venta", "Entregas", "Soporte"][i]] : [],
+  )
   const lot = unwrapRow<NonNullable<SerialTraceabilityRecord["lot"]>>(lotRes)
   const product = unwrapRow<NonNullable<SerialTraceabilityRecord["product"]>>(productRes)
   const sale = unwrapRow<NonNullable<SerialTraceabilityRecord["sale"]>>(saleRes)
@@ -270,6 +282,7 @@ export async function readSerialTraceability(
   })
 
   return {
+    unavailable,
     serial: serialRow,
     lot,
     product,

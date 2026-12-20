@@ -11,6 +11,7 @@ import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
+import { absenceDate, attendanceExclusions } from "@/lib/attendance-alerts"
 import { createNotification } from "@/lib/notifications"
 
 interface TodayAttendance {
@@ -49,10 +50,21 @@ export function AttendanceWidget() {
   }, [user, selectedCompany])
 
   useEffect(() => {
-    if (user && selectedCompany) {
-      checkPendingAttendanceNotifications()
-    }
-  }, [user, selectedCompany])
+    const date = absenceDate()
+    const userId = user?.id
+    const companyId = selectedCompany?.id
+    if (!date || !userId || !companyId || user?.role === "admin") return
+    let active = true
+    void attendanceExclusions(supabase, date, userId).then(excluded => {
+      if (!active || excluded.has(userId)) return
+      return createNotification({
+        userId, companyId, type: "attendance_missing",
+        title: "Justificación de Ausencia Requerida",
+        message: "No se registró tu asistencia el " + date + ". Presenta una justificación en el módulo de solicitudes.",
+      })
+    }).catch(error => console.error("Error verificando asistencia:", error))
+    return () => { active = false }
+  }, [user?.id, user?.role, selectedCompany?.id])
 
   const WORK_START_TIME = { hours: 8, minutes: 0 } // 8:00 AM
   const EARLY_CHECKIN_MINUTES = 70 // 70 minutes before work start
@@ -77,49 +89,6 @@ export function AttendanceWidget() {
 
   const isSunday = () => {
     return currentTime.getDay() === 0
-  }
-
-  const checkPendingAttendanceNotifications = async () => {
-    if (!user?.id) return
-    try {
-      const today = new Date()
-      const todayFormatted = format(today, "yyyy-MM-dd")
-      const currentHour = today.getHours()
-
-      // Only check after 5:30 PM for absence notifications
-      if (currentHour >= 17) {
-        const { data: attendance } = await supabase
-          .from("attendance")
-          .select("id")
-          .eq("user_id", user.id)
-          .eq("attendance_date", todayFormatted)
-          .limit(1)
-
-        // If no attendance record and after 5:30 PM, check if notification was sent
-        if (!attendance || attendance.length === 0) {
-          const { data: existingNotification } = await supabase
-            .from("notifications")
-            .select("id")
-            .eq("user_id", user.id)
-            .eq("type", "attendance_absence")
-            .eq("metadata->absence_date", todayFormatted)
-            .limit(1)
-
-          // Send notification if not already sent
-          if (!existingNotification || existingNotification.length === 0) {
-            await createNotification({
-              userId: user.id,
-              title: "Justificación de Ausencia Requerida",
-              message: "No se registró asistencia hoy. Tienes 24 horas para justificar tu ausencia desde las 5:30 PM.",
-              type: "attendance_absence",
-              companyId: selectedCompany?.id ?? null,
-            })
-          }
-        }
-      }
-    } catch (error) {
-      console.error("Error checking pending attendance notifications:", error)
-    }
   }
 
   const getTimeStatus = () => {
@@ -254,14 +223,19 @@ export function AttendanceWidget() {
       toast.success("Entrada con tardanza marcada correctamente")
 
       try {
-        await createNotification({
+        const sent = await createNotification({
           userId: user.id,
           title: "Justificación de Tardanza Requerida",
           message: "Has marcado entrada con tardanza. Tienes 24 horas desde ahora para justificar tu tardanza.",
-          type: "attendance_tardiness",
+          type: "attendance_late",
+          relatedId: data.id,
           companyId: selectedCompany.id,
         })
-        console.log("[v0] Tardiness notification sent successfully")
+        if (sent.success) {
+          const { error: flagError } = await supabase.from("attendance")
+            .update({ late_notification_sent: true }).eq("id", data.id)
+          if (flagError) throw flagError
+        }
       } catch (notificationError) {
         console.error("Error sending tardiness notification:", notificationError)
       }

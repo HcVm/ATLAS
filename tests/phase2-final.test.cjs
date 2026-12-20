@@ -103,6 +103,66 @@ test("Depreciación mensual, diaria, acumulado máximo y fecha futura", async ()
   assert.equal(inserted[2].depreciation_amount, 2)
 })
 
+test("Una depreciación retroactiva conserva los importes posteriores y encadena los saldos", async () => {
+  let entries, updated
+  const future = { id:"marzo", fixed_asset_id:"a", company_id:"c", year:2024, month:3,
+    opening_balance:1190, depreciation_amount:10, accumulated_depreciation:20, closing_balance:1180 }
+  const db = client((table, q) => {
+    if (q.upsert) { entries = q.upsert[0]; return {data:[]} }
+    if (q.update) { updated = q.update[0]; return {data:{id:"a"}} }
+    if (table === "fixed_assets") return { data:[{...asset,book_value:1180}] }
+    if (q.or) return {data:[future],count:1}
+    return {data:q.order ? future : null}
+  })
+  const result = await depreciation(db)(request)
+  assert.equal(result.processed,1)
+  assert.deepEqual(entries.map(r=>[r.month,r.opening_balance,r.depreciation_amount,r.closing_balance]),
+    [[2,1190,10,1180],[3,1180,10,1170]])
+  assert.equal(entries[1].id,"marzo")
+  assert.deepEqual(updated,{accumulated_depreciation:30,book_value:1170})
+})
+
+test("Una depreciación retroactiva con valor residual no infla la acumulada ni permite duplicados", async () => {
+  let entries, updated, writes = 0
+  const salvageAsset = { ...asset, salvage_value: 200, book_value: 1000 }
+  const firstFuture = { id:"marzo-vr", fixed_asset_id:"a", company_id:"c", year:2024, month:3,
+    opening_balance:1000, depreciation_amount:8.33, accumulated_depreciation:8.33, closing_balance:1191.67 }
+  const db = client((table, q) => {
+    if (q.upsert) { writes++; entries = q.upsert[0]; return {data:[]} }
+    if (q.update) { writes++; updated = q.update[0]; return {data:{id:"a"}} }
+    if (table === "fixed_assets") return { data:[salvageAsset] }
+    if (q.or) return {data:[firstFuture],count:1}
+    return {data:q.order ? firstFuture : null}
+  })
+  const result = await depreciation(db)(request)
+  assert.equal(result.processed,1)
+  assert.deepEqual(
+    entries.map(r=>[r.month,r.opening_balance,r.depreciation_amount,r.accumulated_depreciation,r.closing_balance]),
+    [[2,1000,8.33,8.33,1191.67],[3,1191.67,8.33,16.66,1183.34]],
+  )
+  assert.deepEqual(updated,{accumulated_depreciation:16.66,book_value:1183.34})
+
+  let dupWrites = 0
+  const dupDb = client((table, q) => {
+    if (q.insert || q.upsert || q.update) dupWrites++
+    if (table === "fixed_assets") return { data:[salvageAsset] }
+    return { data:q.order ? firstFuture : { id:"feb-dup" } }
+  })
+  const dupResult = await depreciation(dupDb)(request)
+  assert.deepEqual([dupResult.processed, dupResult.errors, dupWrites], [0, 1, 0])
+})
+
+test("La depreciación avisa si el activo queda sin actualizar", async () => {
+  const db = client((table,q) => {
+    if (q.update) return {error:new Error("interrupción")}
+    if (q.insert) return {data:{id:"new"}}
+    return {data:table === "fixed_assets" ? [asset] : null}
+  })
+  const result = await depreciation(db)(request)
+  assert.equal(result.processed,0)
+  assert.equal(result.errors,1)
+})
+
 test("Un saldo ilegible o una depreciación ya registrada impiden volver a escribir", async () => {
   for (const latest of [{ year: 2024, month: 2 }, { year: 2024, month: 4 }, null]) {
     let writes = 0

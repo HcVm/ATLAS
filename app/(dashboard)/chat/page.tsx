@@ -1,5 +1,7 @@
 "use client"
 
+import { useChatDraft } from "@/hooks/use-chat-draft"
+
 import type React from "react"
 
 import { useState, useRef, useEffect, useCallback } from "react"
@@ -90,9 +92,18 @@ export default function ChatPage() {
     setIsWidgetVisible, // importado setter de visibilidad
   } = useChat()
 
-  const [messageInput, setMessageInput] = useState("")
-  const [attachedFile, setAttachedFile] = useState<File | null>(null)
-  const [filePreview, setFilePreview] = useState<string | null>(null)
+  const { messageInput, setMessageInput, attachedFile, setAttachedFile, sent } = useChatDraft(currentConversation?.id)
+  const [preview, setPreview] = useState<{ file: File; url: string } | null>(null)
+  const filePreview = preview && preview.file === attachedFile ? preview.url : null
+  useEffect(() => {
+    if (!attachedFile?.type.startsWith("image/")) {
+      setPreview(null)
+      return
+    }
+    const url = URL.createObjectURL(attachedFile)
+    setPreview({ file: attachedFile, url })
+    return () => URL.revokeObjectURL(url)
+  }, [attachedFile])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -170,25 +181,17 @@ export default function ChatPage() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
-    if (file) {
-      setAttachedFile(file)
-
-      // Crear preview para imágenes
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader()
-        reader.onload = (e) => {
-          setFilePreview(e.target?.result as string)
-        }
-        reader.readAsDataURL(file)
-      } else {
-        setFilePreview(null)
-      }
+    e.target.value = ""
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: "El archivo supera el límite de 5 MB", variant: "destructive" })
+      return
     }
+    setAttachedFile(file)
   }
 
   const clearAttachedFile = () => {
     setAttachedFile(null)
-    setFilePreview(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
     }
@@ -202,8 +205,7 @@ export default function ChatPage() {
     setIsSending(true)
     try {
       await sendMessage(messageInput, "text", attachedFile || undefined)
-      setMessageInput("")
-      clearAttachedFile()
+      sent()
       inputRef.current?.focus()
     } catch (error) {
       console.error("Error enviando mensaje:", error)

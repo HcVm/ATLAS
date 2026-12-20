@@ -69,14 +69,16 @@ test("la verificación de tareas exige sesión y empresa y devuelve solo un cont
     return { count: 1201, error: null }
   })
   db.auth.getUser = async () => ({ data: { user: signedIn ? { id: "user" } : null } })
-  const { GET } = load("app/api/migrate-pending-tasks/route.ts", {
+  const { GET, POST } = load("app/api/migrate-pending-tasks/route.ts", {
     "next/server": { NextResponse: Response },
+    "@/lib/list-reads": lists,
     "@supabase/supabase-js": { createClient: () => ({}) },
     "@/lib/supabase-server": { createAuthenticatedServerClient: async () => db },
     "@/lib/automation-engine": load("lib/automation-engine.ts"),
   })
   const req = { headers: new Headers(), nextUrl: new URL("https://example.org") }
   assert.equal((await GET(req)).status, 401)
+  assert.equal((await POST()).status, 401)
   signedIn = true
   assert.equal((await GET(req)).status, 400)
   req.nextUrl.searchParams.set("companyId", "demo")

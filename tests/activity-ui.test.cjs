@@ -23,13 +23,14 @@ test("Chat cancela la sala anterior, combina historial y eventos y evita duplica
   const user = { id: "me" }
   const conversations = ["a","b"].map(id=>({ id, participants:[{user_id:"u", full_name:"Ana"}] }))
   const channels = {}
+  let connected
   const requests = []
   const reads = []
   const supabase = {
     channel(name) {
       return {
         on(event, opts, handle) { channels[name] = handle; return this },
-        subscribe() { return this },
+        subscribe(fn) { if (name === "chat_messages_me") connected = fn; return this },
         unsubscribe() { delete channels[name] }
       }
     }
@@ -82,6 +83,53 @@ test("Chat cancela la sala anterior, combina historial y eventos y evita duplica
   await act(async()=>{await send({...message,conversation_id:"a",id:"52"})})
   assert.equal(state.unreadTotal,1)
   assert.equal(requests.length,3)
+  await act(async () => {
+    connected("CHANNEL_ERROR")
+    connected("SUBSCRIBED")
+  })
+  assert.match(requests[3].url, /conversation_id=b&offset=0/)
+  await act(async () => {
+    await send({ ...message, id: "live" })
+    requests[3].done([{ ...message, id: "50" }, { ...message, id: "missed" }])
+  })
+  assert.deepEqual(state.messages.map(m => m.id), ["50", "missed", "live"])
+  await act(async () => {
+    connected("TIMED_OUT")
+    connected("SUBSCRIBED")
+  })
+  await act(async () => {
+    requests[4].done(Array.from({length:50}, (_,i) => ({ ...message, id: "recent"+i })))
+  })
+  assert.equal(state.messages.length,50)
+  assert.equal(state.hasOlderMessages,true)
+})
+
+test("Los borradores de chat aíslan salas, adjuntos y envíos tardíos", async t => {
+  const { useChatDraft } = mountModule("hooks/use-chat-draft.ts", {}, {})
+  let draft, root
+  function Screen({room}) { draft = useChatDraft(room); return null }
+  const show = room => React.createElement(Screen, {room})
+  await act(async () => { root = create(show("a")) })
+  t.after(() => act(() => root.unmount()))
+  const file = new File(["a"], "prueba.txt")
+  await act(async () => { draft.setMessageInput("primera"); draft.setAttachedFile(file) })
+  const sentA = draft.sent
+  await act(async () => root.update(show("b")))
+  assert.equal(draft.messageInput, "")
+  assert.equal(draft.attachedFile, null)
+  await act(async () => draft.setMessageInput("segunda"))
+  await act(async () => root.update(show("a")))
+  assert.equal(draft.messageInput, "primera")
+  assert.equal(draft.attachedFile, file)
+  await act(async () => draft.setMessageInput("actualizada"))
+  await act(async () => sentA())
+  assert.equal(draft.messageInput, "actualizada")
+  const updated = draft.sent
+  await act(async () => root.update(show("b")))
+  await act(async () => updated())
+  assert.equal(draft.messageInput, "segunda")
+  await act(async () => root.update(show("a")))
+  assert.equal(draft.attachedFile, null)
 })
 
 test("Campana agrupa eventos, omite el sondeo en segundo plano y libera la suscripción", async t=>{
