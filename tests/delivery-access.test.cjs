@@ -40,7 +40,7 @@ test("Adjuntos de entregas en ATLASedu por empresa, rol, venta y autor", async t
     grant select on all tables in schema public to authenticated;
     grant select,insert,delete on delivery_attachments,storage.objects to authenticated;
   `)
-  await db.exec(readFileSync("database/20261220183500_atlas_edu_delivery_files.sql", "utf8"))
+  await db.exec(readFileSync("database/20261220181906_atlas_edu_delivery_files.sql", "utf8"))
   await db.exec("set role authenticated")
   const actor = id => db.exec(`set demo.actor = '${id}'`)
   const path = delivery + "/" + file + ".txt"

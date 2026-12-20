@@ -4,12 +4,12 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 20 de diciembre de 2026 se completó la revisión de rutas parametrizadas y guías, con pruebas de escritura por perfil en ATLASedu. El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. Se aprobó la integración íntegra en `main` tras las pruebas.
+El 20 de diciembre de 2026 se completó la revisión de rutas parametrizadas y guías, con pruebas de escritura por perfil en ATLASedu. El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. El 20 de diciembre se integró toda la rama en `main` y Vercel confirmó el despliegue de `7adc6e8`.
 
 Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
-- **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos (11 marcados como públicos y solo `hr-documents` como privado; revisar visibilidad antes de subir documentos sensibles). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y nueve cuentas ficticias.
+- **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos (10 públicos y dos privados, `hr-documents` y `delivery-attachments`, revisar visibilidad antes de subir documentos sensibles). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y nueve cuentas ficticias.
 - **Aplicación** — Desplegada en Vercel (`atlas-edu`, equipo `HCVM`) en `https://atlas-edu-smoky.vercel.app` con despliegue continuo desde `HcVm/ATLAS` (`main`), **Vercel Blob** (`atlas-edu-blob`), **Web Analytics** activo, `CRON_SECRET` configurado y protección SSO de Vercel habilitada en URLs `*.vercel.app` (`all_except_custom_domains`). Se verificaron rutas `200 OK`, bloqueos `401` en crons y `0` errores de runtime. ATLASedu no tiene Edge Functions y el cliente revisado no las invoca.
 
 ## Plan de mejoras
@@ -36,7 +36,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 7. Probar en ATLASedu con datos ficticios vínculos de entregas, etiquetas por lote, avisos y la doble confirmación desde dos ventanas de navegador. `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` ya está configurada en Vercel y `.env.local`; pendiente únicamente comprobar cálculo y guardado de rutas reales en navegador.
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: importación Excel por lotes en Datos Abiertos, generación de PDF semanal, alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno. Contrastar la ventana de 1 000 movimientos de Estadísticas con volúmenes grandes antes de cambiar sus límites.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
-10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles: en la auditoría de solo lectura de ATLASedu, **11 de los 12 buckets están públicos** (`avatars`, `candidates_cv`, `chat-files`, `delivery-attachments`, `document_attachments`, `documents`, `images`, `inventory-attachments`, `payment-vouchers`, `request-attachments`, `support-attachments`) y solo `hr-documents` es privado. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles: en la auditoría de solo lectura de ATLASedu, **10 de los 12 buckets están públicos** (`avatars`, `candidates_cv`, `chat-files`, `document_attachments`, `documents`, `images`, `inventory-attachments`, `payment-vouchers`, `request-attachments`, `support-attachments`) y son privados `hr-documents` y `delivery-attachments`. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 11. En navegador con sesiones ficticias por rol/departamento, validar `Ctrl+K` y el botón de escaneo rápido, el Expediente de Operación (desde búsqueda, Kanban, Ventas y Cobranzas), el panel de inicio por función, el cambio de estado sin arrastre, los borradores persistentes al recargar cotización/venta multi-producto y las vistas/filtros persistidos en Ventas, Cotizaciones, Cobranzas y Documentos.
 12. En navegador con datos ficticios de ATLASedu, validar el flujo de **Fase 4**: duplicar una cotización y crear una nueva versión, revisar el resumen económico y alertas de margen/techo, convertir una cotización aprobada a venta (`?fromQuotation=`), abrir el Expediente de operaciones públicas y privadas verificando el checklist y la distinción *Bloqueo Documental* vs *Deuda Vencida*, y rastrear una serie desde `Ctrl+K` y `/warehouse/lots-serials` (lote, garantía y tickets de soporte).
 13. En navegador con perfiles ficticios de gerencia/contabilidad/cobranzas, validar **Fase 5** en `/finance`: cambio de ejercicio (`Todos los años` vs año activo), ajuste de supuestos financieros (TEA, umbral de margen y flete opcional), separación de *Bloqueo Documental* vs *Deuda Vencida* en KPIs y aging, filtros cruzados desde rankings de clientes/vendedores, exportación Excel y sección de rentabilidad dentro del Expediente.
@@ -53,11 +53,18 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-20 · main · Integración de Andes y privacidad de entregas
+
+- Avance directo desde d8b090b hasta 7adc6e8, los siete commits de codex/atlas-andes. GitHub y Vercel confirmaron la publicación.
+- En ATLASedu se aplicó 20261220181906_atlas_edu_delivery_files y se cambió delivery-attachments a privado mediante Storage. Se alineó el nombre del archivo local con el historial remoto y se repitieron las 132 pruebas sin fallos.
+- Con el bucket privado se repitieron cargas, descargas, reintento y borrados en Chrome local contra ATLASedu. La URL pública devolvió 400. Contabilidad vio 15 registros y objetos y Almacén cero. Ventas, supervisión y administración eliminaron los 15 archivos. Supervisión arrastró la tarjeta a guía firmada. Se verificaron cuatro transiciones con sus autores y una sola cobranza. Se retiraron la venta, sus datos asociados y los archivos ficticios.
+- Siguiente paso — Validar la doble confirmación en dos ventanas y revisar la visibilidad de los otros diez buckets públicos antes de usar documentos sensibles. La migración de company_settings sigue separada.
+
 ### 2026-12-20 · codex/atlas-andes · Adjuntos y arrastre en Kanban
 
 - En Chrome con datos ficticios de DM1, Ventas arrastró la tarjeta a preparación y guardó notas, supervisión la pasó a enviada y administración a entregada. Los tres perfiles subieron tres archivos cada uno y probaron el borrado. Contabilidad descargó en modo consulta y Almacén quedó fuera del tablero.
 - Se interrumpió el segundo registro de una carga triple. El reintento guardó solo el pendiente y se cotejaron registros, objetos y descargas. La aplicación comprueba las escrituras, usa descargas autenticadas y admite referencias antiguas.
-- Compilación de producción, TypeScript y 132 pruebas aprobadas, incluida la simulación de políticas en PostgreSQL local. Aplicar atlas_edu_delivery_files y privatizar el bucket de entregas con la integración. Verificar los perfiles de nuevo y retirar la venta ficticia.
+- Compilación de producción, TypeScript y 132 pruebas aprobadas, incluida la simulación de políticas en PostgreSQL local.
 
 ### 2026-12-20 · codex/atlas-andes · Cierre en Chrome de aprobaciones y Kanban
 
