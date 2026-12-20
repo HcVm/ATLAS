@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -64,8 +65,8 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
     transition: { duration: 0.4 }
   }
@@ -253,7 +254,7 @@ export default function ProductDetailPage() {
   const stockStatus = getStockStatus(product.current_stock, product.minimum_stock)
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -262,10 +263,10 @@ export default function ProductDetailPage() {
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button 
-             variant="ghost" 
-             size="icon" 
-             asChild 
+          <Button
+             variant="ghost"
+             size="icon"
+             asChild
              className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           >
             <Link href="/warehouse/products">
@@ -290,7 +291,7 @@ export default function ProductDetailPage() {
             </div>
           </div>
         </div>
-        
+
         <div className="flex items-center gap-3">
           {/* Indicador visual de solo lectura para ventas */}
           {!canEditProducts && (
@@ -313,312 +314,310 @@ export default function ProductDetailPage() {
         </div>
       </motion.div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Columna Principal (Izquierda) */}
-        <div className="lg:col-span-2 space-y-6">
-           
-           {/* Información General */}
-           <motion.div variants={itemVariants}>
-              <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                       <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
-                          <Package className="h-5 w-5" />
-                       </div>
-                       Información General
-                    </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-6">
-                    {product.description && (
-                       <div>
-                          <label className="text-sm font-medium text-muted-foreground mb-1 block">Descripción</label>
-                          <p className="text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                             {product.description}
-                          </p>
-                       </div>
-                    )}
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                       <div className="space-y-4">
-                          <div>
-                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
-                                <Barcode className="h-4 w-4" />
-                                Código de barras
-                             </label>
-                             <p className="font-mono text-slate-700 dark:text-slate-300 text-sm">
-                                {product.barcode || "No registrado"}
-                             </p>
-                          </div>
-                          
-                          <div>
-                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
-                                <FileText className="h-4 w-4" />
-                                Modelo
-                             </label>
-                             <p className="text-slate-700 dark:text-slate-300 text-sm">
-                                {product.modelo || "No especificado"}
-                             </p>
-                          </div>
-                       </div>
-
-                       <div className="space-y-4">
-                          <div>
-                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
-                                <Layers className="h-4 w-4" />
-                                Unidad de medida
-                             </label>
-                             <Badge variant="outline" className="font-normal text-muted-foreground">
-                                {product.unit_of_measure}
-                             </Badge>
-                          </div>
-
-                          <div>
-                             <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
-                                <Tag className="h-4 w-4" />
-                                Estado
-                             </label>
-                             <Badge
-                                variant={product.is_active ? "default" : "secondary"}
-                                className={
-                                   product.is_active
-                                      ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800"
-                                      : "bg-slate-100 text-slate-600 hover:bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
-                                }
-                             >
-                                {product.is_active ? "Activo" : "Inactivo"}
-                             </Badge>
-                          </div>
-                       </div>
-                    </div>
-
-                    {(product.ficha_tecnica || product.manual) && (
-                       <>
-                          <Separator className="bg-muted" />
-                          <div className="flex flex-wrap gap-4">
-                             {product.ficha_tecnica && (
-                                <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
-                                   <a href={product.ficha_tecnica} target="_blank" rel="noopener noreferrer">
-                                      <FileText className="h-4 w-4 mr-2 text-blue-500" />
-                                      Ficha Técnica
-                                      <ExternalLink className="h-3 w-3 ml-2 opacity-50" />
-                                   </a>
-                                </Button>
-                             )}
-                             {product.manual && (
-                                <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
-                                   <a href={product.manual} target="_blank" rel="noopener noreferrer">
-                                      <FileText className="h-4 w-4 mr-2 text-orange-500" />
-                                      Manual de Usuario
-                                      <ExternalLink className="h-3 w-3 ml-2 opacity-50" />
-                                   </a>
-                                </Button>
-                             )}
-                          </div>
-                       </>
-                    )}
-                 </CardContent>
-              </Card>
-           </motion.div>
-
-           {/* Stock y Precios */}
-           <motion.div variants={itemVariants}>
-              <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                       <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
-                          <DollarSign className="h-5 w-5" />
-                       </div>
-                       Stock y Precios
-                    </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-6">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                       <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
-                          <div className="flex items-center justify-between mb-2">
-                             <label className="text-sm font-medium text-muted-foreground">Stock Actual</label>
-                             <Badge className={`border-none ${stockStatus.color}`}>
-                                {stockStatus.label}
-                             </Badge>
-                          </div>
-                          <div className="flex items-end gap-2">
-                             <span className="text-3xl font-bold text-foreground">{product.current_stock}</span>
-                             <span className="text-sm text-muted-foreground mb-1">{product.unit_of_measure}</span>
-                          </div>
-                          <div className="mt-2 text-xs text-slate-400">
-                             Mínimo requerido: <span className="font-medium text-muted-foreground">{product.minimum_stock} {product.unit_of_measure}</span>
-                          </div>
-                       </div>
-
-                       <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
-                          <label className="text-sm font-medium text-muted-foreground mb-2 block">Precio de Venta</label>
-                          <div className="space-y-1">
-                             <div className="flex items-end gap-2">
-                                <span className="text-3xl font-bold text-primary">
-                                   {formatCurrency(product.sale_price)}
-                                </span>
-                                <span className="text-xs text-slate-400 mb-1">sin IGV</span>
-                             </div>
-                             <p className="text-sm text-muted-foreground font-medium">
-                                {formatCurrency(product.sale_price * 1.18)} <span className="text-xs font-normal text-slate-400">inc. IGV</span>
-                             </p>
-                          </div>
-                       </div>
-                    </div>
-
-                    <Separator className="bg-muted" />
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                       <div>
-                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Costo</label>
-                          <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.cost_price)}</p>
-                       </div>
-                       <div>
-                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Margen</label>
-                          <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
-                             {product.cost_price > 0 
-                                ? (((product.sale_price - product.cost_price) / product.cost_price) * 100).toFixed(1)
-                                : "0.0"
-                             }%
-                          </p>
-                       </div>
-                       <div>
-                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">IGV (18%)</label>
-                          <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.sale_price * 0.18)}</p>
-                       </div>
-                       <div>
-                          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Utilidad</label>
-                          <p className="text-lg font-semibold text-primary mt-1">{formatCurrency(product.sale_price - product.cost_price)}</p>
-                       </div>
-                    </div>
-                 </CardContent>
-              </Card>
-           </motion.div>
-        </div>
-
-        {/* Columna Lateral (Derecha) */}
+      <Workbench title="Ficha de control" mode="record" summary={
         <div className="space-y-6">
-           {/* Imagen */}
-           <motion.div variants={itemVariants}>
-              <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                       <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
-                          <ImageIcon className="h-5 w-5" />
-                       </div>
-                       Imagen
-                    </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-4">
-                    <div className="aspect-square rounded-xl overflow-hidden bg-muted border border-slate-100 dark:border-slate-800 flex items-center justify-center relative group">
-                       {product.image_url ? (
-                          <img
-                             src={product.image_url}
-                             alt={product.name}
-                             className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
-                          />
-                       ) : (
-                          <div className="flex flex-col items-center gap-2 text-slate-400">
-                             <ImageIcon className="h-12 w-12 opacity-50" />
-                             <span className="text-sm">Sin imagen</span>
-                          </div>
-                       )}
-                    </div>
-                 </CardContent>
-              </Card>
-           </motion.div>
+               {/* Imagen */}
+               <motion.div variants={itemVariants}>
+                  <Card className="bg-card overflow-hidden">
+                     <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                           <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
+                              <ImageIcon className="h-5 w-5" />
+                           </div>
+                           Imagen
+                        </CardTitle>
+                     </CardHeader>
+                     <CardContent className="p-4">
+                        <div className="aspect-square rounded-xl overflow-hidden bg-muted border border-slate-100 dark:border-slate-800 flex items-center justify-center relative group">
+                           {product.image_url ? (
+                              <img
+                                 src={product.image_url}
+                                 alt={product.name}
+                                 className="w-full h-full object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+                              />
+                           ) : (
+                              <div className="flex flex-col items-center gap-2 text-slate-400">
+                                 <ImageIcon className="h-12 w-12 opacity-50" />
+                                 <span className="text-sm">Sin imagen</span>
+                              </div>
+                           )}
+                        </div>
+                     </CardContent>
+                  </Card>
+               </motion.div>
 
-           {/* Clasificación */}
-           <motion.div variants={itemVariants}>
-              <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                       <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
-                          <Tag className="h-5 w-5" />
-                       </div>
-                       Clasificación
-                    </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-6">
-                    <div>
-                       <label className="text-sm font-medium text-muted-foreground mb-2 block">Marca</label>
-                       {product.brands ? (
-                          <Badge
-                             variant="secondary"
-                             className="text-sm py-1 px-3"
-                             style={{
-                                backgroundColor: `${product.brands.color}15`,
-                                color: product.brands.color,
-                                border: `1px solid ${product.brands.color}30`
-                             }}
-                          >
-                             {product.brands.name}
-                          </Badge>
-                       ) : (
-                          <span className="text-sm text-slate-400 italic">Sin marca asignada</span>
-                       )}
-                    </div>
+               {/* Clasificación */}
+               <motion.div variants={itemVariants}>
+                  <Card className="bg-card overflow-hidden">
+                     <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                           <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
+                              <Tag className="h-5 w-5" />
+                           </div>
+                           Clasificación
+                        </CardTitle>
+                     </CardHeader>
+                     <CardContent className="p-6 space-y-6">
+                        <div>
+                           <label className="text-sm font-medium text-muted-foreground mb-2 block">Marca</label>
+                           {product.brands ? (
+                              <Badge
+                                 variant="secondary"
+                                 className="text-sm py-1 px-3"
+                                 style={{
+                                    backgroundColor: `${product.brands.color}15`,
+                                    color: product.brands.color,
+                                    border: `1px solid ${product.brands.color}30`
+                                 }}
+                              >
+                                 {product.brands.name}
+                              </Badge>
+                           ) : (
+                              <span className="text-sm text-slate-400 italic">Sin marca asignada</span>
+                           )}
+                        </div>
 
-                    <div>
-                       <label className="text-sm font-medium text-muted-foreground mb-2 block">Categoría</label>
-                       {product.product_categories ? (
-                          <Badge
-                             variant="outline"
-                             className="text-sm py-1 px-3"
-                             style={{
-                                borderColor: product.product_categories.color,
-                                color: product.product_categories.color,
-                             }}
-                          >
-                             {product.product_categories.name}
-                          </Badge>
-                       ) : (
-                          <span className="text-sm text-slate-400 italic">Sin categoría asignada</span>
-                       )}
-                    </div>
-                 </CardContent>
-              </Card>
-           </motion.div>
+                        <div>
+                           <label className="text-sm font-medium text-muted-foreground mb-2 block">Categoría</label>
+                           {product.product_categories ? (
+                              <Badge
+                                 variant="outline"
+                                 className="text-sm py-1 px-3"
+                                 style={{
+                                    borderColor: product.product_categories.color,
+                                    color: product.product_categories.color,
+                                 }}
+                              >
+                                 {product.product_categories.name}
+                              </Badge>
+                           ) : (
+                              <span className="text-sm text-slate-400 italic">Sin categoría asignada</span>
+                           )}
+                        </div>
+                     </CardContent>
+                  </Card>
+               </motion.div>
 
-           {/* Info Sistema */}
-           <motion.div variants={itemVariants}>
-              <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                    <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                       <div className="p-2 bg-muted rounded-lg text-muted-foreground">
-                          <Calendar className="h-5 w-5" />
-                       </div>
-                       Sistema
-                    </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                    <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
-                       <span className="text-sm text-muted-foreground">Creado</span>
-                       <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.created_at)}</span>
-                    </div>
-                    <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
-                       <span className="text-sm text-muted-foreground">Actualizado</span>
-                       <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.updated_at)}</span>
-                    </div>
-                    {product.qr_code_hash && (
-                       <div className="pt-2">
-                          <Button
-                             variant="outline"
-                             className="w-full justify-between"
-                             onClick={() => setShowQRCode(true)}
-                          >
-                             <span className="flex items-center gap-2">
-                                <QrCode className="h-4 w-4" />
-                                Código QR
-                             </span>
-                             <Eye className="h-4 w-4 text-slate-400" />
-                          </Button>
-                       </div>
-                    )}
-                 </CardContent>
-              </Card>
-           </motion.div>
-        </div>
-      </div>
+               {/* Info Sistema */}
+               <motion.div variants={itemVariants}>
+                  <Card className="bg-card overflow-hidden">
+                     <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                           <div className="p-2 bg-muted rounded-lg text-muted-foreground">
+                              <Calendar className="h-5 w-5" />
+                           </div>
+                           Sistema
+                        </CardTitle>
+                     </CardHeader>
+                     <CardContent className="p-6 space-y-4">
+                        <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
+                           <span className="text-sm text-muted-foreground">Creado</span>
+                           <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.created_at)}</span>
+                        </div>
+                        <div className="flex justify-between items-center py-2 border-b border-slate-50 dark:border-slate-800/50">
+                           <span className="text-sm text-muted-foreground">Actualizado</span>
+                           <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{formatDate(product.updated_at)}</span>
+                        </div>
+                        {product.qr_code_hash && (
+                           <div className="pt-2">
+                              <Button
+                                 variant="outline"
+                                 className="w-full justify-between"
+                                 onClick={() => setShowQRCode(true)}
+                              >
+                                 <span className="flex items-center gap-2">
+                                    <QrCode className="h-4 w-4" />
+                                    Código QR
+                                 </span>
+                                 <Eye className="h-4 w-4 text-slate-400" />
+                              </Button>
+                           </div>
+                        )}
+                     </CardContent>
+                  </Card>
+               </motion.div>
+            </div>
+      }>
+        <div className="space-y-6">
+
+             {/* Información General */}
+             <motion.div variants={itemVariants}>
+                <Card className="bg-card overflow-hidden">
+                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                      <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                         <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
+                            <Package className="h-5 w-5" />
+                         </div>
+                         Información General
+                      </CardTitle>
+                   </CardHeader>
+                   <CardContent className="p-6 space-y-6">
+                      {product.description && (
+                         <div>
+                            <label className="text-sm font-medium text-muted-foreground mb-1 block">Descripción</label>
+                            <p className="text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
+                               {product.description}
+                            </p>
+                         </div>
+                      )}
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                         <div className="space-y-4">
+                            <div>
+                               <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
+                                  <Barcode className="h-4 w-4" />
+                                  Código de barras
+                               </label>
+                               <p className="font-mono text-slate-700 dark:text-slate-300 text-sm">
+                                  {product.barcode || "No registrado"}
+                               </p>
+                            </div>
+
+                            <div>
+                               <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
+                                  <FileText className="h-4 w-4" />
+                                  Modelo
+                               </label>
+                               <p className="text-slate-700 dark:text-slate-300 text-sm">
+                                  {product.modelo || "No especificado"}
+                               </p>
+                            </div>
+                         </div>
+
+                         <div className="space-y-4">
+                            <div>
+                               <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
+                                  <Layers className="h-4 w-4" />
+                                  Unidad de medida
+                               </label>
+                               <Badge variant="outline" className="font-normal text-muted-foreground">
+                                  {product.unit_of_measure}
+                               </Badge>
+                            </div>
+
+                            <div>
+                               <label className="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-1">
+                                  <Tag className="h-4 w-4" />
+                                  Estado
+                               </label>
+                               <Badge
+                                  variant={product.is_active ? "default" : "secondary"}
+                                  className={
+                                     product.is_active
+                                        ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800"
+                                        : "bg-slate-100 text-slate-600 hover:bg-slate-100 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700"
+                                  }
+                               >
+                                  {product.is_active ? "Activo" : "Inactivo"}
+                               </Badge>
+                            </div>
+                         </div>
+                      </div>
+
+                      {(product.ficha_tecnica || product.manual) && (
+                         <>
+                            <Separator className="bg-muted" />
+                            <div className="flex flex-wrap gap-4">
+                               {product.ficha_tecnica && (
+                                  <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
+                                     <a href={product.ficha_tecnica} target="_blank" rel="noopener noreferrer">
+                                        <FileText className="h-4 w-4 mr-2 text-blue-500" />
+                                        Ficha Técnica
+                                        <ExternalLink className="h-3 w-3 ml-2 opacity-50" />
+                                     </a>
+                                  </Button>
+                               )}
+                               {product.manual && (
+                                  <Button variant="outline" size="sm" asChild className="rounded-lg border-border text-muted-foreground hover:bg-slate-50 dark:hover:bg-slate-800">
+                                     <a href={product.manual} target="_blank" rel="noopener noreferrer">
+                                        <FileText className="h-4 w-4 mr-2 text-orange-500" />
+                                        Manual de Usuario
+                                        <ExternalLink className="h-3 w-3 ml-2 opacity-50" />
+                                     </a>
+                                  </Button>
+                               )}
+                            </div>
+                         </>
+                      )}
+                   </CardContent>
+                </Card>
+             </motion.div>
+
+             {/* Stock y Precios */}
+             <motion.div variants={itemVariants}>
+                <Card className="bg-card overflow-hidden">
+                   <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                      <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                         <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
+                            <DollarSign className="h-5 w-5" />
+                         </div>
+                         Stock y Precios
+                      </CardTitle>
+                   </CardHeader>
+                   <CardContent className="p-6 space-y-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                         <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center justify-between mb-2">
+                               <label className="text-sm font-medium text-muted-foreground">Stock Actual</label>
+                               <Badge className={`border-none ${stockStatus.color}`}>
+                                  {stockStatus.label}
+                               </Badge>
+                            </div>
+                            <div className="flex items-end gap-2">
+                               <span className="text-3xl font-bold text-foreground">{product.current_stock}</span>
+                               <span className="text-sm text-muted-foreground mb-1">{product.unit_of_measure}</span>
+                            </div>
+                            <div className="mt-2 text-xs text-slate-400">
+                               Mínimo requerido: <span className="font-medium text-muted-foreground">{product.minimum_stock} {product.unit_of_measure}</span>
+                            </div>
+                         </div>
+
+                         <div className="p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-800">
+                            <label className="text-sm font-medium text-muted-foreground mb-2 block">Precio de Venta</label>
+                            <div className="space-y-1">
+                               <div className="flex items-end gap-2">
+                                  <span className="text-3xl font-bold text-primary">
+                                     {formatCurrency(product.sale_price)}
+                                  </span>
+                                  <span className="text-xs text-slate-400 mb-1">sin IGV</span>
+                               </div>
+                               <p className="text-sm text-muted-foreground font-medium">
+                                  {formatCurrency(product.sale_price * 1.18)} <span className="text-xs font-normal text-slate-400">inc. IGV</span>
+                               </p>
+                            </div>
+                         </div>
+                      </div>
+
+                      <Separator className="bg-muted" />
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                         <div>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Costo</label>
+                            <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.cost_price)}</p>
+                         </div>
+                         <div>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Margen</label>
+                            <p className="text-lg font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
+                               {product.cost_price > 0
+                                  ? (((product.sale_price - product.cost_price) / product.cost_price) * 100).toFixed(1)
+                                  : "0.0"
+                               }%
+                            </p>
+                         </div>
+                         <div>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">IGV (18%)</label>
+                            <p className="text-lg font-semibold text-slate-700 dark:text-slate-200 mt-1">{formatCurrency(product.sale_price * 0.18)}</p>
+                         </div>
+                         <div>
+                            <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Utilidad</label>
+                            <p className="text-lg font-semibold text-primary mt-1">{formatCurrency(product.sale_price - product.cost_price)}</p>
+                         </div>
+                      </div>
+                   </CardContent>
+                </Card>
+             </motion.div>
+          </div>
+      </Workbench>
 
       {product.qr_code_hash && showQRCode && (
         <QRCodeDisplay

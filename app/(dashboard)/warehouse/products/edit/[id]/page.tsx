@@ -431,7 +431,7 @@ export default function EditProductPage() {
       </motion.div>
 
       <form onSubmit={handleSubmit}>
-        <div className="atlas-editor">
+        <div className="atlas-editor atlas-preview">
           <div className="lg:col-span-2 space-y-6">
             
             <motion.div variants={itemVariants}>

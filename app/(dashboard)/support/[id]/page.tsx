@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
 import { readRows } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -389,7 +390,7 @@ export default function SupportTicketDetailPage() {
   const StatusIcon = status.icon
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -417,386 +418,384 @@ export default function SupportTicketDetailPage() {
             {ticket.created_at && formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true, locale: es })}
           </p>
         </div>
-        
+
         <div className={`px-4 py-2 rounded-full flex items-center gap-2 ${status.color} text-white shadow-lg`}>
           <StatusIcon className="h-5 w-5" />
           <span className="font-bold">{status.label}</span>
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Ticket Details */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle>Descripción</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-lg border border-slate-100 dark:border-slate-800">
-                  {ticket.description}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+      <Workbench title="Gestión del ticket" mode="record" summary={
+        <div className="space-y-6">
+              {/* Status & Assignment */}
+              <motion.div variants={itemVariants}>
+                <Card className="bg-card">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Gestión del Ticket</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {editingStatus && canManageTicket ? (
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Estado:</label>
+                          <Select value={newStatus} onValueChange={setNewStatus}>
+                            <SelectTrigger className="mt-1 bg-white/50 dark:bg-slate-800/50">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="open">Abierto</SelectItem>
+                              <SelectItem value="in_progress">En Progreso</SelectItem>
+                              <SelectItem value="resolved">Resuelto</SelectItem>
+                              <SelectItem value="closed">Cerrado</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
 
-          {/* Attachments */}
-          {attachments.length > 0 && (
+                        <div>
+                          <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Asignar a:</label>
+                          <Select value={assigningTo} onValueChange={setAssigningTo}>
+                            <SelectTrigger className="mt-1 bg-white/50 dark:bg-slate-800/50">
+                              <SelectValue placeholder="Sin asignar" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">Sin asignar</SelectItem>
+                              {techUsers.map((techUser) => (
+                                <SelectItem key={techUser.id} value={techUser.id}>
+                                  <div className="flex items-center gap-2">
+                                    <span>{techUser.full_name}</span>
+                                    <Badge variant="secondary" className="text-xs">
+                                      {techUser.role === "admin" ? "Admin" : techUser.department_name}
+                                    </Badge>
+                                  </div>
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {techUsers.length === 0 && (
+                            <p className="text-xs text-muted-foreground mt-1">No hay usuarios de tecnología disponibles</p>
+                          )}
+                        </div>
+
+                        <div className="flex gap-2 pt-2">
+                          <Button size="sm" onClick={handleStatusUpdate} disabled={updatingTicket} className="flex-1 bg-primary hover:bg-primary/90">
+                            <Save className="h-4 w-4 mr-1" />
+                            Guardar
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setEditingStatus(false)
+                              setNewStatus(ticket.status)
+                              setAssigningTo(ticket.assigned_to || "none")
+                            }}
+                            disabled={updatingTicket}
+                            className="flex-1"
+                          >
+                            <X className="h-4 w-4 mr-1" />
+                            Cancelar
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800">
+                          <span className="text-sm font-medium text-muted-foreground">Estado Actual</span>
+                          <Badge className={`${status.color} text-white border-none shadow-sm`}>
+                            {status.label}
+                          </Badge>
+                        </div>
+
+                        {canManageTicket && (
+                          <Button size="sm" variant="outline" onClick={() => setEditingStatus(true)} className="w-full border-blue-200 text-blue-600 hover:bg-blue-50 dark:border-blue-900 dark:text-blue-400 dark:hover:bg-blue-900/20">
+                            <Edit className="h-4 w-4 mr-2" />
+                            Gestionar Ticket
+                          </Button>
+                        )}
+
+                        {!canManageTicket &&
+                          (user?.role === "admin" || user?.departments?.name === "Tecnología") &&
+                          ticket.status !== "closed" && (
+                            <p className="text-xs text-center text-muted-foreground bg-muted p-2 rounded">
+                              Solo el personal de Tecnología puede gestionar tickets
+                            </p>
+                          )}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Details */}
+              <motion.div variants={itemVariants}>
+                <Card className="bg-card">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Detalles Adicionales</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Prioridad</span>
+                      <div className="mt-1">
+                        <Badge className={`${priority.color} text-white border-none shadow-sm`}>
+                          {priority.label}
+                        </Badge>
+                      </div>
+                    </div>
+                    <Separator />
+                    <div>
+                      <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Categoría</span>
+                      <div className="mt-1">
+                        <Badge variant="secondary" className="bg-muted text-slate-700 dark:text-slate-300">
+                          {categoryConfig[ticket.category as keyof typeof categoryConfig]?.label ?? ticket.category}
+                        </Badge>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* People */}
+              <motion.div variants={itemVariants}>
+                <Card className="bg-card">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Personas</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Creado por</span>
+                      <div className="flex items-center gap-3 mt-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={ticket.profiles?.avatar_url || ""} />
+                          <AvatarFallback className="text-xs">
+                            {ticket.profiles?.full_name
+                              ?.split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="text-sm font-medium">{ticket.profiles?.full_name}</span>
+                      </div>
+                    </div>
+
+                    <Separator />
+
+                    <div>
+                      <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Asignado a</span>
+                      {ticket.assigned_profile ? (
+                        <div className="flex items-center gap-3 mt-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                          <Avatar className="h-8 w-8">
+                            <AvatarImage src={ticket.assigned_profile.avatar_url || ""} />
+                            <AvatarFallback className="text-xs">
+                              {ticket.assigned_profile.full_name
+                                ?.split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="text-sm font-medium">{ticket.assigned_profile.full_name}</span>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 mt-2 p-2 text-muted-foreground">
+                          <User className="h-4 w-4" />
+                          <span className="text-sm">Sin asignar</span>
+                        </div>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Timestamps */}
+              <motion.div variants={itemVariants}>
+                <Card className="bg-card">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Cronología</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">Creado</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.created_at && new Date(ticket.created_at).toLocaleDateString("es-ES")}</span>
+                    </div>
+                    <div className="flex justify-between items-center text-sm">
+                      <span className="text-muted-foreground">Actualizado</span>
+                      <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.updated_at && new Date(ticket.updated_at).toLocaleDateString("es-ES")}</span>
+                    </div>
+                    {ticket.resolved_at && (
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">Resuelto</span>
+                        <span className="font-medium text-green-600 dark:text-green-400">{new Date(ticket.resolved_at).toLocaleDateString("es-ES")}</span>
+                      </div>
+                    )}
+                    {ticket.closed_at && (
+                      <div className="flex justify-between items-center text-sm">
+                        <span className="text-muted-foreground">Cerrado</span>
+                        <span className="font-medium text-slate-700 dark:text-slate-300">{new Date(ticket.closed_at).toLocaleDateString("es-ES")}</span>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+      }>
+        <div className="space-y-6">
+            {/* Ticket Details */}
             <motion.div variants={itemVariants}>
               <Card className="bg-card">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Paperclip className="h-4 w-4 text-blue-500" />
-                    Adjuntos ({attachments.length})
-                  </CardTitle>
+                  <CardTitle>Descripción</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {attachments.map((attachment) => (
-                      <div key={attachment.id} className="border border-border rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{attachment.file_name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {attachment.file_size && `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB • `}
-                              Por {attachment.profiles?.full_name ?? "Usuario"}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => downloadAttachment(attachment)}
-                            className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
-                          >
-                            <Download className="h-4 w-4" />
-                          </Button>
-                        </div>
-                        {attachment.file_type?.startsWith("image/") && (
-                          <div className="mt-2">
-                            <img
-                              src={attachment.file_url || "/placeholder.svg"}
-                              alt={attachment.file_name}
-                              className="w-full h-32 object-cover rounded bg-muted"
-                            />
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                  <div className="whitespace-pre-wrap text-sm text-slate-700 dark:text-slate-300 leading-relaxed bg-muted p-4 rounded-lg border border-slate-100 dark:border-slate-800">
+                    {ticket.description}
                   </div>
                 </CardContent>
               </Card>
             </motion.div>
-          )}
 
-          {/* Comments */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <MessageSquare className="h-4 w-4 text-blue-500" />
-                  Comentarios ({comments.length})
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="space-y-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
-                  {comments.map((comment) => (
-                    <div key={comment.id} className="flex items-start gap-4 group">
-                      <Avatar className="h-10 w-10 border-2 border-white dark:border-slate-700 shadow-sm">
-                        <AvatarImage src={comment.profiles?.avatar_url || ""} />
-                        <AvatarFallback>
-                          {(comment.profiles?.full_name ?? "Usuario")
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 space-y-1">
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-foreground">{(comment.profiles?.full_name ?? "Usuario")}</span>
-                          <span className="text-xs text-muted-foreground">
-                            {comment.created_at && formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: es })}
-                          </span>
+            {/* Attachments */}
+            {attachments.length > 0 && (
+              <motion.div variants={itemVariants}>
+                <Card className="bg-card">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Paperclip className="h-4 w-4 text-blue-500" />
+                      Adjuntos ({attachments.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {attachments.map((attachment) => (
+                        <div key={attachment.id} className="border border-border rounded-lg p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group">
+                          <div className="flex items-start justify-between">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{attachment.file_name}</p>
+                              <p className="text-xs text-muted-foreground">
+                                {attachment.file_size && `${(attachment.file_size / 1024 / 1024).toFixed(2)} MB • `}
+                                Por {attachment.profiles?.full_name ?? "Usuario"}
+                              </p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => downloadAttachment(attachment)}
+                              className="h-8 w-8 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </div>
+                          {attachment.file_type?.startsWith("image/") && (
+                            <div className="mt-2">
+                              <img
+                                src={attachment.file_url || "/placeholder.svg"}
+                                alt={attachment.file_name}
+                                className="w-full h-32 object-cover rounded bg-muted"
+                              />
+                            </div>
+                          )}
                         </div>
-                        <div className="text-sm text-slate-700 dark:text-slate-300 bg-muted p-4 rounded-r-xl rounded-bl-xl border border-slate-100 dark:border-slate-800 shadow-sm">
-                          {comment.content}
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
+
+            {/* Comments */}
+            <motion.div variants={itemVariants}>
+              <Card className="bg-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <MessageSquare className="h-4 w-4 text-blue-500" />
+                    Comentarios ({comments.length})
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="space-y-6 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                    {comments.map((comment) => (
+                      <div key={comment.id} className="flex items-start gap-4 group">
+                        <Avatar className="h-10 w-10 border-2 border-white dark:border-slate-700 shadow-sm">
+                          <AvatarImage src={comment.profiles?.avatar_url || ""} />
+                          <AvatarFallback>
+                            {(comment.profiles?.full_name ?? "Usuario")
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-foreground">{(comment.profiles?.full_name ?? "Usuario")}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {comment.created_at && formatDistanceToNow(new Date(comment.created_at), { addSuffix: true, locale: es })}
+                            </span>
+                          </div>
+                          <div className="text-sm text-slate-700 dark:text-slate-300 bg-muted p-4 rounded-r-xl rounded-bl-xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                            {comment.content}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
 
-                  {comments.length === 0 && (
-                    <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
-                      <MessageSquare className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                      <p className="text-muted-foreground">No hay comentarios aún</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Add Comment */}
-                {ticket.status !== "closed" ? (
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <div className="flex items-start gap-4">
-                      <Avatar className="h-10 w-10 border-2 border-white dark:border-slate-700 shadow-sm">
-                        <AvatarImage src={user?.avatar_url || ""} />
-                        <AvatarFallback>
-                          {user?.full_name
-                            ?.split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="flex-1 space-y-3">
-                        <Textarea
-                          placeholder="Escribe un comentario o respuesta..."
-                          value={newComment}
-                          onChange={(e) => setNewComment(e.target.value)}
-                          rows={3}
-                          className="bg-card border-border resize-none focus:ring-blue-500"
-                        />
-                        <div className="flex justify-end">
-                          <Button 
-                            onClick={handleAddComment} 
-                            disabled={!newComment.trim() || submittingComment} 
-                            className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
-                          >
-                            <Send className="h-4 w-4 mr-2" />
-                            {submittingComment ? "Enviando..." : "Enviar Comentario"}
-                          </Button>
-                        </div>
+                    {comments.length === 0 && (
+                      <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
+                        <MessageSquare className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                        <p className="text-muted-foreground">No hay comentarios aún</p>
                       </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                    <div className="text-center p-4 bg-muted rounded-lg border border-border">
-                      <p className="text-sm text-muted-foreground">
-                        🔒 Este ticket está cerrado. No se pueden agregar más comentarios.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Status & Assignment */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle className="text-lg">Gestión del Ticket</CardTitle>
-              </CardHeader>
-              <CardContent>
-                {editingStatus && canManageTicket ? (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Estado:</label>
-                      <Select value={newStatus} onValueChange={setNewStatus}>
-                        <SelectTrigger className="mt-1 bg-white/50 dark:bg-slate-800/50">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="open">Abierto</SelectItem>
-                          <SelectItem value="in_progress">En Progreso</SelectItem>
-                          <SelectItem value="resolved">Resuelto</SelectItem>
-                          <SelectItem value="closed">Cerrado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div>
-                      <label className="text-sm font-medium text-slate-700 dark:text-slate-300">Asignar a:</label>
-                      <Select value={assigningTo} onValueChange={setAssigningTo}>
-                        <SelectTrigger className="mt-1 bg-white/50 dark:bg-slate-800/50">
-                          <SelectValue placeholder="Sin asignar" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Sin asignar</SelectItem>
-                          {techUsers.map((techUser) => (
-                            <SelectItem key={techUser.id} value={techUser.id}>
-                              <div className="flex items-center gap-2">
-                                <span>{techUser.full_name}</span>
-                                <Badge variant="secondary" className="text-xs">
-                                  {techUser.role === "admin" ? "Admin" : techUser.department_name}
-                                </Badge>
-                              </div>
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {techUsers.length === 0 && (
-                        <p className="text-xs text-muted-foreground mt-1">No hay usuarios de tecnología disponibles</p>
-                      )}
-                    </div>
-
-                    <div className="flex gap-2 pt-2">
-                      <Button size="sm" onClick={handleStatusUpdate} disabled={updatingTicket} className="flex-1 bg-primary hover:bg-primary/90">
-                        <Save className="h-4 w-4 mr-1" />
-                        Guardar
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => {
-                          setEditingStatus(false)
-                          setNewStatus(ticket.status)
-                          setAssigningTo(ticket.assigned_to || "none")
-                        }}
-                        disabled={updatingTicket}
-                        className="flex-1"
-                      >
-                        <X className="h-4 w-4 mr-1" />
-                        Cancelar
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800">
-                      <span className="text-sm font-medium text-muted-foreground">Estado Actual</span>
-                      <Badge className={`${status.color} text-white border-none shadow-sm`}>
-                        {status.label}
-                      </Badge>
-                    </div>
-
-                    {canManageTicket && (
-                      <Button size="sm" variant="outline" onClick={() => setEditingStatus(true)} className="w-full border-blue-200 text-blue-600 hover:bg-blue-50 dark:border-blue-900 dark:text-blue-400 dark:hover:bg-blue-900/20">
-                        <Edit className="h-4 w-4 mr-2" />
-                        Gestionar Ticket
-                      </Button>
                     )}
-
-                    {!canManageTicket &&
-                      (user?.role === "admin" || user?.departments?.name === "Tecnología") &&
-                      ticket.status !== "closed" && (
-                        <p className="text-xs text-center text-muted-foreground bg-muted p-2 rounded">
-                          Solo el personal de Tecnología puede gestionar tickets
-                        </p>
-                      )}
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
 
-          {/* Details */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle className="text-lg">Detalles Adicionales</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Prioridad</span>
-                  <div className="mt-1">
-                    <Badge className={`${priority.color} text-white border-none shadow-sm`}>
-                      {priority.label}
-                    </Badge>
-                  </div>
-                </div>
-                <Separator />
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Categoría</span>
-                  <div className="mt-1">
-                    <Badge variant="secondary" className="bg-muted text-slate-700 dark:text-slate-300">
-                      {categoryConfig[ticket.category as keyof typeof categoryConfig]?.label ?? ticket.category}
-                    </Badge>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* People */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle className="text-lg">Personas</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Creado por</span>
-                  <div className="flex items-center gap-3 mt-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={ticket.profiles?.avatar_url || ""} />
-                      <AvatarFallback className="text-xs">
-                        {ticket.profiles?.full_name
-                          ?.split(" ")
-                          .map((n) => n[0])
-                          .join("")
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm font-medium">{ticket.profiles?.full_name}</span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <div>
-                  <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">Asignado a</span>
-                  {ticket.assigned_profile ? (
-                    <div className="flex items-center gap-3 mt-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={ticket.assigned_profile.avatar_url || ""} />
-                        <AvatarFallback className="text-xs">
-                          {ticket.assigned_profile.full_name
-                            ?.split(" ")
-                            .map((n) => n[0])
-                            .join("")
-                            .toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <span className="text-sm font-medium">{ticket.assigned_profile.full_name}</span>
+                  {/* Add Comment */}
+                  {ticket.status !== "closed" ? (
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                      <div className="flex items-start gap-4">
+                        <Avatar className="h-10 w-10 border-2 border-white dark:border-slate-700 shadow-sm">
+                          <AvatarImage src={user?.avatar_url || ""} />
+                          <AvatarFallback>
+                            {user?.full_name
+                              ?.split(" ")
+                              .map((n) => n[0])
+                              .join("")
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="flex-1 space-y-3">
+                          <Textarea
+                            placeholder="Escribe un comentario o respuesta..."
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            rows={3}
+                            className="bg-card border-border resize-none focus:ring-blue-500"
+                          />
+                          <div className="flex justify-end">
+                            <Button
+                              onClick={handleAddComment}
+                              disabled={!newComment.trim() || submittingComment}
+                              className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
+                            >
+                              <Send className="h-4 w-4 mr-2" />
+                              {submittingComment ? "Enviando..." : "Enviar Comentario"}
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   ) : (
-                    <div className="flex items-center gap-2 mt-2 p-2 text-muted-foreground">
-                      <User className="h-4 w-4" />
-                      <span className="text-sm">Sin asignar</span>
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
+                      <div className="text-center p-4 bg-muted rounded-lg border border-border">
+                        <p className="text-sm text-muted-foreground">
+                          🔒 Este ticket está cerrado. No se pueden agregar más comentarios.
+                        </p>
+                      </div>
                     </div>
                   )}
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-
-          {/* Timestamps */}
-          <motion.div variants={itemVariants}>
-            <Card className="bg-card">
-              <CardHeader>
-                <CardTitle className="text-lg">Cronología</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Creado</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.created_at && new Date(ticket.created_at).toLocaleDateString("es-ES")}</span>
-                </div>
-                <div className="flex justify-between items-center text-sm">
-                  <span className="text-muted-foreground">Actualizado</span>
-                  <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.updated_at && new Date(ticket.updated_at).toLocaleDateString("es-ES")}</span>
-                </div>
-                {ticket.resolved_at && (
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-muted-foreground">Resuelto</span>
-                    <span className="font-medium text-green-600 dark:text-green-400">{new Date(ticket.resolved_at).toLocaleDateString("es-ES")}</span>
-                  </div>
-                )}
-                {ticket.closed_at && (
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-muted-foreground">Cerrado</span>
-                    <span className="font-medium text-slate-700 dark:text-slate-300">{new Date(ticket.closed_at).toLocaleDateString("es-ES")}</span>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
-      </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+      </Workbench>
     </motion.div>
   )
 }

@@ -386,7 +386,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.push("/warehouse/internal/products")}>
             <ArrowLeft className="h-4 w-4" />
@@ -433,7 +433,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
       </Card>
 
       {/* Edit Form */}
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="atlas-pricing">
         <Card>
           <CardHeader>
             <CardTitle>Información Básica</CardTitle>

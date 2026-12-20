@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
 import { readActivity } from "@/lib/activity-reads"
 import { usePersistedState } from "@/hooks/use-persisted-state"
@@ -293,377 +294,379 @@ export default function DocumentsPage() {
       </motion.div>
 
       {/* Stats Cards - Clickable */}
-      <motion.div variants={itemVariants} className="atlas-metrics">
-        {[
-          { label: "Total", value: stats.total, icon: File, color: "blue", filter: "all" },
-          { label: "Pendientes", value: stats.pending, icon: Clock, color: "amber", filter: "pending" },
-          { label: "Completados", value: stats.completed, icon: CheckCircle2, color: "emerald", filter: "completed" },
-          { label: "Urgentes", value: stats.urgent, icon: AlertCircle, color: "red", filter: "urgent", isUrgent: true }
-        ].map((stat, i) => (
-          <Button
-            key={stat.filter}
-            variant="outline"
-            aria-pressed={selectedStatus === stat.filter}
-            onClick={() => setSelectedStatus(stat.filter)}
-            className={cn(
-              "h-auto justify-start whitespace-normal rounded-2xl bg-card p-0 text-left",
-              stat.isUrgent && stat.value > 0 && "border-destructive/50",
-              selectedStatus === stat.filter && "border-primary bg-accent ring-1 ring-primary"
-            )}
-          >
-            <span className="flex items-center gap-3 p-3 sm:p-4">
-              <span className={cn("hidden rounded-xl p-2 lg:block", `bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`)}>
-                <stat.icon className="h-6 w-6" />
-              </span>
-              <span>
-                <span className="block text-sm text-muted-foreground font-medium">{stat.label}</span>
-                <span className={cn("block text-2xl font-bold", stat.isUrgent && stat.value > 0 ? "text-red-600" : "text-slate-800 dark:text-white")}>
-                  {loading ? "-" : stat.value}
+      <Workbench title="Filtrar por estado" summary={
+        <motion.div variants={itemVariants} className="atlas-metrics">
+            {[
+              { label: "Total", value: stats.total, icon: File, color: "blue", filter: "all" },
+              { label: "Pendientes", value: stats.pending, icon: Clock, color: "amber", filter: "pending" },
+              { label: "Completados", value: stats.completed, icon: CheckCircle2, color: "emerald", filter: "completed" },
+              { label: "Urgentes", value: stats.urgent, icon: AlertCircle, color: "red", filter: "urgent", isUrgent: true }
+            ].map((stat, i) => (
+              <Button
+                key={stat.filter}
+                variant="outline"
+                aria-pressed={selectedStatus === stat.filter}
+                onClick={() => setSelectedStatus(stat.filter)}
+                className={cn(
+                  "h-auto justify-start whitespace-normal rounded-2xl bg-card p-0 text-left",
+                  stat.isUrgent && stat.value > 0 && "border-destructive/50",
+                  selectedStatus === stat.filter && "border-primary bg-accent ring-1 ring-primary"
+                )}
+              >
+                <span className="flex items-center gap-3 p-3 sm:p-4">
+                  <span className={cn("hidden rounded-xl p-2 lg:block", `bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`)}>
+                    <stat.icon className="h-6 w-6" />
+                  </span>
+                  <span>
+                    <span className="block text-sm text-muted-foreground font-medium">{stat.label}</span>
+                    <span className={cn("block text-2xl font-bold", stat.isUrgent && stat.value > 0 ? "text-red-600" : "text-slate-800 dark:text-white")}>
+                      {loading ? "-" : stat.value}
+                    </span>
+                  </span>
                 </span>
-              </span>
-            </span>
-          </Button>
-        ))}
-      </motion.div>
-
-      <AnimatePresence>
-        {error && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
-            <Alert variant="destructive" className="rounded-xl"><AlertDescription>{error}</AlertDescription></Alert>
+              </Button>
+            ))}
           </motion.div>
-        )}
-      </AnimatePresence>
+      }>
+        <AnimatePresence>
+          {error && (
+            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}>
+              <Alert variant="destructive" className="rounded-xl"><AlertDescription>{error}</AlertDescription></Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
-      {/* Advanced Toolbar */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-muted space-y-4">
-            {/* Top Row: Search & View Toggle */}
-            <div className="flex flex-col md:flex-row gap-4 justify-between">
-              <div className="relative flex-1 group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 h-4 w-4" />
-                <Input
-                  placeholder="Buscar documento..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-card border-border"
-                />
-              </div>
-
-              <div className="flex gap-2">
-                {/* Sort Dropdown */}
-                <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
-                  <SelectTrigger className="w-[180px] h-11 rounded-xl bg-card">
-                    <SelectValue placeholder="Ordenar por" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="date_desc">Más recientes</SelectItem>
-                    <SelectItem value="date_asc">Más antiguos</SelectItem>
-                    <SelectItem value="title_asc">Título A-Z</SelectItem>
-                    <SelectItem value="title_desc">Título Z-A</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <div className="bg-muted p-1 rounded-xl flex items-center gap-1">
-                  <Button variant="ghost" size="icon" onClick={() => setViewMode("list")} className={cn("h-9 w-9 rounded-lg", viewMode === "list" && "bg-white dark:bg-slate-700 shadow-sm")}>
-                    <List className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => setViewMode("grid")} className={cn("h-9 w-9 rounded-lg", viewMode === "grid" && "bg-white dark:bg-slate-700 shadow-sm")}>
-                    <LayoutGrid className="h-4 w-4" />
-                  </Button>
+        {/* Advanced Toolbar */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card rounded-2xl overflow-hidden">
+            <CardContent className="p-4 sm:p-6 bg-muted space-y-4">
+              {/* Top Row: Search & View Toggle */}
+              <div className="flex flex-col md:flex-row gap-4 justify-between">
+                <div className="relative flex-1 group">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 h-4 w-4" />
+                  <Input
+                    placeholder="Buscar documento..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-11 rounded-xl bg-card border-border"
+                  />
                 </div>
-              </div>
-            </div>
 
-            {/* Bottom Row: Filters */}
-            <div className="flex flex-wrap items-center gap-3">
-              <Tabs value={selectedStatus} onValueChange={setSelectedStatus} className="w-full md:w-auto">
-                <TabsList className="bg-muted h-11 rounded-xl p-1 w-full md:w-auto overflow-x-auto">
-                  {["all", "pending", "in_progress", "completed", "urgent"].map(status => (
-                    <TabsTrigger key={status} value={status} className="rounded-lg capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-none data-[state=active]:shadow-sm">
-                      {status === "all" ? "Todos" : status === "in_progress" ? "En Progreso" : status === "pending" ? "Pendientes" : status === "urgent" ? "Urgentes" : "Completados"}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
+                <div className="flex gap-2">
+                  {/* Sort Dropdown */}
+                  <Select value={sortBy} onValueChange={(v: any) => setSortBy(v)}>
+                    <SelectTrigger className="w-[180px] h-11 rounded-xl bg-card">
+                      <SelectValue placeholder="Ordenar por" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="date_desc">Más recientes</SelectItem>
+                      <SelectItem value="date_asc">Más antiguos</SelectItem>
+                      <SelectItem value="title_asc">Título A-Z</SelectItem>
+                      <SelectItem value="title_desc">Título Z-A</SelectItem>
+                    </SelectContent>
+                  </Select>
 
-              <div className="h-8 w-px bg-slate-200 dark:bg-slate-700 hidden md:block" />
-
-              <div className="flex items-center gap-2">
-                <DatePickerImproved
-                  date={dateRange?.from}
-                  setDate={(date) => setDateRange((prev) => ({ from: date, to: prev?.to }))}
-                  placeholder="Desde"
-                  className="w-[140px]"
-                />
-                <DatePickerImproved
-                  date={dateRange?.to}
-                  setDate={(date) => setDateRange((prev) => ({ from: prev?.from, to: date }))}
-                  placeholder="Hasta"
-                  className="w-[140px]"
-                />
-              </div>
-
-              {user?.role === "admin" && (
-                <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
-                  <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-card">
-                    <SelectValue placeholder="Departamento" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    {departments.map((dept) => <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              )}
-
-              {(searchTerm || selectedStatus !== "all" || selectedDepartment !== "all" || dateRange) && (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    setSearchTerm("")
-                    setSelectedStatus("all")
-                    setSelectedDepartment("all")
-                    setDateRange(undefined)
-                  }}
-                  className="h-11 px-3 text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Limpiar
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Content Area */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card rounded-2xl overflow-hidden min-h-[400px]">
-          <CardContent className="p-0">
-            {loading ? (
-              <div className="p-6 space-y-4">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-4">
-                    <Skeleton className="h-12 w-12 rounded-full" />
-                    <div className="space-y-2 flex-1">
-                      <Skeleton className="h-4 w-[250px]" />
-                      <Skeleton className="h-4 w-[200px]" />
-                    </div>
+                  <div className="bg-muted p-1 rounded-xl flex items-center gap-1">
+                    <Button variant="ghost" size="icon" onClick={() => setViewMode("list")} className={cn("h-9 w-9 rounded-lg", viewMode === "list" && "bg-white dark:bg-slate-700 shadow-sm")}>
+                      <List className="h-4 w-4" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => setViewMode("grid")} className={cn("h-9 w-9 rounded-lg", viewMode === "grid" && "bg-white dark:bg-slate-700 shadow-sm")}>
+                      <LayoutGrid className="h-4 w-4" />
+                    </Button>
                   </div>
-                ))}
-              </div>
-            ) : paginatedDocuments.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
-                <div className="p-6 rounded-full bg-muted mb-4">
-                  <FileText className="h-10 w-10 text-slate-300 dark:text-slate-600" />
                 </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">
-                  No se encontraron documentos
-                </h3>
-                <p className="text-muted-foreground max-w-sm mb-6">
-                  Intenta ajustar los filtros de búsqueda.
-                </p>
               </div>
-            ) : viewMode === "list" ? (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader className="bg-muted">
-                    <TableRow className="border-slate-100 dark:border-slate-800">
-                      <TableHead className="pl-6">Título</TableHead>
-                      <TableHead className="hidden sm:table-cell">Número</TableHead>
-                      <TableHead>Estado</TableHead>
-                      <TableHead className="hidden lg:table-cell">Departamento</TableHead>
-                      <TableHead className="hidden md:table-cell">Creado por</TableHead>
-                      <TableHead className="hidden sm:table-cell">Fecha</TableHead>
-                      <TableHead className="text-right pr-6">Acciones</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <AnimatePresence>
-                      {paginatedDocuments.map((document, index) => (
-                        <motion.tr
-                          key={document.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="group border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/50"
-                        >
-                          <TableCell className="pl-6 py-4">
-                            <div className="flex flex-col">
-                              <Link href={`/documents/${document.id}`} className="font-medium text-foreground hover:text-indigo-600 transition-colors">
-                                {document.title || "Sin título"}
-                              </Link>
-                              <div className="flex flex-wrap items-center gap-2 mt-1">
-                                {document.created_by === user?.id && <Badge variant="outline" className="text-[10px]">Mío</Badge>}
-                                {document.profiles?.departments?.name && (
-                                  <Badge variant="secondary" className="text-[10px] bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200">
-                                    Iniciado en: {document.profiles.departments.name}
-                                  </Badge>
-                                )}
-                                {(() => {
-                                  const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
-                                  return tl && user?.department_id === document.current_department_id ? (
-                                    <span title={tl.message} className="text-xs">{tl.icon}</span>
-                                  ) : null
-                                })()}
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell font-mono text-xs text-slate-500">{document.document_number || "S/N"}</TableCell>
-                          <TableCell>{getStatusBadge(document.status)}</TableCell>
-                          <TableCell className="hidden lg:table-cell text-sm">{document.departments?.name || <span className="italic text-slate-400">Sin asignar</span>}</TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <div className="flex items-center gap-2">
-                              <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-600 uppercase">
-                                {document.profiles?.full_name?.substring(0, 2) || "??"}
-                              </div>
-                              <span className="text-sm truncate max-w-[100px]">{document.profiles?.full_name?.split(' ')[0]}</span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell text-sm text-slate-500">
-                            {format(new Date(document.created_at), "dd MMM, yyyy", { locale: es })}
-                          </TableCell>
-                          <TableCell className="text-right pr-6">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl">
-                                <DropdownMenuItem onClick={() => router.push(`/documents/${document.id}`)}>
-                                  <Eye className="h-4 w-4 mr-2" /> Ver detalles
-                                </DropdownMenuItem>
-                                {(user?.role === "admin" || (document.created_by === user?.id && document.current_department_id === user?.department_id)) && (
-                                  <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}>
-                                    <Edit className="h-4 w-4 mr-2" /> Editar
-                                  </DropdownMenuItem>
-                                )}
-                                {user?.role === "admin" && (
-                                  <>
-                                    <DropdownMenuSeparator />
-                                    <DropdownMenuItem onClick={() => setDeleteDialog({ open: true, document, isDeleting: false })} className="text-red-600">
-                                      <Trash2 className="h-4 w-4 mr-2" /> Eliminar
-                                    </DropdownMenuItem>
-                                  </>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </TableCell>
-                        </motion.tr>
-                      ))}
-                    </AnimatePresence>
-                  </TableBody>
-                </Table>
-              </div>
-            ) : (
-              <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <AnimatePresence>
-                  {paginatedDocuments.map((document, index) => (
-                    <motion.div
-                      key={document.id}
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      <Card className="h-full hover:shadow-lg transition-all duration-300 border-border group flex flex-col">
-                        <CardHeader className="p-4 pb-2">
-                          <div className="flex justify-between items-start">
-                            <div className="flex-1">
-                              <div className="flex flex-wrap items-center gap-2 mb-2">
-                                <Badge variant="outline" className="text-[10px] font-mono">{document.document_number || "S/N"}</Badge>
-                                {document.profiles?.departments?.name && (
-                                  <Badge variant="secondary" className="text-[10px] bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200">
-                                    Iniciado en: {document.profiles.departments.name}
-                                  </Badge>
-                                )}
-                                {(() => {
-                                  const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
-                                  return tl && user?.department_id === document.current_department_id ? <span title={tl.message}>{tl.icon}</span> : null
-                                })()}
-                              </div>
-                              <Link href={`/documents/${document.id}`} className="font-semibold text-foreground hover:text-indigo-600 line-clamp-2">
-                                {document.title || "Sin título"}
-                              </Link>
-                            </div>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 -mr-2"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl">
-                                <DropdownMenuItem onClick={() => router.push(`/documents/${document.id}`)}><Eye className="h-4 w-4 mr-2" /> Ver</DropdownMenuItem>
-                                {(user?.role === "admin" || (document.created_by === user?.id && document.current_department_id === user?.department_id)) && (
-                                  <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}><Edit className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
-                                )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </CardHeader>
-                        <CardContent className="p-4 pt-2 flex-1">
-                          <p className="text-sm text-slate-500 line-clamp-3 mb-4">{document.description || "Sin descripción"}</p>
-                          <div className="flex flex-wrap gap-2 mt-auto">
-                            {getStatusBadge(document.status)}
-                          </div>
-                        </CardContent>
-                        <CardFooter className="p-4 pt-0 border-t border-slate-100 dark:border-slate-800 mt-auto bg-slate-50/50 flex justify-between items-center text-xs text-slate-500 h-10">
-                          <span>{format(new Date(document.created_at), "dd MMM", { locale: es })}</span>
-                          <div className="flex items-center gap-1">
-                            <div className="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center text-[8px] font-bold text-indigo-600">
-                              {document.profiles?.full_name?.charAt(0) || "?"}
-                            </div>
-                            <span className="truncate max-w-[80px]">{document.profiles?.full_name?.split(' ')[0]}</span>
-                          </div>
-                        </CardFooter>
-                      </Card>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
-            )}
 
-            {/* Pagination Controls */}
-            {totalPages > 1 && (
-              <div className="py-4 border-t border-slate-100 dark:border-slate-800">
-                <Pagination>
-                  <PaginationContent className="flex-wrap justify-center">
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                        className={cn("cursor-pointer", currentPage === 1 && "pointer-events-none opacity-50")}
-                      />
-                    </PaginationItem>
-
-                    {firstPage > 1 && <PaginationItem>
-                      <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(1)}>1</PaginationLink>
-                    </PaginationItem>}
-                    {firstPage > 2 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
-                    {visiblePages.map((page) => (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(page)}
-                          isActive={currentPage === page}
-                          className="cursor-pointer"
-                        >
-                          {page}
-                        </PaginationLink>
-                      </PaginationItem>
+              {/* Bottom Row: Filters */}
+              <div className="flex flex-wrap items-center gap-3">
+                <Tabs value={selectedStatus} onValueChange={setSelectedStatus} className="w-full md:w-auto">
+                  <TabsList className="bg-muted h-11 rounded-xl p-1 w-full md:w-auto overflow-x-auto">
+                    {["all", "pending", "in_progress", "completed", "urgent"].map(status => (
+                      <TabsTrigger key={status} value={status} className="rounded-lg capitalize data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 shadow-none data-[state=active]:shadow-sm">
+                        {status === "all" ? "Todos" : status === "in_progress" ? "En Progreso" : status === "pending" ? "Pendientes" : status === "urgent" ? "Urgentes" : "Completados"}
+                      </TabsTrigger>
                     ))}
+                  </TabsList>
+                </Tabs>
 
-                    {firstPage + 5 < totalPages && <PaginationItem><PaginationEllipsis /></PaginationItem>}
-                    {firstPage + 4 < totalPages && <PaginationItem>
-                      <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(totalPages)}>{totalPages}</PaginationLink>
-                    </PaginationItem>}
-                    <PaginationItem>
-                      <PaginationNext
-                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                        className={cn("cursor-pointer", currentPage === totalPages && "pointer-events-none opacity-50")}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
+                <div className="h-8 w-px bg-slate-200 dark:bg-slate-700 hidden md:block" />
+
+                <div className="flex items-center gap-2">
+                  <DatePickerImproved
+                    date={dateRange?.from}
+                    setDate={(date) => setDateRange((prev) => ({ from: date, to: prev?.to }))}
+                    placeholder="Desde"
+                    className="w-[140px]"
+                  />
+                  <DatePickerImproved
+                    date={dateRange?.to}
+                    setDate={(date) => setDateRange((prev) => ({ from: prev?.from, to: date }))}
+                    placeholder="Hasta"
+                    className="w-[140px]"
+                  />
+                </div>
+
+                {user?.role === "admin" && (
+                  <Select value={selectedDepartment} onValueChange={setSelectedDepartment}>
+                    <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-card">
+                      <SelectValue placeholder="Departamento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos</SelectItem>
+                      {departments.map((dept) => <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                )}
+
+                {(searchTerm || selectedStatus !== "all" || selectedDepartment !== "all" || dateRange) && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setSearchTerm("")
+                      setSelectedStatus("all")
+                      setSelectedDepartment("all")
+                      setDateRange(undefined)
+                    }}
+                    className="h-11 px-3 text-slate-500 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Limpiar
+                  </Button>
+                )}
               </div>
-            )}
-          </CardContent>
-        </Card>
-      </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Content Area */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card rounded-2xl overflow-hidden min-h-[400px]">
+            <CardContent className="p-0">
+              {loading ? (
+                <div className="p-6 space-y-4">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="flex items-center gap-4">
+                      <Skeleton className="h-12 w-12 rounded-full" />
+                      <div className="space-y-2 flex-1">
+                        <Skeleton className="h-4 w-[250px]" />
+                        <Skeleton className="h-4 w-[200px]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : paginatedDocuments.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
+                  <div className="p-6 rounded-full bg-muted mb-4">
+                    <FileText className="h-10 w-10 text-slate-300 dark:text-slate-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
+                    No se encontraron documentos
+                  </h3>
+                  <p className="text-muted-foreground max-w-sm mb-6">
+                    Intenta ajustar los filtros de búsqueda.
+                  </p>
+                </div>
+              ) : viewMode === "list" ? (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader className="bg-muted">
+                      <TableRow className="border-slate-100 dark:border-slate-800">
+                        <TableHead className="pl-6">Título</TableHead>
+                        <TableHead className="hidden sm:table-cell">Número</TableHead>
+                        <TableHead>Estado</TableHead>
+                        <TableHead className="hidden lg:table-cell">Departamento</TableHead>
+                        <TableHead className="hidden md:table-cell">Creado por</TableHead>
+                        <TableHead className="hidden sm:table-cell">Fecha</TableHead>
+                        <TableHead className="text-right pr-6">Acciones</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      <AnimatePresence>
+                        {paginatedDocuments.map((document, index) => (
+                          <motion.tr
+                            key={document.id}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.05 }}
+                            className="group border-b border-slate-100 dark:border-slate-800 hover:bg-slate-50/80 dark:hover:bg-slate-800/50"
+                          >
+                            <TableCell className="pl-6 py-4">
+                              <div className="flex flex-col">
+                                <Link href={`/documents/${document.id}`} className="font-medium text-foreground hover:text-indigo-600 transition-colors">
+                                  {document.title || "Sin título"}
+                                </Link>
+                                <div className="flex flex-wrap items-center gap-2 mt-1">
+                                  {document.created_by === user?.id && <Badge variant="outline" className="text-[10px]">Mío</Badge>}
+                                  {document.profiles?.departments?.name && (
+                                    <Badge variant="secondary" className="text-[10px] bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200">
+                                      Iniciado en: {document.profiles.departments.name}
+                                    </Badge>
+                                  )}
+                                  {(() => {
+                                    const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
+                                    return tl && user?.department_id === document.current_department_id ? (
+                                      <span title={tl.message} className="text-xs">{tl.icon}</span>
+                                    ) : null
+                                  })()}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell font-mono text-xs text-slate-500">{document.document_number || "S/N"}</TableCell>
+                            <TableCell>{getStatusBadge(document.status)}</TableCell>
+                            <TableCell className="hidden lg:table-cell text-sm">{document.departments?.name || <span className="italic text-slate-400">Sin asignar</span>}</TableCell>
+                            <TableCell className="hidden md:table-cell">
+                              <div className="flex items-center gap-2">
+                                <div className="h-6 w-6 rounded-full bg-indigo-100 flex items-center justify-center text-[10px] font-bold text-indigo-600 uppercase">
+                                  {document.profiles?.full_name?.substring(0, 2) || "??"}
+                                </div>
+                                <span className="text-sm truncate max-w-[100px]">{document.profiles?.full_name?.split(' ')[0]}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden sm:table-cell text-sm text-slate-500">
+                              {format(new Date(document.created_at), "dd MMM, yyyy", { locale: es })}
+                            </TableCell>
+                            <TableCell className="text-right pr-6">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="rounded-xl">
+                                  <DropdownMenuItem onClick={() => router.push(`/documents/${document.id}`)}>
+                                    <Eye className="h-4 w-4 mr-2" /> Ver detalles
+                                  </DropdownMenuItem>
+                                  {(user?.role === "admin" || (document.created_by === user?.id && document.current_department_id === user?.department_id)) && (
+                                    <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}>
+                                      <Edit className="h-4 w-4 mr-2" /> Editar
+                                    </DropdownMenuItem>
+                                  )}
+                                  {user?.role === "admin" && (
+                                    <>
+                                      <DropdownMenuSeparator />
+                                      <DropdownMenuItem onClick={() => setDeleteDialog({ open: true, document, isDeleting: false })} className="text-red-600">
+                                        <Trash2 className="h-4 w-4 mr-2" /> Eliminar
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </TableCell>
+                          </motion.tr>
+                        ))}
+                      </AnimatePresence>
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : (
+                <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <AnimatePresence>
+                    {paginatedDocuments.map((document, index) => (
+                      <motion.div
+                        key={document.id}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ delay: index * 0.05 }}
+                      >
+                        <Card className="h-full hover:shadow-lg transition-all duration-300 border-border group flex flex-col">
+                          <CardHeader className="p-4 pb-2">
+                            <div className="flex justify-between items-start">
+                              <div className="flex-1">
+                                <div className="flex flex-wrap items-center gap-2 mb-2">
+                                  <Badge variant="outline" className="text-[10px] font-mono">{document.document_number || "S/N"}</Badge>
+                                  {document.profiles?.departments?.name && (
+                                    <Badge variant="secondary" className="text-[10px] bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200">
+                                      Iniciado en: {document.profiles.departments.name}
+                                    </Badge>
+                                  )}
+                                  {(() => {
+                                    const tl = getTrafficLightStatus(document.created_at, document.status, document.arrived)
+                                    return tl && user?.department_id === document.current_department_id ? <span title={tl.message}>{tl.icon}</span> : null
+                                  })()}
+                                </div>
+                                <Link href={`/documents/${document.id}`} className="font-semibold text-foreground hover:text-indigo-600 line-clamp-2">
+                                  {document.title || "Sin título"}
+                                </Link>
+                              </div>
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8 -mr-2"><MoreHorizontal className="h-4 w-4" /></Button></DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="rounded-xl">
+                                  <DropdownMenuItem onClick={() => router.push(`/documents/${document.id}`)}><Eye className="h-4 w-4 mr-2" /> Ver</DropdownMenuItem>
+                                  {(user?.role === "admin" || (document.created_by === user?.id && document.current_department_id === user?.department_id)) && (
+                                    <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}><Edit className="h-4 w-4 mr-2" /> Editar</DropdownMenuItem>
+                                  )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </CardHeader>
+                          <CardContent className="p-4 pt-2 flex-1">
+                            <p className="text-sm text-slate-500 line-clamp-3 mb-4">{document.description || "Sin descripción"}</p>
+                            <div className="flex flex-wrap gap-2 mt-auto">
+                              {getStatusBadge(document.status)}
+                            </div>
+                          </CardContent>
+                          <CardFooter className="p-4 pt-0 border-t border-slate-100 dark:border-slate-800 mt-auto bg-slate-50/50 flex justify-between items-center text-xs text-slate-500 h-10">
+                            <span>{format(new Date(document.created_at), "dd MMM", { locale: es })}</span>
+                            <div className="flex items-center gap-1">
+                              <div className="w-4 h-4 rounded-full bg-indigo-100 flex items-center justify-center text-[8px] font-bold text-indigo-600">
+                                {document.profiles?.full_name?.charAt(0) || "?"}
+                              </div>
+                              <span className="truncate max-w-[80px]">{document.profiles?.full_name?.split(' ')[0]}</span>
+                            </div>
+                          </CardFooter>
+                        </Card>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+              )}
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="py-4 border-t border-slate-100 dark:border-slate-800">
+                  <Pagination>
+                    <PaginationContent className="flex-wrap justify-center">
+                      <PaginationItem>
+                        <PaginationPrevious
+                          onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                          className={cn("cursor-pointer", currentPage === 1 && "pointer-events-none opacity-50")}
+                        />
+                      </PaginationItem>
+
+                      {firstPage > 1 && <PaginationItem>
+                        <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(1)}>1</PaginationLink>
+                      </PaginationItem>}
+                      {firstPage > 2 && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                      {visiblePages.map((page) => (
+                        <PaginationItem key={page}>
+                          <PaginationLink
+                            onClick={() => setCurrentPage(page)}
+                            isActive={currentPage === page}
+                            className="cursor-pointer"
+                          >
+                            {page}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ))}
+
+                      {firstPage + 5 < totalPages && <PaginationItem><PaginationEllipsis /></PaginationItem>}
+                      {firstPage + 4 < totalPages && <PaginationItem>
+                        <PaginationLink className="cursor-pointer" onClick={() => setCurrentPage(totalPages)}>{totalPages}</PaginationLink>
+                      </PaginationItem>}
+                      <PaginationItem>
+                        <PaginationNext
+                          onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                          className={cn("cursor-pointer", currentPage === totalPages && "pointer-events-none opacity-50")}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+      </Workbench>
 
       <DeleteConfirmationDialog
         open={deleteDialog.open}

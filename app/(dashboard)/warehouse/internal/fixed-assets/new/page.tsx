@@ -363,7 +363,7 @@ export default function NewFixedAssetPage() {
         onUseExisting={handleUseExistingProduct}
       />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="atlas-book">
         <div className="atlas-editor">
           {/* Información básica */}
           <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
@@ -507,7 +507,7 @@ export default function NewFixedAssetPage() {
           </motion.div>
 
           {/* Resumen de depreciación */}
-          <motion.div variants={itemVariants}>
+          <motion.div variants={itemVariants} className="col-span-full">
             <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm h-full">
               <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
                 <CardTitle className="text-lg font-bold text-foreground">Resumen de Depreciación</CardTitle>

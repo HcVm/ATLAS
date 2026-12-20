@@ -390,8 +390,9 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="min-w-0 space-y-5 max-w-4xl"
+      className="atlas-application"
     >
+      <aside className="space-y-5 rounded-2xl bg-accent p-5">
       <div className="flex flex-col gap-4">
         <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
           <Link href="/requests/new">
@@ -400,7 +401,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
           </Link>
         </Button>
         
-        <div className="flex items-start gap-4">
+        <div className="flex flex-wrap items-start gap-4">
           <div className={`p-3 rounded-2xl ${requestType.bg} ${requestType.color} mt-1`}>
             <Icon className="h-8 w-8" />
           </div>
@@ -424,6 +425,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
         </Alert>
       )}
 
+      </aside>
       <Card className="border-border bg-card shadow-lg relative overflow-hidden">
         <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${requestType.gradient}`} />
         

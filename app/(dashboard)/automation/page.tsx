@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
 import {
@@ -362,330 +363,332 @@ export default function AutomationPage() {
       )}
 
       {/* KPIs */}
-      <div className="atlas-metrics">
-        <Card className="border-red-200/80 dark:border-red-900/50">
-          <CardContent className="p-4 space-y-1">
-            <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5" /> Acciones Críticas
-            </p>
-            {loading ? <Skeleton className="h-7 w-16" /> : (
-              <p className="text-2xl font-bold text-red-600 dark:text-red-400">{criticalCount}</p>
-            )}
-            <p className="text-xs text-muted-foreground">Mora, faltantes y atrasos</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-amber-200/80 dark:border-amber-900/50">
-          <CardContent className="p-4 space-y-1">
-            <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5" /> Acciones Altas
-            </p>
-            {loading ? <Skeleton className="h-7 w-16" /> : (
-              <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{highCount}</p>
-            )}
-            <p className="text-xs text-muted-foreground">Bloq. documental, margen y cierres</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 space-y-1">
-            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Activity className="h-3.5 w-3.5 text-indigo-600" /> Impacto Priorizado
-            </p>
-            {loading ? <Skeleton className="h-7 w-28" /> : (
-              <p className="text-2xl font-bold">{formatMoney(totalImpact)}</p>
-            )}
-            <p className="text-xs text-muted-foreground">{actionQueue.length} recomendaciones activas</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-4 space-y-1">
-            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Jobs Programados
-            </p>
-            <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-              {SCHEDULED_AUTOMATION_JOBS.length}
-            </p>
-            <p className="text-xs text-muted-foreground">Con horario Lima e idempotencia</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Tabs */}
-      <Tabs defaultValue="actions" className="space-y-4">
-        <TabsList className="grid grid-cols-3 w-full sm:w-fit rounded-xl">
-          <TabsTrigger value="actions">Acciones Prioritarias</TabsTrigger>
-          <TabsTrigger value="copilot">Copiloto ATLAS</TabsTrigger>
-          <TabsTrigger value="jobs">Automatizaciones</TabsTrigger>
-        </TabsList>
-
-        {/* Tab 1: Executive Action Queue */}
-        <TabsContent value="actions" className="space-y-4">
-          <div className="flex flex-wrap gap-2 items-center justify-between">
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ["all", "Todas"],
-                  ["critical", "Crítica"],
-                  ["high", "Alta"],
-                  ["medium", "Media"],
-                ] as Array<["all" | ActionSeverity, string]>
-              ).map(([k, label]) => (
-                <Button
-                  key={k}
-                  size="sm"
-                  variant={severityFilter === k ? "default" : "outline"}
-                  onClick={() => setSeverityFilter(k)}
-                  className="rounded-full text-xs h-8"
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  ["all", "Todas áreas"],
-                  ["finanzas", "Finanzas"],
-                  ["logistica", "Logística"],
-                  ["compras", "Compras"],
-                  ["comercial", "Comercial"],
-                ] as Array<["all" | ActionCategory, string]>
-              ).map(([k, label]) => (
-                <Button
-                  key={k}
-                  size="sm"
-                  variant={categoryFilter === k ? "secondary" : "ghost"}
-                  onClick={() => setCategoryFilter(k)}
-                  className="rounded-full text-xs h-8"
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-24 w-full rounded-xl" />
-              <Skeleton className="h-24 w-full rounded-xl" />
-            </div>
-          ) : filteredActions.length === 0 ? (
-            <Card className="p-10 text-center">
-              <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-2" />
-              <p className="font-semibold">{failedSources.length ? "No hay acciones visibles en las áreas disponibles" : "Sin acciones pendientes para este filtro"}</p>
-              <p className="text-sm text-muted-foreground mt-1">
-                La operación seleccionada no presenta excepciones activas.
-              </p>
+      <Workbench title="Automatizaciones" summary={
+        <div className="atlas-metrics">
+            <Card className="border-red-200/80 dark:border-red-900/50">
+              <CardContent className="p-4 space-y-1">
+                <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
+                  <AlertTriangle className="h-3.5 w-3.5" /> Acciones Críticas
+                </p>
+                {loading ? <Skeleton className="h-7 w-16" /> : (
+                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{criticalCount}</p>
+                )}
+                <p className="text-xs text-muted-foreground">Mora, faltantes y atrasos</p>
+              </CardContent>
             </Card>
-          ) : (
-            <div className="grid gap-3">
-              {filteredActions.map((item) => (
-                <Card key={item.id} className="hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
-                  <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="space-y-1.5 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {severityBadge(item.severity)}
-                        <Badge variant="secondary" className="text-[11px] capitalize">
-                          {item.category}
-                        </Badge>
-                        <span className="text-xs text-muted-foreground">
-                          Responsable: <strong>{item.ownerArea}</strong>
-                        </span>
-                        {item.impactAmount !== null && item.impactAmount > 0 && (
-                          <span className="text-xs font-semibold text-foreground">
-                            · {formatMoney(item.impactAmount)}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-semibold text-sm sm:text-base">{item.title}</h3>
-                      <p className="text-xs text-muted-foreground">{item.description}</p>
-                      <p className="text-xs text-primary pt-0.5">
-                        <strong>Acción recomendada:</strong> {item.playbook}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
-                      {item.saleId && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="rounded-xl text-xs"
-                          onClick={() => openDossier(item.saleId!)}
-                        >
-                          <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600" />
-                          Expediente
-                        </Button>
-                      )}
-                      <Button asChild size="sm" className="rounded-xl text-xs">
-                        <Link href={item.href}>
-                          Abrir <ArrowRight className="h-3.5 w-3.5 ml-1" />
-                        </Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-        </TabsContent>
+            <Card className="border-amber-200/80 dark:border-amber-900/50">
+              <CardContent className="p-4 space-y-1">
+                <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5" /> Acciones Altas
+                </p>
+                {loading ? <Skeleton className="h-7 w-16" /> : (
+                  <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{highCount}</p>
+                )}
+                <p className="text-xs text-muted-foreground">Bloq. documental, margen y cierres</p>
+              </CardContent>
+            </Card>
 
-        {/* Tab 2: Deterministic Copilot */}
-        <TabsContent value="copilot" className="space-y-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Bot className="h-5 w-5 text-indigo-600" /> Copiloto Operativo ATLAS
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Responde al instante sobre las cifras reales de {companyName} sin enviar datos a terceros ni requerir claves externas.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {SUGGESTED_QUESTIONS.map((q) => (
+            <Card>
+              <CardContent className="p-4 space-y-1">
+                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <Activity className="h-3.5 w-3.5 text-indigo-600" /> Impacto Priorizado
+                </p>
+                {loading ? <Skeleton className="h-7 w-28" /> : (
+                  <p className="text-2xl font-bold">{formatMoney(totalImpact)}</p>
+                )}
+                <p className="text-xs text-muted-foreground">{actionQueue.length} recomendaciones activas</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4 space-y-1">
+                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Jobs Programados
+                </p>
+                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
+                  {SCHEDULED_AUTOMATION_JOBS.length}
+                </p>
+                <p className="text-xs text-muted-foreground">Con horario Lima e idempotencia</p>
+              </CardContent>
+            </Card>
+          </div>
+      }>
+        {/* Tabs */}
+        <Tabs defaultValue="actions" className="space-y-4">
+          <TabsList className="grid grid-cols-3 w-full sm:w-fit rounded-xl">
+            <TabsTrigger value="actions">Acciones Prioritarias</TabsTrigger>
+            <TabsTrigger value="copilot">Copiloto ATLAS</TabsTrigger>
+            <TabsTrigger value="jobs">Automatizaciones</TabsTrigger>
+          </TabsList>
+
+          {/* Tab 1: Executive Action Queue */}
+          <TabsContent value="actions" className="space-y-4">
+            <div className="flex flex-wrap gap-2 items-center justify-between">
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ["all", "Todas"],
+                    ["critical", "Crítica"],
+                    ["high", "Alta"],
+                    ["medium", "Media"],
+                  ] as Array<["all" | ActionSeverity, string]>
+                ).map(([k, label]) => (
                   <Button
-                    key={q}
-                    type="button"
-                    variant="outline"
+                    key={k}
                     size="sm"
-                    disabled={!snapshot || failedSources.length > 0 || loading}
-                    onClick={() => handleAskCopilot(q)}
+                    variant={severityFilter === k ? "default" : "outline"}
+                    onClick={() => setSeverityFilter(k)}
                     className="rounded-full text-xs h-8"
                   >
-                    {q}
+                    {label}
                   </Button>
                 ))}
               </div>
-
-              <div className="min-h-[240px] max-h-[420px] overflow-y-auto rounded-xl border bg-muted p-4 space-y-3">
-                {chatHistory.length === 0 ? (
-                  <div className="text-center text-sm text-muted-foreground py-10">
-                    Selecciona una pregunta sugerida o escribe tu consulta sobre cartera, margen, stock, despachos o cotizaciones.
-                  </div>
-                ) : (
-                  chatHistory.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`rounded-xl p-3 text-sm ${
-                        msg.role === "user"
-                          ? "ml-auto max-w-[85%] bg-indigo-600 text-white"
-                          : "mr-auto max-w-[92%] bg-white dark:bg-slate-900 border space-y-3"
-                      }`}
-                    >
-                      <p>{msg.text}</p>
-                      {msg.meta && msg.meta.highlights.length > 0 && (
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                          {msg.meta.highlights.map((h) => (
-                            <div key={h.label} className="rounded-lg bg-muted p-2 text-xs">
-                              <p className="text-muted-foreground">{h.label}</p>
-                              <p className="font-bold">{h.value}</p>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {msg.meta && msg.meta.suggestedLinks.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {msg.meta.suggestedLinks.map((lnk) => (
-                            <Button key={lnk.href} asChild variant="outline" size="sm" className="h-7 text-xs">
-                              <Link href={lnk.href}>
-                                {lnk.label} <ArrowRight className="h-3 w-3 ml-1" />
-                              </Link>
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))
-                )}
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ["all", "Todas áreas"],
+                    ["finanzas", "Finanzas"],
+                    ["logistica", "Logística"],
+                    ["compras", "Compras"],
+                    ["comercial", "Comercial"],
+                  ] as Array<["all" | ActionCategory, string]>
+                ).map(([k, label]) => (
+                  <Button
+                    key={k}
+                    size="sm"
+                    variant={categoryFilter === k ? "secondary" : "ghost"}
+                    onClick={() => setCategoryFilter(k)}
+                    className="rounded-full text-xs h-8"
+                  >
+                    {label}
+                  </Button>
+                ))}
               </div>
+            </div>
 
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  handleAskCopilot(chatInput)
-                }}
-                className="flex gap-2"
-              >
-                <Input
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Pregunta al Copiloto ATLAS (ej. ¿Qué facturas tienen bloqueo documental?)"
-                  disabled={!snapshot || failedSources.length > 0 || loading}
-                  className="rounded-xl"
-                />
-                <Button type="submit" disabled={!snapshot || failedSources.length > 0 || loading || !chatInput.trim()} className="rounded-xl">
-                  <Send className="h-4 w-4 mr-1.5" /> Preguntar
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </TabsContent>
+            {loading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-24 w-full rounded-xl" />
+                <Skeleton className="h-24 w-full rounded-xl" />
+              </div>
+            ) : filteredActions.length === 0 ? (
+              <Card className="p-10 text-center">
+                <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto mb-2" />
+                <p className="font-semibold">{failedSources.length ? "No hay acciones visibles en las áreas disponibles" : "Sin acciones pendientes para este filtro"}</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  La operación seleccionada no presenta excepciones activas.
+                </p>
+              </Card>
+            ) : (
+              <div className="grid gap-3">
+                {filteredActions.map((item) => (
+                  <Card key={item.id} className="hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
+                    <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {severityBadge(item.severity)}
+                          <Badge variant="secondary" className="text-[11px] capitalize">
+                            {item.category}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">
+                            Responsable: <strong>{item.ownerArea}</strong>
+                          </span>
+                          {item.impactAmount !== null && item.impactAmount > 0 && (
+                            <span className="text-xs font-semibold text-foreground">
+                              · {formatMoney(item.impactAmount)}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-semibold text-sm sm:text-base">{item.title}</h3>
+                        <p className="text-xs text-muted-foreground">{item.description}</p>
+                        <p className="text-xs text-primary pt-0.5">
+                          <strong>Acción recomendada:</strong> {item.playbook}
+                        </p>
+                      </div>
 
-        {/* Tab 3: Scheduled Automation Jobs */}
-        <TabsContent value="jobs" className="space-y-4">
-          <Card>
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <CardTitle className="text-base">Tareas Programadas (Cron Consolidado)</CardTitle>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {item.saleId && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="rounded-xl text-xs"
+                            onClick={() => openDossier(item.saleId!)}
+                          >
+                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600" />
+                            Expediente
+                          </Button>
+                        )}
+                        <Button asChild size="sm" className="rounded-xl text-xs">
+                          <Link href={item.href}>
+                            Abrir <ArrowRight className="h-3.5 w-3.5 ml-1" />
+                          </Link>
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+
+          {/* Tab 2: Deterministic Copilot */}
+          <TabsContent value="copilot" className="space-y-4">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Bot className="h-5 w-5 text-indigo-600" /> Copiloto Operativo ATLAS
+                </CardTitle>
                 <CardDescription className="text-xs">
-                  Horarios de vercel.json expresados en hora de Lima. El despliegue y las ejecuciones se verifican en Vercel.
+                  Responde al instante sobre las cifras reales de {companyName} sin enviar datos a terceros ni requerir claves externas.
                 </CardDescription>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCheckPendingTasks}
-                disabled={checkingTasks}
-                className="rounded-xl"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 mr-2 ${checkingTasks ? "animate-spin" : ""}`} />
-                Verificar tareas pendientes (solo lectura)
-              </Button>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {taskCheckResult?.companyId === companyId && (
-                <div role="status" className="rounded-xl border border-indigo-200 bg-indigo-50/70 dark:border-indigo-900 dark:bg-indigo-950/30 p-3 text-xs">
-                  Fecha Perú: <strong>{taskCheckResult.currentDate}</strong> · Tareas pendientes de migración:{" "}
-                  <strong>{taskCheckResult.pendingMigrations}</strong>.
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {SUGGESTED_QUESTIONS.map((q) => (
+                    <Button
+                      key={q}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={!snapshot || failedSources.length > 0 || loading}
+                      onClick={() => handleAskCopilot(q)}
+                      className="rounded-full text-xs h-8"
+                    >
+                      {q}
+                    </Button>
+                  ))}
                 </div>
-              )}
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Automatización</TableHead>
-                      <TableHead>Ruta API</TableHead>
-                      <TableHead>Horario Lima (UTC)</TableHead>
-                      <TableHead>Protección</TableHead>
-                      <TableHead>Idempotencia</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {SCHEDULED_AUTOMATION_JOBS.map((job) => (
-                      <TableRow key={job.id}>
-                        <TableCell>
-                          <p className="font-medium text-sm">{job.name}</p>
-                          <p className="text-xs text-muted-foreground">{job.description}</p>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">{job.path}</TableCell>
-                        <TableCell className="text-xs whitespace-nowrap">
-                          <p className="font-semibold">{job.scheduleLima}</p>
-                          <p className="font-mono text-muted-foreground">{job.cronUtc}</p>
-                        </TableCell>
-                        <TableCell className="text-xs">{job.protection}</TableCell>
-                        <TableCell className="text-xs max-w-[260px]">{job.idempotency}</TableCell>
+
+                <div className="min-h-[240px] max-h-[420px] overflow-y-auto rounded-xl border bg-muted p-4 space-y-3">
+                  {chatHistory.length === 0 ? (
+                    <div className="text-center text-sm text-muted-foreground py-10">
+                      Selecciona una pregunta sugerida o escribe tu consulta sobre cartera, margen, stock, despachos o cotizaciones.
+                    </div>
+                  ) : (
+                    chatHistory.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`rounded-xl p-3 text-sm ${
+                          msg.role === "user"
+                            ? "ml-auto max-w-[85%] bg-indigo-600 text-white"
+                            : "mr-auto max-w-[92%] bg-white dark:bg-slate-900 border space-y-3"
+                        }`}
+                      >
+                        <p>{msg.text}</p>
+                        {msg.meta && msg.meta.highlights.length > 0 && (
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            {msg.meta.highlights.map((h) => (
+                              <div key={h.label} className="rounded-lg bg-muted p-2 text-xs">
+                                <p className="text-muted-foreground">{h.label}</p>
+                                <p className="font-bold">{h.value}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {msg.meta && msg.meta.suggestedLinks.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {msg.meta.suggestedLinks.map((lnk) => (
+                              <Button key={lnk.href} asChild variant="outline" size="sm" className="h-7 text-xs">
+                                <Link href={lnk.href}>
+                                  {lnk.label} <ArrowRight className="h-3 w-3 ml-1" />
+                                </Link>
+                              </Button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    handleAskCopilot(chatInput)
+                  }}
+                  className="flex gap-2"
+                >
+                  <Input
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    placeholder="Pregunta al Copiloto ATLAS (ej. ¿Qué facturas tienen bloqueo documental?)"
+                    disabled={!snapshot || failedSources.length > 0 || loading}
+                    className="rounded-xl"
+                  />
+                  <Button type="submit" disabled={!snapshot || failedSources.length > 0 || loading || !chatInput.trim()} className="rounded-xl">
+                    <Send className="h-4 w-4 mr-1.5" /> Preguntar
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Tab 3: Scheduled Automation Jobs */}
+          <TabsContent value="jobs" className="space-y-4">
+            <Card>
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <CardTitle className="text-base">Tareas Programadas (Cron Consolidado)</CardTitle>
+                  <CardDescription className="text-xs">
+                    Horarios de vercel.json expresados en hora de Lima. El despliegue y las ejecuciones se verifican en Vercel.
+                  </CardDescription>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCheckPendingTasks}
+                  disabled={checkingTasks}
+                  className="rounded-xl"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 mr-2 ${checkingTasks ? "animate-spin" : ""}`} />
+                  Verificar tareas pendientes (solo lectura)
+                </Button>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {taskCheckResult?.companyId === companyId && (
+                  <div role="status" className="rounded-xl border border-indigo-200 bg-indigo-50/70 dark:border-indigo-900 dark:bg-indigo-950/30 p-3 text-xs">
+                    Fecha Perú: <strong>{taskCheckResult.currentDate}</strong> · Tareas pendientes de migración:{" "}
+                    <strong>{taskCheckResult.pendingMigrations}</strong>.
+                  </div>
+                )}
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Automatización</TableHead>
+                        <TableHead>Ruta API</TableHead>
+                        <TableHead>Horario Lima (UTC)</TableHead>
+                        <TableHead>Protección</TableHead>
+                        <TableHead>Idempotencia</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                    </TableHeader>
+                    <TableBody>
+                      {SCHEDULED_AUTOMATION_JOBS.map((job) => (
+                        <TableRow key={job.id}>
+                          <TableCell>
+                            <p className="font-medium text-sm">{job.name}</p>
+                            <p className="text-xs text-muted-foreground">{job.description}</p>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs">{job.path}</TableCell>
+                          <TableCell className="text-xs whitespace-nowrap">
+                            <p className="font-semibold">{job.scheduleLima}</p>
+                            <p className="font-mono text-muted-foreground">{job.cronUtc}</p>
+                          </TableCell>
+                          <TableCell className="text-xs">{job.protection}</TableCell>
+                          <TableCell className="text-xs max-w-[260px]">{job.idempotency}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </Workbench>
 
       <OperationDossierDialog
         saleId={dossierSaleId}

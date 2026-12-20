@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, LayoutGrid, List } from "lucide-react"
 import { useEffect, useState, useRef } from "react"
@@ -295,396 +296,398 @@ export default function PersonnelPage() {
 
             {/* Dashboard Stats */}
             {/* Dashboard Stats */}
-            <motion.div
-                className="atlas-metrics"
-                variants={containerVariants}
-                initial="hidden"
-                animate="visible"
-            >
-                <motion.div variants={itemVariants}>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Total Personal</CardTitle>
-                            <Users className="h-4 w-4 text-muted-foreground" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{loading ? "-" : stats.total}</div>
-                        </CardContent>
-                    </Card>
-                </motion.div>
-                <motion.div variants={itemVariants}>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Activos</CardTitle>
-                            <div className="h-2 w-2 rounded-full bg-green-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{loading ? "-" : stats.active}</div>
-                        </CardContent>
-                    </Card>
-                </motion.div>
-                <motion.div variants={itemVariants}>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">En Licencia</CardTitle>
-                            <div className="h-2 w-2 rounded-full bg-yellow-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{loading ? "-" : stats.onLeave}</div>
-                        </CardContent>
-                    </Card>
-                </motion.div>
-                <motion.div variants={itemVariants}>
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium">Cesados</CardTitle>
-                            <div className="h-2 w-2 rounded-full bg-red-500" />
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold">{loading ? "-" : stats.terminated}</div>
-                        </CardContent>
-                    </Card>
-                </motion.div>
-            </motion.div>
-
-            {/* Controls Bar */}
-            {/* Controls Bar */}
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                <div className="flex items-center bg-muted/50 p-1 rounded-lg border border-border/50 backdrop-blur-sm">
-                    {[
-                        { id: "all", label: "Todos", color: "text-foreground" },
-                        { id: "active", label: "Activos", color: "text-green-600" },
-                        { id: "on_leave", label: "Licencia", color: "text-yellow-600" },
-                        { id: "terminated", label: "Cesados", color: "text-red-600" }
-                    ].map((tab) => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setStatusFilter(tab.id)}
-                            className={`relative px-4 py-1.5 text-sm font-medium transition-colors ${statusFilter === tab.id ? tab.color : "text-muted-foreground hover:text-foreground"
-                                }`}
-                        >
-                            {statusFilter === tab.id && (
-                                <motion.div
-                                    layoutId="activeFilter"
-                                    className="absolute inset-0 bg-background rounded-md shadow-sm border border-border/50"
-                                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                                />
-                            )}
-                            <span className="relative z-10">{tab.label}</span>
-                        </button>
-                    ))}
-                </div>
-
-                <div className="flex gap-2 w-full md:w-auto">
-                    <div className="relative flex-1 md:w-[300px]">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                            placeholder="Buscar por nombre, correo o área..."
-                            className="pl-9 bg-background/50 backdrop-blur-sm"
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </div>
-                    <div className="flex items-center bg-muted/50 p-1 rounded-md border border-border/50 backdrop-blur-sm">
-                        <Button
-                            variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => setViewMode('grid')}
-                        >
-                            <LayoutGrid className="h-4 w-4" />
-                        </Button>
-                        <Button
-                            variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                            size="icon"
-                            className="h-8 w-8"
-                            onClick={() => setViewMode('list')}
-                        >
-                            <List className="h-4 w-4" />
-                        </Button>
-                    </div>
-                </div>
-            </div>
-
-            {/* Main Content */}
-            <AnimatePresence mode="wait">
-                {failed ? (
-                    <div key="error" role="alert">No se pudo cargar el directorio. <Button onClick={fetchEmployees}>Reintentar</Button></div>
-                ) : loading ? (
-                    <motion.div
-                        key="loader"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="atlas-directory"
-                    >
-                        {[1, 2, 3, 4].map(i => (
-                            <Card key={i} className="animate-pulse">
-                                <CardHeader className="h-24 bg-muted/50" />
-                                <CardContent className="h-32" />
-                            </Card>
-                        ))}
-                    </motion.div>
-                ) : filteredEmployees.length === 0 ? (
-                    <motion.div
-                        key="empty"
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed rounded-lg bg-slate-50/50"
-                    >
-                        <Users className="h-16 w-16 text-muted-foreground/30 mb-4" />
-                        <h3 className="text-lg font-medium">No se encontraron colaboradores</h3>
-                        <p className="text-sm text-muted-foreground max-w-sm mt-1">
-                            Intenta ajustar los filtros de búsqueda o estado.
-                        </p>
-                    </motion.div>
-                ) : viewMode === 'grid' ? (
-                    <motion.div
-                        key="grid"
-                        variants={containerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                        className="atlas-directory"
-                    >
-                        {filteredEmployees.map((employee) => (
-                            <motion.div key={employee.id} variants={itemVariants} layoutId={employee.id} className="h-full">
-                                <div className="relative h-full flex flex-col rounded-[24px] overflow-hidden bg-card text-card-foreground shadow-md hover:shadow-xl transition-all duration-300 border border-border group">
-
-                                    {/* Action Button (Absolute Top Right) */}
-                                    <div className="absolute top-3 right-3 z-20">
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/20 rounded-full">
-                                                    <MoreHorizontal className="h-5 w-5" />
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="w-56">
-                                                <DropdownMenuLabel>Acciones del Empleado</DropdownMenuLabel>
-                                                <DropdownMenuSeparator />
-                                                <DropdownMenuItem onClick={() => handleOpenSheet(employee, false)} className="cursor-pointer">
-                                                    <User className="mr-2 h-4 w-4" /> Ver Perfil
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => handleOpenSheet(employee, true)} className="cursor-pointer">
-                                                    <FileText className="mr-2 h-4 w-4" /> Editar Datos
-                                                </DropdownMenuItem>
-                                                <DropdownMenuItem onClick={() => router.push(`/hr/personnel/${employee.id}/documents`)} className="cursor-pointer">
-                                                    <Upload className="mr-2 h-4 w-4" /> Gestionar Documentos
-                                                </DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </div>
-
-                                    {/* Header Gradient */}
-                                    <div className="h-28 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-                                        <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-                                        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/5 to-transparent"></div>
-
-                                        {/* Company Branding */}
-                                        <div className="absolute top-4 left-0 w-full text-center">
-                                            <p className="text-white/70 text-[10px] font-bold tracking-[0.2em] uppercase">Atlas System</p>
-                                            <p className="text-white font-bold text-sm tracking-tight truncate px-8">
-                                                {selectedCompany?.name || "Empresa"}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    {/* Avatar Section */}
-                                    <div className="relative px-6 pb-6 flex flex-col items-center flex-1">
-                                        <div className="relative -mt-14 mb-3">
-                                            <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
-                                                <div className="p-1.5 rounded-full bg-card shadow-lg">
-                                                    <Avatar className="h-24 w-24 border-4 border-slate-50 dark:border-slate-900">
-                                                        <AvatarImage src={employee.avatar_url || ""} className="object-cover" />
-                                                        <AvatarFallback className="text-2xl font-bold bg-slate-100 text-slate-700">
-                                                            {employee.full_name.substring(0, 2).toUpperCase()}
-                                                        </AvatarFallback>
-                                                    </Avatar>
-                                                </div>
-                                            </motion.div>
-
-                                            {/* Status Indicator */}
-                                            <div
-                                                className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-card ${employee.hr_employee_details?.status === 'active' ? 'bg-emerald-500' :
-                                                    employee.hr_employee_details?.status === 'on_leave' ? 'bg-yellow-500' :
-                                                        employee.hr_employee_details?.status === 'terminated' ? 'bg-red-500' : 'bg-slate-400'
-                                                    }`}
-                                                title={
-                                                    employee.hr_employee_details?.status === 'active' ? 'Activo' :
-                                                        employee.hr_employee_details?.status === 'on_leave' ? 'Licencia' :
-                                                            employee.hr_employee_details?.status === 'terminated' ? 'Cesado' : 'Desconocido'
-                                                }
-                                            ></div>
-                                        </div>
-
-                                        {/* Name & Role */}
-                                        <div className="text-center w-full space-y-1 mb-5">
-                                            <h3 className="text-lg font-bold text-foreground leading-tight px-2 truncate" title={employee.full_name}>
-                                                {employee.full_name}
-                                            </h3>
-                                            <Badge variant="secondary" className="font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 border-0">
-                                                {employee.hr_employee_details?.job_title || employee.role || "Sin Cargo"}
-                                            </Badge>
-                                        </div>
-
-                                        {/* Info Cards */}
-                                        <div className="w-full space-y-2 text-sm">
-                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
-                                                <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 shrink-0">
-                                                    <Building2 className="h-3.5 w-3.5" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Departamento</p>
-                                                    <p className="font-semibold text-foreground truncate text-xs">
-                                                        {employee.departments?.name || "Sin Asignar"}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
-                                                <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 shrink-0">
-                                                    <Mail className="h-3.5 w-3.5" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Email</p>
-                                                    <p className="font-semibold text-foreground truncate text-xs" title={employee.email}>
-                                                        {employee.email}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Footer / Barcode */}
-                                        <div className="mt-auto pt-5 w-full">
-                                            <div className="border-t border-dashed border-border w-full flex flex-col items-center pt-3 opacity-60 group-hover:opacity-100 transition-opacity">
-                                                <div className="h-6 w-3/4 bg-foreground/90" style={{
-                                                    maskImage: "repeating-linear-gradient(90deg, black, black 2px, transparent 2px, transparent 5px)"
-                                                }}></div>
-                                                <p className="text-[9px] font-mono text-muted-foreground mt-1 tracking-widest">{employee.id.substring(0, 8).toUpperCase()}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </motion.div>
-                ) : (
-                    <motion.div
-                        key="list"
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                    >
+            <Workbench title="Plantilla" summary={
+              <motion.div
+                    className="atlas-metrics"
+                    variants={containerVariants}
+                    initial="hidden"
+                    animate="visible"
+                >
+                    <motion.div variants={itemVariants}>
                         <Card>
-                            <CardHeader className="py-4">
-                                <div className="flex justify-between items-center">
-                                    <CardTitle className="text-base">Vista Detallada</CardTitle>
-                                    <span className="text-xs text-muted-foreground">{pagination.total} registros</span>
-                                </div>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">Total Personal</CardTitle>
+                                <Users className="h-4 w-4 text-muted-foreground" />
                             </CardHeader>
-                            <CardContent className="p-0">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="pl-6">Empleado</TableHead>
-                                            <TableHead>Cargo / Departamento</TableHead>
-                                            <TableHead>Contacto</TableHead>
-                                            <TableHead>Estado</TableHead>
-                                            <TableHead>Fecha Ingreso</TableHead>
-                                            <TableHead className="text-right pr-6">Acciones</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {filteredEmployees.map((employee) => (
-                                            <TableRow key={employee.id}>
-                                                <TableCell className="pl-6 py-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <Avatar className="h-9 w-9">
-                                                            <AvatarImage src={employee.avatar_url || ""} />
-                                                            <AvatarFallback>
-                                                                {employee.full_name.substring(0, 2).toUpperCase()}
-                                                            </AvatarFallback>
-                                                        </Avatar>
-                                                        <div className="flex flex-col">
-                                                            <span className="font-medium text-sm">{employee.full_name}</span>
-                                                            <span className="text-xs text-muted-foreground capitalize">{employee.role}</span>
-                                                        </div>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-col gap-1">
-                                                        <div className="text-sm font-medium">
-                                                            {employee.hr_employee_details?.job_title || "Sin cargo"}
-                                                        </div>
-                                                        <div className="flex items-center text-xs text-muted-foreground">
-                                                            <Building2 className="mr-1 h-3 w-3" />
-                                                            {employee.departments?.name || "Sin departamento"}
-                                                        </div>
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex flex-col gap-1 text-xs">
-                                                        <div className="flex items-center">
-                                                            <Mail className="mr-2 h-3 w-3 text-muted-foreground" />
-                                                            {employee.email}
-                                                        </div>
-                                                        {employee.phone && (
-                                                            <div className="flex items-center">
-                                                                <Phone className="mr-2 h-3 w-3 text-muted-foreground" />
-                                                                {employee.phone}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <Badge variant={employee.hr_employee_details?.status === 'terminated' ? "destructive" : "secondary"} className="capitalize text-xs font-normal">
-                                                        {employee.hr_employee_details?.status === 'active' ? "Activo" :
-                                                            employee.hr_employee_details?.status === 'terminated' ? "Cesado" :
-                                                                employee.hr_employee_details?.status === 'on_leave' ? "Licencia" :
-                                                                    "Registrado"}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell>
-                                                    <div className="flex items-center text-sm text-muted-foreground">
-                                                        <CalendarIcon className="mr-2 h-3 w-3" />
-                                                        {employee.hr_employee_details?.start_date
-                                                            ? format(new Date(employee.hr_employee_details.start_date), "PP", { locale: es })
-                                                            : "-"}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell className="text-right pr-6">
-                                                    <DropdownMenu>
-                                                        <DropdownMenuTrigger asChild>
-                                                            <Button variant="ghost" className="h-8 w-8 p-0">
-                                                                <MoreHorizontal className="h-4 w-4" />
-                                                            </Button>
-                                                        </DropdownMenuTrigger>
-                                                        <DropdownMenuContent align="end">
-                                                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                                                            <DropdownMenuItem onClick={() => handleOpenSheet(employee, false)}>
-                                                                Ver perfil
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuItem onClick={() => handleOpenSheet(employee, true)}>
-                                                                Editar datos
-                                                            </DropdownMenuItem>
-                                                            <DropdownMenuSeparator />
-                                                            <DropdownMenuItem onClick={() => router.push(`/hr/personnel/${employee.id}/documents`)}>
-                                                                Gestionar documentos
-                                                            </DropdownMenuItem>
-                                                        </DropdownMenuContent>
-                                                    </DropdownMenu>
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{loading ? "-" : stats.total}</div>
                             </CardContent>
                         </Card>
                     </motion.div>
-                )}
-            </AnimatePresence>
+                    <motion.div variants={itemVariants}>
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">Activos</CardTitle>
+                                <div className="h-2 w-2 rounded-full bg-green-500" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{loading ? "-" : stats.active}</div>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+                    <motion.div variants={itemVariants}>
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">En Licencia</CardTitle>
+                                <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{loading ? "-" : stats.onLeave}</div>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+                    <motion.div variants={itemVariants}>
+                        <Card>
+                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                <CardTitle className="text-sm font-medium">Cesados</CardTitle>
+                                <div className="h-2 w-2 rounded-full bg-red-500" />
+                            </CardHeader>
+                            <CardContent>
+                                <div className="text-2xl font-bold">{loading ? "-" : stats.terminated}</div>
+                            </CardContent>
+                        </Card>
+                    </motion.div>
+                </motion.div>
+            }>
+              {/* Controls Bar */}
+              {/* Controls Bar */}
+              <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+                  <div className="flex items-center bg-muted/50 p-1 rounded-lg border border-border/50 backdrop-blur-sm">
+                      {[
+                          { id: "all", label: "Todos", color: "text-foreground" },
+                          { id: "active", label: "Activos", color: "text-green-600" },
+                          { id: "on_leave", label: "Licencia", color: "text-yellow-600" },
+                          { id: "terminated", label: "Cesados", color: "text-red-600" }
+                      ].map((tab) => (
+                          <button
+                              key={tab.id}
+                              onClick={() => setStatusFilter(tab.id)}
+                              className={`relative px-4 py-1.5 text-sm font-medium transition-colors ${statusFilter === tab.id ? tab.color : "text-muted-foreground hover:text-foreground"
+                                  }`}
+                          >
+                              {statusFilter === tab.id && (
+                                  <motion.div
+                                      layoutId="activeFilter"
+                                      className="absolute inset-0 bg-background rounded-md shadow-sm border border-border/50"
+                                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                                  />
+                              )}
+                              <span className="relative z-10">{tab.label}</span>
+                          </button>
+                      ))}
+                  </div>
 
-            <CommercialPagination {...pagination} label="empleados" />
+                  <div className="flex gap-2 w-full md:w-auto">
+                      <div className="relative flex-1 md:w-[300px]">
+                          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                          <Input
+                              placeholder="Buscar por nombre, correo o área..."
+                              className="pl-9 bg-background/50 backdrop-blur-sm"
+                              value={searchTerm}
+                              onChange={(e) => setSearchTerm(e.target.value)}
+                          />
+                      </div>
+                      <div className="flex items-center bg-muted/50 p-1 rounded-md border border-border/50 backdrop-blur-sm">
+                          <Button
+                              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => setViewMode('grid')}
+                          >
+                              <LayoutGrid className="h-4 w-4" />
+                          </Button>
+                          <Button
+                              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+                              size="icon"
+                              className="h-8 w-8"
+                              onClick={() => setViewMode('list')}
+                          >
+                              <List className="h-4 w-4" />
+                          </Button>
+                      </div>
+                  </div>
+              </div>
+
+              {/* Main Content */}
+              <AnimatePresence mode="wait">
+                  {failed ? (
+                      <div key="error" role="alert">No se pudo cargar el directorio. <Button onClick={fetchEmployees}>Reintentar</Button></div>
+                  ) : loading ? (
+                      <motion.div
+                          key="loader"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          className="atlas-directory"
+                      >
+                          {[1, 2, 3, 4].map(i => (
+                              <Card key={i} className="animate-pulse">
+                                  <CardHeader className="h-24 bg-muted/50" />
+                                  <CardContent className="h-32" />
+                              </Card>
+                          ))}
+                      </motion.div>
+                  ) : filteredEmployees.length === 0 ? (
+                      <motion.div
+                          key="empty"
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed rounded-lg bg-slate-50/50"
+                      >
+                          <Users className="h-16 w-16 text-muted-foreground/30 mb-4" />
+                          <h3 className="text-lg font-medium">No se encontraron colaboradores</h3>
+                          <p className="text-sm text-muted-foreground max-w-sm mt-1">
+                              Intenta ajustar los filtros de búsqueda o estado.
+                          </p>
+                      </motion.div>
+                  ) : viewMode === 'grid' ? (
+                      <motion.div
+                          key="grid"
+                          variants={containerVariants}
+                          initial="hidden"
+                          animate="visible"
+                          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                          className="atlas-directory"
+                      >
+                          {filteredEmployees.map((employee) => (
+                              <motion.div key={employee.id} variants={itemVariants} layoutId={employee.id} className="h-full">
+                                  <div className="relative h-full flex flex-col rounded-[24px] overflow-hidden bg-card text-card-foreground shadow-md hover:shadow-xl transition-all duration-300 border border-border group">
+
+                                      {/* Action Button (Absolute Top Right) */}
+                                      <div className="absolute top-3 right-3 z-20">
+                                          <DropdownMenu>
+                                              <DropdownMenuTrigger asChild>
+                                                  <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/20 rounded-full">
+                                                      <MoreHorizontal className="h-5 w-5" />
+                                                  </Button>
+                                              </DropdownMenuTrigger>
+                                              <DropdownMenuContent align="end" className="w-56">
+                                                  <DropdownMenuLabel>Acciones del Empleado</DropdownMenuLabel>
+                                                  <DropdownMenuSeparator />
+                                                  <DropdownMenuItem onClick={() => handleOpenSheet(employee, false)} className="cursor-pointer">
+                                                      <User className="mr-2 h-4 w-4" /> Ver Perfil
+                                                  </DropdownMenuItem>
+                                                  <DropdownMenuItem onClick={() => handleOpenSheet(employee, true)} className="cursor-pointer">
+                                                      <FileText className="mr-2 h-4 w-4" /> Editar Datos
+                                                  </DropdownMenuItem>
+                                                  <DropdownMenuItem onClick={() => router.push(`/hr/personnel/${employee.id}/documents`)} className="cursor-pointer">
+                                                      <Upload className="mr-2 h-4 w-4" /> Gestionar Documentos
+                                                  </DropdownMenuItem>
+                                              </DropdownMenuContent>
+                                          </DropdownMenu>
+                                      </div>
+
+                                      {/* Header Gradient */}
+                                      <div className="h-28 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+                                          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
+                                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/5 to-transparent"></div>
+
+                                          {/* Company Branding */}
+                                          <div className="absolute top-4 left-0 w-full text-center">
+                                              <p className="text-white/70 text-[10px] font-bold tracking-[0.2em] uppercase">Atlas System</p>
+                                              <p className="text-white font-bold text-sm tracking-tight truncate px-8">
+                                                  {selectedCompany?.name || "Empresa"}
+                                              </p>
+                                          </div>
+                                      </div>
+
+                                      {/* Avatar Section */}
+                                      <div className="relative px-6 pb-6 flex flex-col items-center flex-1">
+                                          <div className="relative -mt-14 mb-3">
+                                              <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
+                                                  <div className="p-1.5 rounded-full bg-card shadow-lg">
+                                                      <Avatar className="h-24 w-24 border-4 border-slate-50 dark:border-slate-900">
+                                                          <AvatarImage src={employee.avatar_url || ""} className="object-cover" />
+                                                          <AvatarFallback className="text-2xl font-bold bg-slate-100 text-slate-700">
+                                                              {employee.full_name.substring(0, 2).toUpperCase()}
+                                                          </AvatarFallback>
+                                                      </Avatar>
+                                                  </div>
+                                              </motion.div>
+
+                                              {/* Status Indicator */}
+                                              <div
+                                                  className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-card ${employee.hr_employee_details?.status === 'active' ? 'bg-emerald-500' :
+                                                      employee.hr_employee_details?.status === 'on_leave' ? 'bg-yellow-500' :
+                                                          employee.hr_employee_details?.status === 'terminated' ? 'bg-red-500' : 'bg-slate-400'
+                                                      }`}
+                                                  title={
+                                                      employee.hr_employee_details?.status === 'active' ? 'Activo' :
+                                                          employee.hr_employee_details?.status === 'on_leave' ? 'Licencia' :
+                                                              employee.hr_employee_details?.status === 'terminated' ? 'Cesado' : 'Desconocido'
+                                                  }
+                                              ></div>
+                                          </div>
+
+                                          {/* Name & Role */}
+                                          <div className="text-center w-full space-y-1 mb-5">
+                                              <h3 className="text-lg font-bold text-foreground leading-tight px-2 truncate" title={employee.full_name}>
+                                                  {employee.full_name}
+                                              </h3>
+                                              <Badge variant="secondary" className="font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 border-0">
+                                                  {employee.hr_employee_details?.job_title || employee.role || "Sin Cargo"}
+                                              </Badge>
+                                          </div>
+
+                                          {/* Info Cards */}
+                                          <div className="w-full space-y-2 text-sm">
+                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
+                                                  <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 shrink-0">
+                                                      <Building2 className="h-3.5 w-3.5" />
+                                                  </div>
+                                                  <div className="flex-1 min-w-0">
+                                                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Departamento</p>
+                                                      <p className="font-semibold text-foreground truncate text-xs">
+                                                          {employee.departments?.name || "Sin Asignar"}
+                                                      </p>
+                                                  </div>
+                                              </div>
+
+                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
+                                                  <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 shrink-0">
+                                                      <Mail className="h-3.5 w-3.5" />
+                                                  </div>
+                                                  <div className="flex-1 min-w-0">
+                                                      <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wide">Email</p>
+                                                      <p className="font-semibold text-foreground truncate text-xs" title={employee.email}>
+                                                          {employee.email}
+                                                      </p>
+                                                  </div>
+                                              </div>
+                                          </div>
+
+                                          {/* Footer / Barcode */}
+                                          <div className="mt-auto pt-5 w-full">
+                                              <div className="border-t border-dashed border-border w-full flex flex-col items-center pt-3 opacity-60 group-hover:opacity-100 transition-opacity">
+                                                  <div className="h-6 w-3/4 bg-foreground/90" style={{
+                                                      maskImage: "repeating-linear-gradient(90deg, black, black 2px, transparent 2px, transparent 5px)"
+                                                  }}></div>
+                                                  <p className="text-[9px] font-mono text-muted-foreground mt-1 tracking-widest">{employee.id.substring(0, 8).toUpperCase()}</p>
+                                              </div>
+                                          </div>
+                                      </div>
+                                  </div>
+                              </motion.div>
+                          ))}
+                      </motion.div>
+                  ) : (
+                      <motion.div
+                          key="list"
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                      >
+                          <Card>
+                              <CardHeader className="py-4">
+                                  <div className="flex justify-between items-center">
+                                      <CardTitle className="text-base">Vista Detallada</CardTitle>
+                                      <span className="text-xs text-muted-foreground">{pagination.total} registros</span>
+                                  </div>
+                              </CardHeader>
+                              <CardContent className="p-0">
+                                  <Table>
+                                      <TableHeader>
+                                          <TableRow>
+                                              <TableHead className="pl-6">Empleado</TableHead>
+                                              <TableHead>Cargo / Departamento</TableHead>
+                                              <TableHead>Contacto</TableHead>
+                                              <TableHead>Estado</TableHead>
+                                              <TableHead>Fecha Ingreso</TableHead>
+                                              <TableHead className="text-right pr-6">Acciones</TableHead>
+                                          </TableRow>
+                                      </TableHeader>
+                                      <TableBody>
+                                          {filteredEmployees.map((employee) => (
+                                              <TableRow key={employee.id}>
+                                                  <TableCell className="pl-6 py-4">
+                                                      <div className="flex items-center gap-3">
+                                                          <Avatar className="h-9 w-9">
+                                                              <AvatarImage src={employee.avatar_url || ""} />
+                                                              <AvatarFallback>
+                                                                  {employee.full_name.substring(0, 2).toUpperCase()}
+                                                              </AvatarFallback>
+                                                          </Avatar>
+                                                          <div className="flex flex-col">
+                                                              <span className="font-medium text-sm">{employee.full_name}</span>
+                                                              <span className="text-xs text-muted-foreground capitalize">{employee.role}</span>
+                                                          </div>
+                                                      </div>
+                                                  </TableCell>
+                                                  <TableCell>
+                                                      <div className="flex flex-col gap-1">
+                                                          <div className="text-sm font-medium">
+                                                              {employee.hr_employee_details?.job_title || "Sin cargo"}
+                                                          </div>
+                                                          <div className="flex items-center text-xs text-muted-foreground">
+                                                              <Building2 className="mr-1 h-3 w-3" />
+                                                              {employee.departments?.name || "Sin departamento"}
+                                                          </div>
+                                                      </div>
+                                                  </TableCell>
+                                                  <TableCell>
+                                                      <div className="flex flex-col gap-1 text-xs">
+                                                          <div className="flex items-center">
+                                                              <Mail className="mr-2 h-3 w-3 text-muted-foreground" />
+                                                              {employee.email}
+                                                          </div>
+                                                          {employee.phone && (
+                                                              <div className="flex items-center">
+                                                                  <Phone className="mr-2 h-3 w-3 text-muted-foreground" />
+                                                                  {employee.phone}
+                                                              </div>
+                                                          )}
+                                                      </div>
+                                                  </TableCell>
+                                                  <TableCell>
+                                                      <Badge variant={employee.hr_employee_details?.status === 'terminated' ? "destructive" : "secondary"} className="capitalize text-xs font-normal">
+                                                          {employee.hr_employee_details?.status === 'active' ? "Activo" :
+                                                              employee.hr_employee_details?.status === 'terminated' ? "Cesado" :
+                                                                  employee.hr_employee_details?.status === 'on_leave' ? "Licencia" :
+                                                                      "Registrado"}
+                                                      </Badge>
+                                                  </TableCell>
+                                                  <TableCell>
+                                                      <div className="flex items-center text-sm text-muted-foreground">
+                                                          <CalendarIcon className="mr-2 h-3 w-3" />
+                                                          {employee.hr_employee_details?.start_date
+                                                              ? format(new Date(employee.hr_employee_details.start_date), "PP", { locale: es })
+                                                              : "-"}
+                                                      </div>
+                                                  </TableCell>
+                                                  <TableCell className="text-right pr-6">
+                                                      <DropdownMenu>
+                                                          <DropdownMenuTrigger asChild>
+                                                              <Button variant="ghost" className="h-8 w-8 p-0">
+                                                                  <MoreHorizontal className="h-4 w-4" />
+                                                              </Button>
+                                                          </DropdownMenuTrigger>
+                                                          <DropdownMenuContent align="end">
+                                                              <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                                              <DropdownMenuItem onClick={() => handleOpenSheet(employee, false)}>
+                                                                  Ver perfil
+                                                              </DropdownMenuItem>
+                                                              <DropdownMenuItem onClick={() => handleOpenSheet(employee, true)}>
+                                                                  Editar datos
+                                                              </DropdownMenuItem>
+                                                              <DropdownMenuSeparator />
+                                                              <DropdownMenuItem onClick={() => router.push(`/hr/personnel/${employee.id}/documents`)}>
+                                                                  Gestionar documentos
+                                                              </DropdownMenuItem>
+                                                          </DropdownMenuContent>
+                                                      </DropdownMenu>
+                                                  </TableCell>
+                                              </TableRow>
+                                          ))}
+                                      </TableBody>
+                                  </Table>
+                              </CardContent>
+                          </Card>
+                      </motion.div>
+                  )}
+              </AnimatePresence>
+
+              <CommercialPagination {...pagination} label="empleados" />
+            </Workbench>
             {opening && <p role="status" className="fixed bottom-5 left-5 bg-card shadow-md rounded-lg p-3">Cargando ficha…</p>}
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
                 <SheetContent className="sm:max-w-xl overflow-y-auto">

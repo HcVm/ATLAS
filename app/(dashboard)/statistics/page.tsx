@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
 import { countBy } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -329,7 +330,7 @@ export default function StatisticsPage() {
     departments: any[],
     totalUsers: number,
   ): StatisticsData => {
-    
+
     const modernColors = ["#3B82F6", "#8B5CF6", "#10B981", "#F59E0B", "#EC4899", "#06B6D4", "#84CC16", "#EF4444"]
 
     const docsByDept = countBy(documents, doc => doc.current_department_id)
@@ -631,231 +632,233 @@ export default function StatisticsPage() {
       </div>
 
       {/* Summary Stats Cards */}
-      <div className="atlas-metrics">
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Documentos</CardTitle>
-            <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform">
-              <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalDocuments}</div>
-            <p className="text-xs text-muted-foreground mt-1">Documentos registrados</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
-            <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform">
-              <ArrowRightLeft className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalMovements}</div>
-            <p className="text-xs text-muted-foreground mt-1">Transacciones totales</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Valor Inventario</CardTitle>
-            <div className="p-2.5 bg-violet-50 dark:bg-violet-900/20 rounded-xl group-hover:scale-110 transition-transform">
-              <DollarSign className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">
-              S/ {warehouseStats.inventoryValue.totalCostValue.toLocaleString("es-PE", { maximumFractionDigits: 0, notation: "compact" })}
-            </div>
-            <p className="text-xs text-muted-foreground mt-1">Costo total estimado</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Usuarios Activos</CardTitle>
-            <div className="p-2.5 bg-orange-50 dark:bg-orange-900/20 rounded-xl group-hover:scale-110 transition-transform">
-              <Users className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalUsers}</div>
-            <p className="text-xs text-muted-foreground mt-1">Colaboradores</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Main Charts Section */}
-      <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-        {/* Documents Chart */}
-        <Card className="bg-card border-border shadow-xl overflow-hidden">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Layers className="h-5 w-5 text-blue-500" />
-              Documentos por Departamento
-            </CardTitle>
-            <CardDescription>Distribución de carga de trabajo</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[350px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <RechartsPieChart>
-                {renderGradients()}
-                <Pie
-                  data={stats.documentsByDepartment}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  outerRadius={120}
-                  innerRadius={80}
-                  dataKey="value"
-                  paddingAngle={5}
-                  cornerRadius={6}
-                >
-                  {stats.documentsByDepartment.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
-                  ))}
-                </Pie>
-                <Tooltip content={<DepartmentTooltip />} />
-                <Legend iconType="circle" />
-              </RechartsPieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        {/* Monthly Trend Chart */}
-        <Card className="bg-card border-border shadow-xl overflow-hidden">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <TrendingUp className="h-5 w-5 text-emerald-500" />
-              Tendencia Mensual
-            </CardTitle>
-            <CardDescription>Evolución de documentos y movimientos</CardDescription>
-          </CardHeader>
-          <CardContent className="h-[350px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={stats.documentsByMonth} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorDocs" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3}/>
-                    <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
-                <XAxis 
-                  dataKey="name" 
-                  tick={{ fill: '#94a3b8', fontSize: 12 }} 
-                  axisLine={false} 
-                  tickLine={false} 
-                  dy={10}
-                />
-                <YAxis 
-                  tick={{ fill: '#94a3b8', fontSize: 12 }} 
-                  axisLine={false} 
-                  tickLine={false} 
-                  dx={-10}
-                />
-                <Tooltip content={<CustomTooltip />} />
-                <Area 
-                  type="monotone" 
-                  dataKey="value" 
-                  stroke="#8B5CF6" 
-                  strokeWidth={3} 
-                  fillOpacity={1} 
-                  fill="url(#colorDocs)" 
-                  name="Documentos"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Secondary Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <Card className="lg:col-span-1 bg-card border-border shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-base text-foreground">Estado de Documentos</CardTitle>
-          </CardHeader>
-          <CardContent className="h-[250px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <RechartsPieChart>
-                <Pie
-                  data={stats.documentsByStatus}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  paddingAngle={5}
-                  dataKey="value"
-                  cornerRadius={4}
-                >
-                  {stats.documentsByStatus.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
-                  ))}
-                </Pie>
-                <Tooltip content={<CustomTooltip />} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
-              </RechartsPieChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-2 bg-card border-border shadow-xl">
-          <CardHeader>
-            <CardTitle className="text-base text-foreground">Movimientos de Inventario</CardTitle>
-          </CardHeader>
-          <CardContent className="h-[250px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={warehouseStats.movementsByMonth} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
-                <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<CustomTooltip />} />
-                <Legend iconType="circle" />
-                <Bar dataKey="entries" name="Entradas" fill="#10B981" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="exits" name="Salidas" fill="#EF4444" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Low Stock Alert */}
-      {warehouseStats.lowStockProducts.length > 0 && (
-        <Card className="bg-red-50/50 dark:bg-red-950/20 backdrop-blur-xl border-red-200/60 dark:border-red-900/60 shadow-xl">
-          <CardHeader>
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-red-100 dark:bg-red-900/40 rounded-lg">
-                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
-              </div>
-              <div>
-                <CardTitle className="text-red-900 dark:text-red-200">Alerta de Stock Bajo</CardTitle>
-                <CardDescription className="text-red-700/80 dark:text-red-300/80">
-                  {warehouseStats.lowStockProducts.length} productos requieren atención inmediata
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {warehouseStats.lowStockProducts.map((product, index) => (
-                <div key={index} className="bg-card rounded-xl p-4 border border-red-100 dark:border-red-900/30 flex justify-between items-center shadow-sm">
-                  <div>
-                    <p className="font-semibold text-foreground text-sm truncate max-w-[150px]">{product.name}</p>
-                    <p className="text-xs text-muted-foreground">{product.code}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-red-600 font-bold text-lg">{product.current}</p>
-                    <p className="text-xs text-slate-400">Min: {product.minimum}</p>
-                  </div>
+      <Workbench title="Actividad" mode="report" summary={
+        <div className="atlas-metrics">
+            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Documentos</CardTitle>
+                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform">
+                  <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalDocuments}</div>
+                <p className="text-xs text-muted-foreground mt-1">Documentos registrados</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
+                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform">
+                  <ArrowRightLeft className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalMovements}</div>
+                <p className="text-xs text-muted-foreground mt-1">Transacciones totales</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Valor Inventario</CardTitle>
+                <div className="p-2.5 bg-violet-50 dark:bg-violet-900/20 rounded-xl group-hover:scale-110 transition-transform">
+                  <DollarSign className="h-5 w-5 text-violet-600 dark:text-violet-400" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground">
+                  S/ {warehouseStats.inventoryValue.totalCostValue.toLocaleString("es-PE", { maximumFractionDigits: 0, notation: "compact" })}
+                </div>
+                <p className="text-xs text-muted-foreground mt-1">Costo total estimado</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Usuarios Activos</CardTitle>
+                <div className="p-2.5 bg-orange-50 dark:bg-orange-900/20 rounded-xl group-hover:scale-110 transition-transform">
+                  <Users className="h-5 w-5 text-orange-600 dark:text-orange-400" />
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalUsers}</div>
+                <p className="text-xs text-muted-foreground mt-1">Colaboradores</p>
+              </CardContent>
+            </Card>
+          </div>
+      }>
+        {/* Main Charts Section */}
+        <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+          {/* Documents Chart */}
+          <Card className="bg-card border-border shadow-xl overflow-hidden">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-foreground">
+                <Layers className="h-5 w-5 text-blue-500" />
+                Documentos por Departamento
+              </CardTitle>
+              <CardDescription>Distribución de carga de trabajo</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[350px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsPieChart>
+                  {renderGradients()}
+                  <Pie
+                    data={stats.documentsByDepartment}
+                    cx="50%"
+                    cy="50%"
+                    labelLine={false}
+                    outerRadius={120}
+                    innerRadius={80}
+                    dataKey="value"
+                    paddingAngle={5}
+                    cornerRadius={6}
+                  >
+                    {stats.documentsByDepartment.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<DepartmentTooltip />} />
+                  <Legend iconType="circle" />
+                </RechartsPieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Monthly Trend Chart */}
+          <Card className="bg-card border-border shadow-xl overflow-hidden">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-foreground">
+                <TrendingUp className="h-5 w-5 text-emerald-500" />
+                Tendencia Mensual
+              </CardTitle>
+              <CardDescription>Evolución de documentos y movimientos</CardDescription>
+            </CardHeader>
+            <CardContent className="h-[350px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={stats.documentsByMonth} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorDocs" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                    dy={10}
+                  />
+                  <YAxis
+                    tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    axisLine={false}
+                    tickLine={false}
+                    dx={-10}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="value"
+                    stroke="#8B5CF6"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#colorDocs)"
+                    name="Documentos"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Secondary Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <Card className="lg:col-span-1 bg-card border-border shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-base text-foreground">Estado de Documentos</CardTitle>
+            </CardHeader>
+            <CardContent className="h-[250px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <RechartsPieChart>
+                  <Pie
+                    data={stats.documentsByStatus}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={80}
+                    paddingAngle={5}
+                    dataKey="value"
+                    cornerRadius={4}
+                  >
+                    {stats.documentsByStatus.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
+                    ))}
+                  </Pie>
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend iconType="circle" wrapperStyle={{ fontSize: '12px' }} />
+                </RechartsPieChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:col-span-2 bg-card border-border shadow-xl">
+            <CardHeader>
+              <CardTitle className="text-base text-foreground">Movimientos de Inventario</CardTitle>
+            </CardHeader>
+            <CardContent className="h-[250px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={warehouseStats.movementsByMonth} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Legend iconType="circle" />
+                  <Bar dataKey="entries" name="Entradas" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="exits" name="Salidas" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Low Stock Alert */}
+        {warehouseStats.lowStockProducts.length > 0 && (
+          <Card className="bg-red-50/50 dark:bg-red-950/20 backdrop-blur-xl border-red-200/60 dark:border-red-900/60 shadow-xl">
+            <CardHeader>
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-red-100 dark:bg-red-900/40 rounded-lg">
+                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                </div>
+                <div>
+                  <CardTitle className="text-red-900 dark:text-red-200">Alerta de Stock Bajo</CardTitle>
+                  <CardDescription className="text-red-700/80 dark:text-red-300/80">
+                    {warehouseStats.lowStockProducts.length} productos requieren atención inmediata
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {warehouseStats.lowStockProducts.map((product, index) => (
+                  <div key={index} className="bg-card rounded-xl p-4 border border-red-100 dark:border-red-900/30 flex justify-between items-center shadow-sm">
+                    <div>
+                      <p className="font-semibold text-foreground text-sm truncate max-w-[150px]">{product.name}</p>
+                      <p className="text-xs text-muted-foreground">{product.code}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-red-600 font-bold text-lg">{product.current}</p>
+                      <p className="text-xs text-slate-400">Min: {product.minimum}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </Workbench>
     </div>
   )
 }

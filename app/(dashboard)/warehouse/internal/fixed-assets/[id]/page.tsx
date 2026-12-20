@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -144,7 +145,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -172,180 +173,178 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
         </div>
       </motion.div>
 
-      <motion.div variants={itemVariants} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Información del activo */}
-        <Card className="lg:col-span-2 bg-card overflow-hidden">
-          <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <CardTitle className="text-2xl font-bold text-foreground">{asset.name}</CardTitle>
-                <CardDescription className="font-mono mt-1 text-slate-500">{asset.code}</CardDescription>
-              </div>
-              <Badge className={`${statusLabels[asset.status]?.color} text-sm px-3 py-1 shadow-none`}>
-                {statusLabels[asset.status]?.label || asset.status}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-8 pt-6">
-            {asset.description && (
-              <div className="bg-muted p-4 rounded-xl text-muted-foreground text-sm">
-                {asset.description}
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-              <div className="space-y-6">
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-accent rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <Building2 className="h-5 w-5 text-primary" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Cuenta Contable</p>
-                    <p className="font-semibold text-foreground">
-                      {asset.fixed_asset_accounts?.code}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                       {asset.fixed_asset_accounts?.name}
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <Calendar className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Fecha de Adquisición</p>
-                    <p className="font-semibold text-foreground capitalize">
-                      {format(new Date(asset.acquisition_date), "dd 'de' MMMM, yyyy", { locale: es })}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Factura / Proveedor</p>
-                    <p className="font-semibold text-foreground">{asset.invoice_number || "Sin factura"}</p>
-                    <div className="flex flex-col mt-0.5">
-                      <span className="text-sm text-muted-foreground">{asset.supplier_name}</span>
-                      {asset.supplier_ruc && <span className="text-xs font-mono text-slate-400">{asset.supplier_ruc}</span>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-amber-50 dark:bg-amber-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <MapPin className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Ubicación</p>
-                    <p className="font-semibold text-foreground">{asset.current_location || "Sin ubicación"}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-purple-50 dark:bg-purple-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <Building2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Departamento</p>
-                    <p className="font-semibold text-foreground">{asset.departments?.name || "Sin asignar"}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4 group">
-                  <div className="p-2.5 bg-rose-50 dark:bg-rose-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                    <TrendingDown className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground mb-0.5">Depreciación</p>
-                    <p className="font-semibold text-foreground">
-                      {asset.depreciation_method === "linear" ? "Línea Recta" : asset.depreciation_method}
-                    </p>
-                    <div className="flex gap-3 mt-1 text-sm text-muted-foreground">
-                      <span className="bg-muted px-2 py-0.5 rounded text-xs">Tasa: {asset.depreciation_rate}%</span>
-                      <span className="bg-muted px-2 py-0.5 rounded text-xs">Vida útil: {asset.fixed_asset_accounts?.useful_life_years} años</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Resumen de valores */}
+      <Workbench title="Valores contables" mode="record" summary={
         <Card className="bg-card overflow-hidden h-fit">
-          <CardHeader className="bg-muted pb-4">
-            <CardTitle className="text-lg">Valores Contables</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-5 pt-6">
-            <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-muted-foreground">Saldos Iniciales</span>
-                <span className="font-mono text-slate-700 dark:text-slate-200">
-                  S/ {(asset.initial_balance || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-muted-foreground">Compras</span>
-                <span className="font-mono text-slate-700 dark:text-slate-200">
-                  S/ {(asset.purchases || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-3 bg-indigo-50/50 dark:bg-indigo-900/10 px-3 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
-                <span className="text-sm font-semibold text-indigo-900 dark:text-indigo-100">Costo Total</span>
-                <span className="font-mono font-bold text-primary">
-                  S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-muted-foreground">Valor Residual</span>
-                <span className="font-mono text-slate-700 dark:text-slate-200">
-                  S/ {(asset.salvage_value || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
-                <span className="text-sm text-muted-foreground">Depre. Acumulada</span>
-                <span className="font-mono text-amber-600 dark:text-amber-400 font-medium">
-                  - S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-3 bg-emerald-50/50 dark:bg-emerald-900/10 px-3 rounded-lg border border-emerald-100 dark:border-emerald-800/30 mt-2">
-                <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">Valor en Libros</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-lg">
-                  S/ {asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-            </div>
+              <CardHeader className="bg-muted pb-4">
+                <CardTitle className="text-lg">Valores Contables</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5 pt-6">
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
+                    <span className="text-sm text-muted-foreground">Saldos Iniciales</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-200">
+                      S/ {(asset.initial_balance || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
+                    <span className="text-sm text-muted-foreground">Compras</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-200">
+                      S/ {(asset.purchases || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-3 bg-indigo-50/50 dark:bg-indigo-900/10 px-3 rounded-lg border border-indigo-100 dark:border-indigo-800/30">
+                    <span className="text-sm font-semibold text-indigo-900 dark:text-indigo-100">Costo Total</span>
+                    <span className="font-mono font-bold text-primary">
+                      S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
+                    <span className="text-sm text-muted-foreground">Valor Residual</span>
+                    <span className="font-mono text-slate-700 dark:text-slate-200">
+                      S/ {(asset.salvage_value || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 border-dashed">
+                    <span className="text-sm text-muted-foreground">Depre. Acumulada</span>
+                    <span className="font-mono text-amber-600 dark:text-amber-400 font-medium">
+                      - S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center py-3 bg-emerald-50/50 dark:bg-emerald-900/10 px-3 rounded-lg border border-emerald-100 dark:border-emerald-800/30 mt-2">
+                    <span className="text-sm font-semibold text-emerald-900 dark:text-emerald-100">Valor en Libros</span>
+                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 text-lg">
+                      S/ {asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </span>
+                  </div>
+                </div>
 
-            {/* Indicador de progreso de depreciación */}
-            <div className="pt-2">
-              <div className="flex justify-between text-xs mb-2">
-                <span className="text-slate-500 font-medium">Progreso de Depreciación</span>
-                <span className="font-bold text-slate-700 dark:text-slate-300">
-                  {Math.round(
-                    (asset.accumulated_depreciation / (asset.acquisition_cost - (asset.salvage_value || 0))) * 100,
-                  )}
-                  %
-                </span>
+                {/* Indicador de progreso de depreciación */}
+                <div className="pt-2">
+                  <div className="flex justify-between text-xs mb-2">
+                    <span className="text-slate-500 font-medium">Progreso de Depreciación</span>
+                    <span className="font-bold text-slate-700 dark:text-slate-300">
+                      {Math.round(
+                        (asset.accumulated_depreciation / (asset.acquisition_cost - (asset.salvage_value || 0))) * 100,
+                      )}
+                      %
+                    </span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-3 overflow-hidden shadow-inner">
+                    <div
+                      className="bg-gradient-to-r from-amber-500 to-orange-600 h-full rounded-full transition-all duration-1000 ease-out"
+                      style={{
+                        width: `${Math.min(100, (asset.accumulated_depreciation / (asset.acquisition_cost - (asset.salvage_value || 0))) * 100)}%`,
+                      }}
+                    ></div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+      }>
+        <Card className="bg-card overflow-hidden">
+            <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <CardTitle className="text-2xl font-bold text-foreground">{asset.name}</CardTitle>
+                  <CardDescription className="font-mono mt-1 text-slate-500">{asset.code}</CardDescription>
+                </div>
+                <Badge className={`${statusLabels[asset.status]?.color} text-sm px-3 py-1 shadow-none`}>
+                  {statusLabels[asset.status]?.label || asset.status}
+                </Badge>
               </div>
-              <div className="w-full bg-muted rounded-full h-3 overflow-hidden shadow-inner">
-                <div
-                  className="bg-gradient-to-r from-amber-500 to-orange-600 h-full rounded-full transition-all duration-1000 ease-out"
-                  style={{
-                    width: `${Math.min(100, (asset.accumulated_depreciation / (asset.acquisition_cost - (asset.salvage_value || 0))) * 100)}%`,
-                  }}
-                ></div>
+            </CardHeader>
+            <CardContent className="space-y-8 pt-6">
+              {asset.description && (
+                <div className="bg-muted p-4 rounded-xl text-muted-foreground text-sm">
+                  {asset.description}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-accent rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <Building2 className="h-5 w-5 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Cuenta Contable</p>
+                      <p className="font-semibold text-foreground">
+                        {asset.fixed_asset_accounts?.code}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                         {asset.fixed_asset_accounts?.name}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <Calendar className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Fecha de Adquisición</p>
+                      <p className="font-semibold text-foreground capitalize">
+                        {format(new Date(asset.acquisition_date), "dd 'de' MMMM, yyyy", { locale: es })}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Factura / Proveedor</p>
+                      <p className="font-semibold text-foreground">{asset.invoice_number || "Sin factura"}</p>
+                      <div className="flex flex-col mt-0.5">
+                        <span className="text-sm text-muted-foreground">{asset.supplier_name}</span>
+                        {asset.supplier_ruc && <span className="text-xs font-mono text-slate-400">{asset.supplier_ruc}</span>}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-amber-50 dark:bg-amber-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <MapPin className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Ubicación</p>
+                      <p className="font-semibold text-foreground">{asset.current_location || "Sin ubicación"}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-purple-50 dark:bg-purple-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <Building2 className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Departamento</p>
+                      <p className="font-semibold text-foreground">{asset.departments?.name || "Sin asignar"}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-4 group">
+                    <div className="p-2.5 bg-rose-50 dark:bg-rose-900/20 rounded-xl group-hover:scale-110 transition-transform duration-300">
+                      <TrendingDown className="h-5 w-5 text-rose-600 dark:text-rose-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground mb-0.5">Depreciación</p>
+                      <p className="font-semibold text-foreground">
+                        {asset.depreciation_method === "linear" ? "Línea Recta" : asset.depreciation_method}
+                      </p>
+                      <div className="flex gap-3 mt-1 text-sm text-muted-foreground">
+                        <span className="bg-muted px-2 py-0.5 rounded text-xs">Tasa: {asset.depreciation_rate}%</span>
+                        <span className="bg-muted px-2 py-0.5 rounded text-xs">Vida útil: {asset.fixed_asset_accounts?.useful_life_years} años</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+            </CardContent>
+          </Card>
+      </Workbench>
 
       {/* Historial de depreciación */}
       <motion.div variants={itemVariants}>

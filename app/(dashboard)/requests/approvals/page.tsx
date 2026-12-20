@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
 import { groupByKey } from "@/lib/list-reads"
@@ -530,167 +531,169 @@ export default function ApprovalsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { label: "Ingresadas", status: "INGRESADA", icon: AlertCircle, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-          { label: "En Gestión", status: "EN_GESTION", icon: Loader2, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
-          { label: "Aprobadas", status: "APROBADA", icon: CheckCircle, color: "text-green-500", bg: "bg-green-50 dark:bg-green-900/20" },
-          { label: "Ejecutadas", status: "EJECUTADA", icon: CheckCircle, color: "text-teal-500", bg: "bg-teal-50 dark:bg-teal-900/20" },
-        ].map((stat, index) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">
-                    {stat.status === "TOTAL" ? filteredRequests.length : getRequestsByStatus(stat.status).length}
-                  </p>
-                </div>
-                <div className={`p-3 rounded-xl ${stat.bg}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Filters */}
-      <Card className="border-border bg-card shadow-sm">
-        <CardContent className="p-5">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-              <Input
-                placeholder="Buscar por solicitante, razón..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-card border-border focus:ring-blue-500/20"
-              />
-            </div>
-            <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full md:w-[250px] bg-card border-border">
-                <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-slate-400" />
-                  <SelectValue placeholder="Filtrar por Tipo" />
-                </div>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los tipos</SelectItem>
-                {Object.entries(REQUEST_TYPES).map(([key, type]) => (
-                  <SelectItem key={key} value={key}>
-                    {type.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+      <Workbench title="Por revisar" summary={
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { label: "Ingresadas", status: "INGRESADA", icon: AlertCircle, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
+              { label: "En Gestión", status: "EN_GESTION", icon: Loader2, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
+              { label: "Aprobadas", status: "APROBADA", icon: CheckCircle, color: "text-green-500", bg: "bg-green-50 dark:bg-green-900/20" },
+              { label: "Ejecutadas", status: "EJECUTADA", icon: CheckCircle, color: "text-teal-500", bg: "bg-teal-50 dark:bg-teal-900/20" },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
+                  <CardContent className="p-5 flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                      <p className="text-3xl font-bold text-foreground mt-1">
+                        {stat.status === "TOTAL" ? filteredRequests.length : getRequestsByStatus(stat.status).length}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded-xl ${stat.bg}`}>
+                      <stat.icon className={`h-6 w-6 ${stat.color}`} />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+      }>
+        {/* Filters */}
+        <Card className="border-border bg-card shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative group">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                <Input
+                  placeholder="Buscar por solicitante, razón..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-card border-border focus:ring-blue-500/20"
+                />
+              </div>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-full md:w-[250px] bg-card border-border">
+                  <div className="flex items-center gap-2">
+                    <Filter className="h-4 w-4 text-slate-400" />
+                    <SelectValue placeholder="Filtrar por Tipo" />
+                  </div>
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los tipos</SelectItem>
+                  {Object.entries(REQUEST_TYPES).map(([key, type]) => (
+                    <SelectItem key={key} value={key}>
+                      {type.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardContent>
+        </Card>
 
-      <Tabs defaultValue="INGRESADA" className="space-y-6">
-        <TabsList className="bg-card p-1 border border-border backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
-          <TabsTrigger value="INGRESADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">
-            Ingresadas <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">{getRequestsByStatus("INGRESADA").length}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="EN_GESTION" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">
-            En Gestión <Badge variant="secondary" className="ml-2 bg-orange-100 text-orange-700">{getRequestsByStatus("EN_GESTION").length}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="APROBADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
-            Aprobadas <Badge variant="secondary" className="ml-2 bg-green-100 text-green-700">{getRequestsByStatus("APROBADA").length}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="EJECUTADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
-            Ejecutadas <Badge variant="secondary" className="ml-2 bg-teal-100 text-teal-700">{getRequestsByStatus("EJECUTADA").length}</Badge>
-          </TabsTrigger>
-          <TabsTrigger value="CANCELADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
-            Canceladas <Badge variant="secondary" className="ml-2 bg-slate-100 text-slate-700">{getRequestsByStatus("CANCELADA").length}</Badge>
-          </TabsTrigger>
-          {user.role === "supervisor" && (
-            <TabsTrigger
-              value="history"
-              className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all"
-              onClick={() => {
-                if (approvalHistory.length === 0) {
-                  fetchApprovalHistory()
-                }
-              }}
-            >
-              <History className="h-4 w-4 mr-2" />
-              Historial
+        <Tabs defaultValue="INGRESADA" className="space-y-6">
+          <TabsList className="bg-card p-1 border border-border backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
+            <TabsTrigger value="INGRESADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">
+              Ingresadas <Badge variant="secondary" className="ml-2 bg-blue-100 text-blue-700">{getRequestsByStatus("INGRESADA").length}</Badge>
             </TabsTrigger>
-          )}
-        </TabsList>
+            <TabsTrigger value="EN_GESTION" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">
+              En Gestión <Badge variant="secondary" className="ml-2 bg-orange-100 text-orange-700">{getRequestsByStatus("EN_GESTION").length}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="APROBADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+              Aprobadas <Badge variant="secondary" className="ml-2 bg-green-100 text-green-700">{getRequestsByStatus("APROBADA").length}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="EJECUTADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+              Ejecutadas <Badge variant="secondary" className="ml-2 bg-teal-100 text-teal-700">{getRequestsByStatus("EJECUTADA").length}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="CANCELADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
+              Canceladas <Badge variant="secondary" className="ml-2 bg-slate-100 text-slate-700">{getRequestsByStatus("CANCELADA").length}</Badge>
+            </TabsTrigger>
+            {user.role === "supervisor" && (
+              <TabsTrigger
+                value="history"
+                className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all"
+                onClick={() => {
+                  if (approvalHistory.length === 0) {
+                    fetchApprovalHistory()
+                  }
+                }}
+              >
+                <History className="h-4 w-4 mr-2" />
+                Historial
+              </TabsTrigger>
+            )}
+          </TabsList>
 
-        <AnimatePresence mode="popLayout">
-          {["INGRESADA", "EN_GESTION", "APROBADA", "EJECUTADA", "CANCELADA"].map((status) => (
-            <TabsContent key={status} value={status} className="mt-0">
-              {getRequestsByStatus(status).length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                >
+          <AnimatePresence mode="popLayout">
+            {["INGRESADA", "EN_GESTION", "APROBADA", "EJECUTADA", "CANCELADA"].map((status) => (
+              <TabsContent key={status} value={status} className="mt-0">
+                {getRequestsByStatus(status).length === 0 ? (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                  >
+                    <Card className="border-dashed border-2 border-border bg-muted">
+                      <CardContent className="p-12 text-center flex flex-col items-center">
+                        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                          <CheckCircle className="h-8 w-8 text-green-500" />
+                        </div>
+                        <h3 className="text-xl font-semibold text-foreground mb-2">
+                          Todo al día
+                        </h3>
+                        <p className="text-muted-foreground">
+                          No hay solicitudes pendientes en esta categoría.
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={getRequestsByStatus(status)}>{(request) => (
+                      <RequestCard key={request.id} request={request} />
+                    )}</ProgressiveList>
+                  </div>
+                )}
+              </TabsContent>
+            ))}
+
+            {user.role === "supervisor" && (
+              <TabsContent value="history" className="mt-0">
+                {loadingHistory ? (
+                  <div className="flex flex-col items-center justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
+                    <p className="text-muted-foreground">Cargando historial...</p>
+                  </div>
+                ) : filteredHistory.length === 0 ? (
                   <Card className="border-dashed border-2 border-border bg-muted">
                     <CardContent className="p-12 text-center flex flex-col items-center">
                       <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                        <CheckCircle className="h-8 w-8 text-green-500" />
+                        <History className="h-8 w-8 text-slate-400" />
                       </div>
                       <h3 className="text-xl font-semibold text-foreground mb-2">
-                        Todo al día
+                        Historial vacío
                       </h3>
                       <p className="text-muted-foreground">
-                        No hay solicitudes pendientes en esta categoría.
+                        No se encontraron registros en el historial.
                       </p>
                     </CardContent>
                   </Card>
-                </motion.div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={getRequestsByStatus(status)}>{(request) => (
-                    <RequestCard key={request.id} request={request} />
-                  )}</ProgressiveList>
-                </div>
-              )}
-            </TabsContent>
-          ))}
-
-          {user.role === "supervisor" && (
-            <TabsContent value="history" className="mt-0">
-              {loadingHistory ? (
-                <div className="flex flex-col items-center justify-center py-12">
-                  <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-                  <p className="text-muted-foreground">Cargando historial...</p>
-                </div>
-              ) : filteredHistory.length === 0 ? (
-                <Card className="border-dashed border-2 border-border bg-muted">
-                  <CardContent className="p-12 text-center flex flex-col items-center">
-                    <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                      <History className="h-8 w-8 text-slate-400" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-foreground mb-2">
-                      Historial vacío
-                    </h3>
-                    <p className="text-muted-foreground">
-                      No se encontraron registros en el historial.
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={filteredHistory}>{(request) => (
-                    <RequestCard key={request.id} request={request} />
-                  )}</ProgressiveList>
-                </div>
-              )}
-            </TabsContent>
-          )}
-        </AnimatePresence>
-      </Tabs>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={filteredHistory}>{(request) => (
+                      <RequestCard key={request.id} request={request} />
+                    )}</ProgressiveList>
+                  </div>
+                )}
+              </TabsContent>
+            )}
+          </AnimatePresence>
+        </Tabs>
+      </Workbench>
 
       <Dialog open={showApprovalDialog} onOpenChange={setShowApprovalDialog}>
         <DialogContent className="sm:max-w-[500px]">

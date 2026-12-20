@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { usePersistedState } from "@/hooks/use-persisted-state"
@@ -563,247 +564,249 @@ export default function QuotationsPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="atlas-metrics">
-        {[
-          { label: "Total Cotizaciones", value: stats.totalQuotations, icon: FileText, color: "blue" },
-          { label: "Monto Cotizado", value: `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
-          { label: "Ticket Promedio", value: `S/ ${stats.averageQuotation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
-          { label: "Aprobadas", value: stats.approvedQuotations, icon: CheckCircle2, color: "amber" }
-        ].map((stat, i) => (
-          <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
+      <Workbench title="Cotizaciones" summary={
+        <motion.div variants={itemVariants} className="atlas-metrics">
+            {[
+              { label: "Total Cotizaciones", value: stats.totalQuotations, icon: FileText, color: "blue" },
+              { label: "Monto Cotizado", value: `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
+              { label: "Ticket Promedio", value: `S/ ${stats.averageQuotation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
+              { label: "Aprobadas", value: stats.approvedQuotations, icon: CheckCircle2, color: "amber" }
+            ].map((stat, i) => (
+              <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
+                <CardContent className="p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                    <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
+                  </div>
+                  <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
+                    <stat.icon className="h-6 w-6" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+      }>
+        {/* Toolbar & Search */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card rounded-2xl overflow-hidden">
+            <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
+              <div className="relative w-full md:max-w-md group flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <Input
+                    placeholder="Buscar por cliente, RUC, número..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
+                  />
+                </div>
+                {searchTerm.trim().length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSearchTerm("")}
+                    className="rounded-xl shrink-0"
+                    aria-label="Limpiar búsqueda"
+                  >
+                    <X className="h-4 w-4 mr-1" /> Limpiar
+                  </Button>
+                )}
               </div>
-              <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
-                <stat.icon className="h-6 w-6" />
-              </div>
+              <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
+                <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
+                Actualizar
+              </Button>
             </CardContent>
           </Card>
-        ))}
-      </motion.div>
+        </motion.div>
 
-      {/* Toolbar & Search */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full md:max-w-md group flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                <Input
-                  placeholder="Buscar por cliente, RUC, número..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
-                />
-              </div>
-              {searchTerm.trim().length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSearchTerm("")}
-                  className="rounded-xl shrink-0"
-                  aria-label="Limpiar búsqueda"
-                >
-                  <X className="h-4 w-4 mr-1" /> Limpiar
-                </Button>
-              )}
+        {/* Quotations List - Card View */}
+        <motion.div variants={itemVariants}>
+          {failed ? (
+            <Card role="alert" className="p-6 text-center">
+              No se pudieron cargar las cotizaciones.
+              <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
+            </Card>
+          ) : loading ? (
+            <div className="space-y-4">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              ))}
             </div>
-            <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
-              <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
-              Actualizar
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Quotations List - Card View */}
-      <motion.div variants={itemVariants}>
-        {failed ? (
-          <Card role="alert" className="p-6 text-center">
-            No se pudieron cargar las cotizaciones.
-            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
-          </Card>
-        ) : loading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
-            ))}
-          </div>
-        ) : filteredQuotations.length === 0 ? (
-          <Card className="bg-card rounded-2xl p-12 text-center">
-            <div className="flex flex-col items-center justify-center gap-4">
-              <div className="p-4 bg-muted rounded-full">
-                <FileText className="h-8 w-8 text-slate-400" />
+          ) : filteredQuotations.length === 0 ? (
+            <Card className="bg-card rounded-2xl p-12 text-center">
+              <div className="flex flex-col items-center justify-center gap-4">
+                <div className="p-4 bg-muted rounded-full">
+                  <FileText className="h-8 w-8 text-slate-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron cotizaciones</h3>
+                <p className="text-slate-500">Intenta ajustar tu búsqueda o crea una nueva cotización.</p>
               </div>
-              <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron cotizaciones</h3>
-              <p className="text-slate-500">Intenta ajustar tu búsqueda o crea una nueva cotización.</p>
-            </div>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {filteredQuotations.map((quotation, index) => {
-              const displayData = getQuotationDisplayData(quotation)
-              const hasRoute = quotation.route_distance_km && quotation.route_distance_km > 0
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {filteredQuotations.map((quotation, index) => {
+                const displayData = getQuotationDisplayData(quotation)
+                const hasRoute = quotation.route_distance_km && quotation.route_distance_km > 0
 
-              return (
-                <motion.div
-                  key={quotation.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: Math.min(index, 5) * 0.03 }}
-                >
-                  <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
-                    <CardContent className="p-0">
-                      <div className="flex flex-col lg:flex-row">
-                        {/* Status Stripe */}
-                        <div className={cn("w-full lg:w-2 transition-colors",
-                          quotation.status === "approved" ? "bg-emerald-500" :
-                            quotation.status === "rejected" ? "bg-red-500" :
-                              quotation.status === "sent" ? "bg-blue-500" :
-                                quotation.status === "expired" ? "bg-orange-500" :
-                                  "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
-                        )} />
+                return (
+                  <motion.div
+                    key={quotation.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(index, 5) * 0.03 }}
+                  >
+                    <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
+                      <CardContent className="p-0">
+                        <div className="flex flex-col lg:flex-row">
+                          {/* Status Stripe */}
+                          <div className={cn("w-full lg:w-2 transition-colors",
+                            quotation.status === "approved" ? "bg-emerald-500" :
+                              quotation.status === "rejected" ? "bg-red-500" :
+                                quotation.status === "sent" ? "bg-blue-500" :
+                                  quotation.status === "expired" ? "bg-orange-500" :
+                                    "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
+                          )} />
 
-                        <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                          {/* Info Principal */}
-                          <div className="lg:col-span-4 space-y-1">
-                            <div className="flex items-center gap-2">
-                              <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
-                                {quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}
-                              </span>
-                              <span className="text-xs text-slate-400">
-                                {format(new Date(quotation.quotation_date), "dd MMM yyyy", { locale: es })}
-                              </span>
+                          <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                            {/* Info Principal */}
+                            <div className="lg:col-span-4 space-y-1">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
+                                  {quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}
+                                </span>
+                                <span className="text-xs text-slate-400">
+                                  {format(new Date(quotation.quotation_date), "dd MMM yyyy", { locale: es })}
+                                </span>
+                              </div>
+                              <h3 className="font-bold text-foreground line-clamp-1" title={quotation.entity_name}>
+                                {quotation.entity_name}
+                              </h3>
+                              <p className="text-sm text-slate-500">{quotation.entity_ruc}</p>
                             </div>
-                            <h3 className="font-bold text-foreground line-clamp-1" title={quotation.entity_name}>
-                              {quotation.entity_name}
-                            </h3>
-                            <p className="text-sm text-slate-500">{quotation.entity_ruc}</p>
-                          </div>
 
-                          {/* Producto */}
-                          <div className="lg:col-span-3 space-y-1">
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-2" title={displayData.productDescription}>
-                              {displayData.productDescription}
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              {displayData.quantity}
-                            </p>
-                          </div>
-
-                          {/* Monto y Estado */}
-                          <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
-                            <p className="font-bold text-foreground">
-                              S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                            </p>
-                            <div className="flex gap-2 items-center">
-                              {getStatusBadge(quotation.status)}
-                              {hasRoute && (
-                                <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 flex gap-1">
-                                  <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(0)} km
-                                </Badge>
-                              )}
+                            {/* Producto */}
+                            <div className="lg:col-span-3 space-y-1">
+                              <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-2" title={displayData.productDescription}>
+                                {displayData.productDescription}
+                              </p>
+                              <p className="text-xs text-slate-500">
+                                {displayData.quantity}
+                              </p>
                             </div>
-                          </div>
 
-                          {/* Acciones */}
-                          <div className="lg:col-span-2 flex justify-end gap-2">
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
-                                  <MoreHorizontal className="h-5 w-5 text-slate-500" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="rounded-xl w-56">
-                                <DropdownMenuItem onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}>
-                                  <Eye className="mr-2 h-4 w-4" /> Ver Detalles
-                                </DropdownMenuItem>
-
-                                {canModify && ((quotation.status === "draft" && quotation.created_by === user?.id) ||
-                                  (quotation.status === "sent" && canReviewSentQuotations)) && (
-                                    <DropdownMenuItem onClick={() => { setEditingQuotationContent(quotation); setShowEditContentDialog(true); }}>
-                                      <Edit className="mr-2 h-4 w-4" /> {quotation.status === "sent" ? "Revisar y Editar" : "Editar Contenido"}
-                                    </DropdownMenuItem>
-                                  )}
-
-                                {canModify && (canViewAllQuotations || quotation.created_by === user?.id) && (
-                                  <DropdownMenuItem onClick={() => { setEditingQuotation(quotation); setNewStatus(quotation.status); setShowEditStatusDialog(true); }}>
-                                    <Clock className="mr-2 h-4 w-4" /> Cambiar Estado
-                                  </DropdownMenuItem>
+                            {/* Monto y Estado */}
+                            <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
+                              <p className="font-bold text-foreground">
+                                S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                              </p>
+                              <div className="flex gap-2 items-center">
+                                {getStatusBadge(quotation.status)}
+                                {hasRoute && (
+                                  <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 flex gap-1">
+                                    <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(0)} km
+                                  </Badge>
                                 )}
+                              </div>
+                            </div>
 
-                                {canModify && (
-                                  <DropdownMenuItem
-                                    disabled={duplicatingId === quotation.id}
-                                    onClick={() => void handleDuplicateQuotation(quotation)}
-                                  >
-                                    <Copy className="mr-2 h-4 w-4 text-primary" />
-                                    {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
+                            {/* Acciones */}
+                            <div className="lg:col-span-2 flex justify-end gap-2">
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="rounded-xl w-56">
+                                  <DropdownMenuItem onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}>
+                                    <Eye className="mr-2 h-4 w-4" /> Ver Detalles
                                   </DropdownMenuItem>
-                                )}
 
-                                {canModify && quotation.status === "approved" && quotation.quotation_number && (
-                                  <DropdownMenuItem
-                                    onClick={() =>
-                                      router.push(`/sales?fromQuotation=${encodeURIComponent(quotation.quotation_number!)}`)
-                                    }
-                                  >
-                                    <ShoppingCart className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                                    Convertir a Venta
-                                  </DropdownMenuItem>
-                                )}
-
-                                <DropdownMenuSeparator />
-
-                                <DropdownMenuSub>
-                                  <DropdownMenuSubTrigger>
-                                    <Printer className="mr-2 h-4 w-4" /> Generar PDFs
-                                  </DropdownMenuSubTrigger>
-                                  <DropdownMenuSubContent className="rounded-xl">
-                                    <DropdownMenuItem asChild>
-                                      <EntityQuotationPDFGenerator
-                                        quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                        companyInfo={selectedCompany as any}
-                                      />
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                      <PrivateQuotationPDFGenerator
-                                        quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                        companyInfo={selectedCompany as any}
-                                      />
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem asChild>
-                                      <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                    </DropdownMenuItem>
-                                  </DropdownMenuSubContent>
-                                </DropdownMenuSub>
-
-                                {canModify && (quotation.status === "draft" || quotation.status === "rejected") &&
-                                  (quotation.created_by === user?.id || canViewAllQuotations) && (
-                                    <>
-                                      <DropdownMenuSeparator />
-                                      <DropdownMenuItem onClick={() => { setQuotationToDelete(quotation); setShowDeleteDialog(true); }} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20">
-                                        <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                                  {canModify && ((quotation.status === "draft" && quotation.created_by === user?.id) ||
+                                    (quotation.status === "sent" && canReviewSentQuotations)) && (
+                                      <DropdownMenuItem onClick={() => { setEditingQuotationContent(quotation); setShowEditContentDialog(true); }}>
+                                        <Edit className="mr-2 h-4 w-4" /> {quotation.status === "sent" ? "Revisar y Editar" : "Editar Contenido"}
                                       </DropdownMenuItem>
-                                    </>
+                                    )}
+
+                                  {canModify && (canViewAllQuotations || quotation.created_by === user?.id) && (
+                                    <DropdownMenuItem onClick={() => { setEditingQuotation(quotation); setNewStatus(quotation.status); setShowEditStatusDialog(true); }}>
+                                      <Clock className="mr-2 h-4 w-4" /> Cambiar Estado
+                                    </DropdownMenuItem>
                                   )}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+
+                                  {canModify && (
+                                    <DropdownMenuItem
+                                      disabled={duplicatingId === quotation.id}
+                                      onClick={() => void handleDuplicateQuotation(quotation)}
+                                    >
+                                      <Copy className="mr-2 h-4 w-4 text-primary" />
+                                      {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
+                                    </DropdownMenuItem>
+                                  )}
+
+                                  {canModify && quotation.status === "approved" && quotation.quotation_number && (
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        router.push(`/sales?fromQuotation=${encodeURIComponent(quotation.quotation_number!)}`)
+                                      }
+                                    >
+                                      <ShoppingCart className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                                      Convertir a Venta
+                                    </DropdownMenuItem>
+                                  )}
+
+                                  <DropdownMenuSeparator />
+
+                                  <DropdownMenuSub>
+                                    <DropdownMenuSubTrigger>
+                                      <Printer className="mr-2 h-4 w-4" /> Generar PDFs
+                                    </DropdownMenuSubTrigger>
+                                    <DropdownMenuSubContent className="rounded-xl">
+                                      <DropdownMenuItem asChild>
+                                        <EntityQuotationPDFGenerator
+                                          quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                          companyInfo={selectedCompany as any}
+                                        />
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem asChild>
+                                        <PrivateQuotationPDFGenerator
+                                          quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                          companyInfo={selectedCompany as any}
+                                        />
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem asChild>
+                                        <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
+                                      </DropdownMenuItem>
+                                    </DropdownMenuSubContent>
+                                  </DropdownMenuSub>
+
+                                  {canModify && (quotation.status === "draft" || quotation.status === "rejected") &&
+                                    (quotation.created_by === user?.id || canViewAllQuotations) && (
+                                      <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem onClick={() => { setQuotationToDelete(quotation); setShowDeleteDialog(true); }} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20">
+                                          <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              )
-            })}
-          </div>
-        )}
-        <CommercialPagination label="cotizaciones" {...pagination} />
-      </motion.div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )
+              })}
+            </div>
+          )}
+          <CommercialPagination label="cotizaciones" {...pagination} />
+        </motion.div>
+      </Workbench>
 
       {/* Dialogs */}
 

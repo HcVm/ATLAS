@@ -3,8 +3,9 @@ const assert = require("node:assert/strict")
 const fs = require("node:fs")
 const path = require("node:path")
 const ts = require("typescript")
-const React = require("react")
-const { renderToStaticMarkup } = require("react-dom/server")
+const appRequire = require("node:module").createRequire(path.resolve("package.json"))
+const React = appRequire("react")
+const { renderToStaticMarkup } = appRequire("react-dom/server")
 
 const root = "app/(dashboard)"
 const read = file => fs.readFileSync(file, "utf8")
@@ -16,10 +17,15 @@ test("Centro de ayuda enlaza cada guía y cada paso publicado", () => {
     .map(file => "/documentation/" + path.dirname(file).split(path.sep).join("/"))
   assert.deepEqual(links.map(link => link[1]).sort(), guides.sort())
   for (const guide of guides) {
-    const source = read(root + guide + "/page.tsx")
-    for (const [, anchor] of source.matchAll(/href="#(paso-\d+)"/g)) {
-      assert.equal(source.split('id="' + anchor + '"').length, 2, guide + "#" + anchor)
-    }
+    const Guide = load("@/" + root + guide + "/page").default
+    const html = renderToStaticMarkup(React.createElement(Guide))
+    const steps = [...html.matchAll(/href="#(paso-\d+)"/g)].map(match => match[1])
+    assert.ok(steps.length > 0, guide)
+    assert.equal(steps.length, html.match(/data-atlas-card=/g)?.length, guide)
+    steps.forEach((step, i) => {
+      assert.equal(step, "paso-" + (i + 1), guide)
+      assert.equal(html.split('id="' + step + '"').length, 2, guide)
+    })
   }
 })
 
@@ -27,7 +33,7 @@ test("Centro de ayuda enlaza cada guía y cada paso publicado", () => {
 const cache = new Map()
 function load(id) {
   if (id === "@/components/layout/global-command-palette") return { OPEN_COMMAND_PALETTE_EVENT: "test" }
-  if (!id.startsWith("@/")) return require(id)
+  if (!id.startsWith("@/")) return appRequire(id)
   if (cache.has(id)) return cache.get(id)
   const file = id.slice(2)
   const source = read(file + (fs.existsSync(file + ".tsx") ? ".tsx" : ".ts"))

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { motion } from "framer-motion"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -162,15 +162,17 @@ export default function DashboardPage() {
       initial="hidden"
       animate="visible"
     >
+      <div className="atlas-day">
+        <div className="grid min-w-0 gap-3">
       <motion.div
         variants={itemVariants}
-        className="relative isolate flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-[#103b38] p-5 sm:p-6"
+        className="relative isolate justify-between flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-[#103b38] p-5 sm:p-6"
       >
         <div aria-hidden="true" className="andes absolute inset-y-0 right-0 -z-10 hidden w-[52%] bg-top sm:block">
           <div className="h-full bg-gradient-to-r from-[#103b38] via-transparent" />
         </div>
         <div className="min-w-0 flex-1 sm:max-w-[55%]">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
             {getGreeting()}, {user?.full_name?.split(" ")[0] || "Usuario"}
           </h1>
           <p className="mt-2 flex items-center gap-2 text-sm text-[#bde6da]">
@@ -201,10 +203,8 @@ export default function DashboardPage() {
       </motion.div>
 
       <motion.section variants={itemVariants} aria-label="Resumen de la jornada"
-        className={user?.role === "admin" || user?.role === "supervisor"
-          ? "grid grid-cols-2 gap-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr] max-lg:[&>*:last-child]:col-span-2"
-          : "grid grid-cols-2 gap-3 lg:grid-cols-[1.6fr_1fr_1fr]"}>
-        <Card className="col-span-2 flex flex-col justify-center gap-3 p-5 lg:col-span-1">
+        className="atlas-day-stats">
+        <Card className="col-span-full flex flex-col justify-center gap-2 p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold">{user?.role === "admin" ? "Documentos" : "Documentos de mi área"}</span>
             <span className="text-2xl font-bold tabular-nums">{stats.totalDocuments}</span>
@@ -223,18 +223,16 @@ export default function DashboardPage() {
             ? [{ label: "Usuarios activos", value: stats.totalUsers, note: stats.totalDepartments + " departamentos", icon: Users }]
             : []),
         ].map(({ label, value, note, icon: Icon }) => (
-          <Card key={label} className="min-w-0 p-4 sm:p-5">
+          <Card key={label} className="min-w-0 p-3">
             <div className="flex items-center justify-between gap-1 text-sm font-semibold">
               {label}<Icon className="h-4 w-4 shrink-0 text-primary" />
             </div>
-            <p className="mt-2 text-3xl font-bold tabular-nums">{value}</p>
+            <p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
             <p className="text-xs text-muted-foreground">{note}</p>
           </Card>
         ))}
       </motion.section>
-
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(300px,30%)]">
-        <div className="min-w-0 space-y-5">
+        </div>
           <motion.div variants={itemVariants}>
             <RoleWorkspacePanel
               role={user?.role}
@@ -242,18 +240,21 @@ export default function DashboardPage() {
               companyName={selectedCompany?.name}
             />
           </motion.div>
+      </div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(300px,30%)]">
+        <div className="min-w-0 space-y-5">
           <motion.div variants={itemVariants}>
             <Card className="border-border/80 bg-card">
               <CardContent className="p-4 sm:p-6">
                 <Tabs defaultValue="documents" className="w-full">
-                  <TabsList className="mb-6 grid w-full grid-cols-2 bg-muted">
+                  <TabsList className="mb-6 grid w-full grid-cols-3 bg-muted">
                     <TabsTrigger
                       value="documents"
                       className="text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                     >
                       <FileText className="mr-2 h-4 w-4" />
                       <span className="sm:hidden">Docs</span>
-                      <span className="hidden sm:inline">Documentos Recientes</span>
+                      <span className="hidden sm:inline">Documentos</span>
                     </TabsTrigger>
                     <TabsTrigger
                       value="movements"
@@ -263,6 +264,7 @@ export default function DashboardPage() {
                       <span className="sm:hidden">Movs</span>
                       <span className="hidden sm:inline">Movimientos</span>
                     </TabsTrigger>
+                    <TabsTrigger value="news">Noticias</TabsTrigger>
                   </TabsList>
 
                   <TabsContent value="documents" className="space-y-4">
@@ -416,32 +418,13 @@ export default function DashboardPage() {
                       </div>
                     )}
                   </TabsContent>
+                  <TabsContent value="news" className="min-w-0">
+                    <NewsCarousel />
+                  </TabsContent>
                 </Tabs>
               </CardContent>
             </Card>
           </motion.div>
-          <Card className="overflow-hidden border-border/80 bg-card">
-            <CardHeader className="border-b border-border/80 bg-muted/30 p-4 sm:p-5">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="rounded-lg bg-primary/10 p-2 text-primary">
-                    <FileText className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-base font-semibold text-foreground">
-                      Noticias Corporativas
-                    </CardTitle>
-                    <CardDescription className="text-xs">
-                      Mantente informado con las últimas actualizaciones
-                    </CardDescription>
-                  </div>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-4 sm:p-6">
-              <NewsCarousel />
-            </CardContent>
-          </Card>
         </div>
         <aside className="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-1">
           <AttendanceWidget />

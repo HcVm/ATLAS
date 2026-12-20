@@ -27,8 +27,8 @@ export function RoleWorkspacePanel({
   }
 
   return (
-    <Card className="border-0 bg-transparent shadow-none">
-      <CardHeader className="flex flex-col gap-3 p-0 pb-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+    <Card className="h-full p-4 sm:p-5">
+      <CardHeader className="flex flex-col gap-3 p-0 pb-4 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="text-xl">{workspace.title}</CardTitle>
@@ -59,12 +59,12 @@ export function RoleWorkspacePanel({
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="grid grid-cols-2 gap-2 2xl:grid-cols-3 lg:gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           {workspace.actions.map((action) => (
             <Link
               key={action.id}
               href={action.href}
-              className="group flex items-center justify-between gap-1 rounded-2xl border bg-card p-3 lg:gap-2 lg:p-4 shadow-sm transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex items-center justify-between gap-1 rounded-2xl border bg-card p-3 lg:gap-2 transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground group-hover:text-primary">

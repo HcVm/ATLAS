@@ -1,9 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import Link from "next/link"
-import { motion } from "framer-motion"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   FileText,
@@ -207,22 +207,8 @@ const documentationSections = [
   },
 ]
 
-const container = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.025,
-    },
-  },
-}
-
-const item = {
-  hidden: { opacity: 0, y: 20 },
-  show: { opacity: 1, y: 0 },
-}
-
 export default function DocumentationPage() {
+  const [area, setArea] = useState("")
   const [query, setQuery] = useState("")
   const normalize = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   const needle = normalize(query.trim())
@@ -240,50 +226,56 @@ export default function DocumentationPage() {
             <p className="mt-1 text-sm text-muted-foreground">Busca un procedimiento o elige un área de trabajo.</p>
           </div>
           <Input type="search" className="xl:max-w-sm" aria-label="Buscar guías" placeholder="Buscar por módulo o tarea…"
-            value={query} onChange={event => setQuery(event.target.value)} />
+            value={query} onChange={event => { setQuery(event.target.value); setArea("") }} />
         </header>
         {!sections.length && <p role="status">No hay guías para esa búsqueda.</p>}
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="atlas-directory"
-        >
-          {sections.map((section) => (
-            <motion.div key={section.title} variants={item}>
-              <Card className="group h-full border-border bg-card hover:border-primary/40 transition-colors overflow-hidden">
-                <CardHeader>
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="p-2 rounded-lg bg-accent">
-                      <section.icon className="h-5 w-5 text-primary" />
+        <div className="atlas-library">
+          <nav aria-label="Áreas de trabajo" className="flex gap-1 overflow-x-auto rounded-2xl border bg-card p-2">
+            <Button variant={area ? "ghost" : "secondary"} className="justify-start" onClick={() => setArea("")}>Todas las guías</Button>
+            {sections.map(section => (
+              <Button key={section.title} variant={area === section.title ? "secondary" : "ghost"}
+                aria-pressed={area === section.title} className="justify-start" onClick={() => setArea(section.title)}>
+                <section.icon />{section.title}<span className="ml-auto text-xs">{section.pages.length}</span>
+              </Button>
+            ))}
+          </nav>
+          <div className="atlas-directory">
+            {sections.filter(section => !area || section.title === area).map((section) => (
+              <div key={section.title}>
+                <Card className="group h-full border-border bg-card hover:border-primary/40 transition-colors overflow-hidden">
+                  <CardHeader>
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="p-2 rounded-lg bg-accent">
+                        <section.icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <CardTitle className="text-lg font-bold text-foreground">
+                        {section.title}
+                      </CardTitle>
                     </div>
-                    <CardTitle className="text-lg font-bold text-foreground">
-                      {section.title}
-                    </CardTitle>
-                  </div>
-                  <CardDescription className="text-sm text-muted-foreground line-clamp-2">
-                    {section.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <ul className="space-y-3">
-                    {section.pages.map((page, pageIndex) => (
-                      <li key={pageIndex}>
-                        <Link
-                          href={page.href}
-                          className="group/link flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
-                        >
-                          <ArrowRight className="h-3 w-3 mr-2 opacity-0 -ml-5 group-hover/link:opacity-100 group-hover/link:ml-0 transition-all duration-300" />
-                          <span className="text-balance">{page.title}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
-        </motion.div>
+                    <CardDescription className="text-sm text-muted-foreground line-clamp-2">
+                      {section.description}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="divide-y">
+                      {section.pages.map((page, pageIndex) => (
+                        <li key={pageIndex}>
+                          <Link
+                            href={page.href}
+                            className="group/link flex items-center py-3 text-sm font-medium hover:text-primary transition-colors"
+                          >
+                            <ArrowRight className="h-4 w-4 mr-3 shrink-0 text-primary group-hover/link:translate-x-1 transition-all duration-300" />
+                            <span className="text-balance">{page.title}</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )

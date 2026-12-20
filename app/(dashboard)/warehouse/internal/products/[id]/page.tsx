@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -245,16 +246,16 @@ export default function InternalProductDetailPage() {
                 .company-text { font-size: 5pt; font-weight: 750; text-transform: uppercase; }
                 .atlas-badge { font-size: 5pt; font-weight: 800; color: #fff; background: #000; padding: 0.5mm 1.5mm; border-radius: 2px; }
                 .serial { font-weight: 700; font-size: 7pt; font-family: monospace; margin-bottom: 1mm; }
-                .product-name { 
-                  font-weight: 700; 
+                .product-name {
+                  font-weight: 700;
                   font-size: 6.5pt;
                   line-height: 1.1;
-                  white-space: normal; 
-                  overflow: hidden; 
-                  display: -webkit-box; 
-                  -webkit-line-clamp: 4; 
-                  -webkit-box-orient: vertical; 
-                  margin-top: 1mm; 
+                  white-space: normal;
+                  overflow: hidden;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 4;
+                  -webkit-box-orient: vertical;
+                  margin-top: 1mm;
                 }
                 .qr-column { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 17mm; padding-right: 0.5mm; }
                 .qr-column img { width: 16mm; height: 16mm; image-rendering: pixelated; image-rendering: -moz-crisp-edges; }
@@ -711,15 +712,15 @@ export default function InternalProductDetailPage() {
                 .company-text { font-size: 5pt; font-weight: 750; text-transform: uppercase; }
                 .atlas-badge { font-size: 5pt; font-weight: 800; color: #fff; background: #000; padding: 0.5mm 1.5mm; border-radius: 2px; }
                 .serial { font-weight: 700; font-size: 7pt; font-family: monospace; margin-bottom: 1mm; }
-                .product-name { 
-                  font-weight: 700; 
-                  font-size: 8pt; 
+                .product-name {
+                  font-weight: 700;
+                  font-size: 8pt;
                   line-height: 1.1;
-                  white-space: normal; 
-                  overflow: hidden; 
-                  display: -webkit-box; 
-                  -webkit-line-clamp: 4; 
-                  -webkit-box-orient: vertical; 
+                  white-space: normal;
+                  overflow: hidden;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 4;
+                  -webkit-box-orient: vertical;
                 }
                 .info-grid { display: flex; flex-direction: column; gap: 0.5mm; }
                 .info-row { display: flex; gap: 1mm; font-size: 6pt; }
@@ -812,653 +813,651 @@ export default function InternalProductDetailPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Product Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                Información del Producto
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Nombre</label>
-                  <p className="text-sm">{product.name}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Código</label>
-                  <p className="text-sm font-mono">{product.code}</p>
-                </div>
-                {product.description && (
-                  <div className="md:col-span-2">
-                    <label className="text-sm font-medium text-muted-foreground">Descripción</label>
-                    <p className="text-sm">{product.description}</p>
-                  </div>
-                )}
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Tipo de Producto</label>
-                  <div className="flex items-center gap-1">
-                    {product.is_serialized ? (
-                      <Badge variant="default" className="bg-blue-100 text-blue-800 border-blue-200">
-                        <ListChecks className="h-3 w-3 mr-1" />
-                        Activo Fijo (Serializado)
-                      </Badge>
-                    ) : (
-                      <Badge variant="default" className="bg-orange-100 text-orange-800 border-orange-200">
-                        <Boxes className="h-3 w-3 mr-1" />
-                        Consumible (A Granel)
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Categoría</label>
-                  {product.internal_product_categories ? (
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: product.internal_product_categories.color }}
-                      />
-                      <span className="text-sm">{product.internal_product_categories.name}</span>
-                    </div>
-                  ) : (
-                    <p className="text-sm text-muted-foreground">Sin categoría</p>
-                  )}
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Unidad de Medida</label>
-                  <p className="text-sm">{product.unit_of_measure}</p>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Costo Unitario</label>
-                  <p className="text-sm font-semibold">
-                    {product.cost_price !== null ? `S/ ${product.cost_price.toFixed(2)}` : "N/A"}
-                  </p>
-                </div>
-                {product.location && (
-                  <div>
-                    <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
-                    <div className="flex items-center gap-1">
-                      <MapPin className="h-3 w-3 text-muted-foreground" />
-                      <span className="text-sm">{resolveLocation(product.location)}</span>
-                    </div>
-                  </div>
-                )}
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Creado</label>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-sm">
-                      {formatInTimeZone(product.created_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium text-muted-foreground">Última Actualización</label>
-                  <div className="flex items-center gap-1">
-                    <Calendar className="h-3 w-3 text-muted-foreground" />
-                    <span className="text-sm">
-                      {formatInTimeZone(product.updated_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {!product.is_serialized && (
-            <div className="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-3">
-              <Boxes className="h-5 w-5 text-orange-600 mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-orange-900">Producto a Granel (Sin Seriales)</p>
-                <p className="text-sm text-orange-800">
-                  Este producto no utiliza etiquetas individuales. El stock se gestiona mediante conteo directo en
-                  movimientos de entrada y salida.
-                </p>
-                <div className="mt-3 flex items-center gap-2">
-                  <span className="text-xs font-medium text-orange-700">Estado del Sticker:</span>
-                  <StickerPrintIndicator
-                    productId={product.id}
-                    serialId={null}
-                    isSerializedProduct={false}
-                    lastPrintInfo={bulkStickerPrintData}
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Serialized Units Table (if applicable) */}
-          {product.is_serialized && (
-            <>
-              <Separator className="my-6" />
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <ListOrdered className="h-5 w-5" />
-                  Números de Serie en Stock
-                </h3>
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={handlePrintAllStickers}>
-                    <Printer className="h-4 w-4 mr-2" />
-                    Imprimir Todos ({serials.filter((s) => s.status === "in_stock").length})
-                  </Button>
-                </div>
-              </div>
-              <QuickSerialMovementDialog
-                isOpen={isQuickMovementOpen}
-                onOpenChange={setIsQuickMovementOpen}
-                type={quickMovementType}
-                product={product}
-                serial={selectedSerial}
-                companyId={user?.company_id || ""}
-                onSuccess={fetchProductDetails}
-              />
+      <Workbench title="Stock y actividad" mode="record" summary={
+        <div className="space-y-6">
+              {/* Stock Status */}
               <Card>
-                <CardContent>
-                  {serials.length === 0 ? (
-                    <div className="text-center py-8">
-                      <Tag className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                      <p className="text-muted-foreground">
-                        No hay unidades serializadas registradas para este producto.
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-2">
-                        Genera un movimiento de entrada para agregar stock y crear series automáticamente.
-                      </p>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Package className="h-5 w-5" />
+                    Estado del Stock
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="text-center">
+                    <div className={`text-3xl font-bold ${stockStatus === "low" ? "text-red-600" : "text-green-600"}`}>
+                      {product.current_stock}
                     </div>
-                  ) : (
-                    <div className="rounded-md border">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>N° Serie</TableHead>
-                            <TableHead>Estado</TableHead>
-                            <TableHead>Ubicación Actual</TableHead>
-                            <TableHead>Creado</TableHead>
-                            <TableHead>Sticker</TableHead>
-                            <TableHead className="text-right">Acciones</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {serials.map((serial) => (
-                            <TableRow key={serial.id}>
-                              <TableCell className="font-medium font-mono">{serial.serial_number}</TableCell>
-                              <TableCell>
-                                <Badge
-                                  variant={
-                                    serial.status === "in_stock"
-                                      ? "default"
-                                      : serial.status === "out_of_stock" ||
-                                          serial.status === "sold" ||
-                                          serial.status === "lost" ||
-                                          serial.status === "damaged"
-                                        ? "destructive"
-                                        : serial.status === "withdrawn"
-                                          ? "secondary"
-                                          : "outline"
-                                  }
-                                >
-                                  {serial.status === "in_stock"
-                                    ? "En Stock"
-                                    : serial.status === "out_of_stock" || serial.status === "sold"
-                                      ? "Asignado/Vendido"
-                                      : serial.status === "in_repair"
-                                        ? "En Reparación"
-                                        : serial.status === "withdrawn"
-                                          ? "Dado de Baja"
-                                          : serial.status === "damaged"
-                                            ? "Dañado"
-                                            : "Desconocido"}
-                                </Badge>
-                                {serial.condition && (
-                                  <Badge variant="outline" className="ml-2 text-xs">
-                                    {serial.condition === "nuevo" ? "Nuevo" : "Usado"}
-                                  </Badge>
-                                )}
-                              </TableCell>
-                              <TableCell>{resolveLocation(serial.current_location)}</TableCell>
-                              <TableCell>
-                                {formatInTimeZone(serial.created_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
-                              </TableCell>
-                              <TableCell>
-                                <StickerPrintIndicator
-                                  productId={product.id}
-                                  serialId={serial.id}
-                                  isSerializedProduct={true}
-                                  lastPrintInfo={serialStickerPrintData[serial.id]}
-                                />
-                              </TableCell>
-                              <TableCell className="text-right">
-                                <div className="flex items-center justify-end gap-2">
-                                  {serial.status === "in_stock" && (
-                                    <>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                                        onClick={() => {
-                                          setQuickMovementType("salida")
-                                          setSelectedSerial(serial)
-                                          setIsQuickMovementOpen(true)
-                                        }}
-                                      >
-                                        <ArrowDown className="h-4 w-4 mr-1" />
-                                        Asignar
-                                      </Button>
-                                      <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        className="text-orange-600 hover:text-orange-700 hover:bg-orange-50"
-                                        onClick={() => {
-                                          setQuickMovementType("baja")
-                                          setSelectedSerial(serial)
-                                          setIsQuickMovementOpen(true)
-                                        }}
-                                      >
-                                        <Trash2 className="h-4 w-4 mr-1" />
-                                        Baja
-                                      </Button>
-                                    </>
-                                  )}
-                                  <Button variant="ghost" size="sm" onClick={() => handleGenerateQR("serial", serial)}>
-                                    <QrCode className="h-4 w-4" />
-                                    <span className="sr-only">Generar QR para serial</span>
-                                  </Button>
-                                  <Button variant="ghost" size="sm" onClick={() => handlePrintSticker(serial)}>
-                                    <Printer className="h-4 w-4" />
-                                    <span className="sr-only">Imprimir etiqueta</span>
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+                    <p className="text-sm text-muted-foreground">{product.unit_of_measure}</p>
+                  </div>
+
+                  <Separator />
+
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span>Stock mínimo:</span>
+                      <span>
+                        {product.minimum_stock} {product.unit_of_measure}
+                      </span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span>Valor total:</span>
+                      <span className="font-semibold">
+                        S/ {(product.current_stock * (product.cost_price || 0)).toFixed(2)}
+                      </span>
+                    </div>
+                  </div>
+
+                  {stockStatus === "low" && (
+                    <div className="flex items-center gap-2 p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                      <AlertTriangle className="h-4 w-4 text-orange-600" />
+                      <div className="text-sm">
+                        <p className="font-medium text-orange-800">Stock Bajo</p>
+                        <p className="text-orange-600">Requiere reposición</p>
+                      </div>
                     </div>
                   )}
                 </CardContent>
               </Card>
-            </>
-          )}
 
-          {/* Movement History */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Historial de Movimientos</CardTitle>
-              <CardDescription>{movements.length} movimientos registrados</CardDescription>
-            </CardHeader>
-            <CardContent>
-                  {movements.length === 0 ? (
-                <div className="text-center py-8">
-                  <Package className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                  <p className="text-muted-foreground">No hay movimientos registrados</p>
-                </div>
-              ) : (
-                <>
-                  {/* Mobile Card View for Movements */}
-                  <div className="grid grid-cols-1 gap-4 md:hidden">
-                    {movements.map((movement) => {
-                      const movementType = MOVEMENT_TYPES.find((t) => t.value === movement.movement_type)
-                      const Icon = movementType?.icon || Package
-
-                      let serialDisplay = "N/A"
-                      if (product.is_serialized) {
-                        if (movement.internal_product_serials?.serial_number) {
-                          serialDisplay = movement.internal_product_serials.serial_number
-                        } else if (movement.movement_type === "entrada" && movement.notes) {
-                          // Simple logic for mobile display of generated serials (summary)
-                          if (movement.notes.includes("---SERIALES_GENERADOS---")) {
-                            serialDisplay = "Múltiples series generadas"
-                          } else if (movement.notes.includes("Series generadas:")) {
-                            serialDisplay = "Múltiples series generadas"
-                          }
-                        }
-                      }
-
-                      return (
-                        <div key={movement.id} className="border rounded-lg p-4 space-y-3">
-                          <div className="flex justify-between items-start">
-                            <div className="flex items-center gap-2">
-                              <Calendar className="h-4 w-4 text-muted-foreground" />
-                              <div className="text-sm font-medium">
-                                {formatInTimeZone(movement.movement_date, "America/Lima", "dd/MM/yyyy", {
-                                  locale: es,
-                                })}
-                              </div>
-                            </div>
-                            <Badge variant="outline" className="flex items-center gap-1">
-                              <Icon className={`h-3 w-3 ${movementType?.color}`} />
-                              {movementType?.label}
-                            </Badge>
-                          </div>
-
-                          <div className="flex justify-between items-center">
-                            <div className="flex items-center gap-1 text-lg font-medium">
-                              <span className={movementType?.color}>
-                                {movement.movement_type === "salida" || movement.movement_type === "baja" ? "-" : "+"}
-                                {movement.quantity}
-                              </span>
-                              <span className="text-muted-foreground text-sm">{product.unit_of_measure}</span>
-                            </div>
-                            <div className="text-sm font-medium">S/ {movement.total_amount.toFixed(2)}</div>
-                          </div>
-
-                          {product.is_serialized && (
-                            <div className="text-sm">
-                              <span className="text-muted-foreground text-xs">Serie:</span>
-                              <div className="font-mono truncate">{serialDisplay}</div>
-                            </div>
-                          )}
-
-                          <div className="text-sm">
-                            <span className="text-muted-foreground text-xs">Motivo:</span>
-                            <div className="truncate">{movement.reason}</div>
-                          </div>
-
-                          <div className="pt-2 border-t flex justify-between items-center">
-                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                              <User className="h-3 w-3" />
-                              <span>{movement.requested_by}</span>
-                            </div>
-                            <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                              <Link href={`/warehouse/internal/movements/${movement.id}`}>
-                                <Eye className="h-4 w-4" />
-                              </Link>
-                            </Button>
-                          </div>
-                        </div>
-                      )
-                    })}
+              {/* QR Code Section */}
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-sm font-medium flex items-center gap-2">
+                    <QrCode className="h-4 w-4" />
+                    Código QR del Modelo
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col items-center justify-center p-6 space-y-4">
+                  {/* Se habilita el botón de "Generar QR" o "Imprimir Etiqueta" para productos a granel en la sección de stock o cabecera. */}
+                  {/* Añadimos el botón específicamente en el card de stock o acciones. */}
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 bg-transparent"
+                      onClick={product.is_serialized ? () => handleGenerateQR("product", product) : handlePrintBulkSticker}
+                      disabled={!product.qr_code_hash && !product.is_serialized} // Disable if no QR hash and not serialized
+                    >
+                      {product.is_serialized ? (
+                        <>
+                          <QrCode className="h-4 w-4" /> Generar QR
+                        </>
+                      ) : (
+                        <>
+                          <Printer className="h-4 w-4" /> Imprimir Etiqueta Granel
+                        </>
+                      )}
+                    </Button>
                   </div>
+                  <p className="text-xs text-muted-foreground text-center">
+                    Genera y escanea este código para ver la información pública del modelo de producto.
+                  </p>
+                </CardContent>
+              </Card>
 
-                  {/* Desktop Table View */}
-                  <div className="rounded-md border overflow-x-auto overflow-y-visible hidden md:block">
-                    <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Fecha</TableHead>
-                        <TableHead>Tipo</TableHead>
-                        <TableHead>Cantidad</TableHead>
-                        {product.is_serialized && <TableHead>N° Serie</TableHead>}
-                        <TableHead>Valor</TableHead>
-                        <TableHead>Motivo</TableHead>
-                        <TableHead>Solicitante</TableHead>
-                        <TableHead className="text-right">Acciones</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
+              {/* Movement Statistics */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Estadísticas de Movimientos</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="text-center p-3 bg-green-50 rounded-lg">
+                      <ArrowUp className="h-6 w-6 mx-auto mb-1 text-green-600" />
+                      <div className="text-2xl font-bold text-green-600">{movementStats.entradas}</div>
+                      <p className="text-xs text-green-700">Entradas</p>
+                    </div>
+                    <div className="text-center p-3 bg-red-50 rounded-lg">
+                      <ArrowDown className="h-6 w-6 mx-auto mb-1 text-red-600" />
+                      <div className="text-2xl font-bold text-red-600">{movementStats.salidas}</div>
+                      <p className="text-xs text-red-700">Asignaciones</p>
+                    </div>
+                  </div>
+                  <div className="text-center p-3 bg-blue-50 rounded-lg">
+                    <RotateCcw className="h-6 w-6 mx-auto mb-1 text-blue-600" />
+                    <div className="text-2xl font-bold text-blue-600">{movementStats.ajustes}</div>
+                    <p className="text-xs text-blue-700">Ajustes</p>
+                  </div>
+                  <Separator />
+                  <div className="text-center">
+                    <div className="text-lg font-semibold">{movementStats.total}</div>
+                    <p className="text-sm text-muted-foreground">Total de movimientos</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+      }>
+        <div className="space-y-6">
+            {/* Product Information */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Package className="h-5 w-5" />
+                  Información del Producto
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Nombre</label>
+                    <p className="text-sm">{product.name}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Código</label>
+                    <p className="text-sm font-mono">{product.code}</p>
+                  </div>
+                  {product.description && (
+                    <div className="md:col-span-2">
+                      <label className="text-sm font-medium text-muted-foreground">Descripción</label>
+                      <p className="text-sm">{product.description}</p>
+                    </div>
+                  )}
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Tipo de Producto</label>
+                    <div className="flex items-center gap-1">
+                      {product.is_serialized ? (
+                        <Badge variant="default" className="bg-blue-100 text-blue-800 border-blue-200">
+                          <ListChecks className="h-3 w-3 mr-1" />
+                          Activo Fijo (Serializado)
+                        </Badge>
+                      ) : (
+                        <Badge variant="default" className="bg-orange-100 text-orange-800 border-orange-200">
+                          <Boxes className="h-3 w-3 mr-1" />
+                          Consumible (A Granel)
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Categoría</label>
+                    {product.internal_product_categories ? (
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="w-3 h-3 rounded-full"
+                          style={{ backgroundColor: product.internal_product_categories.color }}
+                        />
+                        <span className="text-sm">{product.internal_product_categories.name}</span>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Sin categoría</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Unidad de Medida</label>
+                    <p className="text-sm">{product.unit_of_measure}</p>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Costo Unitario</label>
+                    <p className="text-sm font-semibold">
+                      {product.cost_price !== null ? `S/ ${product.cost_price.toFixed(2)}` : "N/A"}
+                    </p>
+                  </div>
+                  {product.location && (
+                    <div>
+                      <label className="text-sm font-medium text-muted-foreground">Ubicación</label>
+                      <div className="flex items-center gap-1">
+                        <MapPin className="h-3 w-3 text-muted-foreground" />
+                        <span className="text-sm">{resolveLocation(product.location)}</span>
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Creado</label>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3 text-muted-foreground" />
+                      <span className="text-sm">
+                        {formatInTimeZone(product.created_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium text-muted-foreground">Última Actualización</label>
+                    <div className="flex items-center gap-1">
+                      <Calendar className="h-3 w-3 text-muted-foreground" />
+                      <span className="text-sm">
+                        {formatInTimeZone(product.updated_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {!product.is_serialized && (
+              <div className="mt-6 p-4 bg-orange-50 border border-orange-200 rounded-lg flex items-start gap-3">
+                <Boxes className="h-5 w-5 text-orange-600 mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-sm font-semibold text-orange-900">Producto a Granel (Sin Seriales)</p>
+                  <p className="text-sm text-orange-800">
+                    Este producto no utiliza etiquetas individuales. El stock se gestiona mediante conteo directo en
+                    movimientos de entrada y salida.
+                  </p>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="text-xs font-medium text-orange-700">Estado del Sticker:</span>
+                    <StickerPrintIndicator
+                      productId={product.id}
+                      serialId={null}
+                      isSerializedProduct={false}
+                      lastPrintInfo={bulkStickerPrintData}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Serialized Units Table (if applicable) */}
+            {product.is_serialized && (
+              <>
+                <Separator className="my-6" />
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <ListOrdered className="h-5 w-5" />
+                    Números de Serie en Stock
+                  </h3>
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handlePrintAllStickers}>
+                      <Printer className="h-4 w-4 mr-2" />
+                      Imprimir Todos ({serials.filter((s) => s.status === "in_stock").length})
+                    </Button>
+                  </div>
+                </div>
+                <QuickSerialMovementDialog
+                  isOpen={isQuickMovementOpen}
+                  onOpenChange={setIsQuickMovementOpen}
+                  type={quickMovementType}
+                  product={product}
+                  serial={selectedSerial}
+                  companyId={user?.company_id || ""}
+                  onSuccess={fetchProductDetails}
+                />
+                <Card>
+                  <CardContent>
+                    {serials.length === 0 ? (
+                      <div className="text-center py-8">
+                        <Tag className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                        <p className="text-muted-foreground">
+                          No hay unidades serializadas registradas para este producto.
+                        </p>
+                        <p className="text-sm text-muted-foreground mt-2">
+                          Genera un movimiento de entrada para agregar stock y crear series automáticamente.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="rounded-md border">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>N° Serie</TableHead>
+                              <TableHead>Estado</TableHead>
+                              <TableHead>Ubicación Actual</TableHead>
+                              <TableHead>Creado</TableHead>
+                              <TableHead>Sticker</TableHead>
+                              <TableHead className="text-right">Acciones</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {serials.map((serial) => (
+                              <TableRow key={serial.id}>
+                                <TableCell className="font-medium font-mono">{serial.serial_number}</TableCell>
+                                <TableCell>
+                                  <Badge
+                                    variant={
+                                      serial.status === "in_stock"
+                                        ? "default"
+                                        : serial.status === "out_of_stock" ||
+                                            serial.status === "sold" ||
+                                            serial.status === "lost" ||
+                                            serial.status === "damaged"
+                                          ? "destructive"
+                                          : serial.status === "withdrawn"
+                                            ? "secondary"
+                                            : "outline"
+                                    }
+                                  >
+                                    {serial.status === "in_stock"
+                                      ? "En Stock"
+                                      : serial.status === "out_of_stock" || serial.status === "sold"
+                                        ? "Asignado/Vendido"
+                                        : serial.status === "in_repair"
+                                          ? "En Reparación"
+                                          : serial.status === "withdrawn"
+                                            ? "Dado de Baja"
+                                            : serial.status === "damaged"
+                                              ? "Dañado"
+                                              : "Desconocido"}
+                                  </Badge>
+                                  {serial.condition && (
+                                    <Badge variant="outline" className="ml-2 text-xs">
+                                      {serial.condition === "nuevo" ? "Nuevo" : "Usado"}
+                                    </Badge>
+                                  )}
+                                </TableCell>
+                                <TableCell>{resolveLocation(serial.current_location)}</TableCell>
+                                <TableCell>
+                                  {formatInTimeZone(serial.created_at, "America/Lima", "dd/MM/yyyy HH:mm", { locale: es })}
+                                </TableCell>
+                                <TableCell>
+                                  <StickerPrintIndicator
+                                    productId={product.id}
+                                    serialId={serial.id}
+                                    isSerializedProduct={true}
+                                    lastPrintInfo={serialStickerPrintData[serial.id]}
+                                  />
+                                </TableCell>
+                                <TableCell className="text-right">
+                                  <div className="flex items-center justify-end gap-2">
+                                    {serial.status === "in_stock" && (
+                                      <>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                          onClick={() => {
+                                            setQuickMovementType("salida")
+                                            setSelectedSerial(serial)
+                                            setIsQuickMovementOpen(true)
+                                          }}
+                                        >
+                                          <ArrowDown className="h-4 w-4 mr-1" />
+                                          Asignar
+                                        </Button>
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                                          onClick={() => {
+                                            setQuickMovementType("baja")
+                                            setSelectedSerial(serial)
+                                            setIsQuickMovementOpen(true)
+                                          }}
+                                        >
+                                          <Trash2 className="h-4 w-4 mr-1" />
+                                          Baja
+                                        </Button>
+                                      </>
+                                    )}
+                                    <Button variant="ghost" size="sm" onClick={() => handleGenerateQR("serial", serial)}>
+                                      <QrCode className="h-4 w-4" />
+                                      <span className="sr-only">Generar QR para serial</span>
+                                    </Button>
+                                    <Button variant="ghost" size="sm" onClick={() => handlePrintSticker(serial)}>
+                                      <Printer className="h-4 w-4" />
+                                      <span className="sr-only">Imprimir etiqueta</span>
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </>
+            )}
+
+            {/* Movement History */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Historial de Movimientos</CardTitle>
+                <CardDescription>{movements.length} movimientos registrados</CardDescription>
+              </CardHeader>
+              <CardContent>
+                    {movements.length === 0 ? (
+                  <div className="text-center py-8">
+                    <Package className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-muted-foreground">No hay movimientos registrados</p>
+                  </div>
+                ) : (
+                  <>
+                    {/* Mobile Card View for Movements */}
+                    <div className="grid grid-cols-1 gap-4 md:hidden">
                       {movements.map((movement) => {
                         const movementType = MOVEMENT_TYPES.find((t) => t.value === movement.movement_type)
                         const Icon = movementType?.icon || Package
 
                         let serialDisplay = "N/A"
-                        let fullSerialsList = ""
-                        let serialsArray: string[] = []
-                        let showTooltip = false
-
                         if (product.is_serialized) {
                           if (movement.internal_product_serials?.serial_number) {
-                            // Salidas, bajas, ajustes → tienen serial_id
                             serialDisplay = movement.internal_product_serials.serial_number
                           } else if (movement.movement_type === "entrada" && movement.notes) {
-                            // Entradas → extraemos de las notas (soportar múltiples formatos)
-
-                            // Try new delimited format first (from fixed assets)
-                            const newFormatMatch = movement.notes.match(
-                              /---SERIALES_GENERADOS---\s*([\s\S]*?)\s*---FIN_SERIALES---/,
-                            )
-                            if (newFormatMatch) {
-                              fullSerialsList = newFormatMatch[1].trim()
-                              // Handle both comma-separated and newline-separated formats
-                              if (fullSerialsList.includes(",")) {
-                                serialsArray = fullSerialsList
-                                  .split(",")
-                                  .map((s: string) => s.trim())
-                                  .filter(Boolean)
-                              } else {
-                                serialsArray = fullSerialsList
-                                  .split("\n")
-                                  .map((s: string) => s.trim())
-                                  .filter(Boolean)
-                              }
-                            } else {
-                              // Try old format: "Series generadas: serial1, serial2, serial3" (greedy match to end)
-                              const oldFormatMatch = movement.notes.match(/Series generadas:\s*(.+)$/i)
-                              if (oldFormatMatch) {
-                                fullSerialsList = oldFormatMatch[1].trim()
-                                serialsArray = fullSerialsList
-                                  .split(",")
-                                  .map((s: string) => s.trim())
-                                  .filter(Boolean)
-                              }
-                            }
-
-                            if (serialsArray.length === 1) {
-                              serialDisplay = serialsArray[0]
-                            } else if (serialsArray.length > 1) {
-                              serialDisplay = `${serialsArray[0]} y +${serialsArray.length - 1} más`
-                              showTooltip = true
+                            // Simple logic for mobile display of generated serials (summary)
+                            if (movement.notes.includes("---SERIALES_GENERADOS---")) {
+                              serialDisplay = "Múltiples series generadas"
+                            } else if (movement.notes.includes("Series generadas:")) {
+                              serialDisplay = "Múltiples series generadas"
                             }
                           }
                         }
+
                         return (
-                          <TableRow key={movement.id}>
-                            <TableCell>
+                          <div key={movement.id} className="border rounded-lg p-4 space-y-3">
+                            <div className="flex justify-between items-start">
                               <div className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4 text-muted-foreground" />
-                                <div>
-                                  <div className="font-medium">
-                                    {formatInTimeZone(movement.movement_date, "America/Lima", "dd/MM/yyyy", { locale: es })}
-                                  </div>
-                                  <div className="text-sm text-muted-foreground">
-                                    {formatInTimeZone(movement.created_at, "America/Lima", "HH:mm", { locale: es })}
-                                  </div>
+                                <div className="text-sm font-medium">
+                                  {formatInTimeZone(movement.movement_date, "America/Lima", "dd/MM/yyyy", {
+                                    locale: es,
+                                  })}
                                 </div>
                               </div>
-                            </TableCell>
-
-                            <TableCell>
-                              <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                              <Badge variant="outline" className="flex items-center gap-1">
                                 <Icon className={`h-3 w-3 ${movementType?.color}`} />
                                 {movementType?.label}
                               </Badge>
-                            </TableCell>
+                            </div>
 
-                            <TableCell>
-                              <div className="flex items-center gap-1">
-                                <span className={`font-medium ${movementType?.color}`}>
+                            <div className="flex justify-between items-center">
+                              <div className="flex items-center gap-1 text-lg font-medium">
+                                <span className={movementType?.color}>
                                   {movement.movement_type === "salida" || movement.movement_type === "baja" ? "-" : "+"}
                                   {movement.quantity}
                                 </span>
                                 <span className="text-muted-foreground text-sm">{product.unit_of_measure}</span>
                               </div>
-                            </TableCell>
+                              <div className="text-sm font-medium">S/ {movement.total_amount.toFixed(2)}</div>
+                            </div>
 
                             {product.is_serialized && (
-                              <TableCell className="font-mono text-sm relative">
-                                {serialDisplay === "N/A" ? (
-                                  <span className="text-muted-foreground">N/A</span>
-                                ) : showTooltip ? (
-                                  // TOOLTIP QUE NUNCA SE CORTA (usa Portal implícito con posicionamiento fijo relativo)
-                                  <div className="group cursor-help inline-block">
-                                    <span className="text-blue-600 border-b border-dotted border-blue-400">
-                                      {serialDisplay}
-                                    </span>
-
-                                    {/* Tooltip que aparece por encima de todo */}
-                                    <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-4 py-3 bg-gray-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50 shadow-2xl">
-                                      <div className="font-semibold mb-2 text-green-400">
-                                        Series generadas ({serialsArray.length}):
-                                      </div>
-                                      <div className="space-y-1 max-h-64 overflow-y-auto">
-                                        {serialsArray.map((s, i) => (
-                                          <div key={i} className="font-mono">
-                                            {s}
-                                          </div>
-                                        ))}
-                                      </div>
-                                      {/* Flechita */}
-                                      <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1.5 border-8 border-transparent border-t-gray-900"></div>
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <span>{serialDisplay}</span>
-                                )}
-                              </TableCell>
+                              <div className="text-sm">
+                                <span className="text-muted-foreground text-xs">Serie:</span>
+                                <div className="font-mono truncate">{serialDisplay}</div>
+                              </div>
                             )}
 
-                            <TableCell>S/ {movement.total_amount.toFixed(2)}</TableCell>
+                            <div className="text-sm">
+                              <span className="text-muted-foreground text-xs">Motivo:</span>
+                              <div className="truncate">{movement.reason}</div>
+                            </div>
 
-                            <TableCell>
-                              <div className="max-w-[200px] truncate" title={movement.reason}>
-                                {movement.reason}
+                            <div className="pt-2 border-t flex justify-between items-center">
+                              <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                <User className="h-3 w-3" />
+                                <span>{movement.requested_by}</span>
                               </div>
-                            </TableCell>
-
-                            <TableCell>
-                              <div className="flex items-center gap-1">
-                                <User className="h-3 w-3 text-muted-foreground" />
-                                <span className="text-sm">{movement.requested_by}</span>
-                              </div>
-                            </TableCell>
-
-                            <TableCell className="text-right">
-                              <Button variant="ghost" size="sm" asChild>
+                              <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
                                 <Link href={`/warehouse/internal/movements/${movement.id}`}>
                                   <Eye className="h-4 w-4" />
                                 </Link>
                               </Button>
-                            </TableCell>
-                          </TableRow>
+                            </div>
+                          </div>
                         )
                       })}
-                    </TableBody>
-                  </Table>
-                </div>
-              </>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+                    </div>
 
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Stock Status */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Package className="h-5 w-5" />
-                Estado del Stock
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center">
-                <div className={`text-3xl font-bold ${stockStatus === "low" ? "text-red-600" : "text-green-600"}`}>
-                  {product.current_stock}
-                </div>
-                <p className="text-sm text-muted-foreground">{product.unit_of_measure}</p>
-              </div>
+                    {/* Desktop Table View */}
+                    <div className="rounded-md border overflow-x-auto overflow-y-visible hidden md:block">
+                      <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Fecha</TableHead>
+                          <TableHead>Tipo</TableHead>
+                          <TableHead>Cantidad</TableHead>
+                          {product.is_serialized && <TableHead>N° Serie</TableHead>}
+                          <TableHead>Valor</TableHead>
+                          <TableHead>Motivo</TableHead>
+                          <TableHead>Solicitante</TableHead>
+                          <TableHead className="text-right">Acciones</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {movements.map((movement) => {
+                          const movementType = MOVEMENT_TYPES.find((t) => t.value === movement.movement_type)
+                          const Icon = movementType?.icon || Package
 
-              <Separator />
+                          let serialDisplay = "N/A"
+                          let fullSerialsList = ""
+                          let serialsArray: string[] = []
+                          let showTooltip = false
 
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span>Stock mínimo:</span>
-                  <span>
-                    {product.minimum_stock} {product.unit_of_measure}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span>Valor total:</span>
-                  <span className="font-semibold">
-                    S/ {(product.current_stock * (product.cost_price || 0)).toFixed(2)}
-                  </span>
-                </div>
-              </div>
+                          if (product.is_serialized) {
+                            if (movement.internal_product_serials?.serial_number) {
+                              // Salidas, bajas, ajustes → tienen serial_id
+                              serialDisplay = movement.internal_product_serials.serial_number
+                            } else if (movement.movement_type === "entrada" && movement.notes) {
+                              // Entradas → extraemos de las notas (soportar múltiples formatos)
 
-              {stockStatus === "low" && (
-                <div className="flex items-center gap-2 p-3 bg-orange-50 border border-orange-200 rounded-lg">
-                  <AlertTriangle className="h-4 w-4 text-orange-600" />
-                  <div className="text-sm">
-                    <p className="font-medium text-orange-800">Stock Bajo</p>
-                    <p className="text-orange-600">Requiere reposición</p>
+                              // Try new delimited format first (from fixed assets)
+                              const newFormatMatch = movement.notes.match(
+                                /---SERIALES_GENERADOS---\s*([\s\S]*?)\s*---FIN_SERIALES---/,
+                              )
+                              if (newFormatMatch) {
+                                fullSerialsList = newFormatMatch[1].trim()
+                                // Handle both comma-separated and newline-separated formats
+                                if (fullSerialsList.includes(",")) {
+                                  serialsArray = fullSerialsList
+                                    .split(",")
+                                    .map((s: string) => s.trim())
+                                    .filter(Boolean)
+                                } else {
+                                  serialsArray = fullSerialsList
+                                    .split("\n")
+                                    .map((s: string) => s.trim())
+                                    .filter(Boolean)
+                                }
+                              } else {
+                                // Try old format: "Series generadas: serial1, serial2, serial3" (greedy match to end)
+                                const oldFormatMatch = movement.notes.match(/Series generadas:\s*(.+)$/i)
+                                if (oldFormatMatch) {
+                                  fullSerialsList = oldFormatMatch[1].trim()
+                                  serialsArray = fullSerialsList
+                                    .split(",")
+                                    .map((s: string) => s.trim())
+                                    .filter(Boolean)
+                                }
+                              }
+
+                              if (serialsArray.length === 1) {
+                                serialDisplay = serialsArray[0]
+                              } else if (serialsArray.length > 1) {
+                                serialDisplay = `${serialsArray[0]} y +${serialsArray.length - 1} más`
+                                showTooltip = true
+                              }
+                            }
+                          }
+                          return (
+                            <TableRow key={movement.id}>
+                              <TableCell>
+                                <div className="flex items-center gap-2">
+                                  <Calendar className="h-4 w-4 text-muted-foreground" />
+                                  <div>
+                                    <div className="font-medium">
+                                      {formatInTimeZone(movement.movement_date, "America/Lima", "dd/MM/yyyy", { locale: es })}
+                                    </div>
+                                    <div className="text-sm text-muted-foreground">
+                                      {formatInTimeZone(movement.created_at, "America/Lima", "HH:mm", { locale: es })}
+                                    </div>
+                                  </div>
+                                </div>
+                              </TableCell>
+
+                              <TableCell>
+                                <Badge variant="outline" className="flex items-center gap-1 w-fit">
+                                  <Icon className={`h-3 w-3 ${movementType?.color}`} />
+                                  {movementType?.label}
+                                </Badge>
+                              </TableCell>
+
+                              <TableCell>
+                                <div className="flex items-center gap-1">
+                                  <span className={`font-medium ${movementType?.color}`}>
+                                    {movement.movement_type === "salida" || movement.movement_type === "baja" ? "-" : "+"}
+                                    {movement.quantity}
+                                  </span>
+                                  <span className="text-muted-foreground text-sm">{product.unit_of_measure}</span>
+                                </div>
+                              </TableCell>
+
+                              {product.is_serialized && (
+                                <TableCell className="font-mono text-sm relative">
+                                  {serialDisplay === "N/A" ? (
+                                    <span className="text-muted-foreground">N/A</span>
+                                  ) : showTooltip ? (
+                                    // TOOLTIP QUE NUNCA SE CORTA (usa Portal implícito con posicionamiento fijo relativo)
+                                    <div className="group cursor-help inline-block">
+                                      <span className="text-blue-600 border-b border-dotted border-blue-400">
+                                        {serialDisplay}
+                                      </span>
+
+                                      {/* Tooltip que aparece por encima de todo */}
+                                      <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 px-4 py-3 bg-gray-900 text-white text-xs rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-200 z-50 shadow-2xl">
+                                        <div className="font-semibold mb-2 text-green-400">
+                                          Series generadas ({serialsArray.length}):
+                                        </div>
+                                        <div className="space-y-1 max-h-64 overflow-y-auto">
+                                          {serialsArray.map((s, i) => (
+                                            <div key={i} className="font-mono">
+                                              {s}
+                                            </div>
+                                          ))}
+                                        </div>
+                                        {/* Flechita */}
+                                        <div className="absolute left-1/2 -translate-x-1/2 top-full -mt-1.5 border-8 border-transparent border-t-gray-900"></div>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <span>{serialDisplay}</span>
+                                  )}
+                                </TableCell>
+                              )}
+
+                              <TableCell>S/ {movement.total_amount.toFixed(2)}</TableCell>
+
+                              <TableCell>
+                                <div className="max-w-[200px] truncate" title={movement.reason}>
+                                  {movement.reason}
+                                </div>
+                              </TableCell>
+
+                              <TableCell>
+                                <div className="flex items-center gap-1">
+                                  <User className="h-3 w-3 text-muted-foreground" />
+                                  <span className="text-sm">{movement.requested_by}</span>
+                                </div>
+                              </TableCell>
+
+                              <TableCell className="text-right">
+                                <Button variant="ghost" size="sm" asChild>
+                                  <Link href={`/warehouse/internal/movements/${movement.id}`}>
+                                    <Eye className="h-4 w-4" />
+                                  </Link>
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          )
+                        })}
+                      </TableBody>
+                    </Table>
                   </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* QR Code Section */}
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium flex items-center gap-2">
-                <QrCode className="h-4 w-4" />
-                Código QR del Modelo
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center p-6 space-y-4">
-              {/* Se habilita el botón de "Generar QR" o "Imprimir Etiqueta" para productos a granel en la sección de stock o cabecera. */}
-              {/* Añadimos el botón específicamente en el card de stock o acciones. */}
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2 bg-transparent"
-                  onClick={product.is_serialized ? () => handleGenerateQR("product", product) : handlePrintBulkSticker}
-                  disabled={!product.qr_code_hash && !product.is_serialized} // Disable if no QR hash and not serialized
-                >
-                  {product.is_serialized ? (
-                    <>
-                      <QrCode className="h-4 w-4" /> Generar QR
-                    </>
-                  ) : (
-                    <>
-                      <Printer className="h-4 w-4" /> Imprimir Etiqueta Granel
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground text-center">
-                Genera y escanea este código para ver la información pública del modelo de producto.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Movement Statistics */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Estadísticas de Movimientos</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-3 bg-green-50 rounded-lg">
-                  <ArrowUp className="h-6 w-6 mx-auto mb-1 text-green-600" />
-                  <div className="text-2xl font-bold text-green-600">{movementStats.entradas}</div>
-                  <p className="text-xs text-green-700">Entradas</p>
-                </div>
-                <div className="text-center p-3 bg-red-50 rounded-lg">
-                  <ArrowDown className="h-6 w-6 mx-auto mb-1 text-red-600" />
-                  <div className="text-2xl font-bold text-red-600">{movementStats.salidas}</div>
-                  <p className="text-xs text-red-700">Asignaciones</p>
-                </div>
-              </div>
-              <div className="text-center p-3 bg-blue-50 rounded-lg">
-                <RotateCcw className="h-6 w-6 mx-auto mb-1 text-blue-600" />
-                <div className="text-2xl font-bold text-blue-600">{movementStats.ajustes}</div>
-                <p className="text-xs text-blue-700">Ajustes</p>
-              </div>
-              <Separator />
-              <div className="text-center">
-                <div className="text-lg font-semibold">{movementStats.total}</div>
-                <p className="text-sm text-muted-foreground">Total de movimientos</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+                </>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+      </Workbench>
       <QRDisplayDialog open={qrDialogOpen} onOpenChange={setQrDialogOpen} qrData={qrData} title={qrTitle} />
 
       {/* Agregar diálogo de confirmación de re-impresión al JSX */}

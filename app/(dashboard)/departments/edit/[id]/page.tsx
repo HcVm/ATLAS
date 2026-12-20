@@ -296,7 +296,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
   const textColor = isColorDark(colorHex) ? "text-white" : "text-black"
 
   return (
-    <div className="space-y-5 max-w-4xl mx-auto">
+    <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <Button 
             variant="ghost" 
@@ -323,7 +323,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
           <CardDescription className="text-muted-foreground">Actualiza los detalles y la apariencia visual</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="atlas-tab-editor">
             <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted p-1 rounded-xl">
               <TabsTrigger 
                 value="basic"

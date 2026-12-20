@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -363,8 +364,8 @@ export default function EmployeeDetailPage() {
   return (
     <div className="min-w-0 w-full space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Button variant="outline" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver
@@ -380,15 +381,15 @@ export default function EmployeeDetailPage() {
               </AvatarFallback>
             </Avatar>
             <div>
-              <h1 className="text-gray-900 atlas-heading">{employee.full_name}</h1>
-              <p className="text-gray-600">
+              <h1 className="text-foreground atlas-heading">{employee.full_name}</h1>
+              <p className="text-muted-foreground break-all">
                 {employee.role} • {employee.email}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button onClick={handleAssignTask}>
             <Target className="h-4 w-4 mr-2" />
             Asignar Tarea
@@ -406,160 +407,162 @@ export default function EmployeeDetailPage() {
         </div>
       </div>
 
-      {stats && (
-        <div className="atlas-metrics">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Total de Tareas</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.totalTasks}</p>
-                </div>
-                <Target className="h-8 w-8 text-blue-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Completadas</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.completedTasks}</p>
-                </div>
-                <CheckCircle className="h-8 w-8 text-green-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Pendientes</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.pendingTasks}</p>
-                </div>
-                <Timer className="h-8 w-8 text-orange-600" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-600">Vencidas</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.overdueTasks}</p>
-                </div>
-                <BarChart3 className="h-8 w-8 text-red-600" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      <Tabs defaultValue="boards" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="boards">Pizarrones de Tareas ({filteredBoards.length})</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="boards" className="space-y-4">
-          <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-            <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>{(board) => (
-              <Card key={board.id} className="hover:shadow-lg transition-shadow">
-                <CardHeader className="pb-3">
+      <Workbench title="Rendimiento" summary={
+        stats && (
+            <div className="atlas-metrics">
+              <Card>
+                <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-lg">
-                        Tareas del {format(new Date(board.board_date), "dd 'de' MMMM 'de' yyyy", { locale: es })}
-                      </CardTitle>
-                      <CardDescription>{board.title}</CardDescription>
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Total de Tareas</p>
+                      <p className="text-2xl font-bold text-gray-900">{stats.totalTasks}</p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={board.status === "active" ? "default" : "secondary"}>
-                        {board.status === "active" ? "Activo" : "Cerrado"}
-                      </Badge>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => toggleBoardExpansion(board.id)}
-                        className="p-1 h-8 w-8"
-                      >
-                        {expandedBoards.has(board.id) ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
+                    <Target className="h-8 w-8 text-blue-600" />
                   </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div className="text-center">
-                      <p className="font-medium text-gray-900">{board.tasks?.length || 0}</p>
-                      <p className="text-gray-600">Total</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-medium text-green-600">
-                        {board.tasks?.filter((t) => t.status === "completed").length || 0}
-                      </p>
-                      <p className="text-gray-600">Completadas</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="font-medium text-yellow-600">
-                        {board.tasks?.filter((t) => t.status === "pending").length || 0}
-                      </p>
-                      <p className="text-gray-600">Pendientes</p>
-                    </div>
-                  </div>
-
-                  {expandedBoards.has(board.id) && board.tasks && board.tasks.length > 0 && (
-                    <div className="space-y-2">
-                      <h4 className="text-sm font-medium text-gray-700">Tareas:</h4>
-                      {board.tasks.map((task) => (
-                        <div key={task.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">{task.title}</p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge className={`text-xs ${getStatusColor(task.status)}`}>
-                                {task.status === "pending"
-                                  ? "Pendiente"
-                                  : task.status === "in_progress"
-                                    ? "En progreso"
-                                    : "Completada"}
-                              </Badge>
-                              {task.priority && (
-                                <Badge className={`text-xs ${getPriorityColor(task.priority)}`}>
-                                  {task.priority === "urgent"
-                                    ? "Urgente"
-                                    : task.priority === "high"
-                                      ? "Alta"
-                                      : task.priority === "medium"
-                                        ? "Media"
-                                        : "Baja"}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {filteredBoards.length === 0 && (
-                    <div className="text-center py-12">
-                      <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron pizarrones</h3>
-                      <p className="text-gray-600">No hay pizarrones para el período seleccionado.</p>
-                    </div>
-                  )}
                 </CardContent>
               </Card>
-            )}</ProgressiveList>
-          </div>
-        </TabsContent>
-      </Tabs>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Completadas</p>
+                      <p className="text-2xl font-bold text-gray-900">{stats.completedTasks}</p>
+                    </div>
+                    <CheckCircle className="h-8 w-8 text-green-600" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Pendientes</p>
+                      <p className="text-2xl font-bold text-gray-900">{stats.pendingTasks}</p>
+                    </div>
+                    <Timer className="h-8 w-8 text-orange-600" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-gray-600">Vencidas</p>
+                      <p className="text-2xl font-bold text-gray-900">{stats.overdueTasks}</p>
+                    </div>
+                    <BarChart3 className="h-8 w-8 text-red-600" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )
+      }>
+        <Tabs defaultValue="boards" className="space-y-4">
+          <TabsList>
+            <TabsTrigger value="boards">Pizarrones de Tareas ({filteredBoards.length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="boards" className="space-y-4">
+            <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+              <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>{(board) => (
+                <Card key={board.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <CardTitle className="text-lg">
+                          Tareas del {format(new Date(board.board_date), "dd 'de' MMMM 'de' yyyy", { locale: es })}
+                        </CardTitle>
+                        <CardDescription>{board.title}</CardDescription>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={board.status === "active" ? "default" : "secondary"}>
+                          {board.status === "active" ? "Activo" : "Cerrado"}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleBoardExpansion(board.id)}
+                          className="p-1 h-8 w-8"
+                        >
+                          {expandedBoards.has(board.id) ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-3 gap-2 text-sm">
+                      <div className="text-center">
+                        <p className="font-medium text-gray-900">{board.tasks?.length || 0}</p>
+                        <p className="text-gray-600">Total</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-medium text-green-600">
+                          {board.tasks?.filter((t) => t.status === "completed").length || 0}
+                        </p>
+                        <p className="text-gray-600">Completadas</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-medium text-yellow-600">
+                          {board.tasks?.filter((t) => t.status === "pending").length || 0}
+                        </p>
+                        <p className="text-gray-600">Pendientes</p>
+                      </div>
+                    </div>
+
+                    {expandedBoards.has(board.id) && board.tasks && board.tasks.length > 0 && (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-medium text-gray-700">Tareas:</h4>
+                        {board.tasks.map((task) => (
+                          <div key={task.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium text-gray-900 truncate">{task.title}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge className={`text-xs ${getStatusColor(task.status)}`}>
+                                  {task.status === "pending"
+                                    ? "Pendiente"
+                                    : task.status === "in_progress"
+                                      ? "En progreso"
+                                      : "Completada"}
+                                </Badge>
+                                {task.priority && (
+                                  <Badge className={`text-xs ${getPriorityColor(task.priority)}`}>
+                                    {task.priority === "urgent"
+                                      ? "Urgente"
+                                      : task.priority === "high"
+                                        ? "Alta"
+                                        : task.priority === "medium"
+                                          ? "Media"
+                                          : "Baja"}
+                                  </Badge>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {filteredBoards.length === 0 && (
+                      <div className="text-center py-12">
+                        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                        <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron pizarrones</h3>
+                        <p className="text-gray-600">No hay pizarrones para el período seleccionado.</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}</ProgressiveList>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </Workbench>
 
       <TaskAssignmentModal
         isOpen={isAssignmentModalOpen}

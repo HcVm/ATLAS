@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { normalizeCompanyCode, resolveDocumentPrefix } from "@/lib/company-config"
@@ -757,219 +758,221 @@ export default function SalesPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="atlas-metrics">
-        {[
-          { label: "Total Ventas", value: stats.totalSales, icon: FileText, color: "blue" },
-          { label: "Monto Total", value: `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
-          { label: "Ticket Promedio", value: `S/ ${stats.averageTicket.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
-          { label: "Entregas Pendientes", value: stats.pendingDeliveries, icon: Clock, color: "amber" }
-        ].map((stat, i) => (
-          <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
-            <CardContent className="p-5 flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
+      <Workbench title="Ventas del período" summary={
+        <motion.div variants={itemVariants} className="atlas-metrics">
+            {[
+              { label: "Total Ventas", value: stats.totalSales, icon: FileText, color: "blue" },
+              { label: "Monto Total", value: `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
+              { label: "Ticket Promedio", value: `S/ ${stats.averageTicket.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
+              { label: "Entregas Pendientes", value: stats.pendingDeliveries, icon: Clock, color: "amber" }
+            ].map((stat, i) => (
+              <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
+                <CardContent className="p-5 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                    <h3 className="text-2xl font-bold text-foreground mt-1">{summary ? stat.value : "—"}</h3>
+                  </div>
+                  <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
+                    <stat.icon className="h-6 w-6" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+      }>
+        {/* Toolbar & Search */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card rounded-2xl overflow-hidden">
+            <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
+              <div className="relative w-full md:max-w-md group flex items-center gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+                  <Input
+                    placeholder="Buscar por cliente, RUC, cotización..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
+                  />
+                </div>
+                {searchTerm.trim().length > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSearchTerm("")}
+                    className="rounded-xl shrink-0"
+                    aria-label="Limpiar búsqueda"
+                  >
+                    <X className="h-4 w-4 mr-1" /> Limpiar
+                  </Button>
+                )}
               </div>
-              <div className={`p-3 rounded-xl bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`}>
-                <stat.icon className="h-6 w-6" />
-              </div>
+              <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
+                <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
+                Actualizar
+              </Button>
             </CardContent>
           </Card>
-        ))}
-      </motion.div>
+        </motion.div>
 
-      {/* Toolbar & Search */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardContent className="p-4 sm:p-6 bg-muted flex flex-col md:flex-row gap-4 justify-between items-center">
-            <div className="relative w-full md:max-w-md group flex items-center gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                <Input
-                  placeholder="Buscar por cliente, RUC, cotización..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-ring/20"
-                />
+        {/* Sales List */}
+        <motion.div variants={itemVariants}>
+          {failed ? (
+            <Card role="alert" className="p-6 text-center">
+              No se pudieron cargar las ventas.
+              <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
+            </Card>
+          ) : loading ? (
+            <div className="space-y-4">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-24 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : filteredSales.length === 0 ? (
+            <Card className="bg-card rounded-2xl p-12 text-center">
+              <div className="flex flex-col items-center justify-center gap-4">
+                <div className="p-4 bg-muted rounded-full">
+                  <ShoppingCart className="h-8 w-8 text-slate-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron ventas</h3>
+                <p className="text-slate-500">Intenta ajustar tu búsqueda o registra una nueva venta.</p>
               </div>
-              {searchTerm.trim().length > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setSearchTerm("")}
-                  className="rounded-xl shrink-0"
-                  aria-label="Limpiar búsqueda"
+            </Card>
+          ) : (
+            <div className="grid gap-4">
+              {filteredSales.map((sale, index) => (
+                <motion.div
+                  key={sale.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 5) * 0.03 }}
                 >
-                  <X className="h-4 w-4 mr-1" /> Limpiar
-                </Button>
-              )}
-            </div>
-            <Button variant="ghost" onClick={refresh} disabled={loading} className="rounded-xl text-slate-500 hover:text-indigo-600">
-              <RefreshCw className={cn("h-4 w-4 mr-2", loading && "animate-spin")} />
-              Actualizar
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
+                  <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
+                    <CardContent className="p-0">
+                      <div className="flex flex-col lg:flex-row">
+                        {/* Left Stripe */}
+                        <div className={cn("w-full lg:w-2 transition-colors",
+                          sale.sale_status === "firmado" ? "bg-emerald-500" :
+                            sale.sale_status === "rechazada" ? "bg-red-500" : "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
+                        )} />
 
-      {/* Sales List */}
-      <motion.div variants={itemVariants}>
-        {failed ? (
-          <Card role="alert" className="p-6 text-center">
-            No se pudieron cargar las ventas.
-            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
-          </Card>
-        ) : loading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-xl" />
-            ))}
-          </div>
-        ) : filteredSales.length === 0 ? (
-          <Card className="bg-card rounded-2xl p-12 text-center">
-            <div className="flex flex-col items-center justify-center gap-4">
-              <div className="p-4 bg-muted rounded-full">
-                <ShoppingCart className="h-8 w-8 text-slate-400" />
-              </div>
-              <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron ventas</h3>
-              <p className="text-slate-500">Intenta ajustar tu búsqueda o registra una nueva venta.</p>
-            </div>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {filteredSales.map((sale, index) => (
-              <motion.div
-                key={sale.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index, 5) * 0.03 }}
-              >
-                <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
-                  <CardContent className="p-0">
-                    <div className="flex flex-col lg:flex-row">
-                      {/* Left Stripe */}
-                      <div className={cn("w-full lg:w-2 transition-colors",
-                        sale.sale_status === "firmado" ? "bg-emerald-500" :
-                          sale.sale_status === "rechazada" ? "bg-red-500" : "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
-                      )} />
-
-                      <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-                        {/* Info Principal */}
-                        <div className="lg:col-span-4 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
-                              {sale.sale_number || "S/N"}
-                            </span>
-                            <span className="text-xs text-slate-400">
-                              {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
-                            </span>
+                        <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                          {/* Info Principal */}
+                          <div className="lg:col-span-4 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
+                                {sale.sale_number || "S/N"}
+                              </span>
+                              <span className="text-xs text-slate-400">
+                                {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
+                              </span>
+                            </div>
+                            <h3 className="font-bold text-foreground line-clamp-1" title={sale.entity_name}>
+                              {sale.entity_name}
+                            </h3>
+                            <p className="text-sm text-slate-500">{sale.entity_ruc} • {sale.quotation_code}</p>
                           </div>
-                          <h3 className="font-bold text-foreground line-clamp-1" title={sale.entity_name}>
-                            {sale.entity_name}
-                          </h3>
-                          <p className="text-sm text-slate-500">{sale.entity_ruc} • {sale.quotation_code}</p>
-                        </div>
 
-                        {/* Producto */}
-                        <div className="lg:col-span-3 space-y-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-1" title={sale.display_product_name}>
-                              {sale.display_product_name}
+                          {/* Producto */}
+                          <div className="lg:col-span-3 space-y-1">
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-1" title={sale.display_product_name}>
+                                {sale.display_product_name}
+                              </p>
+                              {sale.is_multi_product && <Badge variant="secondary" className="text-[10px] px-1 h-4">Multi</Badge>}
+                            </div>
+                            <p className="text-xs text-slate-500">
+                              {sale.total_quantity} unid. • {sale.total_items} items
                             </p>
-                            {sale.is_multi_product && <Badge variant="secondary" className="text-[10px] px-1 h-4">Multi</Badge>}
                           </div>
-                          <p className="text-xs text-slate-500">
-                            {sale.total_quantity} unid. • {sale.total_items} items
-                          </p>
-                        </div>
 
-                        {/* Monto y Estado */}
-                        <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
-                          <p className="font-bold text-foreground">
-                            S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                          </p>
-                          <div className="flex gap-2">
-                            {renderStatusBadge(sale.sale_status)}
-                            {renderVoucherStatus(sale.payment_vouchers || [])}
+                          {/* Monto y Estado */}
+                          <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
+                            <p className="font-bold text-foreground">
+                              S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                            </p>
+                            <div className="flex gap-2">
+                              {renderStatusBadge(sale.sale_status)}
+                              {renderVoucherStatus(sale.payment_vouchers || [])}
+                            </div>
                           </div>
-                        </div>
 
-                        {/* Acciones */}
-                        <div className="lg:col-span-2 flex justify-end items-center gap-1.5">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setDossierSaleId(sale.id)
-                              setDossierOpen(true)
-                            }}
-                            aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
-                            className="rounded-xl text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                          >
-                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
-                            Expediente
-                          </Button>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
-                                <MoreHorizontal className="h-5 w-5 text-slate-500" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="rounded-xl w-56">
-                              <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
-                                <FolderOpen className="mr-2 h-4 w-4 text-primary" /> Ver Expediente
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
-                                <Eye className="mr-2 h-4 w-4" /> Ver Detalles
-                              </DropdownMenuItem>
-                              {canModify && canEditSales && (
-                                <>
-                                  <DropdownMenuItem onClick={() => handleEditSale(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
-                                    <Edit className="mr-2 h-4 w-4" /> Editar Venta
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleStatusChange(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
-                                    <Badge className="mr-2 h-4 w-4" /> Cambiar Estado
-                                  </DropdownMenuItem>
-                                </>
-                              )}
-                              {!isAcuerdosMarco && (
-                                <>
-                                  <DropdownMenuSeparator />
-                                  {canModify && (
-                                    <DropdownMenuItem onClick={() => { setVoucherSale(sale); setShowVoucherDialog(true); }}>
-                                      <Receipt className="mr-2 h-4 w-4 text-blue-600" /> Comprobante
-                                    </DropdownMenuItem>
-                                  )}
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem onClick={() => handleOpenWarrantyDialog(sale)}>
-                                    <FileText className="mr-2 h-4 w-4 text-green-600" /> Carta Garantía
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => setCciDateDialog({ open: true, sale, isGenerating: false })}>
-                                    <FileText className="mr-2 h-4 w-4 text-blue-600" /> Carta CCI
-                                  </DropdownMenuItem>
-                                </>
-                              )}
-                              <DropdownMenuSeparator />
-                              {canModify && (
-                                <DropdownMenuItem onClick={() => { setLotsSale(sale); setShowLotsDialog(true); }}>
-                                  <Package className="mr-2 h-4 w-4 text-purple-600" /> Lotes y Series
+                          {/* Acciones */}
+                          <div className="lg:col-span-2 flex justify-end items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setDossierSaleId(sale.id)
+                                setDossierOpen(true)
+                              }}
+                              aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
+                              className="rounded-xl text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            >
+                              <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
+                              Expediente
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                                  <MoreHorizontal className="h-5 w-5 text-slate-500" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="rounded-xl w-56">
+                                <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
+                                  <FolderOpen className="mr-2 h-4 w-4 text-primary" /> Ver Expediente
                                 </DropdownMenuItem>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
+                                  <Eye className="mr-2 h-4 w-4" /> Ver Detalles
+                                </DropdownMenuItem>
+                                {canModify && canEditSales && (
+                                  <>
+                                    <DropdownMenuItem onClick={() => handleEditSale(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
+                                      <Edit className="mr-2 h-4 w-4" /> Editar Venta
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => handleStatusChange(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
+                                      <Badge className="mr-2 h-4 w-4" /> Cambiar Estado
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                                {!isAcuerdosMarco && (
+                                  <>
+                                    <DropdownMenuSeparator />
+                                    {canModify && (
+                                      <DropdownMenuItem onClick={() => { setVoucherSale(sale); setShowVoucherDialog(true); }}>
+                                        <Receipt className="mr-2 h-4 w-4 text-blue-600" /> Comprobante
+                                      </DropdownMenuItem>
+                                    )}
+                                    <DropdownMenuSeparator />
+                                    <DropdownMenuItem onClick={() => handleOpenWarrantyDialog(sale)}>
+                                      <FileText className="mr-2 h-4 w-4 text-green-600" /> Carta Garantía
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => setCciDateDialog({ open: true, sale, isGenerating: false })}>
+                                      <FileText className="mr-2 h-4 w-4 text-blue-600" /> Carta CCI
+                                    </DropdownMenuItem>
+                                  </>
+                                )}
+                                <DropdownMenuSeparator />
+                                {canModify && (
+                                  <DropdownMenuItem onClick={() => { setLotsSale(sale); setShowLotsDialog(true); }}>
+                                    <Package className="mr-2 h-4 w-4 text-purple-600" /> Lotes y Series
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
-        )}
-        <CommercialPagination label="ventas" {...pagination} />
-      </motion.div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+          )}
+          <CommercialPagination label="ventas" {...pagination} />
+        </motion.div>
+      </Workbench>
 
       {/* Dialogs - Kept mostly functionally same but with updated styling classes where applicable in child components */}
       {/* ... (Dialog implementations using the state variables defined above) ... */}

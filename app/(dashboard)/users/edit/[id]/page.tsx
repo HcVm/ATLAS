@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import type React from "react"
 
 import { useState, useEffect, use } from "react"
@@ -202,8 +203,8 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
   return (
     <div className="space-y-5 max-w-6xl mx-auto">
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <Button 
-            variant="ghost" 
+        <Button
+            variant="ghost"
             onClick={() => router.push("/users")}
             className="group pl-0 hover:pl-2 transition-all duration-300 hover:bg-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
         >
@@ -211,7 +212,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           Volver a Usuarios
         </Button>
       </div>
-      
+
       <div className="flex flex-col gap-2 mb-8">
           <h1 className="text-foreground atlas-heading">
             Editar Usuario
@@ -221,78 +222,78 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           </p>
       </div>
 
-      <div className="atlas-editor atlas-editor-profile">
+      <Workbench title="Foto de perfil" mode="record" summary={
         <Card className="shadow-xl border-border bg-card h-fit">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-semibold text-foreground">Foto de Perfil</CardTitle>
-            <CardDescription className="text-muted-foreground">Imagen visible para otros usuarios</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col items-center space-y-6 pb-8">
-            <div className="relative group">
-                <Avatar className="h-40 w-40 ring-4 ring-white dark:ring-slate-900 shadow-lg">
-                <AvatarImage src={user.avatar_url || ""} className="object-cover" />
-                <AvatarFallback className="text-4xl bg-muted text-muted-foreground">
-                    {user.full_name
-                    ?.split(" ")
-                    .map((n: string) => n[0])
-                    .join("")
-                    .toUpperCase() || "U"}
-                </AvatarFallback>
-                </Avatar>
-                <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer" onClick={() => document.getElementById("avatar-upload")?.click()}>
-                    <Camera className="h-8 w-8 text-white" />
+              <CardHeader className="pb-4">
+                <CardTitle className="text-lg font-semibold text-foreground">Foto de Perfil</CardTitle>
+                <CardDescription className="text-muted-foreground">Imagen visible para otros usuarios</CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col items-center space-y-6 pb-8">
+                <div className="relative group">
+                    <Avatar className="h-40 w-40 ring-4 ring-white dark:ring-slate-900 shadow-lg">
+                    <AvatarImage src={user.avatar_url || ""} className="object-cover" />
+                    <AvatarFallback className="text-4xl bg-muted text-muted-foreground">
+                        {user.full_name
+                        ?.split(" ")
+                        .map((n: string) => n[0])
+                        .join("")
+                        .toUpperCase() || "U"}
+                    </AvatarFallback>
+                    </Avatar>
+                    <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer" onClick={() => document.getElementById("avatar-upload")?.click()}>
+                        <Camera className="h-8 w-8 text-white" />
+                    </div>
                 </div>
-            </div>
-            
-            <input type="file" id="avatar-upload" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
-            
-            <div className="flex flex-col items-center gap-2 w-full px-4">
-                <Button
-                variant="outline"
-                className="w-full border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800 transition-all shadow-sm"
-                onClick={() => document.getElementById("avatar-upload")?.click()}
-                disabled={uploading}
-                >
-                {uploading ? (
-                    <>
-                    <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-slate-600 border-t-transparent" />
-                    Subiendo...
-                    </>
-                ) : (
-                    <>
-                    <Camera className="h-4 w-4 mr-2" />
-                    Cambiar Foto
-                    </>
-                )}
-                </Button>
-                <p className="text-xs text-center text-slate-400 dark:text-slate-500 mt-2">
-                    Recomendado: 500x500px. Máx 5MB.<br/>Formatos: JPG, PNG.
-                </p>
-            </div>
-          </CardContent>
-        </Card>
 
-        <div className="lg:col-span-2 space-y-6">
-          {error && (
-            <Alert variant="destructive" className="bg-red-50/50 dark:bg-red-900/20 border-red-200 dark:border-red-900 text-red-800 dark:text-red-200">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+                <input type="file" id="avatar-upload" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
 
-          <div className="flex justify-end">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={fetchCompanies}
-              className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
-            >
-              <span className="flex items-center gap-1">Recargar datos de empresas</span>
-            </Button>
+                <div className="flex flex-col items-center gap-2 w-full px-4">
+                    <Button
+                    variant="outline"
+                    className="w-full border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800 transition-all shadow-sm"
+                    onClick={() => document.getElementById("avatar-upload")?.click()}
+                    disabled={uploading}
+                    >
+                    {uploading ? (
+                        <>
+                        <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-slate-600 border-t-transparent" />
+                        Subiendo...
+                        </>
+                    ) : (
+                        <>
+                        <Camera className="h-4 w-4 mr-2" />
+                        Cambiar Foto
+                        </>
+                    )}
+                    </Button>
+                    <p className="text-xs text-center text-slate-400 dark:text-slate-500 mt-2">
+                        Recomendado: 500x500px. Máx 5MB.<br/>Formatos: JPG, PNG.
+                    </p>
+                </div>
+              </CardContent>
+            </Card>
+      }>
+        <div className="space-y-6">
+            {error && (
+              <Alert variant="destructive" className="bg-red-50/50 dark:bg-red-900/20 border-red-200 dark:border-red-900 text-red-800 dark:text-red-200">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex justify-end">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={fetchCompanies}
+                className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+              >
+                <span className="flex items-center gap-1">Recargar datos de empresas</span>
+              </Button>
+            </div>
+
+            <UserEditForm user={user} departments={departments} companies={companies} />
           </div>
-
-          <UserEditForm user={user} departments={departments} companies={companies} />
-        </div>
-      </div>
+      </Workbench>
     </div>
   )
 }

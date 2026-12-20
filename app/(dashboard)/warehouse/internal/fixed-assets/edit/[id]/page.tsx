@@ -309,7 +309,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
         </motion.div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="atlas-book">
         <motion.div variants={itemVariants} className="atlas-editor">
           {/* Información básica */}
           <Card className="lg:col-span-2 bg-card">

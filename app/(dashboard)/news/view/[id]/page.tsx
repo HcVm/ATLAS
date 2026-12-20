@@ -117,10 +117,10 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
         </div>
       </div>
 
-      <Card className="shadow-2xl border-border bg-card overflow-hidden rounded-2xl">
+      <Card className="atlas-story overflow-hidden">
         {/* Hero Image */}
         {news.image_url && (
-          <div className="relative w-full h-[400px] bg-muted group">
+          <div className="col-span-full relative w-full h-[280px] bg-muted group">
             <Image
               src={news.image_url || "/placeholder.svg"}
               alt={news.title}
@@ -132,7 +132,7 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
           </div>
         )}
 
-        <CardHeader className={`relative z-10 ${news.image_url ? "-mt-20 text-white" : "pb-4"}`}>
+        <CardHeader className="bg-accent p-5">
           <div className="flex flex-wrap gap-3 mb-4">
             <div className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md shadow-sm border border-white/20 flex items-center gap-1.5 ${news.published
               ? "bg-emerald-500/90 text-white"
@@ -141,22 +141,18 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
               {news.published ? "Publicado" : "Borrador"}
             </div>
 
-            <div className={`px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md shadow-sm border border-white/20 flex items-center gap-1.5 ${news.image_url ? "bg-black/40 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-              }`}>
+            <div className={`px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md shadow-sm border border-white/20 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300`}>
               <Calendar className="h-3.5 w-3.5" />
               {new Date(news.created_at).toLocaleDateString("es-ES", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </div>
           </div>
 
-          <CardTitle className={`text-3xl sm:text-4xl md:text-5xl font-bold leading-tight ${news.image_url ? "text-white drop-shadow-lg" : "text-slate-900 dark:text-slate-100 bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent"}`}>
+          <CardTitle className="atlas-heading">
             {news.title}
           </CardTitle>
 
-          <div className={`flex items-center gap-3 mt-6 ${news.image_url ? "text-white/90" : "text-slate-500 dark:text-slate-400"}`}>
-            <div className={`h-10 w-10 rounded-full flex items-center justify-center text-lg font-bold shadow-md ${news.image_url
-              ? "bg-white/20 backdrop-blur-md border border-white/30 text-white"
-              : "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400"
-              }`}>
+          <div className={`flex items-center gap-3 mt-6 text-slate-500 dark:text-slate-400`}>
+            <div className={`h-10 w-10 rounded-full flex items-center justify-center text-lg font-bold shadow-md bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400`}>
               {news.profiles?.full_name?.charAt(0) || <User className="h-5 w-5" />}
             </div>
             <div className="flex flex-col">
@@ -166,7 +162,7 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
           </div>
         </CardHeader>
 
-        <CardContent className="p-8 sm:p-10 space-y-8">
+        <CardContent className="p-5 sm:p-8 space-y-8">
           <div className="prose prose-lg dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
             {news.content.split("\n").map((paragraph: string, i: number) => (
               paragraph.trim() && <p key={i} className="mb-4">{paragraph}</p>

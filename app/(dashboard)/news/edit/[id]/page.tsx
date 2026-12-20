@@ -23,6 +23,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   const { user } = useAuth()
   const router = useRouter()
   const [loading, setLoading] = useState(true)
+  const [unavailable, setUnavailable] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
@@ -41,33 +42,34 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   })
 
   useEffect(() => {
-    if (user && (user.role === "admin" || user.role === "supervisor")) {
-      fetchNewsItem()
-    }
-  }, [user, id])
-
-  const fetchNewsItem = async () => {
-    try {
-      const { data, error } = await supabase.from("news").select("*").eq("id", id).single()
-
-      if (error) throw error
-
-      setFormData({
-        title: data.title,
-        content: data.content,
-        published: data.published ?? false,
-        image_url: data.image_url ?? "",
-      })
-
-      if (data.image_url) {
-        setImagePreview(data.image_url)
+    if (!user || (user.role !== "admin" && user.role !== "supervisor")) return
+    let current = true
+    setLoading(true)
+    setUnavailable(false)
+    async function fetchNewsItem() {
+      try {
+        const { data, error } = await supabase.from("news").select("*").eq("id", id).single()
+        if (!current) return
+        if (error || !data) {
+          setUnavailable(true)
+          return
+        }
+        setFormData({
+          title: data.title,
+          content: data.content,
+          published: data.published ?? false,
+          image_url: data.image_url ?? "",
+        })
+        setImagePreview(data.image_url ?? null)
+      } catch {
+        if (current) setUnavailable(true)
+      } finally {
+        if (current) setLoading(false)
       }
-    } catch (error: any) {
-      setError(`Error al cargar la noticia: ${error.message}`)
-    } finally {
-      setLoading(false)
     }
-  }
+    void fetchNewsItem()
+    return () => { current = false }
+  }, [user?.id, user?.role, id])
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -198,6 +200,20 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
     )
   }
 
+  if (unavailable) {
+    return (
+      <Card className="mx-auto max-w-xl">
+        <CardHeader>
+          <h1 className="atlas-heading">Noticia no disponible</h1>
+          <CardDescription>No se pudo abrir la noticia. Comprueba tu conexión y el acceso al borrador.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button onClick={() => router.push("/news")}>Volver a Noticias</Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -211,7 +227,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
           <p className="mt-4 text-muted-foreground">Cargando noticia...</p>
         </div>
       ) : (
-        <div className="atlas-editor">
+        <div className="atlas-editor atlas-preview">
           <div className="lg:col-span-2">
             <Card>
               <CardHeader>

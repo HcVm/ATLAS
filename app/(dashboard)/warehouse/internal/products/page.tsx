@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { lowStockIds, serialPrintStats } from "@/lib/internal-stock"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -359,15 +360,15 @@ export default function InternalProductsPage() {
                 .company-text { font-size: 5pt; font-weight: 750; text-transform: uppercase; }
                 .atlas-badge { font-size: 5pt; font-weight: 800; color: #fff; background: #000; padding: 0.5mm 1.5mm; border-radius: 2px; }
                 .serial { font-weight: 700; font-size: 7pt; font-family: monospace; margin-bottom: 1mm; }
-                .product-name { 
-                  font-weight: 700; 
-                  font-size: 6.5pt; 
+                .product-name {
+                  font-weight: 700;
+                  font-size: 6.5pt;
                   line-height: 1.1;
-                  white-space: normal; 
-                  overflow: hidden; 
-                  display: -webkit-box; 
-                  -webkit-line-clamp: 4; 
-                  -webkit-box-orient: vertical; 
+                  white-space: normal;
+                  overflow: hidden;
+                  display: -webkit-box;
+                  -webkit-line-clamp: 4;
+                  -webkit-box-orient: vertical;
                 }
                 .info-grid { display: flex; flex-direction: column; gap: 0.5mm; }
                 .info-row { display: flex; gap: 1mm; font-size: 6pt; }
@@ -640,425 +641,200 @@ export default function InternalProductsPage() {
       </motion.div>
 
       {/* Stats Cards */}
-      <motion.div variants={itemVariants} className="grid gap-6 md:grid-cols-4">
-        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Package className="h-16 w-16 text-indigo-500" />
-          </div>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Modelos</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-foreground">{stats.total}</div>
-            <p className="text-xs text-slate-500 mt-1">{stats.active} activos</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <AlertTriangle className="h-16 w-16 text-amber-500" />
-          </div>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStock}</div>
-            <p className="text-xs text-slate-500 mt-1">Modelos requieren atención</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <FileText className="h-16 w-16 text-emerald-500" />
-          </div>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
-            <p className="text-xs text-slate-500 mt-1">Inventario valorizado</p>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-          <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-            <Package className="h-16 w-16 text-blue-500" />
-          </div>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Categorías</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{categories.length}</div>
-            <p className="text-xs text-slate-500 mt-1">Diferentes tipos</p>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Filters */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card mb-6">
-          <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
-            <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
-              <Search className="h-5 w-5 text-indigo-500" />
-              Filtros y Búsqueda
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Buscar por nombre, código o descripción..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 rounded-xl border-border bg-muted h-11 focus:ring-2 focus:ring-ring"
-                  />
-                </div>
+      <Workbench title="Catálogo" summary={
+        <motion.div variants={itemVariants} className="grid gap-6 md:grid-cols-4">
+            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <Package className="h-16 w-16 text-indigo-500" />
               </div>
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-full md:w-[240px] rounded-xl border-border bg-muted h-11">
-                  <SelectValue placeholder="Todas las categorías" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todas las categorías</SelectItem>
-                  {categories.map((category) => (
-                    <SelectItem key={category.id} value={category.id.toString()}>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: category.color }} />
-                        {category.name}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-[180px] rounded-xl border-border bg-muted h-11">
-                  <SelectValue placeholder="Estado" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
-                  <SelectItem value="active">Activos</SelectItem>
-                  <SelectItem value="inactive">Inactivos</SelectItem>
-                  <SelectItem value="low_stock">Stock Bajo</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Total Modelos</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-foreground">{stats.total}</div>
+                <p className="text-xs text-slate-500 mt-1">{stats.active} activos</p>
+              </CardContent>
+            </Card>
 
-        {/* Products Table */}
-        <Card className="bg-card overflow-hidden">
-          <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
-            <div>
-              <CardTitle className="text-lg font-semibold text-foreground">Lista de Productos</CardTitle>
-              <CardDescription className="text-muted-foreground mt-1">
-                {totalProducts} modelos de productos - Página {page} de {totalPages}
-              </CardDescription>
-            </div>
-            <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/20">
-              {selectedProductIds.length === filteredProducts.length && filteredProducts.length > 0 ? (
-                <CheckSquare className="h-4 w-4 mr-2" />
-              ) : (
-                <Square className="h-4 w-4 mr-2" />
-              )}
-              Seleccionar Todos
-            </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            {products.length > 0 && (
-              <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="text-sm text-slate-500">
-                  Mostrando {((page - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(page * ITEMS_PER_PAGE, totalProducts)} de {totalProducts}
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
+            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <AlertTriangle className="h-16 w-16 text-amber-500" />
               </div>
-            )}
-            {/* Mobile Card View */}
-            <div className="grid grid-cols-1 gap-4 md:hidden p-4">
-              {filteredProducts.length === 0 ? (
-                <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
-                  <div className="text-muted-foreground">
-                    <Package className="h-12 w-12 mx-auto mb-3 text-slate-300" />
-                    <p className="font-medium">No se encontraron productos</p>
-                    <p className="text-sm mt-1">Intenta ajustar los filtros o crear un nuevo producto</p>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStock}</div>
+                <p className="text-xs text-slate-500 mt-1">Modelos requieren atención</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <FileText className="h-16 w-16 text-emerald-500" />
+              </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
+                <p className="text-xs text-slate-500 mt-1">Inventario valorizado</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
+              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+                <Package className="h-16 w-16 text-blue-500" />
+              </div>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium text-muted-foreground">Categorías</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{categories.length}</div>
+                <p className="text-xs text-slate-500 mt-1">Diferentes tipos</p>
+              </CardContent>
+            </Card>
+          </motion.div>
+      }>
+        {/* Filters */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card mb-6">
+            <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
+              <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
+                <Search className="h-5 w-5 text-indigo-500" />
+                Filtros y Búsqueda
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-6">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+                    <Input
+                      placeholder="Buscar por nombre, código o descripción..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-10 rounded-xl border-border bg-muted h-11 focus:ring-2 focus:ring-ring"
+                    />
                   </div>
                 </div>
-              ) : loading ? (
-                <div className="grid grid-cols-1 gap-4">
-                  {[...Array(3)].map((_, i) => (
-                    <div key={i} className="h-48 bg-slate-200 dark:bg-slate-800 rounded-xl animate-pulse" />
-                  ))}
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="w-full md:w-[240px] rounded-xl border-border bg-muted h-11">
+                    <SelectValue placeholder="Todas las categorías" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas las categorías</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id.toString()}>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: category.color }} />
+                          {category.name}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full md:w-[180px] rounded-xl border-border bg-muted h-11">
+                    <SelectValue placeholder="Estado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="active">Activos</SelectItem>
+                    <SelectItem value="inactive">Inactivos</SelectItem>
+                    <SelectItem value="low_stock">Stock Bajo</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Products Table */}
+          <Card className="bg-card overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div>
+                <CardTitle className="text-lg font-semibold text-foreground">Lista de Productos</CardTitle>
+                <CardDescription className="text-muted-foreground mt-1">
+                  {totalProducts} modelos de productos - Página {page} de {totalPages}
+                </CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/20">
+                {selectedProductIds.length === filteredProducts.length && filteredProducts.length > 0 ? (
+                  <CheckSquare className="h-4 w-4 mr-2" />
+                ) : (
+                  <Square className="h-4 w-4 mr-2" />
+                )}
+                Seleccionar Todos
+              </Button>
+            </CardHeader>
+            <CardContent className="p-0">
+              {products.length > 0 && (
+                <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-800">
+                  <div className="text-sm text-slate-500">
+                    Mostrando {((page - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(page * ITEMS_PER_PAGE, totalProducts)} de {totalProducts}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      disabled={page === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      disabled={page === totalPages}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-              ) : (
-                products.map((product) => (
-                  <Card key={product.id} className="border border-border shadow-sm overflow-hidden">
-                    <div className="p-4 space-y-4">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start gap-3">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 mt-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full"
-                            onClick={() => toggleProductSelection(product.id)}
-                          >
-                            {selectedProductIds.includes(product.id) ? (
-                              <CheckSquare className="h-5 w-5 text-primary" />
-                            ) : (
-                              <Square className="h-5 w-5 text-slate-400" />
-                            )}
-                          </Button>
-                          <div>
-                            <div className="font-bold text-foreground text-base">{product.name}</div>
-                            <div className="text-sm text-slate-500 font-mono bg-muted px-2 py-0.5 rounded inline-block mt-1">{product.code}</div>
-                          </div>
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="w-48">
-                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                            <DropdownMenuItem
-                              onClick={() => {
-                                setProductForQuickEntry(product)
-                                setIsQuickEntryOpen(true)
-                              }}
-                              className="cursor-pointer"
-                            >
-                              <ArrowUpCircle className="mr-2 h-4 w-4 text-emerald-600" /> Registrar Entrada
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild className="cursor-pointer">
-                              <Link href={`/warehouse/internal/products/${product.id}`}>
-                                <Eye className="mr-2 h-4 w-4" /> Ver Detalles
-                              </Link>
-                            </DropdownMenuItem>
-                            <DropdownMenuItem asChild className="cursor-pointer">
-                              <Link href={`/warehouse/internal/products/edit/${product.id}`}>
-                                <Edit className="mr-2 h-4 w-4" /> Editar
-                              </Link>
-                            </DropdownMenuItem>
-                            {product.is_serialized && (
-                              <DropdownMenuItem asChild className="cursor-pointer">
-                                <Link href={`/public/internal-product/${product.qr_code_hash || product.id}`}>
-                                  <QrCode className="mr-2 h-4 w-4" /> Ver QRs
-                                </Link>
-                              </DropdownMenuItem>
-                            )}
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem className="text-red-600 cursor-pointer focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20" onClick={() => handleProductDelete(product.id)}>
-                              <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-
-                      {product.description && <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg italic">{product.description}</div>}
-
-                      <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Categoría</span>
-                          {product.internal_product_categories ? (
-                            <div className="flex items-center gap-2 mt-1">
-                              <div
-                                className="w-2.5 h-2.5 rounded-full shadow-sm"
-                                style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
-                              />
-                              <span className="font-medium">{product.internal_product_categories.name}</span>
-                            </div>
-                          ) : (
-                            <span className="block mt-1 text-slate-400">-</span>
-                          )}
-                        </div>
-                        <div>
-                          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</span>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span
-                              className={`font-bold text-lg ${product.current_stock <= product.minimum_stock ? "text-amber-600 dark:text-amber-400" : "text-slate-800 dark:text-slate-100"}`}
-                            >
-                              {product.current_stock}
-                            </span>
-                            <span className="text-slate-500 text-xs">{product.unit_of_measure}</span>
-                            {product.current_stock <= product.minimum_stock && (
-                              <AlertTriangle className="h-4 w-4 text-amber-500 animate-pulse" />
-                            )}
-                          </div>
-                        </div>
-                        <div>
-                          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estado</span>
-                          <div className="mt-1">
-                            <Badge variant={product.is_active ? "default" : "secondary"} className={`text-xs ${product.is_active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800" : ""}`}>
-                              {product.is_active ? "Activo" : "Inactivo"}
-                            </Badge>
-                          </div>
-                        </div>
-                        <div>
-                          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tipo</span>
-                          <div className="mt-1">
-                            <Badge variant="outline" className="text-xs border-slate-200 text-slate-600">
-                              {product.is_serialized ? "Serializado" : "No Serial."}
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                        <div className="text-xs font-medium text-slate-500">
-                          Valor: <span className="text-foreground">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</span>
-                        </div>
-                        <StickerPrintIndicator
-                          productId={product.id}
-                          serialId={null}
-                          isSerializedProduct={product.is_serialized}
-                          lastPrintInfo={stickerPrintData[product.id]?.lastPrintInfo}
-                          printStats={stickerPrintData[product.id]?.printStats}
-                        />
-                      </div>
-                    </div>
-                  </Card>
-                ))
               )}
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <Table>
-                <TableHeader className="bg-muted">
-                  <TableRow>
-                    <TableHead className="w-[50px] pl-4">
-                      {filteredProducts.length > 0 && (
-                        <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="h-8 w-8 p-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md">
-                          {selectedProductIds.length === filteredProducts.length ? (
-                            <CheckSquare className="h-4 w-4 text-primary" />
-                          ) : (
-                            <Square className="h-4 w-4 text-slate-400" />
-                          )}
-                        </Button>
-                      )}
-                    </TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Código</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Producto</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Categoría</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Stock</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Costo Unit.</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Valor Total</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Estado</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Tipo</TableHead>
-                    <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Sticker</TableHead>
-                    <TableHead className="text-right pr-6 font-semibold text-slate-700 dark:text-slate-300">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredProducts.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={11} className="text-center py-16">
-                        <div className="flex flex-col items-center justify-center text-muted-foreground">
-                          <Package className="h-12 w-12 mb-4 text-slate-300 opacity-50" />
-                          <p className="text-lg font-medium">No se encontraron productos</p>
-                          <p className="text-sm mt-1 max-w-sm">Intenta ajustar los filtros de búsqueda o crea un nuevo producto para comenzar.</p>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredProducts.map((product) => (
-                      <TableRow key={product.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors border-slate-100 dark:border-slate-800">
-                        <TableCell className="pl-4">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md"
-                            onClick={() => toggleProductSelection(product.id)}
-                          >
-                            {selectedProductIds.includes(product.id) ? (
-                              <CheckSquare className="h-4 w-4 text-primary" />
-                            ) : (
-                              <Square className="h-4 w-4 text-slate-400" />
-                            )}
-                          </Button>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="font-mono text-xs bg-slate-50 text-slate-600 border-slate-200">{product.code}</Badge>
-                        </TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium text-foreground">{product.name}</div>
-                            {product.description && (
-                              <div className="text-xs text-slate-500 truncate max-w-[200px] mt-0.5">
-                                {product.description}
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          {product.internal_product_categories && (
-                            <div className="flex items-center gap-2">
-                              <div
-                                className="w-2.5 h-2.5 rounded-full shadow-sm"
-                                style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
-                              />
-                              <span className="text-sm text-muted-foreground">{product.internal_product_categories.name}</span>
-                            </div>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-bold ${product.current_stock <= product.minimum_stock ? "text-amber-600 dark:text-amber-400" : "text-slate-700 dark:text-slate-200"
-                                }`}
+              {/* Mobile Card View */}
+              <div className="grid grid-cols-1 gap-4 md:hidden p-4">
+                {filteredProducts.length === 0 ? (
+                  <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
+                    <div className="text-muted-foreground">
+                      <Package className="h-12 w-12 mx-auto mb-3 text-slate-300" />
+                      <p className="font-medium">No se encontraron productos</p>
+                      <p className="text-sm mt-1">Intenta ajustar los filtros o crear un nuevo producto</p>
+                    </div>
+                  </div>
+                ) : loading ? (
+                  <div className="grid grid-cols-1 gap-4">
+                    {[...Array(3)].map((_, i) => (
+                      <div key={i} className="h-48 bg-slate-200 dark:bg-slate-800 rounded-xl animate-pulse" />
+                    ))}
+                  </div>
+                ) : (
+                  products.map((product) => (
+                    <Card key={product.id} className="border border-border shadow-sm overflow-hidden">
+                      <div className="p-4 space-y-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-start gap-3">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 mt-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full"
+                              onClick={() => toggleProductSelection(product.id)}
                             >
-                              {product.current_stock}
-                            </span>
-                            <span className="text-slate-400 text-xs">{product.unit_of_measure}</span>
-                            {product.current_stock <= product.minimum_stock && (
-                              <AlertTriangle className="h-3 w-3 text-amber-500" />
-                            )}
+                              {selectedProductIds.includes(product.id) ? (
+                                <CheckSquare className="h-5 w-5 text-primary" />
+                              ) : (
+                                <Square className="h-5 w-5 text-slate-400" />
+                              )}
+                            </Button>
+                            <div>
+                              <div className="font-bold text-foreground text-base">{product.name}</div>
+                              <div className="text-sm text-slate-500 font-mono bg-muted px-2 py-0.5 rounded inline-block mt-1">{product.code}</div>
+                            </div>
                           </div>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">S/ {product.cost_price !== null ? product.cost_price.toFixed(2) : "N/A"}</TableCell>
-                        <TableCell className="font-medium text-slate-700 dark:text-slate-200">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</TableCell>
-                        <TableCell>
-                          <Badge variant={product.is_active ? "default" : "secondary"} className={`text-xs ${product.is_active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800" : "bg-slate-100 text-slate-600"}`}>
-                            {product.is_active ? "Activo" : "Inactivo"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs border-slate-200 text-slate-600">
-                            {product.is_serialized ? "Serializado" : "No Serial."}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <StickerPrintIndicator
-                            productId={product.id}
-                            serialId={null}
-                            isSerializedProduct={product.is_serialized}
-                            lastPrintInfo={stickerPrintData[product.id]?.lastPrintInfo}
-                            printStats={stickerPrintData[product.id]?.printStats}
-                          />
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
-                                <span className="sr-only">Abrir menú</span>
                                 <MoreHorizontal className="h-4 w-4" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -1096,42 +872,269 @@ export default function InternalProductsPage() {
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
+                        </div>
+
+                        {product.description && <div className="text-sm text-muted-foreground bg-muted p-3 rounded-lg italic">{product.description}</div>}
+
+                        <div className="grid grid-cols-2 gap-4 text-sm">
+                          <div>
+                            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Categoría</span>
+                            {product.internal_product_categories ? (
+                              <div className="flex items-center gap-2 mt-1">
+                                <div
+                                  className="w-2.5 h-2.5 rounded-full shadow-sm"
+                                  style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
+                                />
+                                <span className="font-medium">{product.internal_product_categories.name}</span>
+                              </div>
+                            ) : (
+                              <span className="block mt-1 text-slate-400">-</span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</span>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span
+                                className={`font-bold text-lg ${product.current_stock <= product.minimum_stock ? "text-amber-600 dark:text-amber-400" : "text-slate-800 dark:text-slate-100"}`}
+                              >
+                                {product.current_stock}
+                              </span>
+                              <span className="text-slate-500 text-xs">{product.unit_of_measure}</span>
+                              {product.current_stock <= product.minimum_stock && (
+                                <AlertTriangle className="h-4 w-4 text-amber-500 animate-pulse" />
+                              )}
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Estado</span>
+                            <div className="mt-1">
+                              <Badge variant={product.is_active ? "default" : "secondary"} className={`text-xs ${product.is_active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800" : ""}`}>
+                                {product.is_active ? "Activo" : "Inactivo"}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tipo</span>
+                            <div className="mt-1">
+                              <Badge variant="outline" className="text-xs border-slate-200 text-slate-600">
+                                {product.is_serialized ? "Serializado" : "No Serial."}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center">
+                          <div className="text-xs font-medium text-slate-500">
+                            Valor: <span className="text-foreground">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</span>
+                          </div>
+                          <StickerPrintIndicator
+                            productId={product.id}
+                            serialId={null}
+                            isSerializedProduct={product.is_serialized}
+                            lastPrintInfo={stickerPrintData[product.id]?.lastPrintInfo}
+                            printStats={stickerPrintData[product.id]?.printStats}
+                          />
+                        </div>
+                      </div>
+                    </Card>
+                  ))
+                )}
+              </div>
+
+              {/* Desktop Table View */}
+              <div className="hidden md:block overflow-x-auto">
+                <Table>
+                  <TableHeader className="bg-muted">
+                    <TableRow>
+                      <TableHead className="w-[50px] pl-4">
+                        {filteredProducts.length > 0 && (
+                          <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="h-8 w-8 p-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md">
+                            {selectedProductIds.length === filteredProducts.length ? (
+                              <CheckSquare className="h-4 w-4 text-primary" />
+                            ) : (
+                              <Square className="h-4 w-4 text-slate-400" />
+                            )}
+                          </Button>
+                        )}
+                      </TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Código</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Producto</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Categoría</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Stock</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Costo Unit.</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Valor Total</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Estado</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Tipo</TableHead>
+                      <TableHead className="font-semibold text-slate-700 dark:text-slate-300">Sticker</TableHead>
+                      <TableHead className="text-right pr-6 font-semibold text-slate-700 dark:text-slate-300">Acciones</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredProducts.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={11} className="text-center py-16">
+                          <div className="flex flex-col items-center justify-center text-muted-foreground">
+                            <Package className="h-12 w-12 mb-4 text-slate-300 opacity-50" />
+                            <p className="text-lg font-medium">No se encontraron productos</p>
+                            <p className="text-sm mt-1 max-w-sm">Intenta ajustar los filtros de búsqueda o crea un nuevo producto para comenzar.</p>
+                          </div>
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+                    ) : (
+                      filteredProducts.map((product) => (
+                        <TableRow key={product.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors border-slate-100 dark:border-slate-800">
+                          <TableCell className="pl-4">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-8 w-8 p-0 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-md"
+                              onClick={() => toggleProductSelection(product.id)}
+                            >
+                              {selectedProductIds.includes(product.id) ? (
+                                <CheckSquare className="h-4 w-4 text-primary" />
+                              ) : (
+                                <Square className="h-4 w-4 text-slate-400" />
+                              )}
+                            </Button>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="font-mono text-xs bg-slate-50 text-slate-600 border-slate-200">{product.code}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium text-foreground">{product.name}</div>
+                              {product.description && (
+                                <div className="text-xs text-slate-500 truncate max-w-[200px] mt-0.5">
+                                  {product.description}
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            {product.internal_product_categories && (
+                              <div className="flex items-center gap-2">
+                                <div
+                                  className="w-2.5 h-2.5 rounded-full shadow-sm"
+                                  style={{ backgroundColor: product.internal_product_categories.color ?? undefined }}
+                                />
+                                <span className="text-sm text-muted-foreground">{product.internal_product_categories.name}</span>
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`font-bold ${product.current_stock <= product.minimum_stock ? "text-amber-600 dark:text-amber-400" : "text-slate-700 dark:text-slate-200"
+                                  }`}
+                              >
+                                {product.current_stock}
+                              </span>
+                              <span className="text-slate-400 text-xs">{product.unit_of_measure}</span>
+                              {product.current_stock <= product.minimum_stock && (
+                                <AlertTriangle className="h-3 w-3 text-amber-500" />
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">S/ {product.cost_price !== null ? product.cost_price.toFixed(2) : "N/A"}</TableCell>
+                          <TableCell className="font-medium text-slate-700 dark:text-slate-200">S/ {(product.current_stock * (product.cost_price ?? 0)).toFixed(2)}</TableCell>
+                          <TableCell>
+                            <Badge variant={product.is_active ? "default" : "secondary"} className={`text-xs ${product.is_active ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800" : "bg-slate-100 text-slate-600"}`}>
+                              {product.is_active ? "Activo" : "Inactivo"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs border-slate-200 text-slate-600">
+                              {product.is_serialized ? "Serializado" : "No Serial."}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <StickerPrintIndicator
+                              productId={product.id}
+                              serialId={null}
+                              isSerializedProduct={product.is_serialized}
+                              lastPrintInfo={stickerPrintData[product.id]?.lastPrintInfo}
+                              printStats={stickerPrintData[product.id]?.printStats}
+                            />
+                          </TableCell>
+                          <TableCell className="text-right pr-6">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full">
+                                  <span className="sr-only">Abrir menú</span>
+                                  <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-48">
+                                <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setProductForQuickEntry(product)
+                                    setIsQuickEntryOpen(true)
+                                  }}
+                                  className="cursor-pointer"
+                                >
+                                  <ArrowUpCircle className="mr-2 h-4 w-4 text-emerald-600" /> Registrar Entrada
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild className="cursor-pointer">
+                                  <Link href={`/warehouse/internal/products/${product.id}`}>
+                                    <Eye className="mr-2 h-4 w-4" /> Ver Detalles
+                                  </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild className="cursor-pointer">
+                                  <Link href={`/warehouse/internal/products/edit/${product.id}`}>
+                                    <Edit className="mr-2 h-4 w-4" /> Editar
+                                  </Link>
+                                </DropdownMenuItem>
+                                {product.is_serialized && (
+                                  <DropdownMenuItem asChild className="cursor-pointer">
+                                    <Link href={`/public/internal-product/${product.qr_code_hash || product.id}`}>
+                                      <QrCode className="mr-2 h-4 w-4" /> Ver QRs
+                                    </Link>
+                                  </DropdownMenuItem>
+                                )}
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem className="text-red-600 cursor-pointer focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20" onClick={() => handleProductDelete(product.id)}>
+                                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+          {/* Pagination */}
+          {products.length > 0 && (
+            <div className="flex items-center justify-between pt-4">
+              <div className="text-sm text-slate-500">
+                Mostrando {((page - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(page * ITEMS_PER_PAGE, totalProducts)} de {totalProducts}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-        {/* Pagination */}
-        {products.length > 0 && (
-          <div className="flex items-center justify-between pt-4">
-            <div className="text-sm text-slate-500">
-              Mostrando {((page - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(page * ITEMS_PER_PAGE, totalProducts)} de {totalProducts}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(p => Math.max(1, p - 1))}
-                disabled={page === 1}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        )}
-      </motion.div>
+          )}
+        </motion.div>
+      </Workbench>
 
       {/* Reprint Confirmation Dialog */}
       <AlertDialog

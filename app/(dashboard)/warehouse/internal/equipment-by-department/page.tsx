@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { readEquipment } from "@/lib/department-equipment"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -746,7 +747,7 @@ export default function EquipmentByDepartmentPage() {
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -775,251 +776,253 @@ export default function EquipmentByDepartmentPage() {
         </Button>
       </motion.div>
 
-      <motion.div variants={itemVariants} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {departmentStats.map((dept) => (
-          <Card
-            key={dept.id}
-            className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden cursor-pointer h-fit hover:scale-[1.02]"
-            onClick={() => setSelectedDept(dept.id)}
-          >
-            <CardHeader className="pb-3">
-              <div className="space-y-1">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Building2 className="h-4 w-4" style={{ color: dept.color || "#3b82f6" }} />
-                  <span className="truncate">{dept.name}</span>
-                </CardTitle>
-                <CardDescription className="text-xs">S/ {dept.value.toFixed(2)}</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent className="pb-3 space-y-3">
-              <FloorPlanVisualization department={dept} stats={dept} maxCount={50} />
-              <EquipmentCounter department={dept} stats={dept} />
-            </CardContent>
-          </Card>
-        ))}
-
-        {/* Unassigned Equipment Card */}
-        {unassignedCount > 0 && (
-          <Card className="bg-amber-50/80 dark:bg-amber-950/30 border-none hover:shadow-lg transition-shadow h-fit backdrop-blur-md">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base text-amber-900 dark:text-amber-100">Sin Asignar</CardTitle>
-              <CardDescription className="text-xs text-amber-800 dark:text-amber-200">
-                {unassignedCount} pendientes
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pb-3">
-              <Button
-                size="sm"
-                variant="outline"
-                className="w-full text-xs bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-800 border-amber-200 dark:border-amber-800"
-                onClick={() => setSelectedDept("unassigned")}
+      <Workbench title="Equipos" summary={
+        <motion.div variants={itemVariants} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {departmentStats.map((dept) => (
+              <Card
+                key={dept.id}
+                className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden cursor-pointer h-fit hover:scale-[1.02]"
+                onClick={() => setSelectedDept(dept.id)}
               >
-                Ver Equipos
-              </Button>
+                <CardHeader className="pb-3">
+                  <div className="space-y-1">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      <Building2 className="h-4 w-4" style={{ color: dept.color || "#3b82f6" }} />
+                      <span className="truncate">{dept.name}</span>
+                    </CardTitle>
+                    <CardDescription className="text-xs">S/ {dept.value.toFixed(2)}</CardDescription>
+                  </div>
+                </CardHeader>
+                <CardContent className="pb-3 space-y-3">
+                  <FloorPlanVisualization department={dept} stats={dept} maxCount={50} />
+                  <EquipmentCounter department={dept} stats={dept} />
+                </CardContent>
+              </Card>
+            ))}
+
+            {/* Unassigned Equipment Card */}
+            {unassignedCount > 0 && (
+              <Card className="bg-amber-50/80 dark:bg-amber-950/30 border-none hover:shadow-lg transition-shadow h-fit backdrop-blur-md">
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base text-amber-900 dark:text-amber-100">Sin Asignar</CardTitle>
+                  <CardDescription className="text-xs text-amber-800 dark:text-amber-200">
+                    {unassignedCount} pendientes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pb-3">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="w-full text-xs bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-800 border-amber-200 dark:border-amber-800"
+                    onClick={() => setSelectedDept("unassigned")}
+                  >
+                    Ver Equipos
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </motion.div>
+      }>
+        {/* Filters */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card">
+            <CardHeader>
+              <CardTitle>Buscar y Filtrar</CardTitle>
+              <CardDescription>Encuentra equipos específicos por nombre, código o serial</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-4 flex-col sm:flex-row">
+                <div className="flex-1">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Buscar por nombre, código o serial..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="pl-9 bg-white/50 dark:bg-slate-800/50 border-border"
+                    />
+                  </div>
+                </div>
+                <Select value={selectedDept} onValueChange={setSelectedDept}>
+                  <SelectTrigger className="w-full sm:w-[250px] bg-white/50 dark:bg-slate-800/50 border-border">
+                    <SelectValue placeholder="Todos los departamentos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los departamentos</SelectItem>
+                    {unassignedCount > 0 && <SelectItem value="unassigned">Sin asignar</SelectItem>}
+                    {departmentStats.map((dept) => (
+                      <SelectItem key={dept.id} value={dept.id}>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dept.color || "#3b82f6" }} />
+                          {dept.name} ({dept.count})
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </CardContent>
           </Card>
-        )}
-      </motion.div>
+        </motion.div>
 
-      {/* Filters */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card">
-          <CardHeader>
-            <CardTitle>Buscar y Filtrar</CardTitle>
-            <CardDescription>Encuentra equipos específicos por nombre, código o serial</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="flex gap-4 flex-col sm:flex-row">
-              <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Buscar por nombre, código o serial..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9 bg-white/50 dark:bg-slate-800/50 border-border"
-                  />
-                </div>
-              </div>
-              <Select value={selectedDept} onValueChange={setSelectedDept}>
-                <SelectTrigger className="w-full sm:w-[250px] bg-white/50 dark:bg-slate-800/50 border-border">
-                  <SelectValue placeholder="Todos los departamentos" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los departamentos</SelectItem>
-                  {unassignedCount > 0 && <SelectItem value="unassigned">Sin asignar</SelectItem>}
-                  {departmentStats.map((dept) => (
-                    <SelectItem key={dept.id} value={dept.id}>
-                      <div className="flex items-center gap-2">
-                        <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dept.color || "#3b82f6" }} />
-                        {dept.name} ({dept.count})
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
-
-      {/* Equipment Table */}
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card overflow-hidden">
-          <CardHeader>
-            <CardTitle>Listado de Equipos</CardTitle>
-            <CardDescription>{filteredEquipment.length} equipos encontrados</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="rounded-md border border-border overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent border-border">
-                    <TableHead>Código</TableHead>
-                    <TableHead>Equipo</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Serial</TableHead>
-                    <TableHead>Departamento</TableHead>
-                    <TableHead>Condición</TableHead>
-                    <TableHead>Costo</TableHead>
-                    <TableHead className="text-right">Acciones</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredEquipment.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={8} className="text-center py-16">
-                        <div className="text-muted-foreground flex flex-col items-center">
-                          <Package className="h-12 w-12 mb-4 text-slate-300" />
-                          <p className="text-lg font-medium text-slate-700 dark:text-slate-300">No se encontraron equipos</p>
-                          <p className="text-sm text-slate-500">Intenta ajustar los filtros de búsqueda</p>
-                        </div>
-                      </TableCell>
+        {/* Equipment Table */}
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card overflow-hidden">
+            <CardHeader>
+              <CardTitle>Listado de Equipos</CardTitle>
+              <CardDescription>{filteredEquipment.length} equipos encontrados</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-md border border-border overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent border-border">
+                      <TableHead>Código</TableHead>
+                      <TableHead>Equipo</TableHead>
+                      <TableHead>Tipo</TableHead>
+                      <TableHead>Serial</TableHead>
+                      <TableHead>Departamento</TableHead>
+                      <TableHead>Condición</TableHead>
+                      <TableHead>Costo</TableHead>
+                      <TableHead className="text-right">Acciones</TableHead>
                     </TableRow>
-                  ) : (
-                    filteredEquipment.map((eq) => (
-                      <TableRow key={eq.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-border">
-                        <TableCell className="font-mono text-sm text-slate-500">{eq.code}</TableCell>
-                        <TableCell>
-                          <div>
-                            <div className="font-medium text-foreground">{eq.name}</div>
-                            {eq.internal_product_categories && (
-                              <div className="text-xs text-muted-foreground">{eq.internal_product_categories.name}</div>
-                            )}
+                  </TableHeader>
+                  <TableBody>
+                    {filteredEquipment.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-16">
+                          <div className="text-muted-foreground flex flex-col items-center">
+                            <Package className="h-12 w-12 mb-4 text-slate-300" />
+                            <p className="text-lg font-medium text-slate-700 dark:text-slate-300">No se encontraron equipos</p>
+                            <p className="text-sm text-slate-500">Intenta ajustar los filtros de búsqueda</p>
                           </div>
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs capitalize bg-muted">
-                            {eq.equipmentType?.replace("_", " ") || "otro"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="font-mono text-sm">{eq.serial_number || "-"}</TableCell>
-                        <TableCell>
-                          {eq.departmentName && eq.departmentId ? (
-                            <Badge variant="outline" className="bg-card">
-                              <div
-                                className="w-2 h-2 rounded-full mr-2"
-                                style={{ backgroundColor: eq.internal_product_categories?.color || "#6B7280" }}
-                              />
-                              {eq.departmentName}
-                            </Badge>
-                          ) : (
-                            <Badge variant="secondary">Sin asignar</Badge>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            className="shadow-none"
-                            variant={
-                              eq.condition === "bueno"
-                                ? "default"
-                                : eq.condition === "regular"
-                                  ? "secondary"
-                                  : "destructive"
-                            }
-                          >
-                            {eq.condition || "N/A"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>S/ {eq.cost_price ? eq.cost_price.toFixed(2) : "N/A"}</TableCell>
-                        <TableCell className="text-right">
-                          <Dialog
-                            open={showMoveDialog && selectedEquipment?.id === eq.id}
-                            onOpenChange={setShowMoveDialog}
-                          >
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800">
-                                  <span className="sr-only">Abrir menú</span>
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Acciones</DropdownMenuLabel>
-                                <DialogTrigger asChild>
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setSelectedEquipment(eq)
-                                      setTargetDept(eq.departmentId || "")
-                                    }}
-                                  >
-                                    <Move className="mr-2 h-4 w-4" /> Reasignar Departamento
-                                  </DropdownMenuItem>
-                                </DialogTrigger>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem asChild>
-                                  <Link href={`/warehouse/internal/products/${eq.id}`}>
-                                    <Zap className="mr-2 h-4 w-4" /> Ver Detalles
-                                  </Link>
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-
-                            <DialogContent>
-                              <DialogHeader>
-                                <DialogTitle>Reasignar Equipo a Departamento</DialogTitle>
-                                <DialogDescription>
-                                  {selectedEquipment?.name} ({selectedEquipment?.code})
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="space-y-4">
-                                <Select value={targetDept} onValueChange={setTargetDept}>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Selecciona un departamento" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {departments.map((dept) => (
-                                      <SelectItem key={dept.id} value={dept.id}>
-                                        {dept.name}
-                                      </SelectItem>
-                                    ))}
-                                  </SelectContent>
-                                </Select>
-                                <div className="flex gap-2 justify-end">
-                                  <Button
-                                    variant="outline"
-                                    onClick={() => {
-                                      setShowMoveDialog(false)
-                                      setSelectedEquipment(null)
-                                    }}
-                                  >
-                                    Cancelar
-                                  </Button>
-                                  <Button onClick={handleMoveEquipment}>Confirmar Reasignación</Button>
-                                </div>
-                              </div>
-                            </DialogContent>
-                          </Dialog>
-                        </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+                    ) : (
+                      filteredEquipment.map((eq) => (
+                        <TableRow key={eq.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-border">
+                          <TableCell className="font-mono text-sm text-slate-500">{eq.code}</TableCell>
+                          <TableCell>
+                            <div>
+                              <div className="font-medium text-foreground">{eq.name}</div>
+                              {eq.internal_product_categories && (
+                                <div className="text-xs text-muted-foreground">{eq.internal_product_categories.name}</div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs capitalize bg-muted">
+                              {eq.equipmentType?.replace("_", " ") || "otro"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="font-mono text-sm">{eq.serial_number || "-"}</TableCell>
+                          <TableCell>
+                            {eq.departmentName && eq.departmentId ? (
+                              <Badge variant="outline" className="bg-card">
+                                <div
+                                  className="w-2 h-2 rounded-full mr-2"
+                                  style={{ backgroundColor: eq.internal_product_categories?.color || "#6B7280" }}
+                                />
+                                {eq.departmentName}
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary">Sin asignar</Badge>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className="shadow-none"
+                              variant={
+                                eq.condition === "bueno"
+                                  ? "default"
+                                  : eq.condition === "regular"
+                                    ? "secondary"
+                                    : "destructive"
+                              }
+                            >
+                              {eq.condition || "N/A"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>S/ {eq.cost_price ? eq.cost_price.toFixed(2) : "N/A"}</TableCell>
+                          <TableCell className="text-right">
+                            <Dialog
+                              open={showMoveDialog && selectedEquipment?.id === eq.id}
+                              onOpenChange={setShowMoveDialog}
+                            >
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-slate-100 dark:hover:bg-slate-800">
+                                    <span className="sr-only">Abrir menú</span>
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                  <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                  <DialogTrigger asChild>
+                                    <DropdownMenuItem
+                                      onClick={() => {
+                                        setSelectedEquipment(eq)
+                                        setTargetDept(eq.departmentId || "")
+                                      }}
+                                    >
+                                      <Move className="mr-2 h-4 w-4" /> Reasignar Departamento
+                                    </DropdownMenuItem>
+                                  </DialogTrigger>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem asChild>
+                                    <Link href={`/warehouse/internal/products/${eq.id}`}>
+                                      <Zap className="mr-2 h-4 w-4" /> Ver Detalles
+                                    </Link>
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+
+                              <DialogContent>
+                                <DialogHeader>
+                                  <DialogTitle>Reasignar Equipo a Departamento</DialogTitle>
+                                  <DialogDescription>
+                                    {selectedEquipment?.name} ({selectedEquipment?.code})
+                                  </DialogDescription>
+                                </DialogHeader>
+                                <div className="space-y-4">
+                                  <Select value={targetDept} onValueChange={setTargetDept}>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Selecciona un departamento" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      {departments.map((dept) => (
+                                        <SelectItem key={dept.id} value={dept.id}>
+                                          {dept.name}
+                                        </SelectItem>
+                                      ))}
+                                    </SelectContent>
+                                  </Select>
+                                  <div className="flex gap-2 justify-end">
+                                    <Button
+                                      variant="outline"
+                                      onClick={() => {
+                                        setShowMoveDialog(false)
+                                        setSelectedEquipment(null)
+                                      }}
+                                    >
+                                      Cancelar
+                                    </Button>
+                                    <Button onClick={handleMoveEquipment}>Confirmar Reasignación</Button>
+                                  </div>
+                                </div>
+                              </DialogContent>
+                            </Dialog>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </Workbench>
     </motion.div>
   )
 }

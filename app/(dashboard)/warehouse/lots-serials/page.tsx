@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { useEffect, useState, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -68,8 +69,8 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
     transition: { duration: 0.4 }
   }
@@ -413,7 +414,7 @@ export default function LotsAndSerialsPage() {
   const confirmationContent = getConfirmationContent()
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
@@ -431,162 +432,349 @@ export default function LotsAndSerialsPage() {
         </div>
       </motion.div>
 
-      <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
-          <Card className="bg-card overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-               <Package className="h-16 w-16 text-slate-500" />
-            </div>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Lotes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-foreground">{lots.length}</div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-               <Calendar className="h-16 w-16 text-amber-500" />
-            </div>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Pendientes</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                {lots.filter((l) => l.status === "pending").length}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-               <TrendingUp className="h-16 w-16 text-emerald-500" />
-            </div>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">En Inventario</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                {lots.filter((l) => l.status === "in_inventory").length}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-card overflow-hidden relative">
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-               <Hash className="h-16 w-16 text-indigo-500" />
-            </div>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-primary">
-                {lots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)}
-              </div>
-            </CardContent>
-          </Card>
-      </motion.div>
-
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card overflow-hidden">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-              <div className="p-2 bg-muted rounded-lg text-muted-foreground">
-                 <ScanBarcode className="h-5 w-5" />
-              </div>
-              Gestión de Lotes y Series
-            </CardTitle>
-            <CardDescription>
-              {filteredLots.length} de {lots.length} lotes • Agrupados por venta
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-6">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
-                    <Input
-                      placeholder="Buscar por lote, producto, serie..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 rounded-xl border-border bg-muted h-11"
-                    />
-                  </div>
+      <Workbench title="Trazabilidad" summary={
+        <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
+              <Card className="bg-card overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-4 opacity-10">
+                   <Package className="h-16 w-16 text-slate-500" />
                 </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-48 rounded-xl border-border bg-muted h-11">
-                    <SelectValue placeholder="Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los estados</SelectItem>
-                    <SelectItem value="pending">Pendientes</SelectItem>
-                    <SelectItem value="in_inventory">En Inventario</SelectItem>
-                    <SelectItem value="delivered">Entregados</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => {
-                    const target = searchTerm.trim()
-                    if (!target) {
-                      toast({
-                        title: "Ingresa un número de serie",
-                        description: "Escribe o escanea una serie en el buscador para rastrear su trazabilidad posventa.",
-                      })
-                      return
-                    }
-                    setTraceTarget(target)
-                    setTraceOpen(true)
-                  }}
-                  className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/30 h-11"
-                >
-                  <Barcode className="h-4 w-4 mr-2" />
-                  Rastrear Serie
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={exportToExcel}
-                  disabled={filteredLots.length === 0}
-                  className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800 h-11"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
-              </div>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Total Lotes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-foreground">{lots.length}</div>
+                </CardContent>
+              </Card>
 
-              {/* Mobile view - Grouped by sale */}
-              <div className="lg:hidden space-y-4">
-                {sortedGroupKeys.length > 0 ? (
-                  sortedGroupKeys.map((saleKey) => {
-                    const saleLots = groupedLots[saleKey]
-                    const isFullyDelivered = isGroupFullyDelivered(saleLots)
-                    const isCollapsed = collapsedSaleGroups.has(saleKey)
+              <Card className="bg-card overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-4 opacity-10">
+                   <Calendar className="h-16 w-16 text-amber-500" />
+                </div>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Pendientes</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+                    {lots.filter((l) => l.status === "pending").length}
+                  </div>
+                </CardContent>
+              </Card>
 
-                    return (
-                      <div key={saleKey} className="space-y-3">
-                        <div
-                          className={`p-4 rounded-xl border cursor-pointer transition-all ${
-                            isFullyDelivered
-                              ? "bg-blue-50/50 border-blue-200 dark:bg-blue-900/10 dark:border-blue-900/30"
-                              : "bg-amber-50/50 border-amber-200 dark:bg-amber-900/10 dark:border-amber-900/30"
-                          }`}
-                          onClick={() => toggleSaleGroupCollapse(saleKey)}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                              <div className={`p-2 rounded-lg ${isFullyDelivered ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'} dark:bg-slate-800`}>
-                                 <ShoppingCart className="h-4 w-4" />
+              <Card className="bg-card overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-4 opacity-10">
+                   <TrendingUp className="h-16 w-16 text-emerald-500" />
+                </div>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">En Inventario</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                    {lots.filter((l) => l.status === "in_inventory").length}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card className="bg-card overflow-hidden relative">
+                <div className="absolute top-0 right-0 p-4 opacity-10">
+                   <Hash className="h-16 w-16 text-indigo-500" />
+                </div>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-primary">
+                    {lots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)}
+                  </div>
+                </CardContent>
+              </Card>
+          </motion.div>
+      }>
+        <motion.div variants={itemVariants}>
+          <Card className="bg-card overflow-hidden">
+            <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+              <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+                <div className="p-2 bg-muted rounded-lg text-muted-foreground">
+                   <ScanBarcode className="h-5 w-5" />
+                </div>
+                Gestión de Lotes y Series
+              </CardTitle>
+              <CardDescription>
+                {filteredLots.length} de {lots.length} lotes • Agrupados por venta
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-6">
+              <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <div className="flex-1">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
+                      <Input
+                        placeholder="Buscar por lote, producto, serie..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="pl-10 rounded-xl border-border bg-muted h-11"
+                      />
+                    </div>
+                  </div>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-48 rounded-xl border-border bg-muted h-11">
+                      <SelectValue placeholder="Estado" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos los estados</SelectItem>
+                      <SelectItem value="pending">Pendientes</SelectItem>
+                      <SelectItem value="in_inventory">En Inventario</SelectItem>
+                      <SelectItem value="delivered">Entregados</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      const target = searchTerm.trim()
+                      if (!target) {
+                        toast({
+                          title: "Ingresa un número de serie",
+                          description: "Escribe o escanea una serie en el buscador para rastrear su trazabilidad posventa.",
+                        })
+                        return
+                      }
+                      setTraceTarget(target)
+                      setTraceOpen(true)
+                    }}
+                    className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/30 h-11"
+                  >
+                    <Barcode className="h-4 w-4 mr-2" />
+                    Rastrear Serie
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={exportToExcel}
+                    disabled={filteredLots.length === 0}
+                    className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800 h-11"
+                  >
+                    <Download className="h-4 w-4 mr-2" />
+                    Exportar
+                  </Button>
+                </div>
+
+                {/* Mobile view - Grouped by sale */}
+                <div className="lg:hidden space-y-4">
+                  {sortedGroupKeys.length > 0 ? (
+                    sortedGroupKeys.map((saleKey) => {
+                      const saleLots = groupedLots[saleKey]
+                      const isFullyDelivered = isGroupFullyDelivered(saleLots)
+                      const isCollapsed = collapsedSaleGroups.has(saleKey)
+
+                      return (
+                        <div key={saleKey} className="space-y-3">
+                          <div
+                            className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                              isFullyDelivered
+                                ? "bg-blue-50/50 border-blue-200 dark:bg-blue-900/10 dark:border-blue-900/30"
+                                : "bg-amber-50/50 border-amber-200 dark:bg-amber-900/10 dark:border-amber-900/30"
+                            }`}
+                            onClick={() => toggleSaleGroupCollapse(saleKey)}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-3 flex-1 min-w-0">
+                                <div className={`p-2 rounded-lg ${isFullyDelivered ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'} dark:bg-slate-800`}>
+                                   <ShoppingCart className="h-4 w-4" />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="font-semibold text-sm text-slate-700 dark:text-slate-200">
+                                    {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground mt-0.5">
+                                    {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} •{" "}
+                                    {saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series
+                                  </p>
+                                </div>
                               </div>
-                              <div className="min-w-0">
-                                <p className="font-semibold text-sm text-slate-700 dark:text-slate-200">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 flex-shrink-0 rounded-full hover:bg-white/50 dark:hover:bg-black/20"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  toggleSaleGroupCollapse(saleKey)
+                                }}
+                              >
+                                {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                          </div>
+
+                          {isCollapsed && isFullyDelivered && (
+                            <div className="px-4 py-3 bg-muted rounded-xl text-xs text-slate-500 italic text-center border border-dashed border-border">
+                              {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado
+                              {saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir
+                            </div>
+                          )}
+
+                          {!isCollapsed &&
+                            saleLots.map((lot) => (
+                              <Card key={lot.id} className="border border-border ml-4 shadow-sm">
+                                <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-2 mb-2">
+                                        <Barcode className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                                        <span className="font-mono font-bold text-sm truncate text-slate-700 dark:text-slate-200">{lot.lot_number}</span>
+                                      </div>
+                                      {getStatusBadge(lot.status, lot.is_archived)}
+                                    </div>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => setExpandedLot(expandedLot === lot.id ? null : lot.id)}
+                                      className="h-8 w-8 p-0 flex-shrink-0 rounded-full"
+                                    >
+                                      {expandedLot === lot.id ? (
+                                        <ChevronUp className="h-4 w-4" />
+                                      ) : (
+                                        <ChevronDown className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                  </div>
+                                </CardHeader>
+                                <CardContent className="space-y-4 pt-4">
+                                  <div className="flex items-start gap-3">
+                                    <div className="p-2 bg-muted rounded-lg">
+                                       <Box className="h-4 w-4 text-slate-500" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{lot.products?.name || "N/A"}</p>
+                                      <p className="text-xs text-slate-500 font-mono mt-0.5">{lot.products?.code}</p>
+                                    </div>
+                                  </div>
+
+                                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                                    <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
+                                      <Package className="h-4 w-4 text-slate-400" />
+                                      <span className="text-xs font-medium">{lot.quantity} unidades</span>
+                                    </div>
+                                    <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
+                                      <Hash className="h-4 w-4 text-slate-400" />
+                                      <span className="text-xs font-medium">{lot.product_serials?.length || 0} series</span>
+                                    </div>
+                                  </div>
+
+                                  <div className="space-y-1 text-xs pt-2">
+                                    <div className="flex items-center gap-2 text-slate-500">
+                                      <Calendar className="h-3 w-3" />
+                                      <span>Generado: {formatDate(lot.generated_date)}</span>
+                                    </div>
+                                    {lot.ingress_date && (
+                                      <div className="flex items-center gap-2 text-slate-500">
+                                        <TrendingUp className="h-3 w-3" />
+                                        <span>Ingreso: {formatDate(lot.ingress_date)}</span>
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  {expandedLot === lot.id && lot.product_serials && lot.product_serials.length > 0 && (
+                                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                                      <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
+                                        <Hash className="h-4 w-4 text-indigo-500" />
+                                        Números de Serie ({lot.product_serials.length})
+                                      </div>
+                                      <div className="grid grid-cols-1 gap-2">
+                                        {lot.product_serials.map((serial) => (
+                                          <div
+                                            key={serial.id}
+                                            className="p-2 bg-muted rounded-lg border border-slate-100 dark:border-slate-700 font-mono text-xs truncate text-muted-foreground"
+                                            title={serial.serial_number}
+                                          >
+                                            {serial.serial_number}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  )}
+
+                                  <div className="flex gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                    {lot.status === "pending" && (
+                                      <Button
+                                        size="sm"
+                                        onClick={() => handleStatusChangeClick(lot.id, "in_inventory")}
+                                        className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg shadow-sm"
+                                      >
+                                        Ingresar a Inventario
+                                      </Button>
+                                    )}
+                                    {lot.status === "in_inventory" && (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() => handleStatusChangeClick(lot.id, "delivered")}
+                                          disabled={!lot.sale_id}
+                                          title={
+                                            !lot.sale_id ? "El lote debe estar asignado a una venta para entregarlo" : ""
+                                          }
+                                          className={`flex-1 text-xs rounded-lg ${
+                                            !lot.sale_id
+                                              ? "border-slate-200 text-slate-400 cursor-not-allowed opacity-50"
+                                              : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                                          }`}
+                                        >
+                                          Marcar Entregado
+                                        </Button>
+                                      </>
+                                    )}
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
+                       <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+                       <p className="text-muted-foreground">No se encontraron lotes</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Desktop table layout - Grouped by sale */}
+                <div className="hidden lg:block space-y-4">
+                  {sortedGroupKeys.length > 0 ? (
+                    sortedGroupKeys.map((saleKey) => {
+                      const saleLots = groupedLots[saleKey]
+                      const isFullyDelivered = isGroupFullyDelivered(saleLots)
+                      const isCollapsed = collapsedSaleGroups.has(saleKey)
+
+                      return (
+                        <div key={saleKey} className="space-y-3">
+                          <div
+                            className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between ${
+                              isFullyDelivered
+                                ? "bg-blue-50/50 border-blue-100 hover:bg-blue-50 dark:bg-blue-900/10 dark:border-blue-900/30 dark:hover:bg-blue-900/20"
+                                : "bg-amber-50/50 border-amber-100 hover:bg-amber-50 dark:bg-amber-900/10 dark:border-amber-900/30 dark:hover:bg-amber-900/20"
+                            }`}
+                            onClick={() => toggleSaleGroupCollapse(saleKey)}
+                          >
+                            <div className="flex items-center gap-4 flex-1">
+                              <div className={`p-2.5 rounded-xl ${isFullyDelivered ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'} dark:bg-slate-800 shadow-sm`}>
+                                 <ShoppingCart className="h-5 w-5" />
+                              </div>
+                              <div>
+                                <p className="font-semibold text-base text-foreground">
                                   {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                  {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} •{" "}
-                                  {saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series
-                                </p>
+                                <div className="flex items-center gap-2 mt-1 text-sm">
+                                  <span className="text-muted-foreground">{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
+                                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                                  <span className="text-muted-foreground">{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
+                                  <span className="text-slate-300 dark:text-slate-600">•</span>
+                                  {isFullyDelivered ? (
+                                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">Todos entregados</Badge>
+                                  ) : (
+                                    <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">En proceso</Badge>
+                                  )}
+                                </div>
                               </div>
                             </div>
                             <Button
@@ -598,360 +786,175 @@ export default function LotsAndSerialsPage() {
                                 toggleSaleGroupCollapse(saleKey)
                               }}
                             >
-                              {isCollapsed ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+                              {isCollapsed ? <ChevronDown className="h-5 w-5 text-slate-500" /> : <ChevronUp className="h-5 w-5 text-slate-500" />}
                             </Button>
                           </div>
-                        </div>
 
-                        {isCollapsed && isFullyDelivered && (
-                          <div className="px-4 py-3 bg-muted rounded-xl text-xs text-slate-500 italic text-center border border-dashed border-border">
-                            {saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado
-                            {saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir
-                          </div>
-                        )}
+                          {isCollapsed && isFullyDelivered && (
+                            <div className="px-4 py-3 bg-muted rounded-xl text-sm text-slate-500 italic border border-dashed border-border flex items-center justify-center gap-2">
+                              <AlertCircle className="h-4 w-4" />
+                              <span>{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado{saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir</span>
+                            </div>
+                          )}
 
-                        {!isCollapsed &&
-                          saleLots.map((lot) => (
-                            <Card key={lot.id} className="border border-border ml-4 shadow-sm">
-                              <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <Barcode className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                                      <span className="font-mono font-bold text-sm truncate text-slate-700 dark:text-slate-200">{lot.lot_number}</span>
-                                    </div>
-                                    {getStatusBadge(lot.status, lot.is_archived)}
-                                  </div>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setExpandedLot(expandedLot === lot.id ? null : lot.id)}
-                                    className="h-8 w-8 p-0 flex-shrink-0 rounded-full"
-                                  >
-                                    {expandedLot === lot.id ? (
-                                      <ChevronUp className="h-4 w-4" />
-                                    ) : (
-                                      <ChevronDown className="h-4 w-4" />
-                                    )}
-                                  </Button>
-                                </div>
-                              </CardHeader>
-                              <CardContent className="space-y-4 pt-4">
-                                <div className="flex items-start gap-3">
-                                  <div className="p-2 bg-muted rounded-lg">
-                                     <Box className="h-4 w-4 text-slate-500" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-medium truncate text-slate-700 dark:text-slate-200">{lot.products?.name || "N/A"}</p>
-                                    <p className="text-xs text-slate-500 font-mono mt-0.5">{lot.products?.code}</p>
-                                  </div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-                                  <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
-                                    <Package className="h-4 w-4 text-slate-400" />
-                                    <span className="text-xs font-medium">{lot.quantity} unidades</span>
-                                  </div>
-                                  <div className="flex items-center gap-2 bg-muted p-2 rounded-lg">
-                                    <Hash className="h-4 w-4 text-slate-400" />
-                                    <span className="text-xs font-medium">{lot.product_serials?.length || 0} series</span>
-                                  </div>
-                                </div>
-
-                                <div className="space-y-1 text-xs pt-2">
-                                  <div className="flex items-center gap-2 text-slate-500">
-                                    <Calendar className="h-3 w-3" />
-                                    <span>Generado: {formatDate(lot.generated_date)}</span>
-                                  </div>
-                                  {lot.ingress_date && (
-                                    <div className="flex items-center gap-2 text-slate-500">
-                                      <TrendingUp className="h-3 w-3" />
-                                      <span>Ingreso: {formatDate(lot.ingress_date)}</span>
-                                    </div>
-                                  )}
-                                </div>
-
-                                {expandedLot === lot.id && lot.product_serials && lot.product_serials.length > 0 && (
-                                  <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                                    <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                      <Hash className="h-4 w-4 text-indigo-500" />
-                                      Números de Serie ({lot.product_serials.length})
-                                    </div>
-                                    <div className="grid grid-cols-1 gap-2">
-                                      {lot.product_serials.map((serial) => (
-                                        <div
-                                          key={serial.id}
-                                          className="p-2 bg-muted rounded-lg border border-slate-100 dark:border-slate-700 font-mono text-xs truncate text-muted-foreground"
-                                          title={serial.serial_number}
-                                        >
-                                          {serial.serial_number}
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                )}
-
-                                <div className="flex gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-                                  {lot.status === "pending" && (
-                                    <Button
-                                      size="sm"
-                                      onClick={() => handleStatusChangeClick(lot.id, "in_inventory")}
-                                      className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg shadow-sm"
-                                    >
-                                      Ingresar a Inventario
-                                    </Button>
-                                  )}
-                                  {lot.status === "in_inventory" && (
+                          {!isCollapsed && (
+                            <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+                              <Table>
+                                <TableHeader className="bg-muted">
+                                  <TableRow>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap pl-6">
+                                      Número de Lote
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                      Producto
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                      Cantidad
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
+                                      Estado
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap hidden md:table-cell">
+                                      Fecha Generación
+                                    </TableHead>
+                                    <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap text-right pr-6">
+                                      Acciones
+                                    </TableHead>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {saleLots.map((lot) => (
                                     <>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => handleStatusChangeClick(lot.id, "delivered")}
-                                        disabled={!lot.sale_id}
-                                        title={
-                                          !lot.sale_id ? "El lote debe estar asignado a una venta para entregarlo" : ""
-                                        }
-                                        className={`flex-1 text-xs rounded-lg ${
-                                          !lot.sale_id
-                                            ? "border-slate-200 text-slate-400 cursor-not-allowed opacity-50"
-                                            : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/20"
-                                        }`}
-                                      >
-                                        Marcar Entregado
-                                      </Button>
-                                    </>
-                                  )}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
-                      </div>
-                    )
-                  })
-                ) : (
-                  <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
-                     <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                     <p className="text-muted-foreground">No se encontraron lotes</p>
-                  </div>
-                )}
-              </div>
-
-              {/* Desktop table layout - Grouped by sale */}
-              <div className="hidden lg:block space-y-4">
-                {sortedGroupKeys.length > 0 ? (
-                  sortedGroupKeys.map((saleKey) => {
-                    const saleLots = groupedLots[saleKey]
-                    const isFullyDelivered = isGroupFullyDelivered(saleLots)
-                    const isCollapsed = collapsedSaleGroups.has(saleKey)
-
-                    return (
-                      <div key={saleKey} className="space-y-3">
-                        <div
-                          className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between ${
-                            isFullyDelivered
-                              ? "bg-blue-50/50 border-blue-100 hover:bg-blue-50 dark:bg-blue-900/10 dark:border-blue-900/30 dark:hover:bg-blue-900/20"
-                              : "bg-amber-50/50 border-amber-100 hover:bg-amber-50 dark:bg-amber-900/10 dark:border-amber-900/30 dark:hover:bg-amber-900/20"
-                          }`}
-                          onClick={() => toggleSaleGroupCollapse(saleKey)}
-                        >
-                          <div className="flex items-center gap-4 flex-1">
-                            <div className={`p-2.5 rounded-xl ${isFullyDelivered ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'} dark:bg-slate-800 shadow-sm`}>
-                               <ShoppingCart className="h-5 w-5" />
-                            </div>
-                            <div>
-                              <p className="font-semibold text-base text-foreground">
-                                {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
-                              </p>
-                              <div className="flex items-center gap-2 mt-1 text-sm">
-                                <span className="text-muted-foreground">{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
-                                <span className="text-slate-300 dark:text-slate-600">•</span>
-                                <span className="text-muted-foreground">{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
-                                <span className="text-slate-300 dark:text-slate-600">•</span>
-                                {isFullyDelivered ? (
-                                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">Todos entregados</Badge>
-                                ) : (
-                                  <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">En proceso</Badge>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 flex-shrink-0 rounded-full hover:bg-white/50 dark:hover:bg-black/20"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toggleSaleGroupCollapse(saleKey)
-                            }}
-                          >
-                            {isCollapsed ? <ChevronDown className="h-5 w-5 text-slate-500" /> : <ChevronUp className="h-5 w-5 text-slate-500" />}
-                          </Button>
-                        </div>
-
-                        {isCollapsed && isFullyDelivered && (
-                          <div className="px-4 py-3 bg-muted rounded-xl text-sm text-slate-500 italic border border-dashed border-border flex items-center justify-center gap-2">
-                            <AlertCircle className="h-4 w-4" />
-                            <span>{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""} entregado{saleLots.length !== 1 ? "s" : ""} • Haz clic para expandir</span>
-                          </div>
-                        )}
-
-                        {!isCollapsed && (
-                          <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-                            <Table>
-                              <TableHeader className="bg-muted">
-                                <TableRow>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap pl-6">
-                                    Número de Lote
-                                  </TableHead>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
-                                    Producto
-                                  </TableHead>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
-                                    Cantidad
-                                  </TableHead>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap">
-                                    Estado
-                                  </TableHead>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap hidden md:table-cell">
-                                    Fecha Generación
-                                  </TableHead>
-                                  <TableHead className="text-muted-foreground font-semibold text-xs sm:text-sm whitespace-nowrap text-right pr-6">
-                                    Acciones
-                                  </TableHead>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {saleLots.map((lot) => (
-                                  <>
-                                    <TableRow key={lot.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-slate-100 dark:border-slate-800">
-                                      <TableCell className="pl-6">
-                                        <div className="flex items-center gap-2">
-                                          <Barcode className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                                          <span className="font-mono font-medium text-sm text-slate-700 dark:text-slate-200">
-                                            {lot.lot_number}
-                                          </span>
-                                        </div>
-                                      </TableCell>
-                                      <TableCell>
-                                        <div className="min-w-0">
-                                          <div className="font-medium text-slate-700 dark:text-slate-200 text-sm truncate max-w-[200px]">
-                                            {lot.products?.name || "N/A"}
+                                      <TableRow key={lot.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-slate-100 dark:border-slate-800">
+                                        <TableCell className="pl-6">
+                                          <div className="flex items-center gap-2">
+                                            <Barcode className="h-4 w-4 text-slate-400 flex-shrink-0" />
+                                            <span className="font-mono font-medium text-sm text-slate-700 dark:text-slate-200">
+                                              {lot.lot_number}
+                                            </span>
                                           </div>
-                                          <div className="text-xs text-slate-500 font-mono mt-0.5">
-                                            {lot.products?.code}
+                                        </TableCell>
+                                        <TableCell>
+                                          <div className="min-w-0">
+                                            <div className="font-medium text-slate-700 dark:text-slate-200 text-sm truncate max-w-[200px]">
+                                              {lot.products?.name || "N/A"}
+                                            </div>
+                                            <div className="text-xs text-slate-500 font-mono mt-0.5">
+                                              {lot.products?.code}
+                                            </div>
                                           </div>
-                                        </div>
-                                      </TableCell>
-                                      <TableCell>
-                                        <Badge variant="outline" className="bg-muted">
-                                          {lot.quantity} unidades
-                                        </Badge>
-                                      </TableCell>
-                                      <TableCell>{getStatusBadge(lot.status, lot.is_archived)}</TableCell>
-                                      <TableCell className="hidden md:table-cell">
-                                        <div className="text-sm text-muted-foreground">
-                                          {formatDate(lot.generated_date)}
-                                        </div>
-                                        {lot.ingress_date && (
-                                          <div className="text-xs text-slate-400 mt-0.5">
-                                            Ingreso: {formatDate(lot.ingress_date)}
+                                        </TableCell>
+                                        <TableCell>
+                                          <Badge variant="outline" className="bg-muted">
+                                            {lot.quantity} unidades
+                                          </Badge>
+                                        </TableCell>
+                                        <TableCell>{getStatusBadge(lot.status, lot.is_archived)}</TableCell>
+                                        <TableCell className="hidden md:table-cell">
+                                          <div className="text-sm text-muted-foreground">
+                                            {formatDate(lot.generated_date)}
                                           </div>
-                                        )}
-                                      </TableCell>
-                                      <TableCell className="text-right pr-6">
-                                        <div className="flex justify-end gap-2">
-                                          {lot.status === "pending" && (
-                                            <Button
-                                              size="sm"
-                                              onClick={() => handleStatusChangeClick(lot.id, "in_inventory")}
-                                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg shadow-sm"
-                                            >
-                                              Ingresar
-                                            </Button>
+                                          {lot.ingress_date && (
+                                            <div className="text-xs text-slate-400 mt-0.5">
+                                              Ingreso: {formatDate(lot.ingress_date)}
+                                            </div>
                                           )}
-                                          {lot.status === "in_inventory" && (
-                                            <>
+                                        </TableCell>
+                                        <TableCell className="text-right pr-6">
+                                          <div className="flex justify-end gap-2">
+                                            {lot.status === "pending" && (
                                               <Button
                                                 size="sm"
-                                                variant="outline"
-                                                onClick={() => handleStatusChangeClick(lot.id, "delivered")}
-                                                disabled={!lot.sale_id}
-                                                title={
-                                                  !lot.sale_id
-                                                    ? "El lote debe estar asignado a una venta para entregarlo"
-                                                    : ""
-                                                }
-                                                className={`text-xs rounded-lg ${
-                                                  !lot.sale_id
-                                                    ? "border-slate-200 text-slate-400 cursor-not-allowed opacity-50"
-                                                    : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/20"
-                                                }`}
+                                                onClick={() => handleStatusChangeClick(lot.id, "in_inventory")}
+                                                className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs rounded-lg shadow-sm"
                                               >
-                                                Entregar
+                                                Ingresar
                                               </Button>
-                                            </>
-                                          )}
-                                          <Button
-                                            size="sm"
-                                            variant="ghost"
-                                            onClick={() => setExpandedLot(expandedLot === lot.id ? null : lot.id)}
-                                            className="text-xs rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
-                                          >
-                                            {expandedLot === lot.id ? "Ocultar" : "Ver Series"}
-                                          </Button>
-                                        </div>
-                                      </TableCell>
-                                    </TableRow>
-                                    {expandedLot === lot.id &&
-                                      lot.product_serials &&
-                                      lot.product_serials.length > 0 && (
-                                        <TableRow className="bg-muted hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
-                                          <TableCell colSpan={6} className="p-0 border-b border-border">
-                                            <div className="p-6">
-                                              <h4 className="font-semibold mb-4 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
-                                                <Hash className="h-4 w-4 text-indigo-500" />
-                                                Números de Serie ({lot.product_serials.length})
-                                              </h4>
-                                              <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                                                {lot.product_serials.map((serial) => (
-                                                  <button
-                                                    type="button"
-                                                    key={serial.id}
-                                                    onClick={() => {
-                                                      setTraceTarget(serial.id)
-                                                      setTraceOpen(true)
-                                                    }}
-                                                    className="p-2 bg-card rounded-lg border border-border hover:border-indigo-400 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:text-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-500 font-mono text-xs text-muted-foreground truncate text-center shadow-sm transition-colors"
-                                                    title={`Rastrear trazabilidad de ${serial.serial_number}`}
-                                                  >
-                                                    {serial.serial_number}
-                                                  </button>
-                                                ))}
+                                            )}
+                                            {lot.status === "in_inventory" && (
+                                              <>
+                                                <Button
+                                                  size="sm"
+                                                  variant="outline"
+                                                  onClick={() => handleStatusChangeClick(lot.id, "delivered")}
+                                                  disabled={!lot.sale_id}
+                                                  title={
+                                                    !lot.sale_id
+                                                      ? "El lote debe estar asignado a una venta para entregarlo"
+                                                      : ""
+                                                  }
+                                                  className={`text-xs rounded-lg ${
+                                                    !lot.sale_id
+                                                      ? "border-slate-200 text-slate-400 cursor-not-allowed opacity-50"
+                                                      : "border-blue-200 text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:text-blue-400 dark:hover:bg-blue-900/20"
+                                                  }`}
+                                                >
+                                                  Entregar
+                                                </Button>
+                                              </>
+                                            )}
+                                            <Button
+                                              size="sm"
+                                              variant="ghost"
+                                              onClick={() => setExpandedLot(expandedLot === lot.id ? null : lot.id)}
+                                              className="text-xs rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"
+                                            >
+                                              {expandedLot === lot.id ? "Ocultar" : "Ver Series"}
+                                            </Button>
+                                          </div>
+                                        </TableCell>
+                                      </TableRow>
+                                      {expandedLot === lot.id &&
+                                        lot.product_serials &&
+                                        lot.product_serials.length > 0 && (
+                                          <TableRow className="bg-muted hover:bg-slate-50/50 dark:hover:bg-slate-900/50">
+                                            <TableCell colSpan={6} className="p-0 border-b border-border">
+                                              <div className="p-6">
+                                                <h4 className="font-semibold mb-4 flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200">
+                                                  <Hash className="h-4 w-4 text-indigo-500" />
+                                                  Números de Serie ({lot.product_serials.length})
+                                                </h4>
+                                                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                                                  {lot.product_serials.map((serial) => (
+                                                    <button
+                                                      type="button"
+                                                      key={serial.id}
+                                                      onClick={() => {
+                                                        setTraceTarget(serial.id)
+                                                        setTraceOpen(true)
+                                                      }}
+                                                      className="p-2 bg-card rounded-lg border border-border hover:border-indigo-400 hover:text-indigo-700 dark:hover:border-indigo-500 dark:hover:text-indigo-300 focus-visible:ring-2 focus-visible:ring-indigo-500 font-mono text-xs text-muted-foreground truncate text-center shadow-sm transition-colors"
+                                                      title={`Rastrear trazabilidad de ${serial.serial_number}`}
+                                                    >
+                                                      {serial.serial_number}
+                                                    </button>
+                                                  ))}
+                                                </div>
                                               </div>
-                                            </div>
-                                          </TableCell>
-                                        </TableRow>
-                                      )}
-                                  </>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </div>
-                        )}
-                      </div>
-                    )
-                  })
-                ) : (
-                  <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
-                     <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
-                     <p className="text-muted-foreground">No se encontraron lotes</p>
-                  </div>
-                )}
+                                            </TableCell>
+                                          </TableRow>
+                                        )}
+                                    </>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })
+                  ) : (
+                    <div className="text-center py-12 bg-muted rounded-xl border border-dashed border-border">
+                       <Search className="h-10 w-10 text-slate-300 mx-auto mb-3" />
+                       <p className="text-muted-foreground">No se encontraron lotes</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </Workbench>
 
       {confirmationContent && (
         <AlertDialog open={confirmDialog.open} onOpenChange={(open) => {

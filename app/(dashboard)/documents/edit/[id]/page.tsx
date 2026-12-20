@@ -217,7 +217,7 @@ export default function EditDocumentPage() {
          </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="atlas-tab-editor">
         <TabsList className="bg-muted p-1 rounded-xl w-full flex justify-start overflow-x-auto">
           <TabsTrigger value="general" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm px-6">
             <FileText className="h-4 w-4 mr-2" /> Información General

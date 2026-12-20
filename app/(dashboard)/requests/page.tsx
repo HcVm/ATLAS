@@ -1,5 +1,6 @@
 "use client"
 
+import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -334,123 +335,125 @@ export default function RequestsPage() {
       </div>
 
       {/* Stats Cards */}
-      <div className="atlas-metrics">
-        {[
-          { label: "Pendientes", status: "pending", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
-          { label: "En Proceso", status: "in_progress", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-          { label: "Aprobadas", status: "approved", icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
-          { label: "Rechazadas", status: "rejected", icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
-        ].map((stat, index) => (
-          <motion.div
-            key={stat.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
-              <CardContent className="p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">
-                    {totals.get(stat.status) ?? 0}
-                  </p>
-                </div>
-                <div className={`p-3 rounded-xl ${stat.bg}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Filters */}
-      <Card className="border-border bg-card shadow-sm">
-        <CardContent className="p-5">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="flex-1 relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-              <Input
-                placeholder="Buscar por asunto, descripción..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-card border-border focus:ring-blue-500/20"
-              />
+      <Workbench title="Mis trámites" summary={
+        <div className="atlas-metrics">
+            {[
+              { label: "Pendientes", status: "pending", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
+              { label: "En Proceso", status: "in_progress", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
+              { label: "Aprobadas", status: "approved", icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
+              { label: "Rechazadas", status: "rejected", icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
+                  <CardContent className="p-5 flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                      <p className="text-3xl font-bold text-foreground mt-1">
+                        {totals.get(stat.status) ?? 0}
+                      </p>
+                    </div>
+                    <div className={`p-3 rounded-xl ${stat.bg}`}>
+                      <stat.icon className={`h-6 w-6 ${stat.color}`} />
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+      }>
+        {/* Filters */}
+        <Card className="border-border bg-card shadow-sm">
+          <CardContent className="p-5">
+            <div className="flex flex-col md:flex-row gap-4">
+              <div className="flex-1 relative group">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
+                <Input
+                  placeholder="Buscar por asunto, descripción..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-card border-border focus:ring-blue-500/20"
+                />
+              </div>
+              <div className="flex gap-4">
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full md:w-[180px] bg-card border-border">
+                    <div className="flex items-center gap-2">
+                      <Filter className="h-4 w-4 text-slate-400" />
+                      <SelectValue placeholder="Estado" />
+                    </div>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los estados</SelectItem>
+                    <SelectItem value="pending">Pendiente</SelectItem>
+                    <SelectItem value="in_progress">En Proceso</SelectItem>
+                    <SelectItem value="approved">Aprobada</SelectItem>
+                    <SelectItem value="rejected">Rechazada</SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select value={typeFilter} onValueChange={setTypeFilter}>
+                  <SelectTrigger className="w-full md:w-[200px] bg-card border-border">
+                    <SelectValue placeholder="Tipo de Solicitud" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los tipos</SelectItem>
+                    {Object.entries(REQUEST_TYPES).map(([key, type]) => (
+                      <SelectItem key={key} value={key}>
+                        {type.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <div className="flex gap-4">
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-full md:w-[180px] bg-card border-border">
-                  <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-slate-400" />
-                    <SelectValue placeholder="Estado" />
+          </CardContent>
+        </Card>
+
+        {/* Requests Grid */}
+        <AnimatePresence mode="popLayout">
+          {filteredRequests.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+            >
+              <Card className="border-dashed border-2 border-border bg-muted">
+                <CardContent className="p-12 text-center flex flex-col items-center">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
+                    <FileCheck className="h-8 w-8 text-slate-400" />
                   </div>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los estados</SelectItem>
-                  <SelectItem value="pending">Pendiente</SelectItem>
-                  <SelectItem value="in_progress">En Proceso</SelectItem>
-                  <SelectItem value="approved">Aprobada</SelectItem>
-                  <SelectItem value="rejected">Rechazada</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-full md:w-[200px] bg-card border-border">
-                  <SelectValue placeholder="Tipo de Solicitud" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los tipos</SelectItem>
-                  {Object.entries(REQUEST_TYPES).map(([key, type]) => (
-                    <SelectItem key={key} value={key}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  <h3 className="text-xl font-semibold text-foreground mb-2">
+                    No se encontraron solicitudes
+                  </h3>
+                  <p className="text-muted-foreground max-w-md mb-6">
+                    {requests.length === 0
+                      ? "Aún no has creado ninguna solicitud. ¡Comienza ahora!"
+                      : "No hay resultados que coincidan con tus filtros de búsqueda."}
+                  </p>
+                  {requests.length === 0 && (
+                    <Button asChild className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200">
+                      <Link href="/requests/new">
+                        <Plus className="h-4 w-4 mr-2" />
+                        Crear Primera Solicitud
+                      </Link>
+                    </Button>
+                  )}
+                </CardContent>
+              </Card>
+            </motion.div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter])} rows={filteredRequests}>{(request) => (
+                <RequestCard key={request.id} request={request} />
+              )}</ProgressiveList>
             </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Requests Grid */}
-      <AnimatePresence mode="popLayout">
-        {filteredRequests.length === 0 ? (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-          >
-            <Card className="border-dashed border-2 border-border bg-muted">
-              <CardContent className="p-12 text-center flex flex-col items-center">
-                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                  <FileCheck className="h-8 w-8 text-slate-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-foreground mb-2">
-                  No se encontraron solicitudes
-                </h3>
-                <p className="text-muted-foreground max-w-md mb-6">
-                  {requests.length === 0
-                    ? "Aún no has creado ninguna solicitud. ¡Comienza ahora!"
-                    : "No hay resultados que coincidan con tus filtros de búsqueda."}
-                </p>
-                {requests.length === 0 && (
-                  <Button asChild className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200">
-                    <Link href="/requests/new">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Crear Primera Solicitud
-                    </Link>
-                  </Button>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter])} rows={filteredRequests}>{(request) => (
-              <RequestCard key={request.id} request={request} />
-            )}</ProgressiveList>
-          </div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
+      </Workbench>
 
       <RequestDetailsDialog request={selectedRequest} open={showDetailsDialog} onOpenChange={setShowDetailsDialog} />
     </motion.div>

@@ -331,12 +331,12 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
 
     return (
         <motion.div
-            className="min-w-0 space-y-6 max-w-7xl"
+            className="atlas-application atlas-dossier"
             initial="hidden"
             animate="visible"
             variants={containerVariants}
         >
-            <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <motion.div variants={itemVariants} className="flex flex-col gap-4 rounded-2xl bg-accent p-5">
                 <div className="flex items-center gap-4">
                     <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-muted/80">
                         <ArrowLeft className="h-5 w-5" />
@@ -444,7 +444,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
             </motion.div>
 
             <motion.div variants={itemVariants}>
-                <Card className="border-none shadow-md bg-white/50 backdrop-blur-sm overflow-hidden">
+                <Card className="overflow-hidden">
                     <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
                         <div className="flex items-center justify-between">
                             <div>

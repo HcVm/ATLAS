@@ -275,7 +275,6 @@
 
   /* Asegura que las tablas no corten tooltips */
   .table-container,
-  .overflow-auto,
   .rounded-md.border {
     overflow: visible !important;
   }

@@ -238,7 +238,7 @@ export default function NewInternalProductPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="atlas-editor">
+          <div className="atlas-editor atlas-preview">
             {/* Left Column - Main Info */}
             <div className="lg:col-span-2 space-y-6">
               <Card className="bg-card overflow-hidden">

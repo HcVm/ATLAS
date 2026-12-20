@@ -1,10 +1,11 @@
+import { Workbench } from "@/components/ui/workbench"
 import { notFound } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Building, Package, DollarSign, Calendar, TrendingUp } from "lucide-react"
 import Link from "next/link"
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { OpenDataTable } from "@/components/open-data/open-data-table"
 import { OpenDataFilters } from "@/components/open-data/open-data-filters"
 import { ExportButtons } from "@/components/open-data/export-buttons"
@@ -85,7 +86,7 @@ interface PageProps {
 }
 
 async function getAcuerdoData(acuerdoMarcoFullString: string, searchParams: any, exportAll = false) {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
 
   try {
     const acuerdoInfo = ACUERDOS_MARCO[acuerdoMarcoFullString as keyof typeof ACUERDOS_MARCO]
@@ -166,7 +167,7 @@ async function getAcuerdoData(acuerdoMarcoFullString: string, searchParams: any,
 }
 
 async function getAcuerdoStats(acuerdoMarcoFullString: string) {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
 
   try {
     const acuerdoInfo = ACUERDOS_MARCO[acuerdoMarcoFullString as keyof typeof ACUERDOS_MARCO]
@@ -294,7 +295,7 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
           <ArrowLeft className="h-8 w-8" />
         </div>
         <h2 className="text-2xl font-bold text-foreground mb-2">Error al cargar los datos</h2>
-        <p className="text-muted-foreground max-w-md text-center mb-6">{error}</p>
+        <p className="text-muted-foreground max-w-md text-center mb-6">No se pudo consultar el acuerdo. Revisa tu sesión y vuelve a intentarlo.</p>
         <Button asChild>
           <Link href="/open-data">Volver a Datos Abiertos</Link>
         </Button>
@@ -354,30 +355,32 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
       </div>
 
       {/* Stats */}
-      <StatsCards stats={stats} colorClass={acuerdoInfo.color} bgClass={acuerdoInfo.bgLight} />
-
-      {/* Filtros y Tabla */}
-      <Card className="border-border bg-card shadow-sm overflow-hidden">
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-slate-500" />
-                Registro de Operaciones
-              </CardTitle>
-              <CardDescription className="mt-1">
-                {count.toLocaleString()} transacciones registradas en el sistema
-              </CardDescription>
+      <Workbench title="Resumen del acuerdo" mode="report" summary={
+        <StatsCards stats={stats} colorClass={acuerdoInfo.color} bgClass={acuerdoInfo.bgLight} />
+      }>
+        {/* Filtros y Tabla */}
+        <Card className="border-border bg-card shadow-sm overflow-hidden">
+          <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <CardTitle className="text-xl font-bold text-foreground flex items-center gap-2">
+                  <Calendar className="h-5 w-5 text-slate-500" />
+                  Registro de Operaciones
+                </CardTitle>
+                <CardDescription className="mt-1">
+                  {count.toLocaleString()} transacciones registradas en el sistema
+                </CardDescription>
+              </div>
             </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-6">
-          <OpenDataFilters searchParams={resolvedSearchParams} />
-          <div className="mt-6 rounded-xl border border-border overflow-hidden bg-white dark:bg-slate-950">
-            <OpenDataTable data={data} currentPage={currentPage || 1} totalPages={totalPages || 1} totalRecords={count} />
-          </div>
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent className="p-6">
+            <OpenDataFilters searchParams={resolvedSearchParams} />
+            <div className="mt-6 rounded-xl border border-border overflow-hidden bg-white dark:bg-slate-950">
+              <OpenDataTable data={data} currentPage={currentPage || 1} totalPages={totalPages || 1} totalRecords={count} />
+            </div>
+          </CardContent>
+        </Card>
+      </Workbench>
     </div>
   )
 }

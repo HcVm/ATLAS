@@ -52,7 +52,7 @@ function initialRender(file, db, component, source) {
     "next/link": ui, sonner: { toast: { error() {} } }, "framer-motion": { motion: ui },
     "lucide-react": ui, recharts: ui,
   }
-  for (const name of ["card", "select", "avatar", "badge", "button", "progress", "input", "textarea", "separator"]) {
+  for (const name of ["card", "select", "avatar", "badge", "button", "progress", "input", "textarea", "separator", "workbench"]) {
     deps["@/components/ui/" + name] = ui
   }
   const render = load(file, deps, source)[component]
