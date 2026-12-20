@@ -1,3 +1,4 @@
+import { loadLetterSignature } from "./letter-signature"
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
 import type { CompanyOperationalProfile } from "./company-config"
@@ -83,15 +84,7 @@ export const generatePresentationLetter = async (data: PresentationLetterData): 
     }
   }
 
-  let signatureBase64: string | null = null
-  if (profile?.signatureUrl) {
-    try {
-      signatureBase64 = await loadImageAsBase64(profile.signatureUrl)
-    } catch {
-      signatureBase64 = null
-    }
-  }
-
+  const signatureBase64 = await loadLetterSignature(profile?.signatureUrl)
   const htmlContent = createPresentationLetterHTML(data, profile, letterheadBase64, logoBase64, signatureBase64)
 
   const tempDiv = document.createElement("div")
@@ -105,7 +98,9 @@ export const generatePresentationLetter = async (data: PresentationLetterData): 
   document.body.appendChild(tempDiv)
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await Promise.all(Array.from(tempDiv.querySelectorAll("img")).map(img => img.decode().catch(error => {
+      if (img.alt === "Firma") throw error
+    })))
     const contentHeight = tempDiv.scrollHeight || 1123
 
     const canvas = await html2canvas(tempDiv, {

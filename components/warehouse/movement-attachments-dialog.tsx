@@ -21,6 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Upload, X, Paperclip, Download, Trash2, Plus, FileText, Calendar, User } from "lucide-react"
+import { persistAttachment, type PendingAttachment } from "@/lib/attachment-retry"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/hooks/use-toast"
@@ -73,7 +74,8 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
   const { user } = useAuth()
   const { toast } = useToast()
   const [attachments, setAttachments] = useState<MovementAttachment[]>([])
-  const [newFiles, setNewFiles] = useState<Array<{ file: File; type: "factura" | "adjunto" }>>([])
+  const [newFiles, setNewFiles] = useState<PendingAttachment[]>([])
+  const [uploaded] = useState(() => new Set<string>())
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
 
@@ -134,7 +136,7 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
       return true
     })
 
-    const filesWithType = validFiles.map((file) => ({ file, type: attachmentType }))
+    const filesWithType = validFiles.map((file) => ({ id: crypto.randomUUID(), file, type: attachmentType }))
     setNewFiles((prev) => [...prev, ...filesWithType])
   }
 
@@ -143,39 +145,14 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
   }
 
   const uploadNewFiles = async () => {
-    if (newFiles.length === 0) return
+    if (!user || uploading || newFiles.length === 0) return
 
     setUploading(true)
 
     try {
-      for (const { file, type } of newFiles) {
-        const fileExt = file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] || "bin"
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`
-        const filePath = `${user?.id}/${fileName}`
-
-        const { error: uploadError } = await supabase.storage.from("inventory-attachments").upload(filePath, file)
-
-        if (uploadError) {
-          console.error("Upload error:", uploadError)
-          throw uploadError
-        }
-
-        const fileUrl = "/api/files/inventory-attachments/" + filePath
-
-        const { error: dbError } = await supabase.from("inventory_movement_attachments").insert({
-          movement_id: movementId,
-          file_name: file.name,
-          file_url: fileUrl,
-          file_size: file.size,
-          file_type: file.type,
-          attachment_type: type,
-          uploaded_by: user!.id,
-        })
-
-        if (dbError) {
-          console.error("Database error:", dbError)
-          throw dbError
-        }
+      for (const item of newFiles) {
+        await persistAttachment(supabase, movementId, user.id, item, uploaded)
+        setNewFiles(prev => prev.filter(file => file.id !== item.id))
       }
 
       toast({
@@ -183,9 +160,9 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
         description: `Se subieron ${newFiles.length} archivo(s) correctamente.`,
       })
 
-      setNewFiles([])
       await fetchAttachments()
     } catch (error: any) {
+      await fetchAttachments()
       console.error("Error uploading files:", error)
       toast({
         title: "Error al subir archivos",

@@ -237,13 +237,14 @@ export default function NewDocumentPage() {
         }
       } catch (e) { console.error(e) }
 
+      let failedAttachments = 0
       if (attachments.length > 0) {
         setUploadingAttachments(true)
         for (const attachment of attachments) {
           try {
             const attachmentUrl = await uploadFile(attachment)
             if (attachmentUrl) {
-              await supabase.from("document_attachments").insert({
+              const { error: insertError } = await supabase.from("document_attachments").insert({
                 document_id: document.id,
                 movement_id: movementId,
                 file_name: attachment.name,
@@ -252,8 +253,9 @@ export default function NewDocumentPage() {
                 file_type: attachment.type,
                 uploaded_by: user.id,
               })
-            }
-          } catch (e) { console.error(e) }
+              if (insertError) throw insertError
+            } else failedAttachments++
+          } catch (e) { failedAttachments++; console.error(e) }
         }
         setUploadingAttachments(false)
       }
@@ -298,8 +300,8 @@ export default function NewDocumentPage() {
       } catch (e) { console.error(e) }
 
       toast({
-        title: "¡Éxito!",
-        description: `Documento ${document.document_number} creado correctamente.`,
+        title: failedAttachments ? "Documento creado con adjuntos pendientes" : "¡Éxito!",
+        description: failedAttachments ? `No se guardaron ${failedAttachments} de ${attachments.length} adjuntos.` : `Documento ${document.document_number} creado correctamente.`,
       })
 
       router.push(`/documents/${document.id}`)

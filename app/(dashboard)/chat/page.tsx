@@ -268,6 +268,7 @@ export default function ChatPage() {
   const handleFileDownload = async (url: string, filename: string) => {
     try {
       const response = await fetch(url)
+      if (!response.ok) throw new Error("Archivo no disponible")
       const blob = await response.blob()
       const blobUrl = window.URL.createObjectURL(blob)
       const link = document.createElement("a")

@@ -275,6 +275,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
     setLoading(true)
     try {
       const attachmentUrls: string[] = []
+      const uploadedPaths: string[] = []
 
       if (uploadedFiles.length > 0) {
         for (const file of uploadedFiles) {
@@ -285,26 +286,15 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
             .upload(fileName, file)
 
           if (uploadError) {
-            console.error("[v0] Error uploading file:", uploadError)
-            
-            if (uploadError.message?.includes("row-level security policy") || (uploadError as any).statusCode === "403") {
-              toast({
-                title: "Error de permisos",
-                description: "No tienes permisos para subir archivos. Contacta al administrador del sistema.",
-                variant: "destructive",
-              })
-              setLoading(false)
-              return
-            } else {
-              toast({
-                title: "Error subiendo archivo",
-                description: `No se pudo subir ${file.name}: ${uploadError.message}`,
-                variant: "destructive",
-              })
-              continue
+            if (uploadedPaths.length) {
+              const result = await supabase.storage.from("request-attachments").remove(uploadedPaths)
+              if (result.error || result.data?.length !== uploadedPaths.length) {
+                throw new Error("No se envió la solicitud y quedaron archivos pendientes de limpieza.")
+              }
             }
+            throw new Error("No se envió la solicitud. No se pudo subir " + file.name)
           }
-
+          uploadedPaths.push(fileName)
           const fileUrl = "/api/files/request-attachments/" + fileName
 
           attachmentUrls.push(fileUrl)
@@ -317,7 +307,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
         department_id: user.department_id,
         request_type: resolvedParams.type,
         incident_date:
-          resolvedParams.type === "equipment_request" ? new Date().toISOString().split("T")[0] : values.incident_date,
+          ["equipment_request", "general_request"].includes(resolvedParams.type) ? new Date().toISOString().split("T")[0] : values.incident_date,
         end_date: values.end_date || null,
         incident_time: values.incident_time || null,
         end_time: values.end_time || null,

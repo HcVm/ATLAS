@@ -343,6 +343,7 @@ export default function SupportTicketDetailPage() {
   const downloadAttachment = async (attachment: SupportAttachment) => {
     try {
       const response = await fetch(attachment.file_url)
+      if (!response.ok) throw new Error("Archivo no disponible")
       const blob = await response.blob()
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement("a")

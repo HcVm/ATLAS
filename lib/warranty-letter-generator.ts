@@ -1,3 +1,4 @@
+import { loadLetterSignature } from "./letter-signature"
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
 import { profileToBankingInfo, type CompanyOperationalProfile } from "./company-config"
@@ -120,17 +121,18 @@ const generateSingleWarrantyLetter = async (data: WarrantyLetterData, brand: str
     ? sellerProfile?.letterhead_url || brandOwner.letterheadUrl || undefined
     : brandOwner.letterheadUrl || sellerProfile?.letterhead_url || undefined
 
+  const signedProfile = sellerProfile ? { ...sellerProfile, signatureUrl: await loadLetterSignature(sellerProfile.signatureUrl) } : null
   const htmlContent = isReseller
     ? createSupplierWarrantyLetterHTML(
         { ...data, companyName: effectiveSellerName, companyRuc: effectiveSellerRuc },
-        sellerProfile,
+        signedProfile,
         letterheadUrl,
         ownerName,
       )
     : createDirectWarrantyLetterHTML(
         { ...data, companyName: effectiveSellerName, companyRuc: effectiveSellerRuc },
         brand,
-        sellerProfile,
+        signedProfile,
         letterheadUrl,
       )
 
@@ -145,7 +147,9 @@ const generateSingleWarrantyLetter = async (data: WarrantyLetterData, brand: str
   document.body.appendChild(tempDiv)
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await Promise.all(Array.from(tempDiv.querySelectorAll("img")).map(img => img.decode().catch(error => {
+      if (img.alt === "Firma") throw error
+    })))
     const contentHeight = tempDiv.scrollHeight || 1123
     const canvas = await html2canvas(tempDiv, {
       scale: 2,

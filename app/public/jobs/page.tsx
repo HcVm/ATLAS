@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { supabase } from "@/lib/supabase"
+import { publishedJobs } from "@/app/actions/upload-cv"
 import { Skeleton } from "@/components/ui/skeleton"
 
 type Job = {
@@ -36,27 +36,7 @@ export default function PublicJobsPage() {
     async function fetchJobs() {
         setLoading(true)
         try {
-            const { data, error } = await supabase
-                .from('job_postings')
-                .select(`
-                    id, 
-                    title, 
-                    location, 
-                    type, 
-                    salary_min, 
-                    salary_max, 
-                    created_at,
-                    department_id,
-                    departments:department_id(name),
-                    companies:company_id(name, logo_url)
-                `)
-                .eq('status', 'published')
-                .order('created_at', { ascending: false })
-
-            if (data) {
-                // @ts-ignore
-                setJobs(data)
-            }
+            setJobs(await publishedJobs() as Job[])
         } catch (error) {
             console.error(error)
         } finally {

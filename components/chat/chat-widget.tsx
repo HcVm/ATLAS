@@ -7,6 +7,7 @@ import { useState, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   MessageCircle,
+  Paperclip,
   X,
   Send,
   Search,
@@ -625,6 +626,13 @@ export function ChatWidget() {
                               >
                                 {!isOwn && currentConversation.is_group && showAvatar && (
                                   <p className="text-[10px] font-bold mb-1 text-indigo-500">{message.sender?.full_name}</p>
+                                )}
+                                {message.file_url?.startsWith("/api/files/chat-files/" + message.conversation_id + "/") && (
+                                  <a href={message.file_url} target="_blank" rel="noopener noreferrer"
+                                    className="flex items-center gap-2 text-sm underline underline-offset-2">
+                                    <Paperclip className="h-4 w-4 shrink-0" />
+                                    <span className="break-all">{message.file_name || "Abrir adjunto"}</span>
+                                  </a>
                                 )}
                                 <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
                                 <div

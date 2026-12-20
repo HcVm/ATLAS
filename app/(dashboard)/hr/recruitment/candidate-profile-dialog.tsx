@@ -97,7 +97,7 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
             let extractedCertiUrl = null
 
             if (cleanNotes.includes('[CERTIFICADO ANTECEDENTES]:')) {
-                const match = cleanNotes.match(/\[CERTIFICADO ANTECEDENTES\]: (https:\/\/[^\s]+)/);
+                const match = cleanNotes.match(/\[CERTIFICADO ANTECEDENTES\]: (\/api\/files\/candidates_cv\/[a-f0-9-]+\/[a-zA-Z0-9._-]+|https:\/\/[^\s]+)/);
                 if (match) {
                     extractedCertiUrl = match[1]
                     // Remove the line from notes for display

@@ -87,7 +87,7 @@ export default function NewSupportTicketPage() {
 
   const uploadAttachments = async (ticketId: string) => {
     const uploadPromises = attachments.map(async (attachment) => {
-      const fileExt = attachment.file.name.split(".").pop()
+      const fileExt = attachment.file.name.match(/\.([a-z0-9]{1,12})$/i)?.[1] ?? "bin"
       const fileName = `${ticketId}/${crypto.randomUUID()}.${fileExt}`
 
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -111,12 +111,14 @@ export default function NewSupportTicketPage() {
       })
 
       if (dbError) {
+        if (dbError.code) await supabase.storage.from("support-attachments").remove([fileName])
         console.error("Error saving attachment to database:", dbError)
         throw dbError
       }
     })
 
-    await Promise.all(uploadPromises)
+    const results = await Promise.allSettled(uploadPromises)
+    return results.filter(item => item.status === "rejected").length
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -178,15 +180,9 @@ export default function NewSupportTicketPage() {
         return
       }
 
-      if (attachments.length > 0) {
-        try {
-          await uploadAttachments(ticket.id)
-        } catch (attachmentError) {
-          toast.error("Ticket creado, pero hubo un error al subir algunos adjuntos")
-        }
-      }
-
-      toast.success(`Ticket ${ticket.ticket_number} creado exitosamente`)
+      const failed = await uploadAttachments(ticket.id)
+      if (failed) toast.error(`Ticket creado. No se pudieron guardar ${failed} de ${attachments.length} archivos.`)
+      else toast.success(`Ticket ${ticket.ticket_number} creado exitosamente`)
       router.push(`/support/${ticket.id}`)
     } catch (error) {
       toast.error("Error al crear el ticket")

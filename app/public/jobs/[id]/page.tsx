@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { motion } from "framer-motion"
 // ... imports
-import { uploadCV } from "@/app/actions/upload-cv"
+import { publishedJobs, submitApplication } from "@/app/actions/upload-cv"
 import {
     MapPin,
     Clock,
@@ -38,7 +38,6 @@ import {
 } from "@/components/ui/form"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/components/ui/use-toast"
-import { supabase } from "@/lib/supabase"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Label } from "@/components/ui/label"
 
@@ -58,8 +57,8 @@ type JobDetail = {
 
 // --- Form Schema ---
 
-// Max file size 5MB
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+// Max file size 4 MB
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 const ACCEPTED_FILE_TYPES = ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
 
 const formSchema = z.object({
@@ -69,9 +68,6 @@ const formSchema = z.object({
     phone: z.string().min(6, "Teléfono requerido"),
     linkedin_url: z.string().url("URL inválida").optional().or(z.literal("")),
     salary_expectation: z.string().min(1, "Pretensión salarial requerida"),
-    // resume_url is now removed from manual input, we handle file separately or use a hidden field if needed, 
-    // but for shadcn form + file upload, it's often easier to manage file state outside or with a custom field.
-    // Let's keep it simple: we'll use a state for valid file and validating manually on submit or via refine.
     cover_letter: z.string().optional()
 })
 
@@ -106,36 +102,21 @@ export default function JobDetailPage() {
 
     async function fetchJob(id: string) {
         setLoading(true)
-        const { data, error } = await supabase
-            .from('job_postings')
-            .select(`
-                id, 
-                title, 
-                description,
-                location, 
-                type, 
-                salary_min, 
-                salary_max, 
-                departments:department_id(name),
-                companies:company_id(name, logo_url)
-            `)
-            .eq('id', id)
-            .single()
-
-        if (data) {
-            // @ts-ignore
-            setJob(data)
-        } else {
-            console.error("Error fetching job:", error)
+        try {
+            const [vacancy] = await publishedJobs(id)
+            setJob((vacancy as JobDetail) || null)
+        } catch {
+            toast({ title: "No se pudo consultar la vacante", variant: "destructive" })
+        } finally {
+            setLoading(false)
         }
-        setLoading(false)
     }
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (file) {
             if (file.size > MAX_FILE_SIZE) {
-                toast({ title: "Archivo muy pesado", description: "El archivo debe pesar menos de 5MB", variant: "destructive" })
+                toast({ title: "Archivo muy pesado", description: "El archivo debe pesar menos de 4 MB", variant: "destructive" })
                 return
             }
             if (!ACCEPTED_FILE_TYPES.includes(file.type)) {
@@ -150,7 +131,7 @@ export default function JobDetailPage() {
         const file = e.target.files?.[0]
         if (file) {
             if (file.size > MAX_FILE_SIZE) {
-                toast({ title: "Archivo muy pesado", description: "El archivo debe pesar menos de 5MB", variant: "destructive" })
+                toast({ title: "Archivo muy pesado", description: "El archivo debe pesar menos de 4 MB", variant: "destructive" })
                 return
             }
             // Accepted types for Certi might be broader (images etc), but stick to documents/pdf for now or same as CV + images
@@ -174,81 +155,15 @@ export default function JobDetailPage() {
         setSubmitting(true)
 
         try {
-            // 1. Upload Resume via Server Action (Bypasses RLS)
-            const formData = new FormData()
-            formData.append("file", resumeFile)
-            formData.append("jobId", job.id)
-            formData.append("firstName", values.first_name)
-            formData.append("lastName", values.last_name)
-            formData.append("docType", "CV")
-
-            const { publicUrl: resumeUrl, error: uploadError } = await uploadCV(formData)
-
-            if (uploadError || !resumeUrl) {
-                console.error('Upload error:', uploadError)
-                throw new Error(uploadError || "Error al subir CV")
+            if (resumeFile.size + (certiFile?.size || 0) > MAX_FILE_SIZE) {
+                throw new Error("El CV y el certificado juntos no pueden superar 4 MB.")
             }
-
-            // 1.1 Upload Certi if exists
-            let certiUrl = null
-            if (certiFile) {
-                const certiFormData = new FormData()
-                certiFormData.append("file", certiFile)
-                certiFormData.append("jobId", job.id)
-                certiFormData.append("firstName", values.first_name)
-                certiFormData.append("lastName", values.last_name)
-                certiFormData.append("docType", "CERTI")
-
-                const { publicUrl, error: certiError } = await uploadCV(certiFormData)
-                if (certiError) {
-                    console.error('Certi upload warning:', certiError)
-                    // converting warning to toast but continuing application? Or stopping?
-                    // Let's continue but warn.
-                    toast({ title: "Advertencia", description: "No se pudo subir el certificado, pero tu postulación continuará.", variant: "default" })
-                }
-                certiUrl = publicUrl
-            }
-
-            // 2. Create Candidate
-            // We append salary expectation to notes or handle it if we had a column. 
-            // For now, let's assume we want to store it in notes or if we can't add column easily right now without sql.
-            // But wait, the user asked for it. 
-            // I'll put it in the 'notes' of the APPLICATION + 'cover_letter'.
-
-            const { data: candidate, error: candidateError } = await supabase
-                .from('candidates')
-                .insert({
-                    first_name: values.first_name,
-                    last_name: values.last_name,
-                    email: values.email,
-                    phone: values.phone,
-                    linkedin_url: values.linkedin_url || null,
-                    resume_url: resumeUrl,
-                    source: 'website'
-                })
-                .select()
-                .single()
-
-            if (candidateError) throw candidateError
-
-            // 3. Create Application
-            let applicationNotes = `Pretensión Salarial: ${values.salary_expectation}\n\n${values.cover_letter || ''}`
-
-            if (certiUrl) {
-                applicationNotes += `\n\n[CERTIFICADO ANTECEDENTES]: ${certiUrl}`
-            }
-
-            const { error: appError } = await supabase
-                .from('job_applications')
-                .insert({
-                    job_id: job.id,
-                    candidate_id: candidate.id,
-                    stage: 'applied',
-                    notes: applicationNotes
-                })
-
-            if (appError) throw appError
-
+            const payload = new FormData()
+            for (const [key, value] of Object.entries(values)) payload.set(key, value || "")
+            payload.set("cv", resumeFile)
+            if (certiFile) payload.set("certificate", certiFile)
+            const result = await submitApplication(job.id, payload)
+            if (result.error) throw new Error(result.error)
             setSuccess(true)
             toast({
                 title: "Aplicación enviada",
@@ -579,7 +494,7 @@ export default function JobDetailPage() {
                                                             ) : (
                                                                 <>
                                                                     <span className="text-sm font-semibold text-slate-700">Sube tu CV aquí</span>
-                                                                    <span className="text-xs text-slate-400 mt-1">PDF o Word (Máx 5MB)</span>
+                                                                    <span className="text-xs text-slate-400 mt-1">PDF o Word (4 MB en total con el certificado)</span>
                                                                 </>
                                                             )}
                                                         </div>

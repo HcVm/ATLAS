@@ -1,3 +1,4 @@
+import { loadLetterSignature } from "./letter-signature"
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
 import { profileToBankingInfo, type CompanyOperationalProfile } from "./company-config"
@@ -71,7 +72,9 @@ async function renderHtmlToPdf(htmlContent: string, fileName: string): Promise<v
   document.body.appendChild(tempDiv)
 
   try {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+    await Promise.all(Array.from(tempDiv.querySelectorAll("img")).map(img => img.decode().catch(error => {
+      if (img.alt === "Firma") throw error
+    })))
     const contentHeight = tempDiv.scrollHeight || 1123
     const canvas = await html2canvas(tempDiv, {
       scale: 2,
@@ -164,15 +167,7 @@ export const generateCCILetter = async (data: CCILetterData): Promise<void> => {
     }
   }
 
-  let signatureBase64: string | null = null
-  if (profile?.signatureUrl) {
-    try {
-      signatureBase64 = await loadImageAsBase64(profile.signatureUrl)
-    } catch {
-      signatureBase64 = null
-    }
-  }
-
+  const signatureBase64 = await loadLetterSignature(profile?.signatureUrl)
   const htmlContent = createUnifiedCCILetterHTML(data, profile, letterheadBase64, logoBase64, signatureBase64)
   const safeClient = data.clientName.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40)
   const fileName = `Carta_CCI_${data.companyCode || "EMP"}_${safeClient}.pdf`

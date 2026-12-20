@@ -111,7 +111,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
         if (uploadError) throw uploadError
         const fileUrl = "/api/files/document_attachments/" + filePath
 
-        await supabase.from("document_attachments").insert({
+        const { error: insertError } = await supabase.from("document_attachments").insert({
           document_id: documentId,
           movement_id: movementId,
           file_name: file.name,
@@ -120,6 +120,10 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
           file_type: file.type,
           uploaded_by: user!.id,
         })
+        if (insertError) {
+          if (insertError.code) await supabase.storage.from("document_attachments").remove([filePath])
+          throw insertError
+        }
       }
     } catch (error: any) {
       console.error("Error uploading attachments:", error)
@@ -153,12 +157,14 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
         await uploadAttachments(movementData.id)
       }
 
-      const { data: updatedDocument } = await supabase
+      const { data: updatedDocument, error: updateError } = await supabase
         .from("documents")
         .update({ current_department_id: values.to_department_id, updated_at: new Date().toISOString() })
         .eq("id", documentId)
         .select("document_number, title")
         .single()
+
+      if (updateError) throw updateError
 
       // Notifications logic (simplified for brevity but functional)
       try {
