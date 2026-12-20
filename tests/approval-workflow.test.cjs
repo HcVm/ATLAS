@@ -37,7 +37,7 @@ function scenario() {
   }
   const actions = load("app/actions/request-approval.ts", {
     "@/lib/list-reads": lists,
-    "@/lib/supabase-server": { createAuthenticatedServerClient: async () => db, createServiceClient: () => db },
+    "@/lib/supabase-server": { createAuthenticatedServerClient: async () => db },
   })
   return { ...actions, request, profile, rules }
 }
@@ -68,4 +68,13 @@ test("Una asignación revocada impide guardar aunque la solicitud estuviera abie
   rules[0].is_active = false
   assert.ok((await reviewRequest("r", "v1", { status: "APROBADA" })).error)
   assert.equal(request.status, "INGRESADA")
+})
+
+test("Administración también necesita asignación para ejecutar una solicitud aprobada", async () => {
+  const { request, reviewRequest, profile, rules } = scenario()
+  request.status = "APROBADA"
+  profile.role = "admin"
+  rules[0].is_active = false
+  assert.ok((await reviewRequest("r", "v1", { status: "EJECUTADA" })).error)
+  assert.equal(request.status, "APROBADA")
 })

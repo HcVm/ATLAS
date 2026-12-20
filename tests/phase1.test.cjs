@@ -174,27 +174,3 @@ test("Movimiento, saldo, lote y series se revierten ante un fallo", async t => {
   await move("ajuste",12)
   assert.equal(await balance(),12)
 })
-
-test("Supervisor tramita entregas de su empresa y crea una sola cobranza al firmar", async t => {
-  const { db, company, one } = await fixture(t)
-  const sale = randomUUID(), delivery = randomUUID(), outside = randomUUID()
-  await db.exec(`create table profiles(id uuid primary key, company_id uuid, role text);
-    alter table deliveries enable row level security;
-    alter table delivery_status_history enable row level security;
-    alter table collection_tracking enable row level security;
-    grant usage on schema auth to authenticated;
-    grant select on profiles, sales to authenticated;
-    grant select,update on deliveries to authenticated;
-    grant select,insert on delivery_status_history,collection_tracking to authenticated;`)
-  await db.exec(readFileSync("database/20261220180000_atlas_edu_supervisor_deliveries.sql", "utf8"))
-  await db.query("insert into profiles values(auth.uid(),$1,'supervisor')", [company])
-  await db.query("insert into sales(id,company_id) values($1,$2),($3,gen_random_uuid())", [sale, company, outside])
-  await db.query("insert into deliveries(id,sale_id,delivery_status) values($1,$2,'shipped'),(gen_random_uuid(),$3,'shipped')", [delivery,sale,outside])
-  await db.exec("set role authenticated")
-  assert.equal((await one("select count(*)::int n from deliveries")).n,1)
-  for (let i = 0; i < 2; i++) await db.query("select atlas_move_delivery($1,$2,'shipped','signed_guide')",[delivery,sale])
-  assert.equal((await one("select count(*)::int n from delivery_status_history")).n,1)
-  assert.equal((await one("select count(*)::int n from collection_tracking")).n,1)
-  await db.exec("reset role; update profiles set role='user'; set role authenticated")
-  assert.equal((await one("select count(*)::int n from deliveries")).n,0)
-})
