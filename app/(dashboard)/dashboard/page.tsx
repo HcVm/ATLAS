@@ -68,8 +68,8 @@ export default function DashboardPage() {
 
   // Datos para el gráfico
   const chartData = [
-    { name: "Pendientes", value: stats.pendingDocuments, color: "#d97706" },
-    { name: "Completados", value: stats.completedDocuments, color: "#059669" },
+    { name: "Pendientes", value: stats.pendingDocuments, color: "hsl(var(--chart-2))" },
+    { name: "Completados", value: stats.completedDocuments, color: "hsl(var(--chart-1))" },
   ]
 
   // Saludo basado en la hora
@@ -170,34 +170,37 @@ export default function DashboardPage() {
     >
       <motion.div
         variants={itemVariants}
-        className="flex flex-col gap-4 rounded-xl border border-border/80 bg-card p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="relative isolate flex flex-col items-start gap-5 overflow-hidden rounded-3xl bg-[#103b38] p-6 sm:p-8"
       >
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-foreground sm:text-3xl">
+        <div aria-hidden="true" className="andes absolute inset-y-0 right-0 -z-10 hidden w-[52%] bg-top sm:block">
+          <div className="h-full bg-gradient-to-r from-[#103b38] via-transparent" />
+        </div>
+        <div className="min-w-0 flex-1 sm:max-w-[55%]">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-4xl">
             {getGreeting()}, {user?.full_name?.split(" ")[0] || "Usuario"}
           </h1>
-          <p className="mt-1.5 flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="mt-2 flex items-center gap-2 text-sm text-[#bde6da]">
             <Clock className="h-4 w-4" />
             {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
           </p>
         </div>
-        <div className="flex w-full gap-2.5 sm:w-auto">
+        <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
           <Button
             onClick={() => setDocumentSearchOpen(true)}
-            className="flex-1 sm:flex-none"
+            className="flex-1 rounded-full bg-[#ffb673] text-[#103b38] hover:bg-[#ffcc98] sm:flex-none"
           >
             <Search className="h-4 w-4" />
             <span className="sm:hidden">Buscar</span>
-            <span className="hidden sm:inline">Buscar Documento</span>
+            <span className="hidden sm:inline">Buscar documento</span>
           </Button>
           <Button
             variant="outline"
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex-1 sm:flex-none"
+            className="flex-1 rounded-full border-white/40 bg-[#103b38] text-white hover:bg-white/15 hover:text-white sm:flex-none"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-            <span className="sm:hidden">{refreshing ? "..." : "Act"}</span>
+            <span className="sm:hidden">{refreshing ? "..." : "Actualizar"}</span>
             <span className="hidden sm:inline">{refreshing ? "Actualizando..." : "Actualizar"}</span>
           </Button>
         </div>
@@ -212,20 +215,19 @@ export default function DashboardPage() {
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <motion.div variants={itemVariants} className="min-w-0 lg:col-span-2 space-y-6">
+          <div className={`grid gap-3 ${user?.role === "admin" || user?.role === "supervisor" ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
             <Card className="relative overflow-hidden border-border/80 bg-card">
-              <div className="absolute inset-x-0 top-0 h-0.5 bg-primary" />
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {user?.role === "admin" ? "Total Documentos" : "Documentos de mi Área"}
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2 flex-wrap gap-1">
+                <CardTitle className="text-sm font-semibold text-muted-foreground">
+                  {user?.role === "admin" ? "Documentos" : "Documentos de mi Área"}
                 </CardTitle>
                 <div className="rounded-lg bg-primary/10 p-2 text-primary">
                   <FileText className="h-4 w-4" />
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                <div className="text-4xl font-bold tabular-nums tracking-tight text-foreground">
                   {stats.totalDocuments}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -236,17 +238,16 @@ export default function DashboardPage() {
 
             {(user?.role === "admin" || user?.role === "supervisor") && (
               <Card className="relative overflow-hidden border-border/80 bg-card">
-                <div className="absolute inset-x-0 top-0 h-0.5 bg-emerald-500" />
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Usuarios Activos
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2 flex-wrap gap-1">
+                  <CardTitle className="text-sm font-semibold text-muted-foreground">
+                    Usuarios activos
                   </CardTitle>
                   <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
                     <Users className="h-4 w-4" />
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                  <div className="text-4xl font-bold tabular-nums tracking-tight text-foreground">
                     {stats.totalUsers}
                   </div>
                   <p className="mt-1 text-xs text-muted-foreground">
@@ -257,9 +258,8 @@ export default function DashboardPage() {
             )}
 
             <Card className="relative overflow-hidden border-border/80 bg-card">
-              <div className="absolute inset-x-0 top-0 h-0.5 bg-amber-500" />
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 p-4 pb-2 flex-wrap gap-1">
+                <CardTitle className="text-sm font-semibold text-muted-foreground">
                   Actividad
                 </CardTitle>
                 <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-foreground">
+                <div className="text-4xl font-bold tabular-nums tracking-tight text-foreground">
                   {stats.recentMovements}
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -277,8 +277,8 @@ export default function DashboardPage() {
             </Card>
 
             {/* Mini Stats Row */}
-            <Card className="sm:col-span-2 lg:col-span-3 grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 border-border/80 bg-card">
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+            <Card className="col-span-full grid grid-cols-2 gap-4 p-4 xl:grid-cols-4">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-2 text-primary">
                   <FileText className="h-4 w-4" />
                 </div>
@@ -287,7 +287,7 @@ export default function DashboardPage() {
                   <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.pendingDocuments}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-700 dark:text-emerald-400">
                   <FileText className="h-4 w-4" />
                 </div>
@@ -296,7 +296,7 @@ export default function DashboardPage() {
                   <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.completedDocuments}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="rounded-lg bg-primary/10 p-2 text-primary">
                   <Clock className="h-4 w-4" />
                 </div>
@@ -305,7 +305,7 @@ export default function DashboardPage() {
                   <p className="font-mono text-lg font-bold tabular-nums text-foreground">{stats.presentToday}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 bg-muted/40 p-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
                   <Clock className="h-4 w-4" />
                 </div>
@@ -424,8 +424,8 @@ export default function DashboardPage() {
 
               <TabsContent value="documents" className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">Documentos Recientes</h3>
-                  <Button asChild size="sm" variant="outline" className="w-full sm:w-auto bg-slate-50 dark:bg-slate-800">
+                  <h3 className="text-lg font-semibold text-foreground">Documentos Recientes</h3>
+                  <Button asChild size="sm" variant="outline" className="w-full sm:w-auto bg-muted">
                     <Link href="/documents">
                       <span className="sm:hidden">Ver todos</span>
                       <span className="hidden sm:inline">Ver todos los documentos</span>
@@ -440,7 +440,7 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <p className="text-slate-600 dark:text-slate-300 font-medium">No hay documentos recientes</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Los documentos que crees o que pasen por tu departamento aparecerán aquí
                         </p>
                       </div>
@@ -454,7 +454,7 @@ export default function DashboardPage() {
                     {recentDocuments.map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50/50 to-white dark:from-slate-800/50 dark:to-slate-900/50 hover:shadow-md transition-all duration-200"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border border-border bg-card hover:bg-accent/50 transition-all duration-200"
                       >
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
@@ -467,10 +467,10 @@ export default function DashboardPage() {
                               </div>
                             </div>
                             <div className="flex flex-col sm:items-end gap-1">
-                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                              <p className="text-xs text-muted-foreground">
                                 Creado por {doc.profiles?.full_name || "Usuario"}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400">
+                              <p className="text-xs text-muted-foreground">
                                 {format(new Date(doc.created_at || new Date()), "dd MMM yyyy", { locale: es })}
                               </p>
                             </div>
@@ -495,8 +495,8 @@ export default function DashboardPage() {
 
               <TabsContent value="movements" className="space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <h3 className="text-lg font-semibold text-slate-800 dark:text-slate-200">Movimientos Recientes</h3>
-                  <Button asChild size="sm" variant="outline" className="w-full sm:w-auto bg-slate-50 dark:bg-slate-800">
+                  <h3 className="text-lg font-semibold text-foreground">Movimientos Recientes</h3>
+                  <Button asChild size="sm" variant="outline" className="w-full sm:w-auto bg-muted">
                     <Link href="/movements">
                       <span className="sm:hidden">Ver todos</span>
                       <span className="hidden sm:inline">Ver todos los movimientos</span>
@@ -511,7 +511,7 @@ export default function DashboardPage() {
                       </div>
                       <div>
                         <p className="text-slate-600 dark:text-slate-300 font-medium">No hay movimientos recientes</p>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        <p className="text-sm text-muted-foreground mt-1">
                           Los movimientos de documentos aparecerán aquí
                         </p>
                       </div>
@@ -522,13 +522,13 @@ export default function DashboardPage() {
                     {recentMovements.map((movement) => (
                       <div
                         key={movement.id}
-                        className="p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-gradient-to-r from-slate-50/50 to-white dark:from-slate-800/50 dark:to-slate-900/50 hover:shadow-md transition-all duration-200"
+                        className="p-4 rounded-lg border border-border bg-card hover:bg-accent/50 transition-all duration-200"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-2">
-                              <ArrowRight className="h-4 w-4 text-slate-500 dark:text-slate-400" />
-                              <h4 className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                              <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                              <h4 className="font-medium text-foreground truncate">
                                 {movement.documents?.title || "Documento"}
                               </h4>
                             </div>
@@ -545,7 +545,7 @@ export default function DashboardPage() {
                                 </span>
                               )}
                             </div>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs text-muted-foreground">
                               <span>Por: {movement.profiles?.full_name || "Usuario"}</span>
                               <span className="hidden sm:inline">•</span>
                               <span>{format(new Date(movement.created_at), "dd MMM yyyy HH:mm", { locale: es })}</span>

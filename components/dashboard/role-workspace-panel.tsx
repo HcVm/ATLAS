@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Building2, Compass, Search } from "lucide-react"
+import { ArrowUpRight, Building2, Search } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,27 +27,18 @@ export function RoleWorkspacePanel({
   }
 
   return (
-    <Card className="border-border/80 bg-card shadow-sm">
-      <CardHeader className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
+    <Card className="border-0 bg-transparent shadow-none">
+      <CardHeader className="flex flex-col gap-3 p-0 pb-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="secondary"
-              className="border-primary/20 bg-primary/10 text-primary hover:bg-primary/10"
-            >
-              <Compass className="mr-1 h-3 w-3" />
-              Vista por función
-            </Badge>
+            <CardTitle className="text-xl">{workspace.title}</CardTitle>
             {companyName && (
-              <Badge variant="outline" className="text-xs font-medium text-muted-foreground">
-                <Building2 className="mr-1 h-3 w-3" />
-                {companyName}
+              <Badge variant="secondary" className="max-w-full">
+                <Building2 className="mr-1 h-3 w-3 shrink-0" />
+                <span className="truncate">{companyName}</span>
               </Badge>
             )}
           </div>
-          <CardTitle className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-            {workspace.title}
-          </CardTitle>
           <CardDescription className="text-sm">{workspace.focusQueue}</CardDescription>
         </div>
 
@@ -55,7 +46,7 @@ export function RoleWorkspacePanel({
           type="button"
           variant="outline"
           onClick={handleOpenSearch}
-          className="shrink-0 justify-between gap-3 border-border bg-background hover:bg-muted"
+          className="shrink-0 self-start rounded-full xl:self-center"
         >
           <span className="flex items-center gap-2">
             <Search className="h-4 w-4 text-primary" />
@@ -67,23 +58,23 @@ export function RoleWorkspacePanel({
         </Button>
       </CardHeader>
 
-      <CardContent>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent className="p-0">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-3">
           {workspace.actions.map((action) => (
             <Link
               key={action.id}
               href={action.href}
-              className="group flex items-start justify-between gap-2 rounded-xl border border-border/70 bg-background/60 p-3.5 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group flex items-center justify-between gap-1 rounded-2xl border bg-card p-3 lg:gap-2 lg:p-4 shadow-sm transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground group-hover:text-primary">
+                <p className="text-sm font-semibold text-foreground group-hover:text-primary">
                   {action.label}
                 </p>
-                <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
+                <p className="mt-0.5 hidden sm:line-clamp-2 text-xs text-muted-foreground">
                   {action.description}
                 </p>
               </div>
-              <ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 rounded-full sm:h-8 sm:w-8 sm:bg-accent sm:p-2 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground" />
             </Link>
           ))}
         </div>

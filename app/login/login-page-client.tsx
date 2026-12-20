@@ -4,7 +4,7 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
+import { Eye, EyeOff, Loader2, Lock, Mail, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,12 +12,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AtlasLogo } from "@/components/brand/atlas-logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { useAuth } from "@/lib/auth-context"
-
-const HIGHLIGHTS = [
-  "Aislamiento completo de datos y permisos por empresa (RUC).",
-  "Flujo integrado: cotización, venta, despacho, cobranza y soporte.",
-  "Trazabilidad posventa por serie y métricas financieras en tiempo real.",
-] as const
 
 export default function LoginPageClient() {
   const [email, setEmail] = useState("")
@@ -52,71 +46,23 @@ export default function LoginPageClient() {
   }
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background text-foreground">
-      {/* Left Brand Panel */}
-      <aside className="relative hidden lg:flex lg:col-span-5 xl:col-span-6 flex-col justify-between overflow-hidden bg-[#0B1220] p-10 xl:p-14 text-slate-100">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(148,163,184,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.08) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0B1220] to-transparent" />
-
-        <div className="relative z-10">
-          <Link href="/" className="inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-            <AtlasLogo size="lg" variant="inverted" showSubtitle subtitle="ERP · Operaciones Perú" />
-          </Link>
-        </div>
-
-        <div className="relative z-10 max-w-lg space-y-8">
-          <div className="space-y-4">
-            <h1 className="text-3xl xl:text-4xl font-bold tracking-[-0.03em] leading-[1.12] text-white text-balance">
-              Una sola arquitectura operativa para toda tu organización.
-            </h1>
-            <p className="text-sm xl:text-base text-slate-400 leading-relaxed">
-              Gestiona comercial, licitaciones, almacén, logística, finanzas y equipos desde un espacio seguro y trazable.
-            </p>
-          </div>
-
-          <ul className="space-y-3.5">
-            {HIGHLIGHTS.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-slate-300">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between border-t border-slate-800/80 pt-6 text-xs text-slate-500">
-          <span className="font-mono uppercase tracking-[0.08em]">
-            Perú · Multi-Empresa &amp; Sector Público/Privado
-          </span>
-        </div>
-      </aside>
-
-      {/* Right Sign-in Pane */}
-      <main className="lg:col-span-7 xl:col-span-6 flex flex-col justify-between p-6 sm:p-10">
+    <div className="grid min-h-svh bg-card lg:grid-cols-2">
+      <aside aria-hidden="true" className="andes m-4 mb-0 h-36 rounded-3xl sm:h-52 lg:order-last lg:mb-4 lg:ml-0 lg:h-auto" />
+      <main className="flex flex-col justify-between px-6 py-7 sm:px-12 lg:py-10">
         <div className="flex items-center justify-between">
-          <div className="lg:hidden">
-            <Link href="/" className="inline-flex">
-              <AtlasLogo size="sm" showSubtitle subtitle="ERP · Perú" />
-            </Link>
-          </div>
-          <div className="hidden lg:block" />
+          <Link href="/" className="inline-flex">
+            <AtlasLogo />
+          </Link>
           <ThemeToggle />
         </div>
 
         <div className="mx-auto w-full max-w-[400px] py-10">
           <div className="mb-8 space-y-2">
-            <h2 className="text-2xl font-bold tracking-[-0.02em] text-foreground">
+            <h1 className="text-4xl font-bold tracking-[-0.04em]">
               Iniciar sesión
-            </h2>
+            </h1>
             <p className="text-sm text-muted-foreground">
-              Ingresa tus credenciales corporativas para acceder a tu empresa.
+              Accede a tu espacio de trabajo con tu correo corporativo.
             </p>
           </div>
 
@@ -128,7 +74,7 @@ export default function LoginPageClient() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="email" className="text-sm font-semibold">
                 Correo electrónico
               </Label>
               <div className="relative">
@@ -141,14 +87,14 @@ export default function LoginPageClient() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={loading}
-                  className="h-11 pl-10 bg-card border-border focus-visible:ring-primary"
+                  className="h-12 pl-10 bg-card border-border focus-visible:ring-primary"
                   placeholder="usuario@empresa.pe"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="password" className="text-sm font-semibold">
                 Contraseña
               </Label>
               <div className="relative">
@@ -161,7 +107,7 @@ export default function LoginPageClient() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   disabled={loading}
-                  className="h-11 pl-10 pr-10 bg-card border-border focus-visible:ring-primary"
+                  className="h-12 pl-10 pr-10 bg-card border-border focus-visible:ring-primary"
                   placeholder="••••••••"
                 />
                 <button
@@ -169,7 +115,6 @@ export default function LoginPageClient() {
                   onClick={() => setShowPassword((prev) => !prev)}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                  tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -179,7 +124,7 @@ export default function LoginPageClient() {
             <Button
               type="submit"
               disabled={loading}
-              className="h-11 w-full font-semibold shadow-sm"
+              className="h-12 w-full font-semibold shadow-sm"
             >
               {loading ? (
                 <>
@@ -195,9 +140,9 @@ export default function LoginPageClient() {
             </Button>
           </form>
 
-          <div className="mt-8 rounded-xl border border-border/80 bg-muted/40 p-4">
+          <div className="mt-7 border-t pt-5">
             <p className="text-xs leading-relaxed text-muted-foreground">
-              Acceso reservado para personal autorizado. Si requieres alta de usuario o restablecimiento de contraseña, contacta al administrador de tu organización.
+              Para crear una cuenta o recuperar tu contraseña, contacta al administrador de tu empresa.
             </p>
           </div>
         </div>

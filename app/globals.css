@@ -6,93 +6,79 @@
   .text-balance {
     text-wrap: balance;
   }
-
-  .bg-atlas-grid {
-    background-image:
-      linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  .dark .bg-atlas-grid {
-    background-image:
-      linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
 }
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 60 20% 96%;
+    --foreground: 178 50% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 178 50% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 221 83% 43%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 214 20% 94%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 214 20% 95%;
-    --muted-foreground: 215 16% 44%;
-    --accent: 214 32% 93%;
-    --accent-foreground: 222 47% 11%;
+    --popover-foreground: 178 50% 13%;
+    --primary: 173 79% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 162 19% 91%;
+    --secondary-foreground: 174 36% 22%;
+    --muted: 150 12% 94%;
+    --muted-foreground: 172 10% 37%;
+    --accent: 162 40% 91%;
+    --accent-foreground: 174 62% 18%;
     --destructive: 0 74% 50%;
     --destructive-foreground: 0 0% 98%;
-    --border: 214 20% 88%;
-    --input: 214 20% 88%;
-    --ring: 221 83% 43%;
-    --chart-1: 221 83% 48%;
-    --chart-2: 160 84% 39%;
-    --chart-3: 215 25% 32%;
-    --chart-4: 38 92% 50%;
-    --chart-5: 346 77% 50%;
-    --radius: 0.625rem;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 15%;
-    --sidebar-primary: 221 83% 43%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 214 20% 95%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 214 20% 89%;
-    --sidebar-ring: 221 83% 43%;
+    --border: 155 13% 87%;
+    --input: 160 10% 77%;
+    --ring: 173 78% 29%;
+    --chart-1: 173 79% 26%;
+    --chart-2: 23 85% 56%;
+    --chart-3: 206 43% 43%;
+    --chart-4: 42 85% 52%;
+    --chart-5: 347 64% 49%;
+    --radius: 0.75rem;
+    --sidebar-background: 178 52% 13%;
+    --sidebar-foreground: 163 24% 91%;
+    --sidebar-primary: 162 65% 74%;
+    --sidebar-primary-foreground: 178 52% 13%;
+    --sidebar-accent: 175 38% 22%;
+    --sidebar-accent-foreground: 162 62% 91%;
+    --sidebar-border: 177 28% 24%;
+    --sidebar-ring: 162 65% 74%;
   }
 
   .dark {
-    --background: 224 44% 7%;
-    --foreground: 210 40% 96%;
-    --card: 222 36% 10%;
-    --card-foreground: 210 40% 96%;
-    --popover: 222 36% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 11%;
-    --secondary: 222 28% 15%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 222 28% 15%;
-    --muted-foreground: 215 20% 64%;
-    --accent: 222 28% 16%;
-    --accent-foreground: 210 40% 96%;
+    --background: 176 30% 7%;
+    --foreground: 158 25% 95%;
+    --card: 177 24% 11%;
+    --card-foreground: 158 25% 95%;
+    --popover: 177 24% 13%;
+    --popover-foreground: 158 25% 95%;
+    --primary: 163 62% 64%;
+    --primary-foreground: 175 64% 10%;
+    --secondary: 175 18% 19%;
+    --secondary-foreground: 159 30% 90%;
+    --muted: 175 18% 17%;
+    --muted-foreground: 163 12% 70%;
+    --accent: 173 36% 21%;
+    --accent-foreground: 160 70% 88%;
     --destructive: 0 68% 46%;
     --destructive-foreground: 210 40% 98%;
-    --border: 220 24% 18%;
-    --input: 220 24% 18%;
-    --ring: 217 91% 60%;
-    --chart-1: 217 91% 60%;
-    --chart-2: 160 72% 45%;
-    --chart-3: 38 92% 55%;
-    --chart-4: 215 28% 55%;
-    --chart-5: 346 77% 58%;
-    --radius: 0.625rem;
-    --sidebar-background: 224 47% 6%;
-    --sidebar-foreground: 210 40% 92%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 222 28% 13%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 220 24% 15%;
-    --sidebar-ring: 217 91% 60%;
+    --border: 175 16% 23%;
+    --input: 172 14% 33%;
+    --ring: 163 62% 64%;
+    --chart-1: 163 62% 64%;
+    --chart-2: 24 95% 65%;
+    --chart-3: 206 65% 70%;
+    --chart-4: 42 88% 65%;
+    --chart-5: 347 75% 69%;
+    --radius: 0.75rem;
+    --sidebar-background: 178 49% 9%;
+    --sidebar-foreground: 163 24% 91%;
+    --sidebar-primary: 162 65% 74%;
+    --sidebar-primary-foreground: 178 52% 13%;
+    --sidebar-accent: 175 38% 22%;
+    --sidebar-accent-foreground: 162 62% 91%;
+    --sidebar-border: 177 28% 24%;
+    --sidebar-ring: 162 65% 74%;
   }
 
   * {
@@ -106,7 +92,46 @@
   }
 }
 
-/* Superficies ejecutivas sobrias (compatibles con clases heredadas) */
+[data-sidebar="sidebar"] {
+  --foreground: var(--sidebar-foreground);
+  --muted-foreground: 165 18% 76%;
+  --muted: var(--sidebar-accent);
+  --primary: var(--sidebar-primary);
+  --primary-foreground: var(--sidebar-primary-foreground);
+  --ring: var(--sidebar-ring);
+}
+
+[data-sidebar="sidebar"] [data-sidebar="menu-button"][data-active="true"] {
+  background: hsl(var(--sidebar-primary));
+  color: hsl(var(--sidebar-primary-foreground));
+  font-weight: 700;
+}
+
+/* Tarjetas translúcidas de los módulos que aún usan la paleta anterior. */
+.atlas-workspace [data-atlas-card][class*="bg-white/"][class*="dark:bg-slate-900/"] {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 4px 16px -8px rgb(10 56 51 / 13%);
+  backdrop-filter: none;
+}
+
+.atlas-workspace h1.bg-clip-text {
+  background: none;
+  color: hsl(var(--foreground));
+  -webkit-text-fill-color: currentColor;
+}
+
+.atlas-workspace h1 {
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+@layer components {
+  .andes {
+    background: #123d3a url("/andes.webp") center / cover no-repeat;
+  }
+}
+
 @layer components {
   .glass-sidebar {
     background: hsl(var(--sidebar-background));

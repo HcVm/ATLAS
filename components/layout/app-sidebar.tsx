@@ -616,11 +616,11 @@ export function AppSidebar() {
           href="/dashboard"
           className="flex items-center rounded-lg px-1 py-1 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <AtlasLogo size="sm" showSubtitle subtitle="Operaciones · Perú" />
+          <AtlasLogo variant="inverted" size="md" />
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 min-h-0 space-y-1.5 overflow-y-auto !overflow-x-hidden px-2.5 py-3 pb-28 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+      <SidebarContent className="flex-1 min-h-0 space-y-1.5 overflow-y-auto !overflow-x-hidden px-1 py-3 pb-6 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
         {user?.role ? (
           <AnimatePresence>
             {Object.entries(menuSections).map(([sectionKey, section]) => {
@@ -635,45 +635,41 @@ export function AppSidebar() {
                 <Collapsible key={sectionKey} open={isExpanded} onOpenChange={() => toggleSection(sectionKey)}>
                   <SidebarGroup className="py-0">
                     <CollapsibleTrigger asChild>
-                      <SidebarGroupLabel className="group flex h-8 cursor-pointer select-none items-center justify-between rounded-md px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground">
-                        <div className="flex min-w-0 flex-1 items-center gap-2">
-                          {
-                            // @ts-ignore
-                            section.sectionIcon && <section.sectionIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/80 group-hover:text-foreground" />
-                          }
-                          <span className="truncate leading-tight">{section.title}</span>
-                        </div>
-                        <motion.div
-                          animate={{ rotate: isExpanded ? 0 : -90 }}
-                          transition={{ duration: 0.16 }}
-                          className="ml-1 flex-shrink-0"
-                        >
-                          <ChevronDown className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" />
-                        </motion.div>
+                      <SidebarGroupLabel asChild className="group flex h-9 w-full cursor-pointer select-none items-center justify-between rounded-md px-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:bg-sidebar-accent/60 hover:text-foreground">
+                        <button type="button">
+                          <span className="flex min-w-0 flex-1 items-center gap-2">
+                            {
+                              // @ts-ignore
+                              section.sectionIcon && <section.sectionIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/80 group-hover:text-foreground" />
+                            }
+                            <span className="truncate leading-tight">{section.title}</span>
+                          </span>
+                          <motion.span
+                            animate={{ rotate: isExpanded ? 0 : -90 }}
+                            transition={{ duration: 0.16 }}
+                            className="ml-1 flex-shrink-0"
+                          >
+                            <ChevronDown className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" />
+                          </motion.span>
+                        </button>
                       </SidebarGroupLabel>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarGroupContent>
-                        <SidebarMenu className="relative ml-2.5 mt-0.5 space-y-0.5 border-l border-sidebar-border pl-2.5">
+                        <SidebarMenu className="relative mt-1 space-y-0.5">
                           {filteredItems.map((item) => {
                             const isActive = pathname === item.url
                             return (
                               <SidebarMenuItem key={item.title}>
-                                <SidebarMenuButton asChild isActive={isActive} className="w-full h-8">
+                                <SidebarMenuButton asChild isActive={isActive} className="w-full h-9">
                                   <Link
-                                    href={item.url}
+                                    href={item.url} aria-current={isActive ? "page" : undefined}
                                     className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13.5px] transition-colors ${isActive
                                       ? "bg-primary/10 font-semibold text-primary"
                                       : "font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"
                                       }`}
                                   >
-                                    {isActive && (
-                                      <span
-                                        aria-hidden="true"
-                                        className="absolute -left-[11px] top-1.5 bottom-1.5 w-0.5 rounded-full bg-primary"
-                                      />
-                                    )}
-                                    <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+                                    <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-current" : "text-muted-foreground"}`} />
                                     <span className="truncate">{item.title}</span>
                                     {item.title === "Notificaciones" && (
                                       <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
@@ -718,7 +714,7 @@ export function AppSidebar() {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={isActive} className="h-8">
                       <Link
-                        href={item.url}
+                        href={item.url} aria-current={isActive ? "page" : undefined}
                         className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] transition-colors ${isActive
                           ? "bg-primary/10 font-semibold text-primary"
                           : "font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"

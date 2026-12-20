@@ -8,8 +8,9 @@ const Card = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
+    data-atlas-card=""
     className={cn(
-      "rounded-xl border border-border/80 bg-card text-card-foreground shadow-[0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[0_1px_2px_rgba(0,0,0,0.24)]",
+      "rounded-2xl border border-border bg-card text-card-foreground shadow-[0_4px_16px_-8px_rgba(10,56,51,0.13)]",
       className
     )}
     {...props}
@@ -36,7 +37,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "text-xl font-semibold leading-tight tracking-tight",
+      "text-lg font-bold leading-tight tracking-tight",
       className
     )}
     {...props}

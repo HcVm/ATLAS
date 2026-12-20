@@ -191,8 +191,8 @@ export default function DashboardLayoutClient({
     <SidebarProvider>
       <GlobalCommandPalette />
       <AppSidebar />
-      <SidebarInset className="bg-background">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border/80 bg-background/90 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+      <SidebarInset className="min-w-0 bg-background">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1 border-b bg-card/95 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-2.5 px-4 min-w-0">
             <SidebarTrigger className="-ml-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" />
             <div className="h-5 w-px bg-border hidden sm:block" />
@@ -208,7 +208,7 @@ export default function DashboardLayoutClient({
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2 px-4">
+          <div className="ml-auto flex items-center gap-1 pr-2 sm:gap-2 sm:pr-5">
             <Button
               type="button"
               variant="outline"
@@ -220,7 +220,7 @@ export default function DashboardLayoutClient({
               }
               aria-label="Escanear serie o buscar código"
               title="Escanear serie o buscar código"
-              className="h-9 w-9 rounded-lg border-border bg-background text-muted-foreground hover:bg-muted hover:text-primary"
+              className="h-9 w-9 rounded-full border-transparent bg-card text-muted-foreground hover:bg-muted hover:text-primary"
             >
               <ScanBarcode className="h-4 w-4" />
             </Button>
@@ -231,11 +231,11 @@ export default function DashboardLayoutClient({
               size="sm"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
               aria-label="Abrir búsqueda global (Ctrl+K)"
-              className="h-9 gap-2 rounded-lg border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="h-9 gap-2 rounded-full border-transparent bg-muted lg:w-64 lg:justify-between text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Search className="h-4 w-4" />
               <span className="hidden lg:inline text-xs font-normal">
-                Buscar operación, RUC, OCAM...
+                Buscar operación o RUC
               </span>
               <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 Ctrl K
@@ -308,7 +308,7 @@ export default function DashboardLayoutClient({
         </header>
 
         <div className="flex flex-1 flex-col gap-4 overflow-x-hidden p-4 sm:p-6 lg:p-7">
-          <main className="mx-auto w-full max-w-full flex-1">{children}</main>
+          <main className="atlas-workspace mx-auto w-full max-w-full flex-1">{children}</main>
         </div>
       </SidebarInset>
     </SidebarProvider>

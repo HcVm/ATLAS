@@ -87,7 +87,7 @@ export default function WarehousePage() {
   if (!hasWarehouseAccess) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
             <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
                <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
@@ -107,7 +107,7 @@ export default function WarehousePage() {
   if (!companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
             <div className="mx-auto p-4 bg-slate-100 dark:bg-slate-800 rounded-full mb-4">
                <Warehouse className="h-10 w-10 text-slate-500" />
@@ -131,16 +131,16 @@ export default function WarehousePage() {
       initial="hidden" 
       animate="visible" 
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-            <Warehouse className="h-8 w-8 text-orange-500" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+            <Warehouse className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Almacén General
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             Gestión integral de inventario y movimientos
             {user?.role === "admin" && selectedCompany && (
               <span className="ml-2 font-medium text-slate-700 dark:text-slate-300">- {selectedCompany.name}</span>
@@ -151,7 +151,7 @@ export default function WarehousePage() {
           <Button
             variant="outline"
             asChild
-            className="rounded-xl border-indigo-200 text-indigo-700 hover:bg-indigo-50 dark:border-indigo-800 dark:text-indigo-300 dark:hover:bg-indigo-950/30"
+            className="rounded-full"
           >
             <Link href="/warehouse/supply-chain">
               <TrendingUp className="h-4 w-4 mr-2" />
@@ -161,7 +161,7 @@ export default function WarehousePage() {
           <Button
             variant="outline"
             asChild
-            className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="rounded-full"
           >
             <Link href="/warehouse/inventory">
               <Boxes className="h-4 w-4 mr-2" />
@@ -170,7 +170,7 @@ export default function WarehousePage() {
           </Button>
           <Button
             asChild
-            className="rounded-xl bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-500/20"
+            className="rounded-full px-5"
           >
             <Link href="/warehouse/products/new">
               <Plus className="h-4 w-4 mr-2" />
@@ -184,7 +184,7 @@ export default function WarehousePage() {
       <motion.div variants={itemVariants} className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
          {loading ? (
             [...Array(4)].map((_, i) => (
-               <Card key={i} className="border-none shadow-sm bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+               <Card key={i} className="bg-card">
                   <CardContent className="p-6">
                      <Skeleton className="h-4 w-24 mb-2" />
                      <Skeleton className="h-8 w-16" />
@@ -247,7 +247,7 @@ export default function WarehousePage() {
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
         {/* Productos con mayor stock */}
         <motion.div variants={itemVariants}>
-           <Card className="h-full border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+           <Card className="h-full bg-card overflow-hidden">
              <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
                <CardTitle className="flex items-center gap-2 text-lg">
                  <Activity className="h-5 w-5 text-indigo-500" />
@@ -304,7 +304,7 @@ export default function WarehousePage() {
 
         {/* Movimientos recientes */}
         <motion.div variants={itemVariants}>
-           <Card className="h-full border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden">
+           <Card className="h-full bg-card overflow-hidden">
              <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
                <CardTitle className="flex items-center gap-2 text-lg">
                  <History className="h-5 w-5 text-orange-500" />
@@ -384,7 +384,7 @@ export default function WarehousePage() {
 
       {/* Acciones rápidas */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/60 dark:bg-slate-900/60 backdrop-blur-md overflow-hidden">
+        <Card className="bg-card overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg text-slate-800 dark:text-slate-100">
                <Zap className="h-5 w-5 text-yellow-500" /> Acciones Rápidas

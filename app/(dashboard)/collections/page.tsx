@@ -196,7 +196,7 @@ export default function CollectionsPage() {
   if (!canAccessCollections) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="w-full max-w-md text-center p-8 bg-card">
           <CardHeader>
             <div className="mx-auto p-4 bg-red-100 dark:bg-red-900/30 rounded-full mb-4">
               <AlertTriangle className="h-10 w-10 text-red-600 dark:text-red-400" />
@@ -218,25 +218,25 @@ export default function CollectionsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="space-y-8 p-4 sm:p-6 lg:p-8 min-h-[calc(100vh-4rem)]"
+      className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-            <Wallet className="h-8 w-8 text-emerald-500" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+            <Wallet className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Cobranzas
           </h1>
-          <p className="text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground mt-1">
             Seguimiento de flujo de caja y estado de pagos
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedYear} onValueChange={year => {
             if (year === "open" && statusFilter === "pagado") setStatusFilter("all")
             setSelectedYear(year)
           }}>
-            <SelectTrigger className="w-[180px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <SelectTrigger className="w-[235px] max-w-full rounded-xl bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -248,7 +248,7 @@ export default function CollectionsPage() {
             variant="outline"
             onClick={refresh}
             disabled={loading}
-            className="rounded-xl border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="rounded-full"
           >
             <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
             Actualizar
@@ -257,7 +257,7 @@ export default function CollectionsPage() {
       </motion.div>
 
       {/* Stats Cards */}
-      <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           { label: "A Espera", status: "pendiente", color: "slate", icon: Clock },
           { label: "En Plazo", status: "verde", color: "emerald", icon: CheckCircle },
@@ -267,7 +267,7 @@ export default function CollectionsPage() {
           const count = current?.counts[stat.status] ?? "—"
           return (
             <Card key={i} className={`border-none shadow-sm hover:shadow-md transition-all duration-300 bg-${stat.color}-50/50 dark:bg-${stat.color}-900/10 backdrop-blur-md`}>
-              <CardContent className="p-5 flex items-center justify-between">
+              <CardContent className="p-4 flex flex-wrap items-center justify-between">
                 <div>
                   <p className={`text-sm font-medium text-${stat.color}-600 dark:text-${stat.color}-400`}>{stat.label}</p>
                   <h3 className={`text-3xl font-bold text-${stat.color}-700 dark:text-${stat.color}-300 mt-1`}>{count}</h3>
@@ -283,7 +283,7 @@ export default function CollectionsPage() {
 
       {/* Main Content */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-2xl">
+        <Card className="bg-card overflow-hidden rounded-2xl">
           <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4 space-y-3">
             <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
               <div className="relative w-full md:max-w-md group">

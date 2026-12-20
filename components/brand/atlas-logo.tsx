@@ -7,21 +7,7 @@ interface AtlasMarkProps {
 }
 
 export function AtlasMark({ size = 32, variant = "default", className }: AtlasMarkProps) {
-  const bg =
-    variant === "inverted"
-      ? "#FFFFFF"
-      : variant === "monochrome"
-        ? "currentColor"
-        : "#0F172A"
-  const stroke =
-    variant === "inverted"
-      ? "#0F172A"
-      : variant === "monochrome"
-        ? "#FFFFFF"
-        : "#FFFFFF"
-  const accent =
-    variant === "monochrome" ? "#FFFFFF" : "#10B981"
-
+  const ink = variant === "inverted" ? "white" : "currentColor"
   return (
     <svg
       width={size}
@@ -32,28 +18,8 @@ export function AtlasMark({ size = 32, variant = "default", className }: AtlasMa
       className={cn("shrink-0", className)}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill={bg} />
-      <path
-        d="M8.5 23.5L16 8.5L23.5 23.5"
-        stroke={stroke}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11.75 18.25H20.25"
-        stroke={stroke}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M16 14.5V23.5"
-        stroke={stroke}
-        strokeOpacity="0.45"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="16" cy="8.5" r="2.2" fill={accent} />
+      <path fill={ink} d="M0 28 13 4h6L6.5 28zm10 0 9.5-17.5L29 28h-7l-2.5-5-2.6 5z" />
+      <circle cx="27" cy="7" r="4" fill={variant === "monochrome" ? ink : "#F49050"} />
     </svg>
   )
 }
@@ -86,7 +52,7 @@ export function AtlasLogo({
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            "font-extrabold tracking-[-0.03em]",
+            "font-extrabold tracking-[0.08em]",
             s.title,
             variant === "inverted" ? "text-white" : "text-foreground",
           )}

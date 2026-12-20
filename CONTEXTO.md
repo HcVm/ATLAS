@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+El 19 de diciembre de 2026 se preparó el rediseño Andes en `codex/atlas-andes`. Pendiente de revisión e integración en `main`. El despliegue indicado a continuación corresponde a la versión anterior.
+
 Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
@@ -50,6 +52,13 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · codex/atlas-andes · Rediseño visual
+
+- Se sustituyó la identidad Sobrio Ejecutivo por Andes, con marca nueva, ilustración local WebP, DM Sans y temas claro y oscuro. Se renovaron portada, acceso, navegación, panel por rol, controles de formulario, diálogos, tablas, tarjetas y pestañas. Se ajustaron además las vistas principales de Ventas, Cotizaciones, Almacén y Cobranzas.
+- Se conservaron permisos y flujos de negocio. Sin cambios en Supabase ni migraciones aplicadas.
+- Verificación local con 116/116 pruebas y TypeScript sin errores. Compilación de producción correcta en copia aislada para evitar compartir .next con el servidor local en 3000. En Chrome se comprobó la portada y el acceso en escritorio y móvil, incluido el cambio de tema y la visibilidad de contraseña. Se revisó el panel con datos ficticios mediante renderizado aislado, sin sesión ni widgets conectados.
+- Siguiente paso — Probar con cuentas ficticias de ATLASedu la navegación por rol, selector de empresa, filtros, formularios y tablas en ambos temas antes de integrar. Revisar módulos con colores propios que no heredan todos los estilos compartidos.
 
 ### 2026-12-19 · main · Generalización multi-empresa Perú sin datos legacy (Bloque 3 de renovación)
 

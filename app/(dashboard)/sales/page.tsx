@@ -698,7 +698,7 @@ export default function SalesPage() {
   if (!hasSalesAccess || !companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <Card className="max-w-md w-full border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="max-w-md w-full bg-card">
           <CardContent className="p-8 text-center space-y-4">
             <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
             <h3 className="text-xl font-bold">Acceso Restringido</h3>
@@ -714,22 +714,22 @@ export default function SalesPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="p-4 sm:p-6 lg:p-8 space-y-8 min-h-[calc(100vh-4rem)]"
+      className="space-y-6"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-            <ShoppingCart className="h-8 w-8 text-indigo-500" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+            <ShoppingCart className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Gestión de Ventas
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
             Administra cotizaciones, ventas y entregas
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <SelectTrigger className="w-[120px] rounded-xl bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -744,7 +744,7 @@ export default function SalesPage() {
             <Users className="h-4 w-4 mr-2" /> Entidades
           </Button>
           {canModify && selectedYear === fiscalYear() && (
-            <Button onClick={() => setShowNewSaleDialog(true)} className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20">
+            <Button onClick={() => setShowNewSaleDialog(true)} className="rounded-full px-5">
               <Plus className="h-4 w-4 mr-2" /> Nueva Venta
             </Button>
           )}
@@ -752,14 +752,14 @@ export default function SalesPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           { label: "Total Ventas", value: stats.totalSales, icon: FileText, color: "blue" },
           { label: "Monto Total", value: `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
           { label: "Ticket Promedio", value: `S/ ${stats.averageTicket.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
           { label: "Entregas Pendientes", value: stats.pendingDeliveries, icon: Clock, color: "amber" }
         ].map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+          <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
@@ -775,7 +775,7 @@ export default function SalesPage() {
 
       {/* Toolbar & Search */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
+        <Card className="bg-card rounded-2xl overflow-hidden">
           <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:max-w-md group flex items-center gap-2">
               <div className="relative flex-1">
@@ -784,7 +784,7 @@ export default function SalesPage() {
                   placeholder="Buscar por cliente, RUC, cotización..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
               {searchTerm.trim().length > 0 && (
@@ -822,7 +822,7 @@ export default function SalesPage() {
             ))}
           </div>
         ) : filteredSales.length === 0 ? (
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 text-center">
+          <Card className="bg-card rounded-2xl p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
               <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
                 <ShoppingCart className="h-8 w-8 text-slate-400" />
@@ -840,7 +840,7 @@ export default function SalesPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(index, 5) * 0.03 }}
               >
-                <Card className="group border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-xl overflow-hidden">
+                <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
                   <CardContent className="p-0">
                     <div className="flex flex-col lg:flex-row">
                       {/* Left Stripe */}

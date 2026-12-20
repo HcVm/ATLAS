@@ -2,12 +2,12 @@ const test = require("node:test")
 const assert = require("node:assert/strict")
 const { existsSync, readFileSync } = require("node:fs")
 
-test("Identidad de marca ATLAS (Sobrio Ejecutivo) está configurada sin referencias legacy", () => {
+test("Identidad de marca ATLAS (Andes) está configurada sin referencias legacy", () => {
   assert.equal(existsSync("components/brand/atlas-logo.tsx"), true)
   assert.equal(existsSync("app/icon.svg"), true)
 
   const layout = readFileSync("app/layout.tsx", "utf8")
-  assert.match(layout, /Plus_Jakarta_Sans/)
+  assert.match(layout, /DM_Sans/)
   assert.match(layout, /JetBrains_Mono/)
   assert.match(layout, /ATLAS — Plataforma Operativa y ERP Empresarial/)
   assert.doesNotMatch(layout, /Héctor Vega|GmKO/)

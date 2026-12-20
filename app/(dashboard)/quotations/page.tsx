@@ -210,7 +210,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({
 }) => {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+      <AlertDialogContent className="bg-card border-input">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-slate-900 dark:text-slate-100">{title}</AlertDialogTitle>
           <AlertDialogDescription className="text-slate-500 dark:text-slate-400">
@@ -506,7 +506,7 @@ export default function QuotationsPage() {
   if (!hasQuotationsAccess || !companyToUse) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <Card className="max-w-md w-full border-none shadow-2xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl">
+        <Card className="max-w-md w-full bg-card">
           <CardContent className="p-8 text-center space-y-4">
             <AlertTriangle className="mx-auto h-12 w-12 text-amber-500" />
             <h3 className="text-xl font-bold">Acceso Restringido</h3>
@@ -522,23 +522,23 @@ export default function QuotationsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="p-4 sm:p-6 lg:p-8 space-y-8 min-h-[calc(100vh-4rem)]"
+      className="space-y-6"
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold bg-gradient-to-r from-slate-900 via-slate-700 to-slate-600 dark:from-white dark:via-slate-200 dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-3">
-            <FileText className="h-8 w-8 text-indigo-500" />
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-3">
+            <FileText className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
             Cotizaciones
           </h1>
-          <p className="text-sm sm:text-base text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
             Gestiona propuestas y presupuestos
             {!canViewAllQuotations && <span className="ml-2 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full dark:bg-amber-900/30 dark:text-amber-300">Mis Cotizaciones</span>}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] rounded-xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800">
+            <SelectTrigger className="w-[120px] rounded-xl bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -549,7 +549,7 @@ export default function QuotationsPage() {
           {canModify && selectedYear === fiscalYear() && (
             <Button
               onClick={() => setShowNewQuotationDialog(true)}
-              className="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-indigo-500/20"
+              className="rounded-full px-5"
             >
               <Plus className="h-4 w-4 mr-2" /> Nueva Cotización
             </Button>
@@ -558,14 +558,14 @@ export default function QuotationsPage() {
       </motion.div>
 
       {/* Stats */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
           { label: "Total Cotizaciones", value: stats.totalQuotations, icon: FileText, color: "blue" },
           { label: "Monto Cotizado", value: `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, color: "emerald" },
           { label: "Ticket Promedio", value: `S/ ${stats.averageQuotation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: "indigo" },
           { label: "Aprobadas", value: stats.approvedQuotations, icon: CheckCircle2, color: "amber" }
         ].map((stat, i) => (
-          <Card key={i} className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/50 dark:bg-slate-900/50 backdrop-blur-md">
+          <Card key={i} className="hover:shadow-md transition-all duration-300 bg-card">
             <CardContent className="p-5 flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{stat.label}</p>
@@ -581,7 +581,7 @@ export default function QuotationsPage() {
 
       {/* Toolbar & Search */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-white/50 dark:bg-slate-900/50 backdrop-blur-md rounded-2xl overflow-hidden">
+        <Card className="bg-card rounded-2xl overflow-hidden">
           <CardContent className="p-4 sm:p-6 bg-slate-50/30 dark:bg-slate-900/30 flex flex-col md:flex-row gap-4 justify-between items-center">
             <div className="relative w-full md:max-w-md group flex items-center gap-2">
               <div className="relative flex-1">
@@ -590,7 +590,7 @@ export default function QuotationsPage() {
                   placeholder="Buscar por cliente, RUC, número..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-indigo-500/20"
+                  className="pl-10 h-11 rounded-xl bg-card border-input focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
               {searchTerm.trim().length > 0 && (
@@ -628,7 +628,7 @@ export default function QuotationsPage() {
             ))}
           </div>
         ) : filteredQuotations.length === 0 ? (
-          <Card className="border-none shadow-lg bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl p-12 text-center">
+          <Card className="bg-card rounded-2xl p-12 text-center">
             <div className="flex flex-col items-center justify-center gap-4">
               <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-full">
                 <FileText className="h-8 w-8 text-slate-400" />
@@ -650,7 +650,7 @@ export default function QuotationsPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: Math.min(index, 5) * 0.03 }}
                 >
-                  <Card className="group border-none shadow-sm hover:shadow-md transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-xl overflow-hidden">
+                  <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden">
                     <CardContent className="p-0">
                       <div className="flex flex-col lg:flex-row">
                         {/* Status Stripe */}

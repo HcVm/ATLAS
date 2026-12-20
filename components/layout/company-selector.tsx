@@ -110,7 +110,7 @@ export function CompanySelector() {
       {/* Botón para abrir el selector visual */}
       <Button
         variant="outline"
-        className="flex h-9 items-center gap-2 rounded-lg border-border bg-background pr-3 text-foreground hover:bg-muted"
+        className="flex h-9 items-center gap-2 rounded-full border-border bg-card pr-3 text-foreground hover:bg-muted"
         onClick={() => setDialogOpen(true)}
       >
         {selectedCompany ? (
@@ -137,7 +137,7 @@ export function CompanySelector() {
         setDialogOpen(open)
         if (!open) setTimeout(() => setView("list"), 300) // Reset after animation
       }}>
-        <DialogContent className="sm:max-w-[700px] border-border bg-background p-6">
+        <DialogContent className="sm:max-w-[700px] border-border bg-card p-6">
           <DialogHeader className="mb-4">
             <DialogTitle className="text-center text-2xl font-bold tracking-tight text-foreground">
               {view === "list" ? "Seleccionar Organización" : "Nueva Organización"}

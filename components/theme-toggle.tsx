@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { useEffect, useState } from "react"
 
 export function ThemeToggle() {
-  const { setTheme, theme } = useTheme()
+  const { setTheme, resolvedTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
@@ -23,7 +23,7 @@ export function ThemeToggle() {
   }
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark")
+    setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
   return (
@@ -32,7 +32,7 @@ export function ThemeToggle() {
       onClick={toggleTheme}
       variant="outline"
       size="icon"
-      className="h-9 w-9 rounded-lg border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+      className="h-9 w-9 rounded-full border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
       aria-label="Cambiar tema"
       title="Cambiar tema"
     >
