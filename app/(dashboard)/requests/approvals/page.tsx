@@ -1,5 +1,6 @@
 "use client"
 
+import { assignedRequests, reviewRequest } from "@/app/actions/request-approval"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -188,7 +189,7 @@ export default function ApprovalsPage() {
       if (user.role === "admin") {
         result = await requestsDB.getAllRequests(user.company_id || "")
       } else if (user.role === "supervisor") {
-        result = await requestsDB.getRequestsForApproval(user.id, user.company_id || "")
+        result = { data: await assignedRequests(), error: null }
       } else {
         setError("No tienes permisos para ver aprobaciones")
         return
@@ -203,6 +204,7 @@ export default function ApprovalsPage() {
           request.status === "INGRESADA" ||
           request.status === "EN_GESTION" ||
           request.status === "APROBADA" ||
+          request.status === "DESAPROBADA" ||
           request.status === "EJECUTADA" ||
           request.status === "CANCELADA",
       )
@@ -241,9 +243,9 @@ export default function ApprovalsPage() {
 
   const filteredRequests = useMemo(() => requests.filter((request) => {
     const matchesSearch =
-      request.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.department_name.toLowerCase().includes(searchTerm.toLowerCase())
+      (request.reason ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.requester_name ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.department_name ?? "").toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
     return matchesSearch && matchesType
@@ -251,9 +253,9 @@ export default function ApprovalsPage() {
 
   const filteredHistory = useMemo(() => approvalHistory.filter((request) => {
     const matchesSearch =
-      request.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.requester_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      request.department_name.toLowerCase().includes(searchTerm.toLowerCase())
+      (request.reason ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.requester_name ?? "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (request.department_name ?? "").toLowerCase().includes(searchTerm.toLowerCase())
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
     return matchesSearch && matchesType
@@ -264,7 +266,7 @@ export default function ApprovalsPage() {
 
   const handleApprovalAction = (request: Request, action: "approve" | "reject") => {
     setSelectedRequest(request)
-    setSelectedStatus(action === "approve" ? "APROBADA" : "DESAPROBADA")
+    setSelectedStatus(request.status === "APROBADA" ? "EJECUTADA" : action === "approve" ? "APROBADA" : "DESAPROBADA")
     setApproverComments("")
     setShowApprovalDialog(true)
   }
@@ -274,13 +276,15 @@ export default function ApprovalsPage() {
 
     setProcessingApproval(true)
     try {
-      const result = await requestsDB.updateRequestStatus(selectedRequest.id, user.id, {
+      const result = await reviewRequest(selectedRequest.id, selectedRequest.updated_at, {
         status: selectedStatus,
         review_comments: approverComments || undefined,
       })
 
       if (result.error) {
-        throw result.error
+        await fetchPendingRequests()
+        setShowApprovalDialog(false)
+        throw new Error(result.error)
       }
 
       toast({
@@ -289,6 +293,7 @@ export default function ApprovalsPage() {
       })
 
       await fetchPendingRequests()
+      setApprovalHistory([])
       setShowApprovalDialog(false)
       setSelectedRequest(null)
     } catch (error: any) {
@@ -609,6 +614,7 @@ export default function ApprovalsPage() {
             <TabsTrigger value="EJECUTADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
               Ejecutadas <Badge variant="secondary" className="ml-2 bg-teal-100 text-teal-700">{getRequestsByStatus("EJECUTADA").length}</Badge>
             </TabsTrigger>
+            <TabsTrigger value="DESAPROBADA">Rechazadas ({getRequestsByStatus("DESAPROBADA").length})</TabsTrigger>
             <TabsTrigger value="CANCELADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
               Canceladas <Badge variant="secondary" className="ml-2 bg-slate-100 text-slate-700">{getRequestsByStatus("CANCELADA").length}</Badge>
             </TabsTrigger>
@@ -629,7 +635,7 @@ export default function ApprovalsPage() {
           </TabsList>
 
           <AnimatePresence mode="popLayout">
-            {["INGRESADA", "EN_GESTION", "APROBADA", "EJECUTADA", "CANCELADA"].map((status) => (
+            {["INGRESADA", "EN_GESTION", "APROBADA", "DESAPROBADA", "EJECUTADA", "CANCELADA"].map((status) => (
               <TabsContent key={status} value={status} className="mt-0">
                 {getRequestsByStatus(status).length === 0 ? (
                   <motion.div
@@ -716,10 +722,15 @@ export default function ApprovalsPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="EN_GESTION">En Gestión</SelectItem>
-                  <SelectItem value="APROBADA" className="text-green-600 font-medium">Aprobar Solicitud</SelectItem>
-                  <SelectItem value="DESAPROBADA" className="text-red-600 font-medium">Rechazar Solicitud</SelectItem>
-                  <SelectItem value="EJECUTADA">Marcar como Ejecutada</SelectItem>
+                  {selectedRequest?.status === "INGRESADA" && <SelectItem value="EN_GESTION">En Gestión</SelectItem>}
+                  {selectedRequest?.status === "APROBADA" ? (
+                    <SelectItem value="EJECUTADA">Marcar como Ejecutada</SelectItem>
+                  ) : (
+                    <>
+                      <SelectItem value="APROBADA">Aprobar Solicitud</SelectItem>
+                      <SelectItem value="DESAPROBADA">Rechazar Solicitud</SelectItem>
+                    </>
+                  )}
                   <SelectItem value="CANCELADA">Cancelar</SelectItem>
                 </SelectContent>
               </Select>

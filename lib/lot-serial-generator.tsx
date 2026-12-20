@@ -1,3 +1,4 @@
+import { readRows } from "./list-reads"
 import { supabase } from "./supabase"
 
 export interface LotGenerationParams {
@@ -310,11 +311,14 @@ export async function findAvailableLotsForProduct(
         product_serials (
           id,
           serial_number,
+          sale_id,
           status
         )
       `)
       .eq("product_id", productId)
       .eq("company_id", companyId)
+      .is("sale_id", null)
+      .or("is_archived.is.null,is_archived.eq.false")
       .in("status", ["in_inventory", "pending"])
       .order("ingress_date", { ascending: true })
 
@@ -339,14 +343,17 @@ export async function findAvailableLotsForProduct(
         break
       }
 
-      // Get serials that are NOT sold
-      const availableSerials = lot.product_serials.filter((s: any) => s.status !== "sold")
+      // Solo unidades disponibles y sin otra venta.
+      const availableSerials = lot.product_serials.filter(s => !s.sale_id && (s.status === "pending" || s.status === "in_inventory"))
       const availableQuantity = availableSerials.length
 
       console.log(
         `[v0] Lot ${lot.lot_number}: total serials=${lot.product_serials.length}, available=${availableQuantity}, needed=${remainingQuantity}`,
       )
 
+      if (availableQuantity > 0 && lot.product_serials.length !== lot.quantity) {
+        throw new Error("El lote no muestra todas sus series. Revisa el inventario antes de asignarlo.")
+      }
       if (availableQuantity > 0) {
         const quantityToAllocate = Math.min(availableQuantity, remainingQuantity)
         const serialsToAllocate = availableSerials.slice(0, quantityToAllocate)
@@ -387,6 +394,9 @@ export async function allocateSerialsToSale(
 
     for (const allocation of allocatedLots) {
       const serialIds = allocation.serials.map((s) => s.id)
+      if (new Set(serialIds).size !== allocation.quantity || serialIds.length !== allocation.quantity) {
+        throw new Error("La cantidad de series no coincide con la asignación")
+      }
       const quantityToAllocate = allocation.quantity
 
       console.log(
@@ -394,19 +404,30 @@ export async function allocateSerialsToSale(
       )
 
       // Update only the serials being allocated to this sale
-      const { error: updateError } = await supabase
+      const { data: reserved, error: updateError } = await supabase
         .from("product_serials")
         .update({
           sale_id: saleId,
           status: "sold",
         })
-        .in("id", serialIds)
+        .eq("lot_id", allocation.lotId).is("sale_id", null)
+        .in("status", ["pending", "in_inventory"]).in("id", serialIds).select("id")
 
       if (updateError) {
         console.error("[v0] Error updating serials:", updateError)
         throw new Error(`Failed to allocate serials: ${updateError.message}`)
       }
 
+      if (reserved?.length !== quantityToAllocate) {
+        for (const status of ["pending", "in_inventory"]) {
+          const claimed = allocation.serials.filter(serial => serial.status === status && reserved?.some(r => r.id === serial.id))
+          if (!claimed.length) continue
+          const { error } = await supabase.from("product_serials").update({ status, sale_id: null })
+            .eq("lot_id", allocation.lotId).eq("sale_id", saleId).eq("status", "sold").in("id", claimed.map(r => r.id))
+          if (error) throw error
+        }
+        throw new Error("Cambiaron las series disponibles. Actualiza el inventario.")
+      }
       console.log(`[v0] Updated ${quantityToAllocate} serials to sold status for sale ${saleId}`)
 
       // Fetch the lot to check if ALL serials are now sold
@@ -424,8 +445,10 @@ export async function allocateSerialsToSale(
           created_by,
           status,
           generated_date,
+          ingress_date,
           product_serials (
             id,
+            sale_id,
             status
           )
         `)
@@ -437,6 +460,9 @@ export async function allocateSerialsToSale(
         throw new Error(`Failed to fetch lot: ${lotFetchError?.message}`)
       }
 
+      if (lotData.product_serials.some(s => s.sale_id && s.sale_id !== saleId)) {
+        throw new Error("El lote ya tiene series de otra venta. Revisa la asignación.")
+      }
       // Count serials by status
       const totalSerials = lotData.product_serials.length
       const soldSerials = lotData.product_serials.filter((s: any) => s.status === "sold").length
@@ -466,6 +492,7 @@ export async function allocateSerialsToSale(
             company_id: lotData.company_id,
             created_by: lotData.created_by,
             generated_date: lotData.generated_date,
+            ingress_date: lotData.ingress_date,
           })
           .select()
           .single()
@@ -499,10 +526,11 @@ export async function allocateSerialsToSale(
             product_name: lotData.product_name,
             sale_id: null,
             quantity: remainingSerials,
-            status: "in_inventory",
+            status: lotData.status,
             company_id: lotData.company_id,
             created_by: lotData.created_by,
             generated_date: lotData.generated_date,
+            ingress_date: lotData.ingress_date,
           })
           .select()
           .single()
@@ -528,13 +556,9 @@ export async function allocateSerialsToSale(
         // Archive original lot
         const { error: archiveError } = await supabase
           .from("product_lots")
-          .update({ is_archived: true }) // Asegúrate de que esta columna exista en tu tabla, si no, puedes usar status: 'archived'
-          .eq("id", allocation.lotId)
+          .update({ is_archived: true }).eq("id", allocation.lotId).select("id").single()
 
-        if (archiveError) {
-          // Si no existe is_archived, logueamos pero no rompemos el flujo
-          console.warn("[v0] Warning: Could not archive lot (column might differ):", archiveError)
-        }
+        if (archiveError) throw archiveError
       } else if (remainingSerials === 0 && soldSerials > 0) {
         // All serials sold - link entire lot to sale
         const { error: lotUpdateError } = await supabase
@@ -542,7 +566,7 @@ export async function allocateSerialsToSale(
           .update({
             sale_id: saleId,
           })
-          .eq("id", allocation.lotId)
+          .eq("id", allocation.lotId).is("sale_id", null).select("id").single()
 
         if (lotUpdateError) {
           console.error("[v0] Error linking lot to sale:", lotUpdateError)
@@ -586,8 +610,19 @@ export async function generateLotsForSale(
 
     const generatedLots: GeneratedLot[] = []
 
-    for (const item of saleItems) {
-      if (!item.product_id) continue
+    // Restar las series de esta venta una sola vez, incluso con productos repetidos.
+    const existing = await readRows((from, to) => supabase.from("product_serials")
+      .select("product_id").eq("company_id", companyId).eq("sale_id", saleId).order("id").range(from, to))
+    const assigned = new Map<string, number>()
+    for (const serial of existing) {
+      if (serial.product_id) assigned.set(serial.product_id, (assigned.get(serial.product_id) ?? 0) + 1)
+    }
+    for (const line of saleItems) {
+      if (!line.product_id) continue
+      const used = assigned.get(line.product_id) ?? 0
+      assigned.set(line.product_id, Math.max(0, used - line.quantity))
+      if (used >= line.quantity) continue
+      const item = { ...line, product_id: line.product_id, quantity: line.quantity - used }
       console.log("[v0] Processing item:", item.product_name, "quantity:", item.quantity)
 
       const { allocatedLots, remainingQuantity } = await findAvailableLotsForProduct(
@@ -634,139 +669,85 @@ export async function updateLotStatus(
   lotId: string,
   newStatus: "pending" | "in_inventory" | "delivered",
 ): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) throw new Error("Sesión no disponible")
+  const { data: lot, error } = await supabase.from("product_lots").select("*").eq("id", lotId).single()
+  if (error || !lot.product_id || lot.is_archived || !lot.company_id) throw new Error("Lote no disponible")
+  if (newStatus === lot.status) return
+  const entering = newStatus === "in_inventory"
+  const previous = entering ? "pending" : "in_inventory"
+  if (newStatus === "pending" || lot.status !== previous || lot.quantity <= 0) {
+    throw new Error("Transición de lote no válida")
+  }
+
+  const productId = lot.product_id
+  const { data: product, error: productError } = await supabase.from("products").select("current_stock")
+    .eq("id", productId).eq("company_id", lot.company_id).single()
+  if (productError) throw productError
+  const balance = (product.current_stock ?? 0) + (entering ? lot.quantity : -lot.quantity)
+  if (balance < 0) throw new Error("Stock insuficiente para entregar el lote")
+  const serials = await readRows((from, to) => supabase.from("product_serials").select("id,status")
+    .eq("lot_id", lotId).order("id").range(from, to))
+  if (serials.length !== lot.quantity || serials.some(s => s.status !== previous && s.status !== "sold")) {
+    throw new Error("Revisa la cantidad y el estado de las series del lote")
+  }
+
+  const timestamp = new Date().toISOString()
+  const dateField = entering ? "ingress_date" : "delivery_date"
+  const { data: claimed, error: claimError } = await supabase.from("product_lots")
+    .update({ status: newStatus, [dateField]: timestamp }).eq("id", lotId).eq("status", previous)
+    .or("is_archived.is.null,is_archived.eq.false").select("id").maybeSingle()
+  if (claimError) throw claimError
+  if (!claimed) throw new Error("El lote cambió. Actualiza el listado.")
+
+  // La entrada de un lote existente no debe generar un segundo lote.
+  // Deshacer los pasos confirmados en orden inverso si se rechaza una escritura.
+  const rollback: Array<() => Promise<void>> = [async () => {
+    const { error } = await supabase.from("product_lots").update({ status: previous, [dateField]: lot[dateField] })
+      .eq("id", lotId).eq("status", newStatus).eq(dateField, timestamp).select("id").single()
+    if (error) throw error
+  }]
   try {
-    console.log("[v0] Starting updateLotStatus for lot:", lotId, "new status:", newStatus)
-
-    const { data: lotData, error: lotFetchError } = await supabase
-      .from("product_lots")
-      .select("*")
-      .eq("id", lotId)
-      .single()
-
-    if (lotFetchError || !lotData) {
-      console.error("[v0] Error fetching lot:", lotFetchError)
-      throw new Error(`Failed to fetch lot details: ${lotFetchError?.message || "Lot not found"}`)
+    for (const status of [previous, "sold"]) {
+      const count = serials.filter(s => s.status === status).length
+      if (!count) continue
+      const result = await supabase.from("product_serials").update({ status: newStatus }, { count: "exact" })
+        .eq("lot_id", lotId).eq("status", status)
+      if (result.error) throw result.error
+      rollback.push(async () => {
+        const ids = serials.filter(s => s.status === status).map(s => s.id)
+        for (let i = 0; i < ids.length; i += 100) {
+          const { error } = await supabase.from("product_serials").update({ status })
+            .eq("lot_id", lotId).eq("status", newStatus).in("id", ids.slice(i, i + 100))
+          if (error) throw error
+        }
+      })
+      if (result.count !== count) throw new Error("Las series cambiaron durante la operación")
     }
 
-    if (!lotData.product_id) {
-      throw new Error("El lote no tiene producto asociado")
+    const movementId = crypto.randomUUID()
+    const movement = await supabase.from("inventory_movements").insert({
+      id: movementId, product_id: productId, company_id: lot.company_id, created_by: user.id,
+      movement_type: entering ? "entrada" : "salida", movement_date: timestamp, quantity: lot.quantity,
+      reason: entering ? "Ingreso de lote generado desde venta" : "Entrega de lote a cliente",
+      reference_document: lot.lot_number,
+      notes: (entering ? "Ingreso" : "Salida") + " de lote " + lot.lot_number,
+    }).select("id").single()
+    if (movement.error) throw movement.error
+    rollback.push(async () => {
+      const { error } = await supabase.from("inventory_movements").delete().eq("id", movementId).select("id").single()
+      if (error) throw error
+    })
+    const update = supabase.from("products").update({ current_stock: balance }).eq("id", productId)
+    const expected = product.current_stock == null
+      ? update.is("current_stock", null) : update.eq("current_stock", product.current_stock)
+    const saved = await expected.select("id").single()
+    if (saved.error) throw new Error("No se pudo confirmar el stock. Actualiza las existencias.")
+  } catch (cause) {
+    for (const undo of rollback.reverse()) {
+      try { await undo() } catch { throw new Error("Revisa el lote y el kardex antes de reintentar. Reversión incompleta.") }
     }
-    const productId = lotData.product_id
-
-    const { data: productData, error: productFetchError } = await supabase
-      .from("products")
-      .select("id, name, code, current_stock, cost_price, sale_price")
-      .eq("id", productId)
-      .single()
-
-    if (productFetchError || !productData) {
-      console.error("[v0] Error fetching product:", productFetchError)
-      throw new Error(`Failed to fetch product details: ${productFetchError?.message || "Product not found"}`)
-    }
-
-    // Update lot status
-    const updateData: any = { status: newStatus }
-
-    if (newStatus === "in_inventory") {
-      updateData.ingress_date = new Date().toISOString()
-    }
-
-    if (newStatus === "delivered") {
-      updateData.delivery_date = new Date().toISOString()
-    }
-
-    const { error: lotError } = await supabase.from("product_lots").update(updateData).eq("id", lotId)
-
-    if (lotError) {
-      console.error("[v0] Error updating lot:", lotError)
-      throw new Error(`Failed to update lot status: ${lotError.message}`)
-    }
-
-    // Update associated serials status
-    let serialStatus: "pending" | "in_inventory" | "sold" | "delivered"
-
-    if (newStatus === "in_inventory") {
-      serialStatus = "in_inventory"
-    } else if (newStatus === "delivered") {
-      serialStatus = "delivered"
-    } else {
-      serialStatus = "pending"
-    }
-
-    const { error: serialsError } = await supabase
-      .from("product_serials")
-      .update({ status: serialStatus })
-      .eq("lot_id", lotId)
-
-    if (serialsError) {
-      console.error("[v0] Error updating serials:", serialsError)
-      throw new Error(`Failed to update serials status: ${serialsError.message}`)
-    }
-
-    if (newStatus === "in_inventory") {
-      console.log("[v0] Creating editable inventory entry movement...")
-
-      const movementData = {
-        product_id: lotData.product_id,
-        company_id: lotData.company_id,
-        created_by: lotData.created_by,
-        movement_type: "entrada",
-        quantity: lotData.quantity,
-        movement_date: new Date().toISOString(),
-        notes: `Ingreso automático de lote ${lotData.lot_number}`,
-        reason: "Ingreso de lote generado desde venta",
-        reference_document: lotData.lot_number,
-      }
-
-      const { error: movementError } = await supabase
-        .from("inventory_movements")
-        .insert(movementData)
-        .select()
-        .single()
-
-      if (movementError) {
-        console.error("[v0] Error creating inventory movement:", movementError)
-        throw new Error(`Failed to create inventory movement: ${movementError.message}`)
-      }
-
-      const newStock = (productData.current_stock || 0) + lotData.quantity
-      await supabase.from("products").update({ current_stock: newStock }).eq("id", productId)
-    }
-
-    if (newStatus === "delivered") {
-      console.log("[v0] Creating editable inventory exit movement...")
-
-      const movementData = {
-        product_id: lotData.product_id,
-        company_id: lotData.company_id,
-        created_by: lotData.created_by,
-        movement_type: "salida",
-        quantity: lotData.quantity,
-        movement_date: new Date().toISOString(),
-        notes: `Salida automática de lote ${lotData.lot_number}`,
-        reason: "Entrega de lote a cliente",
-        reference_document: lotData.lot_number,
-      }
-
-      const { error: movementError } = await supabase
-        .from("inventory_movements")
-        .insert(movementData)
-        .select()
-        .single()
-
-      if (movementError) {
-        console.error("[v0] Error creating inventory exit movement:", movementError)
-        throw new Error(`Failed to create inventory exit movement: ${movementError.message}`)
-      }
-
-      const newStock = Math.max(0, (productData.current_stock || 0) - lotData.quantity)
-      await supabase.from("products").update({ current_stock: newStock }).eq("id", productId)
-    }
-
-    console.log("[v0] updateLotStatus completed successfully")
-  } catch (error) {
-    console.error("[v0] Error in updateLotStatus:", error)
-    throw error
+    throw cause
   }
 }
 

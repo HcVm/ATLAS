@@ -377,7 +377,7 @@ export default function QuotationsPage() {
   }
 
   const updateQuotationStatus = async () => {
-    if (!editingQuotation || !newStatus) return
+    if (!editingQuotation || !newStatus || !companyId) return
     const oldStatus = editingQuotation.status
     const isCreator = editingQuotation.created_by === user?.id
     const canChangeStatus = canViewAllQuotations || isCreator
@@ -388,9 +388,12 @@ export default function QuotationsPage() {
     }
 
     try {
-      const { error } = await supabase.from("quotations").update({ status: newStatus }).eq("id", editingQuotation.id)
-
+      const { data, error } = await supabase.from("quotations")
+        .update({ status: newStatus, updated_at: new Date().toISOString() })
+        .eq("id", editingQuotation.id).eq("company_id", companyId)
+        .eq("status", oldStatus).select("id").maybeSingle()
       if (error) throw error
+      if (!data) throw new Error("La cotización cambió o no está disponible. Vuelve a abrirla.")
 
       toast.success("Estado actualizado exitosamente")
 

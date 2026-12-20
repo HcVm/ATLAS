@@ -131,20 +131,35 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   const handleStatusUpdate = async (newSt: string) => {
     if (readOnly) return;
     try {
+      const { data, error } = await supabase
+        .from("collection_tracking")
+        .update({
+          collection_status: newSt,
+          days_in_current_status: 0,
+          status_start_date: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", collection.id).eq("sale_id", collection.sale_id)
+        .eq("collection_status", collection.collection_status).select("id").maybeSingle()
+
+      if (error) throw error
+      if (!data) throw new Error("La cobranza cambió. Actualiza el listado.")
+
       if (newSt === "verde" && collection.sales?.company_id && isValidUUID(collection.sales.company_id)) {
         try {
           // Get users from sales, secretaría, administración, and gerencia logística departments
-          const { data: departmentUsers } = await supabase
+          const { data: departmentUsers, error: usersError } = await supabase
             .from("profiles")
             .select(`
               id,
               email,
               full_name,
-              department:department_id(name)
+              department:departments!profiles_department_id_fkey!inner(name)
             `)
             .eq("company_id", collection.sales.company_id)
-            .in("department_id.name", ["Ventas", "Secretaría", "Administración", "Gerencia Logística"]);
+            .in("department.name", ["Ventas", "Secretaría", "Administración", "Gerencia Logística"]);
 
+          if (usersError) throw usersError
           if (departmentUsers && departmentUsers.length > 0) {
             const today = new Date()
             const fiveDaysLater = new Date(today)
@@ -179,28 +194,18 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
 
             // Insert calendar events
             if (calendarEvents.length > 0) {
-              await supabase.from("calendar_events").insert(calendarEvents)
+              const { error: eventError } = await supabase.from("calendar_events").insert(calendarEvents)
+              if (eventError) throw eventError
             }
           }
         } catch (calendarError) {
           console.warn("Error creating calendar events:", calendarError)
-          // Continue with status update even if calendar fails
+          toast.warning("La cobranza cambió, pero no se pudieron crear los recordatorios.")
         }
       } else if (newSt === "verde") {
         console.error("Company ID is invalid or undefined, skipping calendar event creation");
       }
 
-      const { error } = await supabase
-        .from("collection_tracking")
-        .update({
-          collection_status: newSt,
-          days_in_current_status: 0,
-          status_start_date: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", collection.id)
-
-      if (error) throw error
       toast.success("Estado actualizado")
       onRefresh()
       onOpenChange(false)

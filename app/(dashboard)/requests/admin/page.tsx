@@ -1,5 +1,7 @@
 "use client"
 
+import { reviewRequest } from "@/app/actions/request-approval"
+import { toast } from "sonner"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -311,7 +313,7 @@ export default function AdminRequestsPage() {
       (request.requester_name?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
       (request.reason?.toLowerCase() || "").includes(searchTerm.toLowerCase())
     const matchesStatus =
-      statusFilter === "all" || (statusFilter === "expired" ? request.is_expired : request.status === statusFilter)
+      statusFilter === "all" || (statusFilter === "expired" ? request.is_expired : request.status.toLowerCase() === statusFilter)
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
     const matchesDepartment = departmentFilter === "all" || request.department_name === departmentFilter
 
@@ -612,7 +614,7 @@ export default function AdminRequestsPage() {
             ) : (
               <AnimatePresence>
                 <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter, departmentFilter])} rows={filteredRequests}>{(request, index) => {
-                  const statusConfig = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.ingresada
+                  const statusConfig = STATUS_CONFIG[request.status.toLowerCase() as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.ingresada
                   const StatusIcon = statusConfig.icon
                   const typeConfig = REQUEST_TYPES_CONFIG[request.request_type as keyof typeof REQUEST_TYPES_CONFIG]
 
@@ -936,17 +938,19 @@ export default function AdminRequestsPage() {
           onOpenChange={() => setSelectedRequest(null)}
           onApprove={async (requestId, comments) => {
             if (!user?.id) return
-            await requestsDB.updateRequestStatus(requestId, user.id, { status: "APROBADA", review_comments: comments })
-            fetchRequests()
+            const result = await reviewRequest(requestId, selectedRequest.updated_at, { status: "APROBADA", review_comments: comments })
+            if (result.error) toast.error(result.error)
+            await fetchRequests()
             setSelectedRequest(null)
           }}
           onReject={async (requestId, comments) => {
             if (!user?.id) return
-            await requestsDB.updateRequestStatus(requestId, user.id, {
+            const result = await reviewRequest(requestId, selectedRequest.updated_at, {
               status: "DESAPROBADA",
               review_comments: comments,
             })
-            fetchRequests()
+            if (result.error) toast.error(result.error)
+            await fetchRequests()
             setSelectedRequest(null)
           }}
           showActions={true}

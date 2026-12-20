@@ -350,8 +350,15 @@ export default function SalesPage() {
   const handleStatusUpdate = async (newStatus: string) => {
     if (!statusSale || !companyToUse?.id) return
     try {
-      const { error } = await supabase.from("sales").update({ sale_status: newStatus, updated_at: new Date().toISOString() }).eq("id", statusSale.id)
+      const { data, error } = await supabase.from("sales")
+        .update({ sale_status: newStatus, updated_at: new Date().toISOString() })
+        .eq("id", statusSale.id).eq("company_id", companyToUse.id)
+        .eq("sale_status", statusSale.sale_status).select("id").maybeSingle()
       if (error) throw error
+      if (!data) {
+        refresh()
+        throw new Error("La venta cambió o no está disponible. Vuelve a abrirla.")
+      }
       toast.success(`Estado actualizado a ${newStatus.toUpperCase()}`)
       setShowStatusDialog(false)
       setStatusSale(null)

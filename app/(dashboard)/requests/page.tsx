@@ -106,26 +106,28 @@ const REQUEST_TYPES = {
 }
 
 const STATUS_CONFIG = {
-  pending: {
+  INGRESADA: {
     label: "Pendiente",
     icon: AlertCircle,
     color: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
   },
-  in_progress: {
+  EN_GESTION: {
     label: "En Proceso",
     icon: Loader2,
     color: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800",
   },
-  approved: {
+  APROBADA: {
     label: "Aprobada",
     icon: CheckCircle,
     color: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800",
   },
-  rejected: {
+  DESAPROBADA: {
     label: "Rechazada",
     icon: XCircle,
     color: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800",
   },
+  EJECUTADA: { label: "Ejecutada", icon: CheckCircle, color: "text-primary bg-accent" },
+  CANCELADA: { label: "Cancelada", icon: XCircle, color: "text-muted-foreground bg-muted" },
   expired: {
     label: "Expirada",
     icon: Clock,
@@ -174,9 +176,9 @@ export default function RequestsPage() {
   }
 
   const filteredRequests = useMemo(() => requests.filter((request) => {
-    const matchesSearch =
-      (request.subject?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-      (request.description?.toLowerCase() || "").includes(searchTerm.toLowerCase())
+    const matchesSearch = [request.reason, request.motivo_requerimiento, request.requerimiento_numero,
+      REQUEST_TYPES[request.request_type as keyof typeof REQUEST_TYPES]?.label, request.request_type]
+      .some(value => value?.toLowerCase().includes(searchTerm.trim().toLowerCase()))
     const matchesStatus = statusFilter === "all" || request.status === statusFilter
     const matchesType = typeFilter === "all" || request.request_type === typeFilter
 
@@ -338,10 +340,10 @@ export default function RequestsPage() {
       <Workbench title="Mis trámites" summary={
         <div className="atlas-metrics">
             {[
-              { label: "Pendientes", status: "pending", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
-              { label: "En Proceso", status: "in_progress", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-              { label: "Aprobadas", status: "approved", icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
-              { label: "Rechazadas", status: "rejected", icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
+              { label: "Pendientes", status: "INGRESADA", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
+              { label: "En Proceso", status: "EN_GESTION", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
+              { label: "Aprobadas", status: "APROBADA", icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
+              { label: "Rechazadas", status: "DESAPROBADA", icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -389,10 +391,12 @@ export default function RequestsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos los estados</SelectItem>
-                    <SelectItem value="pending">Pendiente</SelectItem>
-                    <SelectItem value="in_progress">En Proceso</SelectItem>
-                    <SelectItem value="approved">Aprobada</SelectItem>
-                    <SelectItem value="rejected">Rechazada</SelectItem>
+                    <SelectItem value="INGRESADA">Pendiente</SelectItem>
+                    <SelectItem value="EN_GESTION">En Proceso</SelectItem>
+                    <SelectItem value="APROBADA">Aprobada</SelectItem>
+                    <SelectItem value="EJECUTADA">Ejecutada</SelectItem>
+                    <SelectItem value="CANCELADA">Cancelada</SelectItem>
+                    <SelectItem value="DESAPROBADA">Rechazada</SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={typeFilter} onValueChange={setTypeFilter}>

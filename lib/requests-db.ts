@@ -113,48 +113,6 @@ export class RequestsDB {
     }
   }
 
-  async getRequestsForApproval(userId: string, companyId: string) {
-    try {
-      const { data: approverData, error: approverError } = await this.supabase
-        .from("request_approvers")
-        .select("department_id, request_types")
-        .eq("approver_user_id", userId)
-        .eq("company_id", companyId)
-        .eq("is_active", true)
-
-      if (approverError) throw approverError
-
-      if (!approverData || approverData.length === 0) {
-        return { data: [], error: null }
-      }
-
-      let query = this.supabase
-        .from("requests_with_details")
-        .select("*")
-        .eq("company_id", companyId)
-        .in("status", ["INGRESADA", "EN_GESTION", "APROBADA", "EJECUTADA", "CANCELADA"])
-
-      const departmentIds = approverData.map((a) => a.department_id).filter(Boolean)
-      const requestTypes = [...new Set(approverData.flatMap((a) => a.request_types))]
-
-      if (departmentIds.length > 0 && departmentIds.length === approverData.length) {
-        query = query.in("department_id", departmentIds)
-      }
-
-      if (requestTypes.length > 0) {
-        query = query.in("request_type", requestTypes)
-      }
-
-      const { data, error } = await query.order("created_at", { ascending: false })
-
-      if (error) throw error
-      return { data: data || [], error: null }
-    } catch (error) {
-      console.error("Error fetching requests for approval:", error)
-      return { data: [], error }
-    }
-  }
-
   // Obtener todas las solicitudes (administradores)
   async getAllRequests(companyId?: string) {
     try {
@@ -171,30 +129,6 @@ export class RequestsDB {
     } catch (error) {
       console.error("Error fetching all requests:", error)
       return { data: [], error }
-    }
-  }
-
-  // Aprobar o rechazar solicitud
-  async updateRequestStatus(requestId: string, reviewerId: string, approvalData: ApprovalData) {
-    try {
-      const { data, error } = await this.supabase
-        .from("employee_requests")
-        .update({
-          status: approvalData.status,
-          reviewed_by: reviewerId,
-          reviewed_at: new Date().toISOString(),
-          review_comments: approvalData.review_comments,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", requestId)
-        .select()
-        .single()
-
-      if (error) throw error
-      return { data, error: null }
-    } catch (error) {
-      console.error("Error updating request status:", error)
-      return { data: null, error }
     }
   }
 
