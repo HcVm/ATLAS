@@ -8,7 +8,7 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Las ocho fases tienen implem
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos (11 marcados como públicos y solo `hr-documents` como privado; revisar visibilidad antes de subir documentos sensibles). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y ocho cuentas ficticias.
-- **Aplicación** — Se verificaron sesiones temporales de administrador y usuario, panel, listado de conversaciones y consulta de usuarios. Auth tiene correo habilitado, registro abierto y confirmación de correo. No se enviaron mensajes. ATLASedu no tiene Edge Functions y el cliente revisado no las invoca. No se verificaron los ajustes privados del proyecto original.
+- **Aplicación** — Desplegada en Vercel (`atlas-edu`, equipo `HCVM`) en `https://atlas-edu-smoky.vercel.app` con despliegue continuo desde `HcVm/ATLAS` (`main`), **Vercel Blob** (`atlas-edu-blob`), **Web Analytics** activo, `CRON_SECRET` configurado y protección SSO de Vercel habilitada en URLs `*.vercel.app` (`all_except_custom_domains`). Se verificaron rutas `200 OK`, bloqueos `401` en crons y `0` errores de runtime. ATLASedu no tiene Edge Functions y el cliente revisado no las invoca.
 
 ## Plan de mejoras
 
@@ -40,7 +40,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 13. En navegador con perfiles ficticios de gerencia/contabilidad/cobranzas, validar **Fase 5** en `/finance`: cambio de ejercicio (`Todos los años` vs año activo), ajuste de supuestos financieros (TEA, umbral de margen y flete opcional), separación de *Bloqueo Documental* vs *Deuda Vencida* en KPIs y aging, filtros cruzados desde rankings de clientes/vendedores, exportación Excel y sección de rentabilidad dentro del Expediente.
 14. En navegador con perfiles ficticios de almacén/logística/compras/ventas, validar **Fase 6** en `/warehouse/supply-chain` (ATP, reservas por pedido abierto, plan de compras filtrable por proveedor + exportación Excel, proveedores expandibles con variación de precio y cola logística/SLA) y la alerta preventiva de stock en `MultiProductSaleForm`.
 15. En navegador con perfiles ficticios comerciales/gerencia, validar **Fase 7** en `/sales/intelligence` (embudo y conversión real, motivos de pérdida, aprobadas sin venta, cruce CRM + Perú Compras, alertas de marca y comparador de precios por percentiles) y el botón opcional **Referencia Perú Compras** en `MultiProductQuotationForm`.
-16. En navegador con perfiles ficticios de gerencia/operaciones, validar **Fase 8** en `/automation` (filtros de acciones prioritarias, Copiloto ATLAS, exportación Excel y verificación solo lectura de tareas pendientes). Configurar `CRON_SECRET` en Vercel antes de activar los 3 cron jobs diarios y, opcionalmente, `GEMINI_API_KEY` si se desea habilitar LLM externo además del modo local.
+16. En navegador con perfiles ficticios de gerencia/operaciones, validar **Fase 8** en `/automation` (filtros de acciones prioritarias, Copiloto ATLAS, exportación Excel y verificación solo lectura de tareas pendientes). `CRON_SECRET` ya quedó configurado en Vercel; falta únicamente configurar de forma opcional `GEMINI_API_KEY` si se desea habilitar LLM externo además del modo local `copilot_local`.
 
 ## Al cambiar de equipo
 
@@ -50,6 +50,17 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Despliegue en Vercel (`atlas-edu`) y provisión de recursos
+
+- Se creó y vinculó el proyecto **`atlas-edu`** (`prj_VH8n58eUoVWjwjQYaKVo48hHXdgc`) en el equipo **`HCVM`** (plan Hobby) conectado al repositorio `HcVm/ATLAS` (`main`), manteniendo intacto el proyecto separado `hcvm-atlas-demo` y apuntando exclusivamente a **ATLASedu** (`bvjzlwecejogzbsxwhhs.supabase.co`).
+- **Configuración de proyecto**: framework Next.js, Node.js `22.x`, `installCommand: "npm install --legacy-peer-deps"`, `buildCommand: "npm run build"` y protección de despliegue `ssoProtection: all_except_custom_domains`.
+- **Recursos creados y conectados**:
+  - **Vercel Blob**: store público `atlas-edu-blob` (`iad1`, `store_WIvxpzcngUuF9jDb`) con `BLOB_READ_WRITE_TOKEN` vinculado automáticamente.
+  - **Web Analytics**: habilitado para el proyecto.
+  - **Variables de entorno** (sin registrar valores secretos): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_ATLAS_DEVELOPMENT`, `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES`, `PUPPETEER_SKIP_DOWNLOAD`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_BASE_URL` (`https://atlas-edu-smoky.vercel.app`), `SUPABASE_SERVICE_ROLE_KEY` y `CRON_SECRET` (sensibles).
+- **Despliegue y verificación (`dpl_G2TgmXDB1jzx3SvjKBGWrqvMwyCf` · `0e6566f`)**: estado **`READY`** (`192/192` páginas, 3 crons diarios en `vercel.json` aceptados). Rutas `/`, `/login`, `/dashboard`, `/automation` y `/finance` respondieron `200 OK`; `/api/check-attendance-notifications`, `/api/check-calendar-notifications` y `/api/migrate-pending-tasks` respondieron `401`; logs de runtime (últimos 30 min) sin errores ni fatales; sin drains configurados.
+- **Pendientes**: `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (opcional, para rutas reales) y `GEMINI_API_KEY` (opcional, además de `copilot_local`), revisión de visibilidad de los 11 buckets públicos de Storage en Supabase y validación interactiva final en navegador.
 
 ### 2026-12-19 · main · Validación en vivo en ATLASedu y corrección de 5 fallos funcionales
 
