@@ -1,6 +1,6 @@
 const test = require("node:test")
 const assert = require("node:assert/strict")
-const { readFileSync } = require("node:fs")
+const { existsSync, readFileSync } = require("node:fs")
 const { load } = require("./phase2-fixtures.cjs")
 
 const capabilities = load("lib/role-capabilities.ts")
@@ -206,7 +206,7 @@ test("answerCopilotQuestion responde las 6 intenciones con cifras exactas y mane
   assert.match(empty.answer, /Aún no hay datos/)
 })
 
-test("vercel.json, cron routes, fallback Gemini y permisos de Fase 8 están correctamente cableados", () => {
+test("vercel.json, cron routes, retiro de Atlix y permisos de Fase 8 están correctamente cableados", () => {
   const vercel = JSON.parse(readFileSync("vercel.json", "utf8"))
   const paths = vercel.crons.map((c) => c.path)
   assert.deepEqual(paths, [
@@ -217,7 +217,7 @@ test("vercel.json, cron routes, fallback Gemini y permisos de Fase 8 están corr
 
   const cal = readFileSync("app/api/check-calendar-notifications/route.ts", "utf8")
   const att = readFileSync("app/api/check-attendance-notifications/route.ts", "utf8")
-  const gem = readFileSync("app/api/gemini/chat/route.ts", "utf8")
+  const layout = readFileSync("app/(dashboard)/layout.tsx", "utf8")
   const sidebar = readFileSync("components/layout/app-sidebar.tsx", "utf8")
 
   assert.match(cal, /isAuthorizedAutomationRequest/)
@@ -225,7 +225,9 @@ test("vercel.json, cron routes, fallback Gemini y permisos de Fase 8 están corr
   assert.match(att, /isAuthorizedAutomationRequest/)
   assert.match(att, /getLimaDateTimeParts/)
   assert.doesNotMatch(att, /\.eq\("active",\s*true\)/)
-  assert.match(gem, /copilot_local/)
+  assert.equal(existsSync("components/atlas-assistant.tsx"), false)
+  assert.equal(existsSync("app/api/gemini/chat/route.ts"), false)
+  assert.doesNotMatch(layout, /AtlasAssistant|atlas-assistant/)
   assert.match(sidebar, /url:\s*"\/automation"/)
 
   assert.equal(capabilities.getCommercialPermissions("admin", null).canAccessAutomation, true)

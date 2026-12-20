@@ -80,12 +80,6 @@ const techLogos: Record<string, string> = {
     "github enterprise / pro": "/logostec/github-logo.png",
     "node.js": "/logostec/node-js-logo.png",
     "node.js (edge function capable)": "/logostec/node-js-logo.png",
-    "gemini": "/logostec/gemini-logo.png",
-    "gemini 2.0": "/logostec/gemini-logo.png",
-    "gemini 2.0 flash": "/logostec/gemini-logo.png",
-    "gemini 2.0 flash lite": "/logostec/gemini-logo.png",
-    "google gemini": "/logostec/gemini-logo.png",
-    "google gemini 2.0": "/logostec/gemini-logo.png",
     "puppeteer": "/logostec/puppeteer-logo.png",
     "puppeteer core": "/logostec/puppeteer-logo.png",
     "zod": "/logostec/zod-logo.png",
@@ -110,7 +104,6 @@ const techStackData = [
     { name: "Shadcn/UI", logo: "/logostec/shad-cn-logo.png", category: "Components" },
     { name: "Framer Motion", logo: "/logostec/framer-motion-logo.png", category: "Animation" },
     { name: "Vercel", logo: "/logostec/vercel-logo.png", category: "Deployment" },
-    { name: "Google Gemini", logo: "/logostec/gemini-logo.png", category: "AI" },
     { name: "Puppeteer", logo: "/logostec/puppeteer-logo.png", category: "Scraping" },
     { name: "Zod", logo: "/logostec/zod-logo.png", category: "Validation" },
     { name: "Radix UI", logo: "/logostec/radix-ui-logo.png", category: "Primitives" },
@@ -177,7 +170,6 @@ flowchart TD
     Server <-->|Postgres JS| DB[(Supabase Postgres)]
     Client <-->|WebSocket| Realtime[Supabase Realtime]
     Client <-->|Upload| Storage[Supabase Storage]
-    Server <-->|AI SDK| Gemini[Google Gemini 2.0]
     
     subgraph Services
         PDF[pdf-lib]
@@ -1127,8 +1119,8 @@ flowchart LR
     },
     {
         id: "chat",
-        name: "Chat & AI Assistant",
-        description: "Plataforma de comunicación corporativa con agente IA (Atlix) integrado.",
+        name: "Chat Corporativo",
+        description: "Plataforma de comunicación corporativa en tiempo real.",
         icon: MessageSquare,
         subModules: [
             {
@@ -1177,68 +1169,6 @@ sequenceDiagram
                         ]
                     }
                 }
-            },
-            {
-                title: "AI Assistant (Atlix Agent)",
-                description: "Agente inteligente potenciado por Gemini 2.0 con acceso a herramientas del sistema.",
-                mermaid: `
-flowchart TD
-    UserInput[Usuario: Pregunta] --> API["/api/gemini/chat"]
-    API --> Context[Construir Prompt + User Info]
-    Context --> Router{Intent Analysis}
-    
-    Router -->|Inventario| DB1[(Products DB)]
-    Router -->|Calendario| DB2[(Events DB)]
-    Router -->|Info Pública| Google[Google Custom Search]
-    
-    DB1 --> Agregator
-    DB2 --> Agregator
-    Google --> Agregator
-    
-    Agregator --> Gemini[Gemini 2.0 Flash]
-    Gemini --> Response[Respuesta Natural]
-    Response --> UserUI[Chat UI]
-                `,
-                layers: {
-                    frontend: {
-                        title: "AI Integration",
-                        icon: MessageSquare,
-                        color: "text-violet-500",
-                        items: [
-                            { label: "Componente", value: "AtlixChatWidget (Global)" },
-                            { label: "Features", value: "Markdown Rendering, Code Blocks" }
-                        ]
-                    },
-                    backend: {
-                        title: "Agent Logic",
-                        icon: Cpu,
-                        color: "text-purple-600",
-                        items: [
-                            { label: "Model", value: "Gemini 2.0 Flash Lite" },
-                            { label: "Tools", value: "Stock Check, Calendar Insert, Web Search" }
-                        ]
-                    },
-                    database: {
-                        title: "Knowledge",
-                        icon: Database,
-                        color: "text-indigo-600",
-                        items: [
-                            { label: "Context", value: "User Profile, Department, Role" },
-                            { label: "History", value: "In-memory session context" }
-                        ]
-                    }
-                },
-                details: [
-                    {
-                        title: "Capacidades de Agente",
-                        type: "list",
-                        items: [
-                            "Consulta de Stock: Puede verificar 'products' en tiempo real.",
-                            "Gestión de Agenda: Puede insertar en 'calendar_events'.",
-                            "Búsqueda Externa: Usa Google API para consultar Peru Compras y OSCE."
-                        ]
-                    }
-                ]
             },
             {
                 title: "Gestión de Archivos y Retención",

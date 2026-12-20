@@ -16,8 +16,7 @@ This directory contains the Next.js API Routes (server-side endpoints). These en
   - `open-data`: Huge module for "Peru Compras" / "Acuerdos Marco" analysis (`brand-alerts`, `rankings`, etc.).
   - `generate-quotation-pdf`: Server-side PDF generation using libraries like `puppeteer` or `pdfkit`.
   - `generate-qr`: Dynamic QR code generation.
-- **AI & Integrations**:
-  - `gemini`: Integration with Google's Gemini AI (likely for content generation or analysis).
+- **Integrations**:
   - `maps`: Google Maps or similar geo-services.
   - `webhooks`: Listeners for external events (e.g., payment gateways, external syncs).
 - **System**:

@@ -40,7 +40,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 13. En navegador con perfiles ficticios de gerencia/contabilidad/cobranzas, validar **Fase 5** en `/finance`: cambio de ejercicio (`Todos los años` vs año activo), ajuste de supuestos financieros (TEA, umbral de margen y flete opcional), separación de *Bloqueo Documental* vs *Deuda Vencida* en KPIs y aging, filtros cruzados desde rankings de clientes/vendedores, exportación Excel y sección de rentabilidad dentro del Expediente.
 14. En navegador con perfiles ficticios de almacén/logística/compras/ventas, validar **Fase 6** en `/warehouse/supply-chain` (ATP, reservas por pedido abierto, plan de compras filtrable por proveedor + exportación Excel, proveedores expandibles con variación de precio y cola logística/SLA) y la alerta preventiva de stock en `MultiProductSaleForm`.
 15. En navegador con perfiles ficticios comerciales/gerencia, validar **Fase 7** en `/sales/intelligence` (embudo y conversión real, motivos de pérdida, aprobadas sin venta, cruce CRM + Perú Compras, alertas de marca y comparador de precios por percentiles) y el botón opcional **Referencia Perú Compras** en `MultiProductQuotationForm`.
-16. En navegador con perfiles ficticios de gerencia/operaciones, validar **Fase 8** en `/automation` (filtros de acciones prioritarias, Copiloto ATLAS, exportación Excel y verificación solo lectura de tareas pendientes). `CRON_SECRET` ya quedó configurado en Vercel; falta únicamente configurar de forma opcional `GEMINI_API_KEY` si se desea habilitar LLM externo además del modo local `copilot_local`.
+16. En navegador con perfiles ficticios de gerencia/operaciones, validar **Fase 8** en `/automation` (filtros de acciones prioritarias, Copiloto Operativo ATLAS, exportación Excel y verificación solo lectura de tareas pendientes). `CRON_SECRET` ya quedó configurado en Vercel.
 
 ## Al cambiar de equipo
 
@@ -50,6 +50,14 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Retiro completo de Atlix (Bloque 1 de renovación)
+
+- Como primer bloque de la renovación integral de ATLAS (Retiro de Atlix → Nueva marca y lavado de cara UI → Multi-empresa Perú), se eliminó por completo el asistente flotante **Atlix** y su integración con Gemini, manteniendo intacto el **Copiloto Operativo ATLAS** local en `/automation`.
+- **Archivos eliminados**: `components/atlas-assistant.tsx`, `app/api/gemini/chat/route.ts` y `public/logostec/gemini-logo.png`.
+- **Limpieza**: desmontado `<AtlasAssistant />` de `app/(dashboard)/layout.tsx`, eliminadas animaciones/clases CSS de Atlix en `app/globals.css`, retirada la dependencia `@google/genai` de `package.json`/`package-lock.json` y actualizados `app/(dashboard)/admin/technical-documentation/page.tsx`, `app/api/agents.md` y `tests/phase8-automation.test.cjs` (que ahora asegura que Atlix y `/api/gemini/chat` no regresen).
+- **Verificación**: `0` referencias residuales a Atlix/Gemini en código fuente, TypeScript `0` errores, `108/108` pruebas aprobadas, benchmark OK y `next build` `191/191` páginas.
+- **Siguiente paso**: Bloque 2 — Nueva identidad de marca **ATLAS** (Sobrio Ejecutivo: grafito/alabastro + azul cobalto y esmeralda) y renovación integral del shell UI, portada y login.
 
 ### 2026-12-19 · main · Despliegue en Vercel (`atlas-edu`) y provisión de recursos
 

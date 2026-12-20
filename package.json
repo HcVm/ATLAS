@@ -10,7 +10,6 @@
     "gen:types": "supabase gen types typescript --project-id bvjzlwecejogzbsxwhhs --schema public > lib/database.types.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.24.0",
     "@hello-pangea/dnd": "^18.0.1",
     "@hookform/resolvers": "latest",
     "@napi-rs/canvas": "^0.1.74",
