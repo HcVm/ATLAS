@@ -1,5 +1,6 @@
 import type { Database } from "@/lib/database.types"
 import * as XLSX from "xlsx"
+import { detectMonitoredBrands } from "@/lib/company-config"
 
 export const MAX_ROWS_PER_CHUNK = 5000
 
@@ -146,7 +147,7 @@ export const REQUIRED_COLUMNS = [
   "ruc_proveedor",
 ]
 
-export const TARGET_BRANDS = ["WORLDLIFE", "HOPE LIFE", "ZEUS", "VALHALLA"]
+export const DEFAULT_TARGET_BRANDS: string[] = []
 
 const DEFAULT_DATE = "2000-01-01"
 
@@ -240,31 +241,12 @@ export function validateRow(row: any, rowIndex: number): string[] {
   return errors
 }
 
-export function detectTargetBrands(marcaText: string): string[] {
-  if (!marcaText) return []
-
-  const detectedBrands: string[] = []
-  const upperText = marcaText.toUpperCase().trim()
-
-  const brandPatterns = {
-    WORLDLIFE: ["WORLDLIFE", "MARCA: WORLDLIFE", "MARCA:WORLDLIFE", "MARCA WORLDLIFE"],
-    "HOPE LIFE": ["HOPE LIFE", "MARCA: HOPE LIFE", "MARCA:HOPE LIFE", "MARCA HOPE LIFE", "HOPELIFE", "MARCA: HOPELIFE"],
-    ZEUS: ["ZEUS", "MARCA: ZEUS", "MARCA:ZEUS", "MARCA ZEUS"],
-    VALHALLA: ["VALHALLA", "MARCA: VALHALLA", "MARCA:VALHALLA", "MARCA VALHALLA"],
-  }
-
-  for (const [brand, patterns] of Object.entries(brandPatterns)) {
-    for (const pattern of patterns) {
-      if (upperText.includes(pattern)) {
-        if (!detectedBrands.includes(brand)) {
-          detectedBrands.push(brand)
-        }
-        break
-      }
-    }
-  }
-
-  return detectedBrands
+export function detectTargetBrands(
+  marcaText: string,
+  targetBrands: readonly string[] = [],
+  aliases?: Record<string, string[]>,
+): string[] {
+  return detectMonitoredBrands(marcaText, targetBrands, aliases)
 }
 
 export async function processDataChunk(
@@ -273,6 +255,8 @@ export async function processDataChunk(
   trimmedAcuerdoMarco: string,
   codigoAcuerdoMarco: string,
   chunkIndex: number,
+  targetBrands: readonly string[] = [],
+  brandAliases?: Record<string, string[]>,
 ): Promise<{
   processedData: Database["public"]["Tables"]["open_data_entries"]["Insert"][]
   brandAlerts: Database["public"]["Tables"]["brand_alerts"]["Insert"][]
@@ -337,7 +321,7 @@ export async function processDataChunk(
     processedData.push(mappedRow)
 
     if (mappedRow.marca_ficha_producto && mappedRow.orden_electronica && mappedRow.acuerdo_marco) {
-      const detectedBrands = detectTargetBrands(mappedRow.marca_ficha_producto)
+      const detectedBrands = detectTargetBrands(mappedRow.marca_ficha_producto, targetBrands, brandAliases)
 
       for (const brandName of detectedBrands) {
         brandAlerts.push({

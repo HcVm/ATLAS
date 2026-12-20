@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { FileText, Loader2 } from 'lucide-react'
 import { toast } from "sonner"
 import { generateQRForQuotation, type PrivateQuotationPDFData } from "@/lib/pdf-generator-private"
+import { resolveCompanyBankingInfo } from "@/lib/company-banking-info"
 import { supabase } from "@/lib/supabase"
 
 interface PrivateQuotationPDFGeneratorProps {
@@ -162,17 +163,23 @@ export default function PrivateQuotationPDFGenerator({ quotation, companyInfo }:
         marcasConLogo: products.filter((p) => p.brandLogoUrl).length,
       })
 
+      const resolvedBankingInfo = await resolveCompanyBankingInfo({
+        id: companyInfo.id,
+        code: companyInfo.code,
+      })
+
       // Preparar datos para el PDF
       const pdfData: PrivateQuotationPDFData = {
         // Información de la empresa
         companyName: companyInfo.name || "Empresa",
         companyRuc: companyInfo.ruc || "N/A",
         companyCode: companyInfo.code,
-        companyAddress: companyInfo.address || "AV. CANTA CALLAO MZA. K2 LOTE. 8 LIMA - LIMA - LOS OLIVOS",
-        companyPhone: companyInfo.phone || "01-748 2242 ANEXO 112 - 940930710",
-        companyEmail: companyInfo.email || "cotizaciones.lg@agleperuvianc.com - cotizaciones.eg@agleperuvianc.com",
+        companyAddress: companyInfo.address || resolvedBankingInfo?.fiscalAddress || undefined,
+        companyPhone: companyInfo.phone || resolvedBankingInfo?.contactInfo?.phone || resolvedBankingInfo?.contactInfo?.mobile || undefined,
+        companyEmail: companyInfo.email || resolvedBankingInfo?.contactInfo?.email?.join(" / ") || undefined,
         companyLogoUrl: companyInfo.logo_url || undefined,
-        companyAccountInfo: "191-38640570-37", // Fallback
+        companyAccountInfo: resolvedBankingInfo?.bankAccount?.accountNumber || "",
+        bankingInfo: resolvedBankingInfo || undefined,
 
         // Información de la cotización
         quotationNumber: quotation.quotation_number || `#${quotation.id.slice(0, 8)}`,
@@ -199,7 +206,7 @@ export default function PrivateQuotationPDFGenerator({ quotation, companyInfo }:
         total: totalCalculado,
 
         // Creado por
-        createdBy: quotation.profiles?.full_name || "Sistema de creación AGPC",
+        createdBy: quotation.profiles?.full_name || "ATLAS",
       }
 
       // Generar QR code en el cliente y añadirlo a los datos del PDF

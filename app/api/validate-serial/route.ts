@@ -17,7 +17,8 @@ export async function GET(request: Request) {
       *,
       products:product_id (
         brands (
-          name
+          name,
+          company_id
         )
       ),
       product_lots:lot_id (
@@ -41,6 +42,23 @@ export async function GET(request: Request) {
   }
 
   const brandName = (serialData.products as any)?.brands?.name || null
+  const brandCompanyId = (serialData.products as any)?.brands?.company_id || null
+
+  let supportContact: { phone1?: string | null; phone2?: string | null } | null = null
+  if (brandCompanyId) {
+    try {
+      const { data: settings, error: settingsError } = await supabase
+        .from("company_settings")
+        .select("phone, mobile")
+        .eq("company_id", brandCompanyId)
+        .maybeSingle()
+      if (!settingsError && settings && (settings.phone || settings.mobile)) {
+        supportContact = { phone1: settings.phone || null, phone2: settings.mobile || null }
+      }
+    } catch {
+      supportContact = null
+    }
+  }
 
   const lot = serialData.product_lots as any
   const sale = serialData.sales as any
@@ -58,6 +76,7 @@ export async function GET(request: Request) {
       productName: serialData.product_name,
       productCode: serialData.product_code,
       brandName,
+      supportContact,
     })
   }
 
@@ -78,6 +97,7 @@ export async function GET(request: Request) {
     productName: serialData.product_name,
     productCode: serialData.product_code,
     brandName,
+    supportContact,
     deliveryDate: deliveryDate,
     warrantyExpirationDate: warrantyExpirationDate.toISOString(),
     isWarrantyActive,

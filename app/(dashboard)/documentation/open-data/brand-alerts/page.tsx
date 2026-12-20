@@ -72,12 +72,11 @@ export default function BrandAlertsDoc() {
                                 </p>
                                 <div className="bg-slate-50 dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
                                     <h4 className="font-semibold text-sm mb-2 text-slate-700 dark:text-slate-300">Marcas Monitoreadas:</h4>
-                                    <div className="flex flex-wrap gap-2">
-                                        <span className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-xs font-mono">HOPE LIFE</span>
-                                        <span className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-xs font-mono">WORLDLIFE</span>
-                                        <span className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-xs font-mono">ZEUS</span>
-                                        <span className="px-2 py-1 bg-white dark:bg-slate-800 border rounded text-xs font-mono">VALHALLA</span>
-                                    </div>
+                                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                                        Las marcas se configuran de forma dinámica por cada empresa desde{" "}
+                                        <span className="font-semibold">Configuración → Empresas y Perú</span> y se combinan automáticamente
+                                        con las marcas registradas en el catálogo.
+                                    </p>
                                 </div>
                             </div>
                         </CardContent>

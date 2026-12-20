@@ -50,7 +50,7 @@ export default function NewInternalProductPage() {
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [generatedCodeDisplay, setGeneratedCodeDisplay] = useState<string>(
-    "Formato: EMPRESA-CATEGORÍA-AÑO-CORRELATIVO (ej: ARM-TEC-2024-001)",
+    "Formato: EMPRESA-CATEGORÍA-AÑO-CORRELATIVO (ej: EMP-TEC-2026-001)",
   )
   const [categorySelectOpen, setCategorySelectOpen] = useState(false)
 

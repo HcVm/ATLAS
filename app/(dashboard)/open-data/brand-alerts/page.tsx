@@ -19,6 +19,9 @@ import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
 import { motion } from "framer-motion"
+import { supabase } from "@/lib/supabase"
+import { useCompany } from "@/lib/company-context"
+import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 
 interface ReportPDFData {
   brands: string[]
@@ -27,14 +30,9 @@ interface ReportPDFData {
   observationMotives?: Record<string, string>
 }
 
-const AVAILABLE_BRANDS = [
-  { value: "HOPE LIFE", label: "HOPE LIFE" },
-  { value: "WORLDLIFE", label: "WORLDLIFE" },
-  { value: "ZEUS", label: "ZEUS" },
-  { value: "VALHALLA", label: "VALHALLA" },
-] as const
-
 export default function BrandAlertsPage() {
+  const { selectedCompany } = useCompany()
+  const [availableBrands, setAvailableBrands] = useState<Array<{ value: string; label: string }>>([])
   const [refreshTrigger, setRefreshTrigger] = useState(0)
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
   const [activeTab, setActiveTab] = useState("all")
@@ -53,6 +51,27 @@ export default function BrandAlertsPage() {
   const handleAlertsUpdated = useCallback(() => {
     setRefreshTrigger((prev) => prev + 1)
   }, [])
+
+  // === CARGAR MARCAS DINÁMICAS ===
+  useEffect(() => {
+    let cancelled = false
+    const loadBrands = async () => {
+      const [{ brands }, existingRes] = await Promise.all([
+        fetchMonitoredBrands(supabase, selectedCompany?.id || null),
+        supabase.from("brand_alerts").select("brand_name").limit(500),
+      ])
+      if (cancelled) return
+      const set = new Set<string>(brands)
+      for (const row of (existingRes.data as Array<{ brand_name?: string }> | null) || []) {
+        if (row.brand_name) set.add(row.brand_name.toUpperCase().trim())
+      }
+      setAvailableBrands(Array.from(set).sort().map((b) => ({ value: b, label: b })))
+    }
+    loadBrands()
+    return () => {
+      cancelled = true
+    }
+  }, [selectedCompany?.id, refreshTrigger])
 
   // === CARGAR REPORTE ===
   useEffect(() => {
@@ -270,9 +289,9 @@ export default function BrandAlertsPage() {
                           <PopoverContent className="w-full p-0" align="start">
                             <Command>
                               <CommandInput placeholder="Buscar marca..." />
-                              <CommandEmpty>No se encontró marca.</CommandEmpty>
+                              <CommandEmpty>No se encontró marca. Configúralas en Configuración → Empresas y Perú.</CommandEmpty>
                               <CommandGroup>
-                                {AVAILABLE_BRANDS.map((brand) => (
+                                {availableBrands.map((brand) => (
                                   <CommandItem
                                     key={brand.value}
                                     onSelect={() => {

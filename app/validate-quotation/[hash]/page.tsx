@@ -297,7 +297,7 @@ export default function ValidateQuotationPage() {
               <div>
                 <h4 className="font-semibold text-amber-800 mb-1">Importante</h4>
                 <p className="text-sm text-amber-700">
-                  Esta validación confirma que la cotización es auténtica y fue generada por el sistema oficial de AGPC.
+                  Esta validación confirma que la cotización es auténtica y fue generada por el sistema oficial de ATLAS.
                   El código QR utiliza encriptación SHA-256 para garantizar la integridad del documento.
                 </p>
               </div>
@@ -308,7 +308,7 @@ export default function ValidateQuotationPage() {
         {/* Footer informativo */}
         <Card className="bg-gray-50">
           <CardContent className="text-center p-6">
-            <p className="text-sm text-gray-600 mb-2">Sistema de Validación de Cotizaciones - AGPC</p>
+            <p className="text-sm text-gray-600 mb-2">Sistema de Validación de Cotizaciones - ATLAS</p>
             <p className="text-xs text-gray-500">Validación realizada el {formatDateTime(getCurrentDateTimeISO())}</p>
             <p className="text-xs text-gray-500 mt-1">Todos los derechos reservados © {new Date().getFullYear()}</p>
           </CardContent>

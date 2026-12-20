@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@/lib/supabase-server"
+import { normalizeMonitoredBrand } from "@/lib/company-config"
+import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 
 // === CACHÉ EN MEMORIA (SWR) ===
 interface CacheEntry {
@@ -12,50 +14,21 @@ const CACHE = new Map<string, CacheEntry>()
 const CACHE_TTL = 5 * 60 * 1000 // 5 minutos
 const STALE_TTL = 30 * 60 * 1000 // 30 minutos
 
-function getCacheKey(period: string): string {
-  return `brand-rankings:${period}`
+function getCacheKey(period: string, companyId?: string | null): string {
+  return `brand-rankings:${companyId || "all"}:${period}`
 }
 
-// === NORMALIZACIÓN DE MARCAS (MEJORADA) ===
-const BRAND_NORMALIZATION: Record<string, string> = {
-  "WORLD LIFE": "WORLDLIFE",
-  "HOPE LIFE": "HOPELIFE",
-  "HOPELIFE": "HOPELIFE",
-  "VALHALLA": "VALHALLA",
-  "ZEUS": "ZEUS",
-  "WORLDIFE": "WORLDLIFE",
-  "WORLIFE": "WORLDLIFE",
-  "MARCA:HOPE LIFE": "HOPELIFE",
-  "MARCA:HOPELIFE": "HOPELIFE",
-  "MARCA: HOPE LIFE": "HOPELIFE",
-  "MARCA: HOPELIFE": "HOPELIFE",
-  "MARCA:VALHALLA": "VALHALLA",
-  "MARCA: VALHALLA": "VALHALLA",
-  "MARCA:ZEUS": "ZEUS",
-  "MARCA: ZEUS": "ZEUS",
-  "MARCA:WORLDLIFE": "WORLDLIFE",
-  "MARCA: WORLDLIFE": "WORLDLIFE",
-}
-
-function normalizeBrand(raw: string): string {
-  if (!raw) return ""
-  const upper = raw.trim().toUpperCase()
-
-  // Buscar coincidencia exacta o parcial
-  for (const [key, value] of Object.entries(BRAND_NORMALIZATION)) {
-    if (upper.includes(key)) return value
-  }
-
-  // Si no hay coincidencia, devolver el original en mayúsculas
-  return upper
-}
-
-// === FUNCIÓN DE FETCH (CORREGIDA) ===
+// === FUNCIÓN DE FETCH ===
 async function fetchBrandRankings(
   supabase: any,
   period: string,
   startDate: Date,
+  companyId?: string | null,
 ): Promise<any> {
+  const monitored = await fetchMonitoredBrands(supabase, companyId)
+  const normalizeBrand = (raw: string): string =>
+    normalizeMonitoredBrand(raw, monitored.brands, monitored.aliases)
+  const ourBrandKeys = new Set(monitored.brands.map((b) => normalizeBrand(b)).filter(Boolean))
   const query = supabase
     .from("open_data_entries")
     .select(`
@@ -189,7 +162,6 @@ async function fetchBrandRankings(
   })
 
   // === Rankings finales ===
-  const ourBrandKeys = new Set(["WORLDLIFE", "HOPELIFE", "VALHALLA", "ZEUS"])
   const isOurBrand = (key: string) => ourBrandKeys.has(key.toUpperCase())
 
   const brandRankings = Array.from(brandMap.values())
@@ -349,6 +321,7 @@ return {
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const period = searchParams.get("period") || "6months"
+  const companyId = searchParams.get("companyId") || null
 
   const supabase = createServerClient()
 
@@ -368,7 +341,7 @@ export async function GET(request: NextRequest) {
         break
     }
 
-    const cacheKey = getCacheKey(period)
+    const cacheKey = getCacheKey(period, companyId)
     const nowMs = Date.now()
 
     // === 1. Caché fresco
@@ -384,7 +357,7 @@ export async function GET(request: NextRequest) {
       const response = NextResponse.json({ success: true, data: cached.data })
 
       if (!cached.fetching) {
-        cached.fetching = fetchBrandRankings(supabase, period, startDate)
+        cached.fetching = fetchBrandRankings(supabase, period, startDate, companyId)
           .then((fresh) => {
             CACHE.set(cacheKey, { data: fresh, timestamp: Date.now() })
             console.log(`[CACHE UPDATED] ${cacheKey}`)
@@ -402,7 +375,7 @@ export async function GET(request: NextRequest) {
 
     // === 3. Sin caché → fetch completo
     console.log(`[CACHE MISS] Fetching fresh brand rankings: ${cacheKey}`)
-    const freshData = await fetchBrandRankings(supabase, period, startDate)
+    const freshData = await fetchBrandRankings(supabase, period, startDate, companyId)
 
     CACHE.set(cacheKey, { data: freshData, timestamp: Date.now() })
     return NextResponse.json({ success: true, data: freshData })

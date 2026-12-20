@@ -34,6 +34,8 @@ import { ClientForm } from "@/components/sales/client-form"
 import { ClientFollowUpDialog } from "@/components/sales/client-follow-up-dialog"
 import { ClientCard } from "@/components/sales/client-card"
 import { generatePresentationLetter } from "@/lib/presentation-letter-generator"
+import { normalizeCompanyCode, resolveDocumentPrefix } from "@/lib/company-config"
+import { fetchCompanyOperationalProfile } from "@/lib/company-config-reads"
 import { motion, AnimatePresence } from "framer-motion"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -198,30 +200,14 @@ export default function CRMPage() {
     try {
       toast.info(`Generando carta de presentación para ${client.name}...`)
 
-      // Obtener código de empresa (si companyToUse tiene code, usarlo, sino intentar derivarlo o usar default)
-      let companyCode = "ARM" // Default fallback
-      const companyName = companyToUse.name || ""
-      const userEmail = user?.email || ""
-      
-      if ('code' in companyToUse && (companyToUse as any).code) {
-         companyCode = (companyToUse as any).code
-      } else if (companyName.toUpperCase().includes("AGLE")) {
-        companyCode = "AGLE"
-      } else if (companyName.toUpperCase().includes("GALUR")) {
-        companyCode = "GALUR"
-      } else if (companyName.toUpperCase().includes("ARM")) {
-        companyCode = "ARM"
-      } else {
-        // Fallback: Check user email if company name didn't match
-        if (userEmail.toLowerCase().includes("agle")) companyCode = "AGLE"
-        else if (userEmail.toLowerCase().includes("galur")) companyCode = "GALUR"
-        else if (userEmail.toLowerCase().includes("arm")) companyCode = "ARM"
-      }
+      const companyMeta = companyToUse as { id: string; name: string; code?: string | null; ruc?: string | null }
+      const companyCode = normalizeCompanyCode(companyMeta.code, companyMeta.name)
 
       await generatePresentationLetter({
-        companyName: companyToUse.name,
+        companyId: companyMeta.id,
+        companyName: companyMeta.name,
+        companyRuc: companyMeta.ruc || undefined,
         companyCode: companyCode,
-        // companyRuc: companyToUse.ruc, // Si estuviera disponible en companyToUse
         letterNumber: letterNumber,
         clientName: client.name,
         clientRuc: client.ruc,
@@ -245,21 +231,15 @@ export default function CRMPage() {
     if (client.presentation_letter_number) {
       await generateLetterWithNumber(client, client.presentation_letter_number)
     } else {
-      // Sugerir un número basado en la lógica anterior o dejar vacío
       const currentYear = new Date().getFullYear()
       const randomNum = Math.floor(Math.random() * 1000).toString().padStart(3, "0")
-      
-      // Obtener código de empresa para el prefijo sugerido
-      let companyCode = "ARM"
-      const companyName = companyToUse.name || ""
-      if (companyName.toUpperCase().includes("AGLE")) companyCode = "AGLE"
-      else if (companyName.toUpperCase().includes("GALUR")) companyCode = "GALUR"
-      
-      let prefix = "CARTA"
-      if (companyCode.includes("ARM")) prefix = "NºARM"
-      if (companyCode.includes("AGLE")) prefix = "N°AGLEP"
-      if (companyCode.includes("GALUR")) prefix = "GBC"
-
+      const companyMeta = companyToUse as { id: string; name: string; code?: string | null }
+      const companyCode = normalizeCompanyCode(companyMeta.code, companyMeta.name)
+      const { profile } = await fetchCompanyOperationalProfile(supabase, {
+        id: companyMeta.id,
+        code: companyCode,
+      })
+      const prefix = resolveDocumentPrefix("presentation", companyCode, profile?.presentationPrefix)
       const suggestedNumber = `${prefix}-${randomNum}-${currentYear}`
       
       setClientForLetter(client)

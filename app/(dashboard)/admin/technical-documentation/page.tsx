@@ -755,7 +755,7 @@ flowchart LR
                         title: "Personalización Multi-Empresa",
                         type: "list",
                         items: [
-                            "El motor selecciona dinámicamente la plantilla base (Header, Footer, Colores) según la empresa emisora (ARM, GALUR, etc.).",
+                            "El motor selecciona dinámicamente los datos fiscales, membrete y colores según la empresa emisora configurada.",
                             "Soporta lógica condicional para tipos de cliente: Gobierno (Detracciones, SIAF) vs Privado (Términos comerciales estándar).",
                             "Generación de hash único para validación de originalidad."
                         ]

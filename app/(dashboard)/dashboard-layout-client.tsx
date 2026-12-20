@@ -55,6 +55,7 @@ const MODULE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/departments", title: "Departamentos" },
   { prefix: "/manual-operations", title: "Operaciones Manuales" },
   { prefix: "/statistics", title: "Estadísticas" },
+  { prefix: "/settings/company", title: "Configuración de Empresas" },
   { prefix: "/settings", title: "Configuración" },
   { prefix: "/profile", title: "Mi Perfil" },
   { prefix: "/dashboard", title: "Inicio" },

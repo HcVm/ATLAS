@@ -1,6 +1,8 @@
 "use client"
 
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
+import { normalizeCompanyCode, resolveDocumentPrefix } from "@/lib/company-config"
+import { fetchCompanyOperationalProfile } from "@/lib/company-config-reads"
 import { usePersistedState } from "@/hooks/use-persisted-state"
 import { getCommercialPermissions } from "@/lib/role-capabilities"
 import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
@@ -420,53 +422,23 @@ export default function SalesPage() {
         linked_warranty_number: freshSaleData?.linked_warranty_number || sale.linked_warranty_number
       }
 
-      // Fetch items to check brands
+      // Fetch items with dynamic brand ownership
       const { data: items } = await supabase
         .from("sale_items")
         .select(`
-          product_name, 
-          product_brand, 
-          products(brand:brands(name))
+          product_name,
+          product_brand,
+          products(brand:brands(name, company_id, companies(id, code, name)))
         `)
         .eq("sale_id", sale.id)
 
-      const BRAND_TO_COMPANY: Record<string, string> = {
-        "HOPE LIFE": "ARM",
-        "WORLDLIFE": "ARM",
-        "ZEUS": "AGLE",
-        "VALHALLA": "AGLE",
-      }
-
-      // Determine Seller Code
-      let sellerCompanyCode = "ARM"
-      if (updatedSale.sale_number?.toUpperCase().includes("AGLE")) {
-        sellerCompanyCode = "AGLE"
-      } else if (updatedSale.sale_number?.toUpperCase().includes("ARM")) {
-        sellerCompanyCode = "ARM"
-      } else {
-        sellerCompanyCode = companyToUse?.name?.toUpperCase().includes("AGLE") ? "AGLE" : "ARM"
-      }
-
+      const sellerCompanyId = companyToUse?.id || null
       let needsLinked = false
 
-      if (items && items.length > 0) {
+      if (items && items.length > 0 && sellerCompanyId) {
         for (const item of items) {
-          // Get brand from joined product or fallback to flat field
-          const brandName = (item.products as any)?.brand?.name || item.product_brand || ""
-          const cleanBrand = brandName.trim().toUpperCase()
-
-          let owner = BRAND_TO_COMPANY[cleanBrand]
-
-          // Fuzzy fallback
-          if (!owner) {
-            if (cleanBrand.includes("WORLD") || cleanBrand.includes("LIFE")) owner = "ARM";
-            else if (cleanBrand.includes("HOPE")) owner = "ARM";
-            else if (cleanBrand.includes("ZEUS")) owner = "AGLE";
-            else if (cleanBrand.includes("VALH")) owner = "AGLE";
-            else owner = "AGLE"; // Default fallback
-          }
-
-          if (owner !== sellerCompanyCode) {
+          const brandCompanyId = (item.products as any)?.brand?.company_id || (item.products as any)?.brand?.companies?.id
+          if (brandCompanyId && brandCompanyId !== sellerCompanyId) {
             needsLinked = true
             break
           }
@@ -498,36 +470,28 @@ export default function SalesPage() {
       setWarrantyDateDialog(prev => ({ ...prev, isGenerating: true }))
       toast.info("Verificando datos de garantía...")
 
-      const BRAND_TO_COMPANY: Record<string, string> = {
-        "HOPE LIFE": "ARM",
-        WORLDLIFE: "ARM",
-        ZEUS: "AGLE",
-        VALHALLA: "AGLE",
-      }
+      const sellerMeta = companyToUse as { id: string; name: string; code?: string | null; ruc?: string | null } | null
+      const sellerCompanyId = sellerMeta?.id || null
+      const sellerCompanyCode = normalizeCompanyCode(sellerMeta?.code, sellerMeta?.name)
+      const { profile: sellerProfile } = await fetchCompanyOperationalProfile(supabase, {
+        id: sellerCompanyId,
+        code: sellerCompanyCode,
+      })
 
-      // Get company details of the SELLER from the SALE NUMBER itself (Source of Truth)
-      // Fallback to companyToUse only if sale_number is missing
-      let sellerCompanyCode = "ARM"
-      if (sale.sale_number?.toUpperCase().includes("AGLE")) {
-        sellerCompanyCode = "AGLE"
-      } else if (sale.sale_number?.toUpperCase().includes("ARM")) {
-        sellerCompanyCode = "ARM"
-      } else {
-        // Fallback to user context
-        sellerCompanyCode = companyToUse?.name?.toUpperCase().includes("AGLE") ? "AGLE" : "ARM"
-      }
-
-      // Fetch items for the sale
+      // Fetch items for the sale with dynamic brand ownership
       let products: WarrantyLetterData['products'] = []
 
       const { data: items, error: itemsError } = await supabase
         .from("sale_items")
-        .select("quantity, product_name, product_description, product_brand, product_code, product_id, products(modelo)")
+        .select("quantity, product_name, product_description, product_brand, product_code, product_id, products(modelo, brand:brands(name, company_id, companies(id, code, name)))")
         .eq("sale_id", sale.id)
 
       if (itemsError) {
         console.error("Error al obtener items:", itemsError)
       }
+
+      let brandOwnerCode = sellerCompanyCode
+      let isReseller = false
 
       if (items && items.length > 0) {
         products = items.map(item => ({
@@ -538,6 +502,14 @@ export default function SalesPage() {
           // @ts-ignore - Supabase types might not fully infer the join structure without explicit typing here
           modelo: item.products?.modelo || ""
         }))
+
+        const firstBrand = (items[0].products as any)?.brand
+        const ownerId = firstBrand?.company_id || firstBrand?.companies?.id
+        const ownerCode = firstBrand?.companies?.code
+        if (ownerId && sellerCompanyId && ownerId !== sellerCompanyId) {
+          isReseller = true
+          brandOwnerCode = normalizeCompanyCode(ownerCode, firstBrand?.companies?.name)
+        }
       } else {
         products = [{
           quantity: sale.total_quantity || 1,
@@ -547,23 +519,6 @@ export default function SalesPage() {
           modelo: ""
         }]
       }
-
-      // Determine main brand (use the first product's brand)
-      const mainBrand = products.length > 0 ? products[0].brand.toUpperCase() : "GENERICO"
-
-      // Robust Brand Owner Check
-      const cleanBrand = mainBrand.trim().toUpperCase()
-      let mappedOwner = BRAND_TO_COMPANY[cleanBrand]
-      if (!mappedOwner) {
-        if (cleanBrand.includes("WORLD") || cleanBrand.includes("LIFE")) mappedOwner = "ARM";
-        else if (cleanBrand.includes("HOPE")) mappedOwner = "ARM";
-        else if (cleanBrand.includes("ZEUS")) mappedOwner = "AGLE";
-        else if (cleanBrand.includes("VALH")) mappedOwner = "AGLE";
-        else mappedOwner = "AGLE";
-      }
-
-      const brandOwnerCode = mappedOwner
-      const isReseller = sellerCompanyCode !== brandOwnerCode
 
       let finalWarrantyNumber = sale.warranty_number
       // Use provided input if available, otherwise existing
@@ -582,21 +537,11 @@ export default function SalesPage() {
         while (attempts < maxAttempts && !saved) {
           attempts++
 
-          // 1. Generate Seller Warranty Number
-          let sellerPrefix = ""
-          if (isReseller) {
-            // Custom prefixes requested by user
-            const prefixMap: Record<string, string> = {
-              "AGLE": "PROVAGPGAR",
-              "ARM": "PROVARMGAR",
-              "GALUR": "PROVGALGAR"
-            }
-            const customPrefix = prefixMap[sellerCompanyCode] || `PROV${sellerCompanyCode}GAR`
-            sellerPrefix = `${customPrefix}-${currentYear}`
-          } else {
-            // Standard Manufacturer Warranty: GAR-SELLER-YEAR
-            sellerPrefix = `GAR-${sellerCompanyCode}-${currentYear}`
-          }
+          // 1. Generate Seller Warranty Number dynamically
+          const basePrefix = isReseller
+            ? resolveDocumentPrefix("reseller_warranty", sellerCompanyCode)
+            : resolveDocumentPrefix("warranty", sellerCompanyCode, sellerProfile?.warrantyPrefix)
+          const sellerPrefix = `${basePrefix}-${currentYear}`
 
           const { data: lastSellerWarranty } = await supabase
             .from("sales")
@@ -689,16 +634,17 @@ export default function SalesPage() {
       toast.info(`Generando PDF Garantía N° ${finalWarrantyNumber}...`)
 
       const letterData: WarrantyLetterData = {
-        companyName: companyToUse?.name || "AGLE PERUVIAN COMPANY E.I.R.L.",
-        companyRuc: "20603052243",
+        companyId: sellerCompanyId || undefined,
+        companyName: sellerProfile?.name || companyToUse?.name || "Empresa",
+        companyRuc: sellerProfile?.ruc || (companyToUse as { ruc?: string | null } | null)?.ruc || "N/A",
         companyCode: sellerCompanyCode,
-        letterNumber: finalWarrantyNumber || "S/N", // Use the unique warranty number
+        letterNumber: finalWarrantyNumber || "S/N",
         clientName: sale.entity_name,
         clientRuc: sale.entity_ruc,
         clientAddress: sale.final_destination || sale.observations || "Dirección no registrada",
         clientFiscalAddress: sale.final_destination || undefined,
         products: products,
-        warrantyMonths: 12, // Could be dynamic
+        warrantyMonths: 12,
         createdBy: user?.full_name || "Usuario",
         customDate: selectedDate || new Date(),
         linkedWarrantyNumber: finalLinkedWarrantyNumber || undefined
@@ -719,11 +665,14 @@ export default function SalesPage() {
       setCciDateDialog(prev => ({ ...prev, isGenerating: true }))
       toast.info("Generando carta CCI...")
 
-      const companyCode = companyToUse?.name?.toUpperCase().includes("AGLE") ? "AGLE" : "ARM"
+      const companyMeta = companyToUse as { id: string; name: string; code?: string | null; ruc?: string | null } | null
+      const companyCode = normalizeCompanyCode(companyMeta?.code, companyMeta?.name)
 
       const letterData: CCILetterData = {
+        companyId: companyMeta?.id || undefined,
         companyCode: companyCode,
-        companyName: companyToUse?.name,
+        companyName: companyMeta?.name,
+        companyRuc: companyMeta?.ruc || undefined,
         letterNumber: sale.sale_number || "S/N",
         clientName: sale.entity_name,
         clientRuc: sale.entity_ruc,

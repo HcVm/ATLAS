@@ -513,6 +513,12 @@ const menuSections = {
         roles: ["admin"],
       },
       {
+        title: "Empresas y Perú",
+        url: "/settings/company",
+        icon: Building2,
+        roles: ["admin"],
+      },
+      {
         title: "Noticias",
         url: "/news",
         icon: Newspaper,

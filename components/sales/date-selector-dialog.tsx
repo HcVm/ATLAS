@@ -126,7 +126,7 @@ export function DateSelectorDialog({
                       setValidationStatus('idle')
                       setValidationMessage("")
                     }}
-                    placeholder="Ej: GAR-ARM-2025-001"
+                    placeholder="Ej: GAR-EMP-2026-001"
                     className={`flex-1 ${validationStatus === 'valid' ? 'border-green-500 bg-green-50 text-green-900 font-medium' : validationStatus === 'invalid' ? 'border-red-500 bg-red-50' : ''} ${initialLinkedWarranty ? 'cursor-not-allowed focus-visible:ring-0' : ''}`}
                     readOnly={!!initialLinkedWarranty}
                   />

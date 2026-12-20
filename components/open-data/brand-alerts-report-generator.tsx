@@ -1,6 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { supabase } from "@/lib/supabase"
+import { useCompany } from "@/lib/company-context"
+import { getBrandBadgeClass } from "@/lib/company-config"
+import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -74,10 +78,30 @@ interface ReportData {
   }
 }
 
-const AVAILABLE_BRANDS = ["WORLDLIFE", "HOPELIFE", "ZEUS", "VALHALLA"]
-
 export function BrandAlertsReportGenerator() {
+  const { selectedCompany } = useCompany()
+  const [availableBrands, setAvailableBrands] = useState<string[]>([])
   const [selectedBrands, setSelectedBrands] = useState<string[]>([])
+
+  useEffect(() => {
+    let cancelled = false
+    const loadBrands = async () => {
+      const [{ brands }, existingRes] = await Promise.all([
+        fetchMonitoredBrands(supabase, selectedCompany?.id || null),
+        supabase.from("brand_alerts").select("brand_name").limit(500),
+      ])
+      if (cancelled) return
+      const set = new Set<string>(brands)
+      for (const row of (existingRes.data as Array<{ brand_name?: string }> | null) || []) {
+        if (row.brand_name) set.add(row.brand_name.toUpperCase().trim())
+      }
+      setAvailableBrands(Array.from(set).sort())
+    }
+    loadBrands()
+    return () => {
+      cancelled = true
+    }
+  }, [selectedCompany?.id])
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
   const [loading, setLoading] = useState(false)
@@ -167,15 +191,7 @@ export function BrandAlertsReportGenerator() {
     }
   }
 
-  const getBrandBadgeColor = (brand: string) => {
-    const colors = {
-      WORLDLIFE: "bg-blue-500",
-      HOPELIFE: "bg-green-500",
-      ZEUS: "bg-purple-500",
-      VALHALLA: "bg-orange-500",
-    }
-    return colors[brand as keyof typeof colors] || "bg-gray-500"
-  }
+  const getBrandBadgeColor = (brand: string) => getBrandBadgeClass(brand)
 
   return (
     <div className="space-y-4">
@@ -194,14 +210,20 @@ export function BrandAlertsReportGenerator() {
           <div className="space-y-3">
             <label className="text-sm font-medium">Selecciona Marcas (Una o Múltiples)</label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {AVAILABLE_BRANDS.map((brand) => (
-                <label key={brand} className="flex items-center space-x-2 cursor-pointer">
-                  <Checkbox checked={selectedBrands.includes(brand)} onCheckedChange={() => toggleBrand(brand)} />
-                  <span className={`px-2 py-1 rounded text-xs font-medium text-white ${getBrandBadgeColor(brand)}`}>
-                    {brand}
-                  </span>
-                </label>
-              ))}
+              {availableBrands.length === 0 ? (
+                <p className="col-span-full text-xs text-muted-foreground">
+                  No hay marcas monitoreadas registradas. Configúralas en Configuración → Empresas y Perú.
+                </p>
+              ) : (
+                availableBrands.map((brand) => (
+                  <label key={brand} className="flex items-center space-x-2 cursor-pointer">
+                    <Checkbox checked={selectedBrands.includes(brand)} onCheckedChange={() => toggleBrand(brand)} />
+                    <span className={`px-2 py-1 rounded text-xs font-medium text-white ${getBrandBadgeColor(brand)}`}>
+                      {brand}
+                    </span>
+                  </label>
+                ))
+              )}
             </div>
           </div>
 

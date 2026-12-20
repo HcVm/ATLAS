@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { AlertTriangle, CheckCircle, XCircle, Clock, TrendingUp, Calendar } from "lucide-react"
+import { getBrandBadgeClass } from "@/lib/company-config"
 
 interface BrandAlert {
   id: string
@@ -26,14 +27,7 @@ interface StatsData {
 }
 
 function getBrandBadge(brandName: string) {
-  const colors = {
-    WORLDLIFE: "bg-blue-500 text-white",
-    "HOPE LIFE": "bg-green-500 text-white",
-    ZEUS: "bg-purple-500 text-white",
-    VALHALLA: "bg-orange-500 text-white",
-  }
-
-  return <Badge className={colors[brandName as keyof typeof colors] || "bg-gray-500 text-white"}>{brandName}</Badge>
+  return <Badge className={getBrandBadgeClass(brandName)}>{brandName}</Badge>
 }
 
 interface BrandAlertsStatsProps {

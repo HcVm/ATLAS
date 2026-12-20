@@ -16,6 +16,10 @@ interface ValidationResult {
   productName?: string
   productCode?: string
   brandName?: string
+  supportContact?: {
+    phone1?: string | null
+    phone2?: string | null
+  } | null
   deliveryDate?: string
   warrantyExpirationDate?: string
   isWarrantyActive?: boolean
@@ -55,25 +59,9 @@ export function SerialValidator() {
     }
   }
 
-  const getContactInfo = (brandName?: string) => {
-    if (!brandName) return null
-
-    const brand = brandName.toUpperCase()
-    if (brand === "WORLDLIFE" || brand === "HOPE LIFE") {
-      return {
-        phone1: "01-748 3677 ANEXO 102",
-        phone2: "940959514",
-      }
-    } else if (brand === "ZEUS" || brand === "VALHALLA") {
-      return {
-        phone1: "01-748 2242",
-        phone2: "940930710",
-      }
-    }
-    return null
-  }
-
-  const contactInfo = result?.brandName ? getContactInfo(result.brandName) : null
+  const contactInfo = result?.supportContact && (result.supportContact.phone1 || result.supportContact.phone2)
+    ? result.supportContact
+    : null
 
   return (
     <div className="space-y-6">

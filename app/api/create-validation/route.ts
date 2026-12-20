@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     console.log("✅ Validación guardada en BD:", insertData)
 
     // Crear URL de validación
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://agpcdocs.vercel.app"
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
     const validationUrl = `${baseUrl}/validate-quotation/${validationHash}`
 
     console.log("🔗 URL de validación creada:", validationUrl)

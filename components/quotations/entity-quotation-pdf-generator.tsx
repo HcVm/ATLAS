@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { FileText, Loader2 } from 'lucide-react'
 import { toast } from "sonner"
 import { generateEntityQuotationPDF, type EntityQuotationPDFData } from "@/lib/pdf-generator-entity"
+import { resolveCompanyBankingInfo } from "@/lib/company-banking-info"
 
 interface EntityQuotationPDFGeneratorProps {
   quotation: {
@@ -156,17 +157,23 @@ export default function EntityQuotationPDFGenerator({ quotation, companyInfo }: 
         })),
       })
 
+      const resolvedBankingInfo = await resolveCompanyBankingInfo({
+        id: companyInfo.id,
+        code: companyInfo.code,
+      })
+
       // Preparar datos para el PDF
       const pdfData: EntityQuotationPDFData = {
         // Información de la empresa
         companyName: companyInfo.name || "Empresa",
         companyRuc: companyInfo.ruc || "N/A",
         companyCode: companyInfo.code,
-        companyAddress: companyInfo.address,
-        companyPhone: companyInfo.phone,
-        companyEmail: companyInfo.email,
+        companyAddress: companyInfo.address || resolvedBankingInfo?.fiscalAddress,
+        companyPhone: companyInfo.phone || resolvedBankingInfo?.contactInfo?.phone || resolvedBankingInfo?.contactInfo?.mobile,
+        companyEmail: companyInfo.email || resolvedBankingInfo?.contactInfo?.email?.join(" / "),
         companyLogoUrl: companyInfo.logo_url || undefined,
-        companyAccountInfo: "191-38640570-37", // Fallback
+        companyAccountInfo: resolvedBankingInfo?.bankAccount?.accountNumber || undefined,
+        bankingInfo: resolvedBankingInfo || undefined,
 
         // Información de la cotización
         quotationNumber: quotation.quotation_number,
@@ -204,7 +211,7 @@ export default function EntityQuotationPDFGenerator({ quotation, companyInfo }: 
         observations: quotation.observations || undefined,
 
         // Creado por
-        createdBy: quotation.profiles?.full_name || "Sistema de creación AGPC",
+        createdBy: quotation.profiles?.full_name || "ATLAS",
       }
 
       console.log("Final PDF data:", {

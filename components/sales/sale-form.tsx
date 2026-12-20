@@ -80,7 +80,7 @@ const generateSaleNumber = async (companyId: string, companyCode: string): Promi
 
     if (lastSale && lastSale.length > 0) {
       const lastNumber = lastSale[0].sale_number
-      // Extraer el número del formato VEN-2025-ARM-0001
+      // Extraer el número del formato VEN-2026-EMP-0001
       const match = lastNumber?.match(/-(\d+)$/)
       if (match) {
         nextNumber = Number.parseInt(match[1]) + 1

@@ -1,6 +1,6 @@
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
-import { getBankingInfoByCompanyCode, type BankingInfo } from "./company-banking-info"
+import { resolveCompanyBankingInfo, type BankingInfo } from "./company-banking-info"
 import QRCode from "qrcode"
 import { toast } from "sonner" // Import toast from sonner
 
@@ -63,13 +63,12 @@ export interface EntityQuotationPDFData {
 export const generateEntityQuotationPDF = async (data: EntityQuotationPDFData): Promise<void> => {
   console.log("🚀 Iniciando generación de PDF con validación...")
 
-  // Obtener información bancaria automáticamente si tenemos el código de empresa
+  // Obtener información bancaria dinámicamente desde BD si tenemos el código de empresa
   if (data.companyCode && !data.bankingInfo) {
-    const bankingInfo = getBankingInfoByCompanyCode(data.companyCode)
+    const bankingInfo = await resolveCompanyBankingInfo({ code: data.companyCode })
     if (bankingInfo) {
       data.bankingInfo = bankingInfo
     }
-    console.log("✅ Banking info obtained for company:", data.companyCode, data.bankingInfo)
   }
 
   // Generar validación usando API endpoint
@@ -560,7 +559,7 @@ const createEntityQuotationHTML = (data: EntityQuotationPDFData, qrCodeDataUrl: 
               <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px; border-left: 4px solid #3b82f6;">
                 <p style="margin: 3px 0; font-size: 10px; color: #374151; font-family: monospace;"><strong>CUENTA:</strong> ${data.companyAccountInfo}</p>
                 <div style="margin-top: 6px;">
-                  <span style="background: #1f2937; color: white; padding: 3px 6px; border-radius: 4px; font-size: 9px; font-weight: 700;">BCP</span>
+                  <span style="background: #1f2937; color: white; padding: 3px 6px; border-radius: 4px; font-size: 9px; font-weight: 700;">${data.bankingInfo?.bankAccount?.bank || "CUENTA BANCARIA"}</span>
                 </div>
               </div>
               `
@@ -580,7 +579,7 @@ const createEntityQuotationHTML = (data: EntityQuotationPDFData, qrCodeDataUrl: 
           <div style="margin-bottom: 10px;">
             ${data.companyAddress || data.bankingInfo?.fiscalAddress
       ? `<p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 10px;">${data.companyAddress || data.bankingInfo?.fiscalAddress}</p>`
-      : `<p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 10px;">Jr. Huantar Nro. 3311 Urb. Ca Huantar 5030 N 3311 Urb Parque El Naranjal 2da Etapa Los Olivos-Lima</p>`
+      : ""
     }
           </div>
           
@@ -599,8 +598,8 @@ const createEntityQuotationHTML = (data: EntityQuotationPDFData, qrCodeDataUrl: 
                     ${data.bankingInfo.contactInfo.phone ? `<strong>☎️ Telf:</strong> ${data.bankingInfo.contactInfo.phone}` : ""}
                   </div>`
       : data.companyPhone
-        ? `<div style="color: #059669; font-weight: 600; font-size: 9px;"><strong>📱 Móvil:</strong> ${data.companyPhone} / <strong>☎️ Telf:</strong> ${data.companyPhone}</div>`
-        : `<div style="color: #059669; font-weight: 600; font-size: 9px;"><strong>📱 Móvil:</strong> 999999999 / <strong>☎️ Telf:</strong> (01)111 1111 anexo:102</div>`
+        ? `<div style="color: #059669; font-weight: 600; font-size: 9px;"><strong>📱 Móvil / Telf:</strong> ${data.companyPhone}</div>`
+        : ""
     }
           </div>
         </div>

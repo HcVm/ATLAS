@@ -1998,7 +1998,7 @@ export default function SecretDiagnosticsPage() {
               <strong>Framework:</strong> Next.js + Supabase
             </div>
             <div>
-              <strong>URL del sitio:</strong> {process.env.NEXT_PUBLIC_SITE_URL || "https://agpcdocs.vercel.app/"}
+              <strong>URL del sitio:</strong> {process.env.NEXT_PUBLIC_SITE_URL || "No configurada"}
             </div>
             <div>
               <strong>Supabase URL:</strong>{" "}

@@ -36,7 +36,10 @@ import {
   CheckCircle,
   UserX,
   Loader2,
+  Building2,
+  ArrowRight,
 } from "lucide-react"
+import Link from "next/link"
 import { useTheme } from "next-themes"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
@@ -209,12 +212,12 @@ export default function SettingsPage() {
       className="min-h-screen p-6 pb-20 space-y-8"
     >
       {/* Header */}
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Configuración
         </h1>
-        <p className="text-slate-500 dark:text-slate-400">
-          Personaliza tu experiencia y gestiona tu cuenta
+        <p className="text-sm text-muted-foreground">
+          Personaliza tu experiencia, gestiona tu cuenta y configura tus empresas
         </p>
       </div>
 
@@ -368,6 +371,26 @@ export default function SettingsPage() {
           {/* System Admin Settings */}
           {user?.role === "admin" && (
             <div className="space-y-8">
+              <Card>
+                <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="space-y-1">
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      <Building2 className="h-5 w-5 text-primary" />
+                      Configuración de Empresas Perú
+                    </CardTitle>
+                    <CardDescription>
+                      Administra RUC, domicilio fiscal, cuentas bancarias, CCI, detracción, representante legal, firma
+                      digital, prefijos documentales y marcas monitoreadas.
+                    </CardDescription>
+                  </div>
+                  <Button asChild>
+                    <Link href="/settings/company">
+                      Administrar empresas
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardHeader>
+              </Card>
               <LetterheadManager />
             </div>
           )}

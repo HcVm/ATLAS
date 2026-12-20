@@ -86,10 +86,7 @@ import type { SavedRoute } from "@/components/quotations/route-planner"
 import QuotationPDFGenerator from "@/components/quotations/quotation-pdf-generator"
 import EntityQuotationPDFGenerator from "@/components/quotations/entity-quotation-pdf-generator"
 import PrivateQuotationPDFGenerator from "@/components/quotations/private-quotation-pdf-generator"
-import ARMEntityQuotationPDFGenerator from "@/components/quotations/entity-quotation-pdf-generator-arm"
-import ARMPrivateQuotationPDFGenerator from "@/components/quotations/private-quotation-pdf-generator-arm"
-import GALUREntityQuotationPDFGenerator from "@/components/quotations/entity-quotation-pdf-generator-galur"
-import GALURPrivateQuotationPDFGenerator from "@/components/quotations/private-quotation-pdf-generator-galur"
+
 
 // Interfaces
 interface QuotationItem {
@@ -761,40 +758,18 @@ export default function QuotationsPage() {
                                     <Printer className="mr-2 h-4 w-4" /> Generar PDFs
                                   </DropdownMenuSubTrigger>
                                   <DropdownMenuSubContent className="rounded-xl">
-                                    {selectedCompany?.code === "GALUR" ? (
-                                      <>
-                                        <DropdownMenuItem asChild>
-                                          <GALUREntityQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem asChild>
-                                          <GALURPrivateQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                        </DropdownMenuItem>
-                                      </>
-                                    ) : selectedCompany?.code === "ARM" ? (
-                                      <>
-                                        <DropdownMenuItem asChild>
-                                          <ARMEntityQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem asChild>
-                                          <ARMPrivateQuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                        </DropdownMenuItem>
-                                      </>
-                                    ) : (
-                                      <>
-                                        <DropdownMenuItem asChild>
-                                          <EntityQuotationPDFGenerator
-                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                            companyInfo={selectedCompany as any}
-                                          />
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem asChild>
-                                          <PrivateQuotationPDFGenerator
-                                            quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                            companyInfo={selectedCompany as any}
-                                          />
-                                        </DropdownMenuItem>
-                                      </>
-                                    )}
+                                    <DropdownMenuItem asChild>
+                                      <EntityQuotationPDFGenerator
+                                        quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                        companyInfo={selectedCompany as any}
+                                      />
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem asChild>
+                                      <PrivateQuotationPDFGenerator
+                                        quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                        companyInfo={selectedCompany as any}
+                                      />
+                                    </DropdownMenuItem>
                                     <DropdownMenuItem asChild>
                                       <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
                                     </DropdownMenuItem>

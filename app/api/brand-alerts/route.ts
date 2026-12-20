@@ -1,4 +1,6 @@
 import { createServerClient } from "@/lib/supabase-server"
+import { buildBrandSearchPatterns } from "@/lib/company-config"
+import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
@@ -28,50 +30,19 @@ interface OpenDataEntry {
   estado_orden_electronica?: string
 }
 
-// Define las marcas base y sus patrones de búsqueda
-const BASE_MONITORED_BRANDS = ["WORLDLIFE", "HOPE LIFE", "ZEUS", "VALHALLA"]
-
-// Crea un mapa de patrones de búsqueda más completo
-const ALL_BRAND_SEARCH_PATTERNS = new Map<string, string>()
-
-// Para cada marca base, agregar múltiples patrones de búsqueda
-BASE_MONITORED_BRANDS.forEach((brand) => {
-  // Patrón exacto
-  ALL_BRAND_SEARCH_PATTERNS.set(brand, brand)
-
-  // Patrón con "MARCA: "
-  ALL_BRAND_SEARCH_PATTERNS.set(`MARCA: ${brand}`, brand)
-
-  // Patrón con "MARCA:" (sin espacio)
-  ALL_BRAND_SEARCH_PATTERNS.set(`MARCA:${brand}`, brand)
-
-  // Patrón con "MARCA " (sin dos puntos)
-  ALL_BRAND_SEARCH_PATTERNS.set(`MARCA ${brand}`, brand)
-
-  // Patrones adicionales para casos específicos
-  if (brand === "HOPE LIFE") {
-    ALL_BRAND_SEARCH_PATTERNS.set("HOPELIFE", brand)
-    ALL_BRAND_SEARCH_PATTERNS.set("MARCA: HOPELIFE", brand)
-    ALL_BRAND_SEARCH_PATTERNS.set("MARCA:HOPELIFE", brand)
-    ALL_BRAND_SEARCH_PATTERNS.set("Hope Life", brand)
-    ALL_BRAND_SEARCH_PATTERNS.set("HopeLife", brand)
-  }
-
-  // Patrón con minúsculas
-  ALL_BRAND_SEARCH_PATTERNS.set(`marca: ${brand.toLowerCase()}`, brand)
-  ALL_BRAND_SEARCH_PATTERNS.set(`marca:${brand.toLowerCase()}`, brand)
-  ALL_BRAND_SEARCH_PATTERNS.set(`marca ${brand.toLowerCase()}`, brand)
-})
-
-console.log("Brand search patterns configured:", Array.from(ALL_BRAND_SEARCH_PATTERNS.keys()))
-
 /**
- * Ensures the brand_alerts table exists with correct constraints and is populated from open_data_entries.
+ * Ensures the brand_alerts table is populated from open_data_entries using dynamic brands.
  */
 async function ensureBrandAlertsPopulated(supabase: any) {
   console.log("ensureBrandAlertsPopulated: Starting population process...")
 
   try {
+    const monitored = await fetchMonitoredBrands(supabase)
+    if (monitored.brands.length === 0) {
+      console.log("ensureBrandAlertsPopulated: No monitored brands configured; skipping scan.")
+      return
+    }
+    const ALL_BRAND_SEARCH_PATTERNS = buildBrandSearchPatterns(monitored.brands, monitored.aliases)
     // 1. First, ensure the table has the correct constraint
     console.log("ensureBrandAlertsPopulated: Checking and fixing table constraints...")
 

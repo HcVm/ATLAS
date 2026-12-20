@@ -63,15 +63,15 @@ test("Ranking sin saltos si el servidor devuelve menos filas de las solicitadas"
 })
 
 test("Carga incremental conserva alertas, errores de fila y órdenes excluidas", async () => {
-  const mod = load("lib/open-data-processing.ts")
+  const mod = load("lib/open-data-processing.ts", { "@/lib/company-config": load("lib/company-config.ts") })
   const columns = [...mod.REQUIRED_COLUMNS, "marca_ficha_producto", "monto_total_entrega"]
-  const row = ["OC-1", "Entidad", "11111111111", "Proveedor", "22222222222", "ZEUS", "25"]
+  const row = ["OC-1", "Entidad", "11111111111", "Proveedor", "22222222222", "SOLARIS PERU", "25"]
   const result = await mod.processDataChunk([row, ["OC-0", ...row.slice(1)], ["OC-2", "Entidad", "x", ...row.slice(3)]],
-    Object.fromEntries(columns.map((name, i) => [name, i])), "Test", "T", 1)
+    Object.fromEntries(columns.map((name, i) => [name, i])), "Test", "T", 1, ["SOLARIS PERU"])
   assert.equal(result.filteredCount, 1)
   assert.equal(result.processedData.length, 1)
   assert.equal(result.processedData[0].monto_total_entrega, 25)
-  assert.equal(result.brandAlerts[0].brand_name, "ZEUS")
+  assert.equal(result.brandAlerts[0].brand_name, "SOLARIS PERU")
   assert.match(result.errors[0], /Fila 5009/)
 })
 

@@ -101,7 +101,7 @@ const generateQuotationNumber = async (companyId: string, companyCode: string): 
 
   if (lastQuotation && lastQuotation.length > 0) {
     const lastNumber = lastQuotation[0].quotation_number
-    // Extraer el número del formato COT-2025-ARM-0001
+    // Extraer el número del formato COT-2026-EMP-0001
     const match = lastNumber?.match(/-(\d+)$/)
     if (match) {
       nextNumber = Number.parseInt(match[1]) + 1

@@ -5,7 +5,7 @@ import crypto from "crypto"
 
 // Helper function to generate serial numbers
 function generateSerialNumber(productCode: string, correlative: number): string {
-  // Product code format: COMPANY-CATEGORY-YEAR-NUM (e.g., ARM-TEC-2024-001)
+  // Product code format: COMPANY-CATEGORY-YEAR-NUM (e.g., EMP-TEC-2026-001)
   // Serial format: ARMTEC2024001-S0001 (product code without hyphens + -S + correlative)
 
   // Remove all hyphens from product code

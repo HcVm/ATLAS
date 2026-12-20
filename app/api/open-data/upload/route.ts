@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import * as XLSX from "xlsx"
 import { createServiceClient } from "@/lib/supabase-server"
+import { detectMonitoredBrands } from "@/lib/company-config"
+import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 import type { Database } from "@/lib/database.types"
 
 // Límite de tamaño de archivo (50MB)
@@ -181,8 +183,7 @@ const REQUIRED_COLUMNS = [
   "ruc_proveedor",
 ]
 
-// Marcas a monitorear para alertas (en mayúsculas para comparación)
-const TARGET_BRANDS = ["WORLDLIFE", "HOPE LIFE", "ZEUS", "VALHALLA"]
+// Marcas monitoreadas cargadas dinámicamente desde public.brands / public.company_settings
 
 // Fecha por defecto para campos de fecha vacíos
 const DEFAULT_DATE = "2000-01-01"
@@ -298,33 +299,12 @@ function divideDataIntoChunks(dataRows: any[][], maxRowsPerChunk: number): any[]
   return chunks
 }
 
-// Función mejorada para detectar marcas objetivo
-function detectTargetBrands(marcaText: string): string[] {
-  if (!marcaText) return []
-
-  const detectedBrands: string[] = []
-  const upperText = marcaText.toUpperCase().trim()
-
-  // Patrones de búsqueda más específicos para cada marca
-  const brandPatterns = {
-    WORLDLIFE: ["WORLDLIFE", "MARCA: WORLDLIFE", "MARCA:WORLDLIFE", "MARCA WORLDLIFE"],
-    "HOPE LIFE": ["HOPE LIFE", "MARCA: HOPE LIFE", "MARCA:HOPE LIFE", "MARCA HOPE LIFE", "HOPELIFE", "MARCA: HOPELIFE"],
-    ZEUS: ["ZEUS", "MARCA: ZEUS", "MARCA:ZEUS", "MARCA ZEUS"],
-    VALHALLA: ["VALHALLA", "MARCA: VALHALLA", "MARCA:VALHALLA", "MARCA VALHALLA"],
-  }
-
-  for (const [brand, patterns] of Object.entries(brandPatterns)) {
-    for (const pattern of patterns) {
-      if (upperText.includes(pattern)) {
-        if (!detectedBrands.includes(brand)) {
-          detectedBrands.push(brand)
-        }
-        break // Found this brand, move to next brand
-      }
-    }
-  }
-
-  return detectedBrands
+function detectTargetBrands(
+  marcaText: string,
+  targetBrands: readonly string[],
+  aliases?: Record<string, string[]>,
+): string[] {
+  return detectMonitoredBrands(marcaText, targetBrands, aliases)
 }
 
 // Función para procesar un chunk de datos
@@ -336,6 +316,8 @@ async function processDataChunk(
   codigoAcuerdoMarco: string,
   chunkIndex: number,
   totalChunks: number,
+  targetBrands: readonly string[],
+  brandAliases?: Record<string, string[]>,
 ): Promise<{
   processedData: Database["public"]["Tables"]["open_data_entries"]["Insert"][]
   brandAlerts: Database["public"]["Tables"]["brand_alerts"]["Insert"][]
@@ -403,7 +385,7 @@ async function processDataChunk(
     processedData.push(mappedRow)
 
     if (mappedRow.marca_ficha_producto && mappedRow.orden_electronica && mappedRow.acuerdo_marco) {
-      const detectedBrands = detectTargetBrands(mappedRow.marca_ficha_producto)
+      const detectedBrands = detectTargetBrands(mappedRow.marca_ficha_producto, targetBrands, brandAliases)
 
       for (const brandName of detectedBrands) {
         brandAlerts.push({
@@ -679,6 +661,7 @@ export async function POST(request: NextRequest) {
     let totalFiltered = 0
     let totalProcessed = 0
     const allErrors: string[] = []
+    const monitored = await fetchMonitoredBrands(supabase)
 
     for (let chunkIndex = 0; chunkIndex < chunks.length; chunkIndex++) {
       const chunk = chunks[chunkIndex]
@@ -693,6 +676,8 @@ export async function POST(request: NextRequest) {
         codigoAcuerdoMarco,
         chunkIndex,
         chunks.length,
+        monitored.brands,
+        monitored.aliases,
       )
 
       totalProcessed += chunkResult.processedData.length

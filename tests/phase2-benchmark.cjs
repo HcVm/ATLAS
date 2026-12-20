@@ -62,8 +62,9 @@ async function main() {
     await compare(name, run(previous(file)), run())
   }
   const file = "lib/open-data-processing.ts"
+  const companyConfig = load("lib/company-config.ts")
   const process = source => {
-    const mod = load(file, {}, source)
+    const mod = load(file, { "@/lib/company-config": companyConfig }, source)
     const cols = [...mod.REQUIRED_COLUMNS, "monto_total_entrega", "categoria"]
     const fields = Object.fromEntries(cols.map((key, i) => [key, i]))
     const rows = Array.from({ length: 5000 }, (_, i) =>

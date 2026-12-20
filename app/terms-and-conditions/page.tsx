@@ -211,7 +211,7 @@ export default function TermsAndConditionsPage() {
             <div className="bg-gray-50 dark:bg-gray-900 p-4 rounded-lg">
               <p className="font-semibold">Responsable del Tratamiento de Datos:</p>
               <p>Sistema de Gestión Documental</p>
-              <p>Email: privacy@agpcdocs.com</p>
+              <p>Email: privacidad@atlas-erp.pe</p>
               <p>Teléfono: +1 (555) 123-4567</p>
             </div>
           </CardContent>

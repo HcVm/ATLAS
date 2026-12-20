@@ -1,6 +1,6 @@
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { getBankingInfoByCompanyCode, type BankingInfo } from "./company-banking-info"
+import type { BankingInfo } from "./company-banking-info"
 import QRCode from "qrcode"
 
 export interface PrivateQuotationPDFData {
@@ -138,14 +138,7 @@ export const generatePrivateQuotationHTML = (data: PrivateQuotationPDFData): str
   const formattedDate = format(new Date(data.quotationDate), "dd/MM/yyyy", { locale: es })
   const currentDate = format(new Date(), "dd/MM/yyyy HH:mm", { locale: es })
 
-  // Obtener información bancaria automáticamente si tenemos el código de empresa
-  if (data.companyCode && !data.bankingInfo) {
-    const bankingInfo = getBankingInfoByCompanyCode(data.companyCode)
-    if (bankingInfo) {
-      data.bankingInfo = bankingInfo
-    }
-    console.log("✅ Banking info obtained for company:", data.companyCode, data.bankingInfo)
-  }
+  // Nota: En servidor (Puppeteer), bankingInfo llega resuelto en data.bankingInfo desde el cliente.
 
   // Obtener marcas únicas con logos
   const uniqueBrands = data.products
@@ -912,18 +905,15 @@ export const generatePrivateQuotationHTML = (data: PrivateQuotationPDFData): str
                   <p style="margin: 3px 0; font-size: 9px; color: #374151; font-family: monospace;"><strong>CTA:</strong> ${data.bankingInfo.bankAccount.accountNumber}</p>
                   <p style="margin: 0; font-size: 9px; color: #374151; font-family: monospace;"><strong>CCI:</strong> ${data.bankingInfo.bankAccount.cci}</p>
 
-                  <p style="margin: 5px 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">${data.bankingInfo.fiscalAddress}</p>
-                  <p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">Email: ${data.bankingInfo.contactInfo?.email}</p>
-                  <p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">${data.bankingInfo.contactInfo?.phone}</p>
+                  ${data.bankingInfo.fiscalAddress ? `<p style="margin: 5px 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">${data.bankingInfo.fiscalAddress}</p>` : ""}
+                  ${data.bankingInfo.contactInfo?.email?.length ? `<p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">Email: ${data.bankingInfo.contactInfo.email.join(" / ")}</p>` : ""}
+                  ${data.bankingInfo.contactInfo?.phone || data.bankingInfo.contactInfo?.mobile ? `<p style="margin: 0 0 5px 0; color: #374151; font-weight: 600; font-size: 8px;">${[data.bankingInfo.contactInfo?.phone, data.bankingInfo.contactInfo?.mobile].filter(Boolean).join(" / ")}</p>` : ""}
                 </div>
                 `
       : data.companyAccountInfo
         ? `
                 <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 10px; border-left: 4px solid #3b82f6;">
                   <p style="margin: 3px 0; font-size: 10px; color: #374151; font-family: monospace;"><strong>CUENTA:</strong> ${data.companyAccountInfo}</p>
-                  <div style="margin-top: 6px;">
-                    <span style="background: #1f2937; color: white; padding: 3px 6px; border-radius: 4px; font-size: 9px; font-weight: 700;">BCP</span>
-                  </div>
                 </div>
                 `
         : ""

@@ -1,987 +1,354 @@
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
-import { getBankingInfoByCompanyCode, type BankingInfo } from "./company-banking-info"
+import { profileToBankingInfo, type CompanyOperationalProfile } from "./company-config"
+import { fetchCompanyOperationalProfile } from "./company-config-reads"
+import type { BankingInfo } from "./company-banking-info"
 import { supabase } from "./supabase"
 
 export interface CCILetterData {
-  // Información de la empresa (se obtiene automáticamente de la BD)
+  companyId?: string
   companyName?: string
   companyRuc?: string
   companyCode: string
   companyLogoUrl?: string
-
-  // Información bancaria (se obtiene automáticamente por código de empresa)
   bankingInfo?: BankingInfo
 
-  // Información de la carta
   letterNumber: string
 
-  // Información del cliente
   clientName: string
   clientRuc: string
-  clientAddress: string // Dirección de entrega (fallback)
-  clientFiscalAddress?: string // Nueva dirección fiscal
+  clientAddress: string
+  clientFiscalAddress?: string
 
-  // Información adicional
   ocam?: string | null
   oc?: string | null
   siaf?: string | null
   physical_order?: string | null
 
-  // Creado por
   createdBy: string
-
   customDate?: Date
 }
 
-// URLs de las hojas membretadas eliminadas - ahora se obtienen de la BD
-// Función para determinar qué hoja membretada usar eliminada - ahora se obtiene de la BD
-
-// Función para determinar el tipo de plantilla
-const getLetterheadType = (companyCode: string): "AGLE" | "ARM" | "GALUR" | null => {
-  const upperCode = companyCode.toUpperCase()
-
-  if (upperCode.includes("AGLE")) {
-    return "AGLE"
-  } else if (upperCode.includes("ARM")) {
-    return "ARM"
-  } else if (upperCode.includes("GALUR")) {
-    return "GALUR"
-  }
-
-  return null
+function escapeHtml(raw: string | null | undefined): string {
+  return String(raw ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
 }
 
-// Función para cargar imagen como base64
 const loadImageAsBase64 = async (url: string): Promise<string> => {
   return new Promise((resolve, reject) => {
     const img = new Image()
     img.crossOrigin = "anonymous"
-
     img.onload = () => {
       const canvas = document.createElement("canvas")
       const ctx = canvas.getContext("2d")
-
       canvas.width = img.width
       canvas.height = img.height
-
       if (ctx) {
         ctx.drawImage(img, 0, 0)
-        const dataURL = canvas.toDataURL("image/png")
-        resolve(dataURL)
+        resolve(canvas.toDataURL("image/png"))
       } else {
         reject(new Error("No se pudo obtener el contexto del canvas"))
       }
     }
-
-    img.onerror = () => {
-      reject(new Error(`Error al cargar la imagen: ${url}`))
-    }
-
+    img.onerror = () => reject(new Error(`Error al cargar la imagen: ${url}`))
     img.src = url
   })
 }
 
-export const generateCCILetter = async (data: CCILetterData): Promise<void> => {
-  console.log("🚀 Iniciando generación de Carta de CCI...")
+async function renderHtmlToPdf(htmlContent: string, fileName: string): Promise<void> {
+  const tempDiv = document.createElement("div")
+  tempDiv.innerHTML = htmlContent
+  tempDiv.style.position = "absolute"
+  tempDiv.style.left = "-9999px"
+  tempDiv.style.top = "0"
+  tempDiv.style.width = "210mm"
+  tempDiv.style.backgroundColor = "white"
+  tempDiv.style.fontFamily = "Arial, sans-serif"
+  document.body.appendChild(tempDiv)
 
   try {
-    // Obtener información del usuario activo
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser()
-
-    if (userError || !user) {
-      console.error("❌ Error obteniendo usuario:", userError)
-      throw new Error("No se pudo obtener la información del usuario activo")
-    }
-
-    // Obtener el perfil del usuario para determinar su empresa
-    const { data: profile, error: profileError } = await supabase
-      .from("profiles")
-      .select(`
-        *,
-        departments!profiles_department_id_fkey (
-          id,
-          name,
-          company_id
-        )
-      `)
-      .eq("id", user.id)
-      .single()
-
-    if (profileError || !profile) {
-      console.error("❌ Error obteniendo perfil:", profileError)
-      throw new Error("No se pudo obtener el perfil del usuario")
-    }
-
-    // Determinar la empresa del usuario
-    let userCompanyCode = data.companyCode
-    let companyId: string | null = null
-
-    if (profile.role === "admin" && (profile as any).selectedCompanyId) {
-      // Para admins, usar la empresa seleccionada
-      const { data: selectedCompany, error: companyError } = await supabase
-        .from("companies")
-        .select("id, code, name, ruc, logo_url")
-        .eq("id", (profile as any).selectedCompanyId)
-        .single()
-
-      if (selectedCompany && !companyError) {
-        userCompanyCode = selectedCompany.code
-        companyId = selectedCompany.id
-        // Actualizar los datos de la empresa
-        data.companyCode = selectedCompany.code
-        data.companyName = selectedCompany.name
-        data.companyRuc = selectedCompany.ruc || "N/A"
-        data.companyLogoUrl = selectedCompany.logo_url || undefined
-        console.log("👤 Admin detectado - Empresa seleccionada:", selectedCompany.name, selectedCompany.code)
-      }
-    } else if (profile.departments?.company_id) {
-      // Para usuarios regulares, usar la empresa de su departamento
-      const { data: userCompany, error: companyError } = await supabase
-        .from("companies")
-        .select("id, code, name, ruc, logo_url")
-        .eq("id", profile.departments.company_id)
-        .single()
-
-      if (userCompany && !companyError) {
-        userCompanyCode = userCompany.code
-        companyId = userCompany.id
-        // Actualizar los datos de la empresa
-        data.companyCode = userCompany.code
-        data.companyName = userCompany.name
-        data.companyRuc = userCompany.ruc || "N/A"
-        data.companyLogoUrl = userCompany.logo_url || undefined
-        console.log("👤 Usuario regular detectado - Empresa:", userCompany.name, userCompany.code)
-      }
-    }
-
-    // Si no se pudo obtener la empresa del usuario, intentar buscar por código
-    if (!data.companyName && data.companyCode) {
-      console.log("🔍 Buscando empresa por código:", data.companyCode)
-      const { data: companyByCode, error: codeError } = await supabase
-        .from("companies")
-        .select("id, code, name, ruc, logo_url")
-        .eq("code", data.companyCode.toUpperCase())
-        .single()
-
-      if (companyByCode && !codeError) {
-        data.companyName = companyByCode.name
-        data.companyRuc = companyByCode.ruc || "N/A"
-        data.companyLogoUrl = companyByCode.logo_url || undefined
-        console.log("✅ Empresa encontrada por código:", companyByCode.name)
-      } else {
-        console.warn("⚠️ No se pudo encontrar la empresa por código:", data.companyCode)
-      }
-    }
-
-    console.log("🏢 Datos finales de empresa:", {
-      code: data.companyCode,
-      name: data.companyName,
-      ruc: data.companyRuc,
-      logo: data.companyLogoUrl ? "Sí" : "No",
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    const contentHeight = tempDiv.scrollHeight || 1123
+    const canvas = await html2canvas(tempDiv, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: true,
+      backgroundColor: "#ffffff",
+      width: 794,
+      height: contentHeight,
+      scrollX: 0,
+      scrollY: 0,
+      logging: false,
     })
 
-    // Obtener información bancaria automáticamente si tenemos el código de empresa
-    if (data.companyCode && !data.bankingInfo) {
-      const bankingInfo = getBankingInfoByCompanyCode(data.companyCode)
-      if (bankingInfo) {
-        data.bankingInfo = bankingInfo
-      }
-      console.log("✅ Banking info obtained for company:", data.companyCode, data.bankingInfo ? "Sí" : "No")
+    const a4Width = 210
+    const a4Height = 297
+    const pdfHeight = (canvas.height * a4Width) / canvas.width
+    const pdf = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: pdfHeight > a4Height ? [a4Width, pdfHeight] : "a4",
+    })
+    pdf.addImage(canvas.toDataURL("image/png", 1.0), "PNG", 0, 0, a4Width, pdfHeight, undefined, "FAST")
+    pdf.save(fileName)
+  } finally {
+    if (document.body.contains(tempDiv)) {
+      document.body.removeChild(tempDiv)
     }
+  }
+}
 
-    // Validar que tenemos los datos mínimos necesarios
-    if (!data.companyName || !data.companyRuc) {
-      throw new Error(
-        "No se pudieron obtener los datos de la empresa. Verifique que la empresa esté correctamente configurada.",
-      )
-    }
+export const generateCCILetter = async (data: CCILetterData): Promise<void> => {
+  let targetCompanyId = data.companyId || null
+  let targetCompanyCode = data.companyCode || ""
 
-    // Determinar qué hoja membretada usar
-    // Fetch from DB
-    let letterheadUrl: string | null = null
-    const { data: companyLet } = await supabase.from('companies').select('letterhead_url').eq('code', data.companyCode).maybeSingle()
-    letterheadUrl = (companyLet as any)?.letterhead_url || null
-
-    const letterheadType = getLetterheadType(data.companyCode)
-    console.log("📄 Hoja membretada seleccionada:", letterheadType, letterheadUrl)
-
-    let letterheadBase64: string | null = null
-
-    // Cargar hoja membretada si está disponible
-    if (letterheadUrl) {
-      try {
-        console.log("⏳ Cargando hoja membretada...")
-        letterheadBase64 = await loadImageAsBase64(letterheadUrl)
-        console.log("✅ Hoja membretada cargada exitosamente")
-      } catch (error) {
-        console.warn("⚠️ Error al cargar hoja membretada, usando diseño estándar:", error)
-        letterheadBase64 = null
-      }
-    }
-
-    console.log("🎨 Creando contenido HTML de la Carta de CCI...")
-
-    // Crear el HTML temporal para el PDF
-    const htmlContent = createCCILetterHTML(data, letterheadBase64, letterheadType)
-
-    // Crear un elemento temporal en el DOM
-    const tempDiv = document.createElement("div")
-    tempDiv.innerHTML = htmlContent
-    tempDiv.style.position = "absolute"
-    tempDiv.style.left = "-9999px"
-    tempDiv.style.top = "0"
-    tempDiv.style.width = "210mm" // A4 width exactly
-    tempDiv.style.backgroundColor = "white"
-    tempDiv.style.fontFamily = "Arial, sans-serif"
-    document.body.appendChild(tempDiv)
-
+  if (!targetCompanyId) {
     try {
-      console.log("⏳ Esperando renderizado del contenido...")
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (user) {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("company_id, departments!profiles_department_id_fkey(company_id)")
+          .eq("id", user.id)
+          .maybeSingle()
 
-      // Esperar un poco para que el contenido se renderice
-      await new Promise((resolve) => setTimeout(resolve, 3000)) // Más tiempo para cargar imágenes
-
-      // Obtener las dimensiones reales del contenido
-      const contentHeight = tempDiv.scrollHeight
-      const contentWidth = tempDiv.scrollWidth
-
-      console.log("📏 Dimensiones del contenido:", { width: contentWidth, height: contentHeight })
-
-      // Convertir HTML a canvas con configuración para A4
-      console.log("🖼️ Convirtiendo HTML a canvas...")
-
-      const canvas = await html2canvas(tempDiv, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: "#ffffff",
-        width: 794, // A4 width in pixels at 96 DPI
-        height: contentHeight,
-        scrollX: 0,
-        scrollY: 0,
-        logging: false,
-      })
-
-      // Dimensiones A4 en mm
-      const a4Width = 210
-      const a4Height = 297
-
-      const imgWidth = canvas.width
-      const imgHeight = canvas.height
-
-      // Calcular altura proporcional manteniendo el ancho A4
-      const pdfHeight = (imgHeight * a4Width) / imgWidth
-
-      console.log("📄 Creando PDF con dimensiones A4:", { width: a4Width, height: pdfHeight })
-
-      // Crear PDF con formato A4
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: pdfHeight > a4Height ? [a4Width, pdfHeight] : "a4",
-      })
-
-      // Convertir canvas a imagen
-      const imgData = canvas.toDataURL("image/png", 1.0) // Máxima calidad
-
-      // Agregar la imagen al PDF ocupando todo el ancho A4
-      pdf.addImage(imgData, "PNG", 0, 0, a4Width, pdfHeight, undefined, "FAST")
-
-      // Descargar el PDF
-      const fileName = `Carta_CCI_${data.letterNumber}_${data.clientName.replace(/\s+/g, "_")}.pdf`
-      pdf.save(fileName)
-
-      console.log("✅ Carta de CCI generada y descargada exitosamente:", fileName)
-    } catch (error) {
-      console.error("❌ Error en generación de Carta de CCI:", error)
-      throw error
-    } finally {
-      // Limpiar el elemento temporal
-      if (document.body.contains(tempDiv)) {
-        document.body.removeChild(tempDiv)
+        targetCompanyId =
+          (profile as any)?.company_id || (profile as any)?.departments?.company_id || null
       }
+    } catch (err) {
+      console.warn("No se pudo obtener la empresa del perfil para carta CCI:", err)
     }
-  } catch (error) {
-    console.error("❌ Error general en generación de Carta de CCI:", error)
-    throw error
   }
+
+  const { profile } = await fetchCompanyOperationalProfile(supabase, {
+    id: targetCompanyId,
+    code: targetCompanyCode || null,
+  })
+
+  if (profile) {
+    data.companyId = profile.id
+    data.companyCode = profile.code
+    data.companyName = data.companyName || profile.name
+    data.companyRuc = data.companyRuc || profile.ruc || "N/A"
+    data.companyLogoUrl = data.companyLogoUrl || profile.logo_url || undefined
+    if (!data.bankingInfo) {
+      data.bankingInfo = profileToBankingInfo(profile) || undefined
+    }
+  }
+
+  if (!data.companyName) {
+    throw new Error("No se pudieron obtener los datos de la empresa. Verifica la configuración empresarial.")
+  }
+
+  let letterheadBase64: string | null = null
+  if (profile?.letterhead_url) {
+    try {
+      letterheadBase64 = await loadImageAsBase64(profile.letterhead_url)
+    } catch (error) {
+      console.warn("Error al cargar hoja membretada, usando encabezado corporativo estándar:", error)
+    }
+  }
+
+  let logoBase64: string | null = null
+  if (!letterheadBase64 && data.companyLogoUrl) {
+    try {
+      logoBase64 = await loadImageAsBase64(data.companyLogoUrl)
+    } catch {
+      logoBase64 = null
+    }
+  }
+
+  let signatureBase64: string | null = null
+  if (profile?.signatureUrl) {
+    try {
+      signatureBase64 = await loadImageAsBase64(profile.signatureUrl)
+    } catch {
+      signatureBase64 = null
+    }
+  }
+
+  const htmlContent = createUnifiedCCILetterHTML(data, profile, letterheadBase64, logoBase64, signatureBase64)
+  const safeClient = data.clientName.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40)
+  const fileName = `Carta_CCI_${data.companyCode || "EMP"}_${safeClient}.pdf`
+  await renderHtmlToPdf(htmlContent, fileName)
 }
 
-const createCCILetterHTML = (
+function createUnifiedCCILetterHTML(
   data: CCILetterData,
+  profile: CompanyOperationalProfile | null,
   letterheadBase64: string | null,
-  letterheadType: "AGLE" | "ARM" | "GALUR" | null,
-): string => {
-  const currentDate = data.customDate
-    ? data.customDate.toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    : new Date().toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
+  logoBase64: string | null,
+  signatureBase64: string | null,
+): string {
+  const accentColor = profile?.color || "#1348C7"
+  const city = profile?.fiscalCity || "Lima"
+  const formattedDate = (data.customDate || new Date()).toLocaleDateString("es-PE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
 
-  // Si tenemos hoja membretada, usar la plantilla específica
-  if (letterheadBase64 && letterheadType) {
-    switch (letterheadType) {
-      case "AGLE":
-        return createAGLELetterheadHTML(data, letterheadBase64, currentDate)
-      case "ARM":
-        return createARMLetterheadHTML(data, letterheadBase64, currentDate)
-      case "GALUR":
-        return createGALURLetterheadHTML(data, letterheadBase64, currentDate)
-      default:
-        return createStandardHTML(data, currentDate)
-    }
-  }
+  const referenceParts = [
+    data.ocam ? `O/C Electrónica: ${escapeHtml(data.ocam)}` : "",
+    data.physical_order ? `O/C Física: ${escapeHtml(data.physical_order)}` : "",
+    data.oc ? `OC: ${escapeHtml(data.oc)}` : "",
+    data.siaf ? `Exp. SIAF: ${escapeHtml(data.siaf)}` : "",
+  ].filter(Boolean)
 
-  // Diseño estándar sin membrete
-  return createStandardHTML(data, currentDate)
-}
+  const bank = data.bankingInfo?.bankAccount
+  const detraction = data.bankingInfo?.detractionAccount
+  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no registrada"
+  const topPadding = letterheadBase64 ? "42mm" : "20mm"
 
-
-const createGALURLetterheadHTML = (data: CCILetterData, letterheadBase64: string, currentDate: string): string => {
-  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
-
-  // Estilos de filas para GALUR - Texto un poco más pequeño para asegurar que quepa
-  const labelStyle = "padding: 3mm 0; font-weight: 600; color: #666; width: 35%; font-size: 10px;"
-  const valueStyle = "padding: 3mm 0; color: #1a1a1a; font-weight: 700; font-size: 11px;"
-
-  let bankingInfoRows = `
-    <tr>
-      <td style="${labelStyle}">EMPRESA:</td>
-      <td style="${valueStyle}">${data.companyName || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="${labelStyle}">RUC:</td>
-      <td style="${valueStyle}">${data.companyRuc || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="${labelStyle}">ENTIDAD BANCARIA:</td>
-      <td style="${valueStyle}">
-        ${data.bankingInfo?.bankAccount?.bank || "BANCO DE CRÉDITO DEL PERÚ (BCP)"}
-      </td>
-    </tr>
-    <tr>
-      <td style="${labelStyle}">NÚMERO DE CUENTA:</td>
-      <td style="${valueStyle} font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.accountNumber || "N/A"}
-      </td>
-    </tr>
-    <tr>
-      <td style="${labelStyle}">CÓDIGO CCI:</td>
-      <td style="${valueStyle} font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.cci || "N/A"}
-      </td>
-    </tr>
-  `
-
-  if (data.ocam) {
-    bankingInfoRows += `
-    <tr>
-      <td style="${labelStyle}">OCAM:</td>
-      <td style="${valueStyle}">${data.ocam}</td>
-    </tr>
+  const bankTableRows = bank
+    ? `
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; width: 38%; background: #f8fafc;">Entidad Bancaria</td>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db;">${escapeHtml(bank.bank)} (${escapeHtml(bank.type)} SOLES)</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; background: #f8fafc;">N° de Cuenta</td>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-family: monospace;">${escapeHtml(bank.accountNumber)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; background: #f8fafc;">Código de Cuenta Interbancaria (CCI)</td>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-family: monospace; font-weight: 700;">${escapeHtml(bank.cci || "Por configurar")}</td>
+      </tr>
     `
-  }
-
-  if (data.oc) {
-    bankingInfoRows += `
-    <tr>
-      <td style="${labelStyle}">OC:</td>
-      <td style="${valueStyle}">${data.oc}</td>
-    </tr>
+    : `
+      <tr>
+        <td colspan="2" style="padding: 12px; border: 1px solid #d1d5db; color: #64748b; font-style: italic;">
+          Los datos bancarios aún no han sido configurados en Configuración → Empresas y Perú.
+        </td>
+      </tr>
     `
-  }
 
-  if (data.physical_order) {
-    bankingInfoRows += `
-    <tr>
-      <td style="${labelStyle}">ORDEN FÍSICA:</td>
-      <td style="${valueStyle}">${data.physical_order}</td>
-    </tr>
+  const detractionRow = detraction
+    ? `
+      <tr>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; background: #f8fafc;">Cuenta de Detracción (BN)</td>
+        <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-family: monospace;">${escapeHtml(detraction.accountNumber)}</td>
+      </tr>
     `
-  }
+    : ""
 
-  if (data.siaf) {
-    bankingInfoRows += `
-    <tr>
-      <td style="${labelStyle}">SIAF:</td>
-      <td style="${valueStyle}">${data.siaf}</td>
-    </tr>
-    `
-  }
+  const contactLines = [
+    data.bankingInfo?.fiscalAddress ? `<strong>Domicilio Fiscal:</strong> ${escapeHtml(data.bankingInfo.fiscalAddress)}` : "",
+    data.bankingInfo?.contactInfo?.phone ? `<strong>Teléfono:</strong> ${escapeHtml(data.bankingInfo.contactInfo.phone)}` : "",
+    data.bankingInfo?.contactInfo?.mobile ? `<strong>Celular:</strong> ${escapeHtml(data.bankingInfo.contactInfo.mobile)}` : "",
+    data.bankingInfo?.contactInfo?.email?.length
+      ? `<strong>Correo:</strong> ${escapeHtml(data.bankingInfo.contactInfo.email.join(" / "))}`
+      : "",
+  ].filter(Boolean)
 
   return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #1a1a1a; position: relative; overflow: hidden; margin: 0; padding: 0;">
-
-      <!-- Hoja membretada como fondo -->
-      <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-        <img src="${letterheadBase64}" alt="Hoja Membretada" style="width: 100%; height: 100%; object-fit: cover;" />
-      </div>
-
-      <!-- Contenido sobre la hoja membretada - Ajustado para GALUR -->
-      <!-- Margen Izquierdo 45mm para evitar franja verde -->
-      <div style="position: relative; z-index: 2; padding: 0; margin: 0; width: 100%; height: 100%;">
-
-        <!-- Área de fecha - Alineada a la derecha de la zona blanca -->
-        <div style="position: absolute; top: 50mm; right: 20mm; text-align: right;">
-          <p style="margin: 0; font-size: 13px; font-weight: 600; color: #1a1a1a;">Lima, ${currentDate}.</p>
-        </div>
-
-        <!-- Título de la carta - Centrado en el área útil (de 60mm a 210mm-20mm) -->
-        <div style="position: absolute; top: 60mm; left: 45mm; right: 20mm; text-align: center;">
-          <h1 style="margin: 0; font-size: 16px; font-weight: 800; color: #1a1a1a; letter-spacing: 0.5px; text-decoration: underline;">CARTA DE AUTORIZACIÓN</h1>
-        </div>
-
-        <!-- Área del destinatario - Ajustada al área blanca -->
-        <div style="position: absolute; top: 70mm; left: 45mm; right: 20mm;">
-          <div style="margin-bottom: 6mm;">
-            <p style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">SEÑORES:</p>
-            <h3 style="margin: 0 0 2mm 0; font-size: 13px; font-weight: 800; color: #1a1a1a; line-height: 1.2;">${data.clientName}</h3>
-            <p style="margin: 0 0 2mm 0; font-size: 10px; color: #666;">RUC: ${data.clientRuc}</p>
-            <p style="margin: 0; font-size: 10px; color: #666; line-height: 1.3;">${addressToDisplay}</p>
+    <div style="width: 210mm; min-height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #0f172a; position: relative; overflow: hidden; margin: 0; padding: 0;">
+      ${
+        letterheadBase64
+          ? `<div style="position: absolute; inset: 0; z-index: 1;"><img src="${letterheadBase64}" alt="Hoja membretada" style="width: 100%; height: 100%; object-fit: cover;" /></div>`
+          : ""
+      }
+      <div style="position: relative; z-index: 2; padding: ${topPadding} 22mm 22mm 22mm; box-sizing: border-box;">
+        ${
+          !letterheadBase64
+            ? `
+          <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid ${escapeHtml(accentColor)}; padding-bottom: 10px; margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              ${logoBase64 ? `<img src="${logoBase64}" alt="Logo" style="max-height: 48px; max-width: 110px; object-fit: contain;" />` : ""}
+              <div>
+                <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">${escapeHtml(data.companyName)}</h2>
+                <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569; font-family: monospace;">RUC: ${escapeHtml(data.companyRuc || "N/A")}</p>
+              </div>
+            </div>
+            <div style="text-align: right; font-size: 10px; color: #64748b;">
+              <p style="margin: 0; font-weight: 700; color: ${escapeHtml(accentColor)};">CARTA DE AUTORIZACIÓN CCI</p>
+              <p style="margin: 2px 0 0 0; font-family: monospace;">${escapeHtml(data.letterNumber)}</p>
+            </div>
           </div>
-          
-          <p style="margin: 6mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">Presente. –</p>
+        `
+            : ""
+        }
+
+        <div style="text-align: right; font-size: 11px; margin-bottom: 14px; color: #334155;">
+          ${escapeHtml(city)}, ${escapeHtml(formattedDate)}
         </div>
 
-        <!-- Contenido principal - Ajustado al área blanca -->
-        <div style="position: absolute; top: 110mm; left: 50mm; right: 25mm; line-height: 1.4;">
-          <p style="margin: 0 0 5mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Por medio de la presente, comunico a usted, que la entidad bancaria, número de cuenta y el 
-            respectivo Código de Cuenta Interbancario (CCI) de la empresa que represento es la siguiente:
+        <div style="text-align: center; margin-bottom: 18px;">
+          <h1 style="margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.4px; text-decoration: underline;">
+            CARTA DE AUTORIZACIÓN DE PAGO CON CÓDIGO DE CUENTA INTERBANCARIA (CCI)
+          </h1>
+          <p style="margin: 4px 0 0 0; font-size: 12px; font-weight: 700;">N° ${escapeHtml(data.letterNumber)}</p>
+        </div>
+
+        <div style="margin-bottom: 14px; font-size: 11.5px; line-height: 1.5;">
+          <p style="margin: 0 0 2px 0; font-weight: 700;">Señores:</p>
+          <p style="margin: 0 0 2px 0; font-weight: 800; font-size: 12.5px;">${escapeHtml(data.clientName)}</p>
+          <p style="margin: 0 0 2px 0;">RUC: <strong>${escapeHtml(data.clientRuc)}</strong></p>
+          <p style="margin: 0;">${escapeHtml(addressToDisplay)}</p>
+          ${referenceParts.length > 0 ? `<p style="margin: 8px 0 0 0; padding: 6px 10px; background: #f8fafc; border-left: 3px solid ${escapeHtml(accentColor)}; font-size: 10.5px;"><strong>Referencia:</strong> ${referenceParts.join(" | ")}</p>` : ""}
+        </div>
+
+        <div style="font-size: 11.5px; line-height: 1.6; text-align: justify; margin-bottom: 14px;">
+          <p style="margin: 0 0 10px 0;">
+            Por medio de la presente, autorizo expresamente que los pagos que correspondan a favor de
+            <strong>${escapeHtml(data.companyName)}</strong>, identificada con RUC N°
+            <strong>${escapeHtml(data.companyRuc || "N/A")}</strong>, sean abonados en la cuenta bancaria en
+            moneda nacional (Soles) que se detalla a continuación, conforme a la normativa vigente de Tesorería del Perú:
           </p>
 
-          <!-- Información bancaria -->
-          <div style="margin: 6mm 0;">
-            <table style="width: 100%; border-collapse: collapse;">
-              ${bankingInfoRows}
-            </table>
-          </div>
+          <table style="width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 11px;">
+            <tbody>
+              <tr>
+                <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; background: #f8fafc;">Titular de la Cuenta</td>
+                <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700;">${escapeHtml(data.companyName)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-weight: 700; background: #f8fafc;">RUC del Titular</td>
+                <td style="padding: 8px 12px; border: 1px solid #d1d5db; font-family: monospace;">${escapeHtml(data.companyRuc || "N/A")}</td>
+              </tr>
+              ${bankTableRows}
+              ${detractionRow}
+            </tbody>
+          </table>
 
-          <p style="margin: 5mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Se certifica que el número de cuenta bancaria informado se encuentra vinculado al RUC 
-            indicado, conforme a los datos registrados en el sistema financiero nacional al momento de su 
-            apertura.
-          </p>
-
-          <p style="margin: 5mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Asimismo, dejo constancia que la factura a ser emitida por mi representada, una vez cumplida o 
-            atendida la correspondiente Orden de Compra y/o de Servicio o las prestaciones en bienes y/o 
-            servicios materia del contrato quedará cancelada para todos sus efectos mediante la sola 
-            acreditación del importe de la referida factura a favor de la cuenta en la entidad bancaria a que 
-            se refiere el primer párrafo de la presente.
-          </p>
-        </div>
-
-        <!-- Área de despedida y firma - Ajustado para no chocar con las ondas inferiores -->
-        <div style="position: absolute; bottom: 50mm; left: 50mm; right: 20mm;">
-          <p style="margin: 0; font-size: 10px; color: #1a1a1a;">Atentamente,</p>
-        </div>
-      </div>
-    </div>
-  `
-}
-
-const createARMLetterheadHTML = (data: CCILetterData, letterheadBase64: string, currentDate: string): string => {
-  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
-
-  let bankingInfoRows = `
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666; width: 30%;">EMPRESA:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.companyName || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">RUC:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.companyRuc || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">ENTIDAD BANCARIA:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">
-        ${data.bankingInfo?.bankAccount?.bank || "BANCO DE CRÉDITO DEL PERÚ (BCP)"}
-      </td>
-    </tr>
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">NÚMERO DE CUENTA:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.accountNumber || "N/A"}
-      </td>
-    </tr>
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">CÓDIGO CCI:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.cci || "N/A"}
-      </td>
-    </tr>
-  `
-
-  if (data.ocam) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">OCAM:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.ocam}</td>
-    </tr>
-    `
-  }
-
-  if (data.oc) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">OC:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.oc}</td>
-    </tr>
-    `
-  }
-
-  if (data.physical_order) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">ORDEN FÍSICA:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.physical_order}</td>
-    </tr>
-    `
-  }
-
-  if (data.siaf) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 4mm 6mm; font-weight: 600; color: #666;">SIAF:</td>
-      <td style="padding: 4mm 6mm; color: #1a1a1a; font-weight: 700;">${data.siaf}</td>
-    </tr>
-    `
-  }
-
-  return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #1a1a1a; position: relative; overflow: hidden; margin: 0; padding: 0;">
-
-      <!-- Hoja membretada como fondo -->
-      <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-        <img src="${letterheadBase64}" alt="Hoja Membretada" style="width: 100%; height: 100%; object-fit: cover;" />
-      </div>
-
-      <!-- Contenido sobre la hoja membretada - Ajustado exactamente a las áreas de la plantilla -->
-      <div style="position: relative; z-index: 2; padding: 0; margin: 0; width: 100%; height: 100%;">
-
-        <!-- Área de fecha - Posicionada en la esquina superior derecha -->
-        <div style="position: absolute; top: 40mm; right: 20mm; text-align: right;">
-          <p style="margin: 0; font-size: 13px; font-weight: 600; color: #1a1a1a;">Lima, ${currentDate}.</p>
-        </div>
-
-        <!-- Título de la carta -->
-        <div style="position: absolute; top: 50mm; left: 0; right: 0; text-align: center;">
-          <h1 style="margin: 0; font-size: 16px; font-weight: 800; color: #1a1a1a; letter-spacing: 0.5px;">CARTA DE AUTORIZACIÓN</h1>
-        </div>
-
-        <!-- Área del destinatario - Posicionada exactamente donde está en la plantilla -->
-        <div style="position: absolute; top: 60mm; left: 20mm; right: 20mm;">
-          <div style="margin-bottom: 8mm;">
-            <p style="margin: 0 0 4mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">SEÑORES:</p>
-            <h3 style="margin: 0 0 3mm 0; font-size: 13px; font-weight: 800; color: #1a1a1a; line-height: 1.2;">${data.clientName}</h3>
-            <p style="margin: 0 0 2mm 0; font-size: 10px; color: #666;">RUC: ${data.clientRuc}</p>
-            <p style="margin: 0; font-size: 10px; color: #666; line-height: 1.3;">${addressToDisplay}</p>
-          </div>
-          
-          <p style="margin: 8mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">Presente. –</p>
-        </div>
-
-        <!-- Contenido principal - Posicionado después del área del destinatario -->
-        <div style="position: absolute; top: 100mm; left: 20mm; right: 20mm; line-height: 1.4;">
-          <p style="margin: 0 0 6mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Por medio de la presente, comunico a usted, que la entidad bancaria, número de cuenta y el 
-            respectivo Código de Cuenta Interbancario (CCI) de la empresa que represento es la siguiente:
-          </p>
-
-          <!-- Información bancaria en tabla simple sin fondos que compitan con la plantilla -->
-          <div style="margin: 8mm 0;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
-              ${bankingInfoRows}
-            </table>
-          </div>
-
-          <p style="margin: 6mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Se certifica que el número de cuenta bancaria informado se encuentra vinculado al RUC 
-            indicado, conforme a los datos registrados en el sistema financiero nacional al momento de su 
-            apertura.
-          </p>
-
-          <p style="margin: 6mm 0; font-size: 10px; color: #1a1a1a; text-align: justify;">
-            Asimismo, dejo constancia que la factura a ser emitida por mi representada, una vez cumplida o 
-            atendida la correspondiente Orden de Compra y/o de Servicio o las prestaciones en bienes y/o 
-            servicios materia del contrato quedará cancelada para todos sus efectos mediante la sola 
-            acreditación del importe de la referida factura a favor de la cuenta en la entidad bancaria a que 
-            se refiere el primer párrafo de la presente.
+          <p style="margin: 10px 0 0 0;">
+            Asimismo, dejo constancia de que la cuenta bancaria indicada está vinculada al RUC consignado y que cualquier
+            modificación será comunicada oportunamente por escrito.
           </p>
         </div>
 
-        <!-- Área de despedida y firma - Posicionada en la parte inferior -->
-        <div style="position: absolute; bottom: 30mm; left: 20mm; right: 20mm;">
-          <p style="margin: 0 0 15mm 0; font-size: 10px; color: #1a1a1a;">Atentamente,</p>
-          
-        </div>
-      </div>
-    </div>
-  `
-}
-
-const createAGLELetterheadHTML = (data: CCILetterData, letterheadBase64: string, currentDate: string): string => {
-  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
-
-  let bankingInfoRows = `
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666; width: 30%;">EMPRESA:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.companyName || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">RUC:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.companyRuc || "N/A"}</td>
-    </tr>
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">ENTIDAD BANCARIA:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">
-        ${data.bankingInfo?.bankAccount?.bank || "BANCO DE CRÉDITO DEL PERÚ (BCP)"}
-      </td>
-    </tr>
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">NÚMERO DE CUENTA:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.accountNumber || "N/A"}
-      </td>
-    </tr>
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">CÓDIGO CCI:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-        ${data.bankingInfo?.bankAccount?.cci || "N/A"}
-      </td>
-    </tr>
-  `
-
-  if (data.ocam) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">OCAM:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.ocam}</td>
-    </tr>
-    `
-  }
-
-  if (data.oc) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">OC:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.oc}</td>
-    </tr>
-    `
-  }
-
-  if (data.physical_order) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">ORDEN FÍSICA:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.physical_order}</td>
-    </tr>
-    `
-  }
-
-  if (data.siaf) {
-    bankingInfoRows += `
-    <tr>
-      <td style="padding: 2mm 6mm; font-weight: 600; color: #666;">SIAF:</td>
-      <td style="padding: 3mm 6mm; color: #1a1a1a; font-weight: 700;">${data.siaf}</td>
-    </tr>
-    `
-  }
-
-  return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #1a1a1a; position: relative; overflow: hidden; margin: 0; padding: 0;">
-
-      <!-- Hoja membretada como fondo -->
-      <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-        <img src="${letterheadBase64}" alt="Hoja Membretada" style="width: 100%; height: 100%; object-fit: cover;" />
-      </div>
-
-      <!-- Contenido sobre la hoja membretada - Ajustado exactamente a las áreas de la plantilla -->
-      <div style="position: relative; z-index: 2; padding: 0; margin: 0; width: 100%; height: 100%;">
-
-        <!-- Área de fecha - Posicionada en la esquina superior derecha -->
-        <div style="position: absolute; top: 40mm; right: 40mm; text-align: right;">
-          <p style="margin: 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">Lima, ${currentDate}</p>
-        </div>
-
-        <!-- Título de la carta -->
-        <div style="position: absolute; top: 50mm; left: 0; right: 0; text-align: center;">
-          <h1 style="margin: 0; font-size: 16px; font-weight: 800; color: #1a1a1a; letter-spacing: 0.5px;">CARTA DE AUTORIZACIÓN</h1>
-        </div>
-
-        <!-- Área del destinatario - Posicionada exactamente donde está en la plantilla -->
-        <div style="position: absolute; top: 60mm; left: 20mm; right: 20mm;">
-          <div style="margin-bottom: 8mm;">
-            <p style="margin: 0 0 4mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">SEÑORES:</p>
-            <h3 style="margin: 0 0 3mm 0; font-size: 13px; font-weight: 800; color: #1a1a1a; line-height: 1.2;">${data.clientName}</h3>
-            <p style="margin: 0 0 2mm 0; font-size: 10px; color: #666;">RUC: ${data.clientRuc}</p>
-            <p style="margin: 0; font-size: 10px; color: #666; line-height: 1.3;">${addressToDisplay}</p>
-          </div>
-          
-          
-        </div >
-        <div style="position: absolute; top: 88mm; left: 20mm; right: 20mm;">
-        <p style="margin: 0mm 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">Presente. –</p>
-        </div>
-
-
-        <!-- Contenido principal - Posicionado después del área del destinatario -->
-        <div style="position: absolute; top: 95mm; left: 20mm; right: 20mm; line-height: 1.4;">
-          <p style="margin: 0 0 6mm 0; font-size: 11px; color: #1a1a1a; text-align: justify;">
-            Por medio de la presente, comunico a usted, que la entidad bancaria, número de cuenta y el 
-            respectivo Código de Cuenta Interbancario (CCI) de la empresa que represento es la siguiente:
-          </p>
-
-          <!-- Información bancaria en tabla simple sin fondos que compitan con la plantilla -->
-          <div style="margin: 8mm 0;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 10px;">
-              ${bankingInfoRows}
-            </table>
-          </div>
-
-          <p style="margin: 4mm 0; font-size: 11px; color: #1a1a1a; text-align: justify;">
-            Se certifica que el número de cuenta bancaria informado se encuentra vinculado al RUC 
-            indicado, conforme a los datos registrados en el sistema financiero nacional al momento de su 
-            apertura.
-          </p>
-
-          <p style="margin: 5mm 0; font-size: 11px; color: #1a1a1a; text-align: justify;">
-            Asimismo, dejo constancia que la factura a ser emitida por mi representada, una vez cumplida o 
-            atendida la correspondiente Orden de Compra y/o de Servicio o las prestaciones en bienes y/o 
-            servicios materia del contrato quedará cancelada para todos sus efectos mediante la sola 
-            acreditación del importe de la referida factura a favor de la cuenta en la entidad bancaria a que 
-            se refiere el primer párrafo de la presente.
-          </p>
-        </div>
-
-        <!-- Área de despedida y firma - Posicionada en la parte inferior -->
-        <div style="position: absolute; bottom: 40mm; left: 30mm; right: 20mm;">
-          <p style="margin: 0 0 15mm 0; font-size: 10px; color: #1a1a1a;">Atentamente,</p>
-        </div>
-
-      </div>
-    </div>
-  `
-}
-
-const createStandardHTML = (data: CCILetterData, currentDate: string): string => {
-  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
-
-  const bankingInfoRows = `
-    <div>
-      <div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">EMPRESA:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.companyName || "N/A"}</p>
-      </div>
-      
-      <div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">RUC:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.companyRuc || "N/A"}</p>
-      </div>
-      
-      <div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">ENTIDAD BANCARIA:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">
-          ${data.bankingInfo?.bankAccount?.bank || "BANCO DE CRÉDITO DEL PERÚ (BCP)"}
-        </p>
-      </div>
-    </div>
-    
-    <div>
-      <div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">NÚMERO DE CUENTA:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-          ${data.bankingInfo?.bankAccount?.accountNumber || "N/A"}
-        </p>
-      </div>
-      
-      <div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">CÓDIGO CCI:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700; font-family: monospace;">
-          ${data.bankingInfo?.bankAccount?.cci || "N/A"}
-        </p>
-      </div>
-      
-      ${data.ocam
-      ? `<div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">OCAM:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.ocam}</p>
-      </div>`
-      : ""
-    }
-      
-      ${data.oc
-      ? `<div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">OC:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.oc}</p>
-      </div>`
-      : ""
-    }
-      
-      ${data.physical_order
-      ? `<div style="margin-bottom: 4mm;">
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">ORDEN FÍSICA:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.physical_order}</p>
-      </div>`
-      : ""
-    }
-      
-      ${data.siaf
-      ? `<div>
-        <p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; font-weight: 600; text-transform: uppercase;">SIAF:</p>
-        <p style="margin: 0; font-size: 11px; color: #1a1a1a; font-weight: 700;">${data.siaf}</p>
-      </div>`
-      : ""
-    }
-    </div>
-  `
-
-  return `
-    <div style="width: 210mm; min-height: 297mm; background: white; font-family: 'Inter', 'Segoe UI', sans-serif; color: #1a1a1a; position: relative; overflow: hidden; padding: 15mm; margin: 0;">
-
-      <!-- Header oficial con acento -->
-      <div style="text-align: center; margin-bottom: 15mm; padding: 8mm; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 6mm; border-left: 3mm solid #3b82f6;">
-        <p style="margin: 0; font-size: 11px; font-weight: 700; color: #3b82f6; letter-spacing: 0.5px;">
-          "AÑO DE LA RECUPERACIÓN Y CONSOLIDACIÓN DE LA ECONOMÍA PERUANA"
-        </p>
-      </div>
-
-      <!-- Header con logo y datos de empresa -->
-      <div style="margin-bottom: 15mm;">
-        <div style="background: #fafafa; padding: 8mm; border-radius: 4mm; border-left: 3mm solid #3b82f6;">
-          ${data.companyLogoUrl
-      ? `
-          <div style="text-align: center; margin-bottom: 8mm;">
-            <img src="${data.companyLogoUrl}" alt="Logo ${data.companyName}" style="max-width: 120px; max-height: 80px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));" crossorigin="anonymous" />
-          </div>
-          `
-      : ""
-    }
-          
-          ${data.bankingInfo?.contactInfo?.phone || data.bankingInfo?.contactInfo?.mobile
-      ? `<p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; text-align: center;">
-                  ${data.bankingInfo.contactInfo.phone ? `CENTRAL TELEFÓNICA: ${data.bankingInfo.contactInfo.phone}` : ""}
-                  ${data.bankingInfo.contactInfo.phone && data.bankingInfo.contactInfo.mobile ? " / " : ""}
-                  ${data.bankingInfo.contactInfo.mobile ? `MÓVIL: ${data.bankingInfo.contactInfo.mobile}` : ""}
-                </p>`
-      : ""
-    }
-          
-          ${data.bankingInfo?.contactInfo?.email && data.bankingInfo.contactInfo.email.length > 0
-      ? `<p style="margin: 0 0 2mm 0; font-size: 9px; color: #666; text-align: center;">${data.bankingInfo.contactInfo.email.join(" / ")}</p>`
-      : ""
-    }
-          
-          ${data.bankingInfo?.fiscalAddress
-      ? `<p style="margin: 0; font-size: 9px; color: #666; text-align: center; line-height: 1.3;">${data.bankingInfo.fiscalAddress}</p>`
-      : ""
-    }
-        </div>
-      </div>
-
-      <!-- Título de la carta -->
-      <div style="text-align: center; margin-bottom: 15mm;">
-        <div style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 8mm; border-radius: 6mm; box-shadow: 0 4mm 6mm rgba(59,130,246,0.25);">
-          <h1 style="margin: 0 0 4mm 0; font-size: 18px; font-weight: 800; letter-spacing: 1px;">CARTA DE AUTORIZACIÓN</h1>
-          <p style="margin: 0; font-size: 14px; font-weight: 600;">N°${data.letterNumber}</p>
-        </div>
-      </div>
-
-      <!-- Fecha -->
-      <div style="text-align: right; margin-bottom: 15mm;">
-        <p style="margin: 0; font-size: 11px; font-weight: 600; color: #1a1a1a;">Lima, ${currentDate}.</p>
-      </div>
-
-      <!-- Información del destinatario -->
-      <div style="margin-bottom: 15mm;">
-        <div style="border: 1px solid #e5e7eb; border-radius: 4mm; overflow: hidden; box-shadow: 0 2mm 6mm rgba(0,0,0,0.08);">
-          <div style="background: linear-gradient(90deg, #374151 0%, #4b5563 100%); color: white; padding: 6mm 10mm;">
-            <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">DESTINATARIO</h3>
-          </div>
-          
-          <div style="padding: 10mm;">
-            <p style="margin: 0 0 4mm 0; font-size: 11px; font-weight: 600; color: #374151;">SEÑORES:</p>
-            <h3 style="margin: 0 0 6mm 0; font-size: 14px; font-weight: 800; color: #1a1a1a;">${data.clientName}</h3>
-            <p style="margin: 0 0 4mm 0; font-size: 10px; color: #666;">RUC: ${data.clientRuc}</p>
-            <p style="margin: 0; font-size: 10px; color: #666; line-height: 1.4;">${addressToDisplay}</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Presente -->
-      <div style="margin-bottom: 10mm;">
-        <p style="margin: 0; font-size: 11px; font-weight: 600; color: #374151;">Presente. –</p>
-      </div>
-
-      <!-- Asunto -->
-      <div style="margin-bottom: 15mm;">
-        <div style="border: 1px solid #bfdbfe; border-radius: 4mm; padding: 8mm; border-left: 3mm solid #3b82f6;">
-          <p style="margin: 0; font-size: 11px; font-weight: 700; color: #1e40af;">
-            ASUNTO: AUTORIZACIÓN PARA EL PAGO CON ABONOS DIRECTO EN CUENTA.
-          </p>
-        </div>
-      </div>
-
-      <!-- Contenido principal -->
-      <div style="margin-bottom: 15mm; line-height: 1.6;">
-        <p style="margin: 0 0 8mm 0; font-size: 11px; color: #374151; text-align: justify;">
-          Por medio de la presente, comunico a usted, que la entidad bancaria, número de cuenta y el 
-          respectivo Código de Cuenta Interbancario (CCI) de la empresa que represento es la siguiente:
-        </p>
-
-        <!-- Información bancaria -->
-        <div style="background: white; border: 1px solid #e5e7eb; border-radius: 4mm; overflow: hidden; box-shadow: 0 2mm 6mm rgba(0,0,0,0.08); margin: 8mm 0;">
-          <div style="background: linear-gradient(90deg, #3b82f6 0%, #1d4ed8 100%); color: white; padding: 6mm 10mm;">
-            <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.5px;">INFORMACIÓN BANCARIA</h3>
-          </div>
-          
-          <div style="padding: 10mm;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6mm;">
-              ${bankingInfoRows}
+        <div style="margin-top: 28px; font-size: 11.5px;">
+          <p style="margin: 0 0 10px 0;">Atentamente,</p>
+          <div style="margin-top: 12px; width: 240px; text-align: center;">
+            ${
+              signatureBase64
+                ? `<img src="${signatureBase64}" alt="Firma" style="max-height: 60px; max-width: 180px; object-fit: contain; margin: 0 auto 4px auto; display: block;" />`
+                : `<div style="height: 46px;"></div>`
+            }
+            <div style="border-top: 1px solid #0f172a; padding-top: 6px;">
+              <p style="margin: 0; font-weight: 700; font-size: 11px;">${escapeHtml(profile?.legalRepresentative || data.companyName)}</p>
+              <p style="margin: 2px 0 0 0; font-size: 10px; color: #334155;">${escapeHtml(profile?.legalRepresentativeRole || "Representante Legal")}</p>
+              ${profile?.legalRepresentativeDni ? `<p style="margin: 2px 0 0 0; font-size: 9.5px; color: #475569; font-family: monospace;">DNI/CE: ${escapeHtml(profile.legalRepresentativeDni)}</p>` : ""}
+              <p style="margin: 2px 0 0 0; font-size: 9.5px; color: #475569; font-family: monospace;">RUC: ${escapeHtml(data.companyRuc || "N/A")}</p>
             </div>
           </div>
         </div>
 
-        <p style="margin: 8mm 0; font-size: 11px; color: #374151; text-align: justify;">
-          Se certifica que el número de cuenta bancaria informado se encuentra vinculado al RUC 
-          indicado, conforme a los datos registrados en el sistema financiero nacional al momento de su 
-          apertura.
-        </p>
-
-        <p style="margin: 8mm 0; font-size: 11px; color: #374151; text-align: justify;">
-          Asimismo, dejo constancia que la factura a ser emitida por mi representada, una vez cumplida o 
-          atendida la correspondiente Orden de Compra y/o de Servicio o las prestaciones en bienes y/o 
-          servicios materia del contrato quedará cancelada para todos sus efectos mediante la sola 
-          acreditación del importe de la referida factura a favor de la cuenta en la entidad bancaria a que 
-          se refiere el primer párrafo de la presente.
-        </p>
-      </div>
-
-      <!-- Firma -->
-      <div style="margin-top: 10mm;">
-        <p style="margin: 0 0 5mm 0; font-size: 11px; color: #374151;">Atentamente,</p>
-        
-        <div style="text-align: center; margin-top: 25mm;">
-          <div style="border-bottom: 1px solid #374151; width: 200px; margin: 0 auto 4mm auto;"></div>
-          <p style="margin: 0; font-size: 11px; font-weight: 600; color: #374151;">${data.createdBy}</p>
-          <p style="margin: 0; font-size: 10px; color: #666;">${data.companyName || "N/A"}</p>
-        </div>
-      </div>
-
-      <!-- Footer con información del documento -->
-      <div style="position: absolute; bottom: 10mm; left: 15mm; right: 15mm; text-align: center; font-size: 8px; color: #9ca3af; padding: 6mm; border-top: 1px solid #f3f4f6;">
-        <p style="margin: 0;">Carta de Autorización CCI generada el ${new Date().toLocaleDateString("es-PE")} | ${data.companyName || "N/A"}</p>
+        ${
+          contactLines.length > 0 && !letterheadBase64
+            ? `
+          <div style="margin-top: 32px; padding-top: 10px; border-top: 1px solid #cbd5e1; font-size: 9.5px; color: #475569; text-align: center; line-height: 1.5;">
+            ${contactLines.join(" &nbsp;|&nbsp; ")}
+          </div>
+        `
+            : ""
+        }
       </div>
     </div>
   `

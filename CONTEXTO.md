@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-Actualizado el 19 de diciembre de 2026 en `main`. **Atlix retirado (Bloque 1) y nueva identidad visual ATLAS Sobrio Ejecutivo aplicada en todo el shell, portada, login e inicio (Bloque 2).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
+Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 83 tablas públicas con RLS activo y 12 buckets creados sin archivos (11 marcados como públicos y solo `hr-documents` como privado; revisar visibilidad antes de subir documentos sensibles). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y ocho cuentas ficticias.
@@ -50,6 +50,22 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-19 · main · Generalización multi-empresa Perú sin datos legacy (Bloque 3 de renovación)
+
+- **Núcleo puro y migración preparada (`lib/company-config.ts`, `lib/company-config-reads.ts`, `database/20261219220000_atlas_edu_company_settings.sql`)**: validadores peruanos (`validatePeruvianRuc`, `validateSunatRucChecksum` Módulo 11, `validatePeruvianCci` 20 dígitos), prefijos documentales dinámicos (`COT`, `VEN`, `GAR`, `PROV-GAR`, `CARTA`), detección/normalización dinámica de marcas monitoreadas con colores determinísticos, generador de contraseñas temporales criptográficas (`crypto.randomBytes`) y lectura/escritura con degradación elegante si `public.company_settings` aún no se ha aplicado en ATLASedu. La migración SQL (`RLS` con `(select auth.uid())`, escritura solo `admin`, índice GIN en `monitored_brands`, trigger `updated_at`) queda lista para ejecutarse en el SQL Editor de ATLASedu.
+- **Nuevo módulo UI de Configuración de Empresas Perú (`/settings/company`)**: creado `app/(dashboard)/settings/_components/company-profile-manager.tsx` y `app/(dashboard)/settings/company/page.tsx`, enlazado desde `/settings`, `components/layout/app-sidebar.tsx` («Empresas y Perú») y `app/(dashboard)/dashboard-layout-client.tsx`. Permite dar de alta y configurar cualquier empresa en Perú (RUC, ciudad/domicilio fiscal, logo, banco, CCI, cuenta de detracción BN, representante legal, DNI, firma digital, prefijos, membretes y marcas monitoreadas).
+- **Eliminación total de datos legacy hardcodeados**:
+  - `lib/company-banking-info.ts` ahora resuelve cuentas dinámicamente desde BD (eliminado `COMPANY_BANKING_INFO` legacy).
+  - `app/actions/reset-password.ts` genera contraseñas temporales aleatorias válidas para cualquier empresa (eliminados mapeos fijos).
+  - Eliminados 8 generadores de cotización `-arm`/`-galur`; unificados `lib/pdf-generator-{entity,private}.ts`, `components/quotations/{entity,private}-quotation-pdf-generator.tsx`, `app/(dashboard)/quotations/page.tsx` y `app/api/generate-quotation-pdf/route.ts`.
+  - Unificados `lib/cci-letter-generator.ts`, `lib/presentation-letter-generator.ts` y `lib/warranty-letter-generator.ts` con datos, membretes, representante y firma dinámicos desde BD.
+  - Generalizados `app/(dashboard)/sales/page.tsx` y `app/(dashboard)/sales/crm/page.tsx` (propiedad de marca y prefijos dinámicos desde `brands`/`company_settings`).
+  - Generalizados `lib/brand-utils.ts`, `lib/open-data-processing.ts`, `app/api/open-data/{process,upload,brand-rankings}/route.ts`, `app/api/brand-alerts/route.ts`, `app/(dashboard)/open-data/brand-alerts/page.tsx`, `components/open-data/brand-alerts-{report-generator,table,stats,preview}.tsx` y documentación de alertas.
+  - Limpiados `app/public/document/[id]/page.tsx`, `app/api/validate-serial/route.ts`, `components/serial-validator.tsx`, `app/(dashboard)/open-data/weekly-analysis/page.tsx`, `app/(presentation)/presentation/page.tsx`, URLs/correos/textos heredados (`agpcdocs`/`atlasdoc`/`AGPC`) y placeholders.
+  - Eliminados `public/logos/{agle,amco,arm,galur,gmc,hopelife,valhalla,worldlife,zeus}-logo.png`, `public/otros/firma-milagros-villadeza.png` y `public/otros/bcp-logo.png`.
+- **Verificación**: nueva suite `tests/multi-company.test.cjs` (incluye guardia de regresión que verifica **0 referencias legacy** en `app/`, `components/` y `lib/`), `tsc` **0 errores**, **116/116** pruebas unitarias aprobadas, benchmark OK (`RealTimeAlerts 17.73→1.64 ms`, `TaskAnalyticsDashboard 54.15→23.04 ms`, `processDataChunk 6.69→4.60 ms`) y `next build` **193/193** páginas (`/settings/company` `10.2 kB`).
+- **Nota operativa**: para habilitar la persistencia de bancos, CCI, firma digital, prefijos y marcas monitoreadas en ATLASedu, ejecutar `database/20261219220000_atlas_edu_company_settings.sql` en el SQL Editor de Supabase (ATLASedu).
 
 ### 2026-12-19 · main · Nueva identidad visual ATLAS y lavado de cara del front-end (Bloque 2 de renovación)
 

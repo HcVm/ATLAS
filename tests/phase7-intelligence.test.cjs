@@ -33,10 +33,10 @@ test("analyzeCommercialIntelligence calcula embudo, conversión, CRM y oportunid
         { id: "q4", quotation_number: "COT-4", quotation_date: "2026-05-05", valid_until: "2026-05-12", status: "sent", entity_id: "e2", entity_name: "Essalud", entity_ruc: "20131257750", owner_name: "Luis" },
       ],
       quotationItems: [
-        { quotation_id: "q1", product_brand: "WORLDLIFE", quantity: 2, offer_total_with_tax: 2000 },
-        { quotation_id: "q2", product_brand: "WORLDLIFE", quantity: 1, offer_total_with_tax: 1000 },
-        { quotation_id: "q3", product_brand: "ZEUS", quantity: 1, platform_total: 1500 },
-        { quotation_id: "q4", product_brand: "ZEUS", quantity: 2, platform_total: 3000 },
+        { quotation_id: "q1", product_brand: "MARCA A", quantity: 2, offer_total_with_tax: 2000 },
+        { quotation_id: "q2", product_brand: "MARCA A", quantity: 1, offer_total_with_tax: 1000 },
+        { quotation_id: "q3", product_brand: "MARCA B", quantity: 1, platform_total: 1500 },
+        { quotation_id: "q4", product_brand: "MARCA B", quantity: 2, platform_total: 3000 },
       ],
       sales: [
         { id: "s1", sale_number: "V-1", sale_date: "2026-04-06", quotation_code: "COT-1", entity_id: "e1", entity_name: "MINSA", entity_ruc: "20131373237", sale_status: "confirmed", total_sale: 2100 },
@@ -50,8 +50,8 @@ test("analyzeCommercialIntelligence calcula embudo, conversión, CRM y oportunid
         { id: "f1", client_id: "e1", notes: "Llamada", status: "contactado", created_at: "2026-04-01T10:00:00Z" },
       ],
       brandAlerts: [
-        { id: "a1", brand_name: "WORLDLIFE", orden_electronica: "OE-1", status: "pending" },
-        { id: "a2", brand_name: "ZEUS", orden_electronica: "OE-2", status: "attended" },
+        { id: "a1", brand_name: "MARCA A", orden_electronica: "OE-1", status: "pending" },
+        { id: "a2", brand_name: "MARCA B", orden_electronica: "OE-2", status: "attended" },
       ],
       openDataEntries: [
         { id: "od1", ruc_entidad: "20148092282", orden_electronica: "OE-900", monto_total_entrega: 12000 },

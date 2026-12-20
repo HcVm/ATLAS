@@ -402,26 +402,15 @@ export default function WeeklyAnalysisPage() {
         doc.text("|  Inteligencia de Mercado", 45, 16)
 
         // --- Company Logo ---
-        if (selectedCompany?.code) {
+        if (selectedCompany?.logo_url) {
             try {
-                // Try to load logo from public folder based on code convention
-                // e.g. AGLE -> /logos/agle-logo.png
-                // Also handle multi-word codes if necessary, assuming formatting matches file list
-                const logoName = selectedCompany.code.toLowerCase().replace(/\s+/g, '') + '-logo.png'
-                const logoUrl = `${window.location.origin}/logos/${logoName}`
-
-                const logoImg = await loadImage(logoUrl)
-
-                // Add to PDF (Top Right, below header)
-                // Maintain aspect ratio roughly, max width 40, max height 20
+                const logoImg = await loadImage(selectedCompany.logo_url)
                 const imgProps = doc.getImageProperties(logoImg)
                 const pdfWidth = 25
                 const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width
-
                 doc.addImage(logoImg, 'PNG', pageWidth - 50, 30, pdfWidth, pdfHeight)
             } catch (e) {
                 console.warn("Could not load company logo for PDF", e)
-                // Fallback: If specific logo fails, maybe just skip or show text
             }
         }
 

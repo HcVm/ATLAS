@@ -16,6 +16,7 @@ interface BrandAlert {
 }
 
 import { createServerClient } from "@/lib/supabase-server"
+import { getBrandBadgeClass } from "@/lib/company-config"
 
 async function getBrandAlertsPreview() {
   const supabase = createServerClient()
@@ -74,13 +75,6 @@ async function getBrandAlertsPreview() {
   }
 }
 
-const BRAND_COLORS: Record<string, string> = {
-  WORLDLIFE: "bg-blue-500",
-  "HOPE LIFE": "bg-green-500",
-  ZEUS: "bg-purple-500",
-  VALHALLA: "bg-orange-500",
-}
-
 export async function BrandAlertsPreview() {
   const stats = await getBrandAlertsPreview()
 
@@ -123,7 +117,7 @@ export async function BrandAlertsPreview() {
                   <Badge
                     key={brand}
                     variant="secondary"
-                    className={`${BRAND_COLORS[brand] || "bg-slate-500"} text-white hover:opacity-90 transition-opacity border-0 py-1 px-3`}
+                    className={`${getBrandBadgeClass(brand)} hover:opacity-90 transition-opacity border-0 py-1 px-3`}
                   >
                     {brand}: {count}
                   </Badge>
@@ -166,7 +160,7 @@ export async function BrandAlertsPreview() {
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="secondary"
-                        className={`${BRAND_COLORS[alert.brand_name] || "bg-slate-500"} text-white text-[10px] h-5 border-0`}
+                        className={`${getBrandBadgeClass(alert.brand_name)} text-[10px] h-5 border-0`}
                       >
                         {alert.brand_name}
                       </Badge>

@@ -23,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Search, Edit, CheckCircle, XCircle, ExternalLink, Download, Eye } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
 import Link from "next/link"
+import { getBrandBadgeClass } from "@/lib/company-config"
 import { exportToExcel, exportToCSV } from "@/lib/export-utils"
 
 interface BrandAlert {
@@ -211,14 +212,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
   useEffect(() => setVisible(50), [status, searchTerm])
 
   const getBrandBadge = (brandName: string) => {
-    const colors = {
-      WORLDLIFE: "bg-blue-500 text-white",
-      HOPELIFE: "bg-green-500 text-white",
-      ZEUS: "bg-purple-500 text-white",
-      VALHALLA: "bg-orange-500 text-white",
-    }
-
-    return <Badge className={colors[brandName as keyof typeof colors] || "bg-gray-500 text-white"}>{brandName}</Badge>
+    return <Badge className={getBrandBadgeClass(brandName)}>{brandName}</Badge>
   }
 
   const getStatusBadge = (status: string) => {

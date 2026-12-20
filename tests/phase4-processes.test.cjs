@@ -220,7 +220,7 @@ test("readSerialTraceability reúne lote, venta, garantía, entrega y tickets to
       return {
         data: {
           id: "sale-1",
-          sale_number: "VEN-2026-ARM-0001",
+          sale_number: "VEN-2026-DM1-0001",
           sale_date: "2026-04-05",
           entity_name: "MINSA",
           entity_ruc: "20131373237",

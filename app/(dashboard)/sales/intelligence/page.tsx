@@ -765,7 +765,7 @@ export default function CommercialIntelligencePage() {
                     id="bench-brand"
                     value={benchBrand}
                     onChange={(e) => setBenchBrand(e.target.value)}
-                    placeholder="Ej. WORLDLIFE"
+                    placeholder="Ej. Marca Principal"
                   />
                 </div>
                 <div className="space-y-1.5">

@@ -49,6 +49,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { AtlasMark } from "@/components/brand/atlas-logo"
 
 const slides = [
     {
@@ -65,12 +66,8 @@ const slides = [
                     className="relative z-20"
                 >
                     {/* Official Logo */}
-                    <div className="relative w-64 h-64 md:w-80 md:h-80 mx-auto mb-8 filter drop-shadow-[0_0_30px_rgba(59,130,246,0.5)]">
-                        <img
-                            src="/logos/atlas-logo-white.png"
-                            alt="ATLAS Logo"
-                            className="w-full h-full object-contain"
-                        />
+                    <div className="relative mx-auto mb-8 flex h-40 w-40 items-center justify-center md:h-48 md:w-48">
+                        <AtlasMark size={140} />
                     </div>
                 </motion.div>
 
@@ -773,7 +770,7 @@ const slides = [
                             <div className="text-center space-y-1">
                                 <h4 className="text-green-500 font-bold text-sm uppercase tracking-wide">Autenticidad Verificada</h4>
                                 <p className="text-white font-bold">Silla Erg. Executive X1</p>
-                                <p className="text-slate-500 text-xs">AGLE PERUVIAN E.I.R.L.</p>
+                                <p className="text-slate-500 text-xs">Empresa Matriz S.A.C.</p>
                             </div>
 
                             <div className="w-full bg-slate-900 rounded-lg p-3 space-y-2 mt-4">
@@ -1067,7 +1064,7 @@ const slides = [
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-orange-500/20 p-1 rounded"><FileImage className="w-4 h-4 text-orange-400" /></div>
-                            <span><strong>Multi-Marca:</strong> Administre membrtes diferenciados para AGLE, ARM, GMC, y más, desde un solo panel.</span>
+                            <span><strong>Multi-Empresa:</strong> Administre membretes diferenciados para todas sus razones sociales desde un solo panel.</span>
                         </li>
                     </ul>
                 </div>
@@ -1088,7 +1085,7 @@ const slides = [
                                         <ImageIcon className="text-white w-8 h-8" />
                                     </div>
                                 </div>
-                                <div className="mt-2 text-center text-[10px] text-slate-500 font-bold">AGLE PERUVIAN</div>
+                                <div className="mt-2 text-center text-[10px] text-slate-500 font-bold">EMPRESA MATRIZ S.A.C.</div>
                             </div>
                             <div className="bg-white p-2 rounded-lg rotate-[2deg] shadow-lg transform translate-x-[-10px]">
                                 <div className="aspect-[210/297] bg-slate-50 border border-slate-100 flex flex-col relative overflow-hidden">
@@ -1099,7 +1096,7 @@ const slides = [
                                         <div className="h-2 w-5/6 bg-slate-200 rounded" />
                                     </div>
                                 </div>
-                                <div className="mt-2 text-center text-[10px] text-slate-500 font-bold">ARM CORPORATIONS</div>
+                                <div className="mt-2 text-center text-[10px] text-slate-500 font-bold">FILIAL COMERCIAL E.I.R.L.</div>
                             </div>
                         </div>
 

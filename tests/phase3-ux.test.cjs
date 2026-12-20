@@ -131,7 +131,7 @@ test("readOperationDossier ordena la línea de tiempo y calcula la siguiente acc
       return { data: [{ id: "q1", quotation_number: "COT-9", status: "approved", quotation_date: "2026-05-01", valid_until: "2026-05-15" }] }
     }
     if (table === "sale_items") {
-      return { data: [{ id: "i1", product_code: "P-1", product_name: "Silla", product_brand: "Zeus", quantity: 4, unit_price_with_tax: 600, total_amount: 2400 }] }
+      return { data: [{ id: "i1", product_code: "P-1", product_name: "Silla", product_brand: "Marca Demo", quantity: 4, unit_price_with_tax: 600, total_amount: 2400 }] }
     }
     if (table === "deliveries") {
       return { data: [{ id: "d1", delivery_status: "signed_guide", tracking_number: "T-001", estimated_delivery_date: "2026-05-04", actual_delivery_date: "2026-05-05", notes: null, created_at: "2026-05-03" }] }

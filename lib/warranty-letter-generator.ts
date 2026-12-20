@@ -1,28 +1,25 @@
 import jsPDF from "jspdf"
 import html2canvas from "html2canvas"
-import { getBankingInfoByCompanyCode, type BankingInfo } from "./company-banking-info"
+import { profileToBankingInfo, type CompanyOperationalProfile } from "./company-config"
+import { fetchCompanyOperationalProfile } from "./company-config-reads"
+import type { BankingInfo } from "./company-banking-info"
 import { supabase } from "./supabase"
 
 export interface WarrantyLetterData {
-  // Información de la empresa
+  companyId?: string
   companyName: string
   companyRuc: string
   companyCode: string
   companyLogoUrl?: string
-
-  // Información bancaria (se obtiene automáticamente por código de empresa)
   bankingInfo?: BankingInfo
 
-  // Información de la carta
   letterNumber: string
 
-  // Información del cliente
   clientName: string
   clientRuc: string
-  clientAddress: string // Dirección de entrega (fallback)
-  clientFiscalAddress?: string // Nueva dirección fiscal
+  clientAddress: string
+  clientFiscalAddress?: string
 
-  // Productos con garantía
   products: Array<{
     quantity: number
     description: string
@@ -31,575 +28,370 @@ export interface WarrantyLetterData {
     code: string
   }>
 
-  // Garantía
   warrantyMonths: number
-
-  // Creado por
   createdBy: string
-
-  linkedWarrantyNumber?: string // Número de garantía original (si es revendedor)
+  linkedWarrantyNumber?: string
   customDate?: Date
 }
 
-// Mapeo de marcas a códigos de empresa propietaria (BRAND OWNER)
-// TODO: Idealmente esto también debería venir de la BD
-const BRAND_TO_COMPANY: Record<string, string> = {
-  "HOPE LIFE": "ARM",
-  WORLDLIFE: "ARM",
-  ZEUS: "AGLE",
-  VALHALLA: "AGLE",
+function escapeHtml(raw: string | null | undefined): string {
+  return String(raw ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
 }
 
-// Helper to fetch letterhead from DB
-async function fetchLetterheadUrl(entityName: string, type: 'brand' | 'company'): Promise<string | null> {
-  const table = type === 'company' ? 'companies' : 'brands'
+const getProductDisplayText = (product: WarrantyLetterData["products"][0]): string => {
+  return product.modelo?.trim() || product.description?.trim() || "PRODUCTO"
+}
 
-  if (type === 'company') {
+async function fetchBrandOwnership(
+  brandName: string,
+): Promise<{
+  companyId: string | null
+  companyCode: string | null
+  companyName: string | null
+  letterheadUrl: string | null
+}> {
+  try {
     const { data } = await supabase
-      .from('companies')
-      .select('letterhead_url')
-      .or(`code.eq.${entityName},name.eq.${entityName}`) // Try matching code or name
+      .from("brands")
+      .select("name, company_id, letterhead_url, companies(id, code, name)")
+      .ilike("name", brandName.trim())
       .maybeSingle()
 
-    return (data as any)?.letterhead_url || null
-  } else {
-    // For brands, search by name
-    const { data } = await supabase
-      .from('brands')
-      .select('letterhead_url')
-      .ilike('name', entityName)
-      .maybeSingle()
+    if (!data) {
+      return { companyId: null, companyCode: null, companyName: null, letterheadUrl: null }
+    }
 
-    return (data as any)?.letterhead_url || null
+    const company = (data as any).companies
+    return {
+      companyId: (data as any).company_id || company?.id || null,
+      companyCode: company?.code || null,
+      companyName: company?.name || null,
+      letterheadUrl: (data as any).letterhead_url || null,
+    }
+  } catch {
+    return { companyId: null, companyCode: null, companyName: null, letterheadUrl: null }
   }
 }
 
 export const generateWarrantyLetters = async (data: WarrantyLetterData): Promise<void> => {
-  console.log("🚀 Iniciando generación de Cartas de Garantía...")
-  console.log("DEBUG: Data recibida en generateWarrantyLetters:", data)
-
-  // Agrupar productos por marca
   const productsByBrand = (data.products || []).reduce(
     (acc, product) => {
-      const brand = product.brand.toUpperCase()
-      if (!acc[brand]) {
-        acc[brand] = []
-      }
+      const brand = (product.brand || "GENERICO").toUpperCase()
+      if (!acc[brand]) acc[brand] = []
       acc[brand].push(product)
       return acc
     },
     {} as Record<string, typeof data.products>,
   )
 
-  // Generar una carta por cada marca
   for (const [brand, products] of Object.entries(productsByBrand)) {
-    console.log(`🎨 Generando carta para marca: ${brand}`)
-
-    const brandData = {
-      ...data,
-      products: products,
-    }
-
-    await generateSingleWarrantyLetter(brandData, brand)
+    await generateSingleWarrantyLetter({ ...data, products }, brand)
   }
-
-  console.log("✅ Todas las cartas de garantía generadas exitosamente")
 }
 
 const generateSingleWarrantyLetter = async (data: WarrantyLetterData, brand: string): Promise<void> => {
-  // Obtener información bancaria automáticamente si tenemos el código de empresa
-  if (data.companyCode && !data.bankingInfo) {
-    const bankingInfo = getBankingInfoByCompanyCode(data.companyCode)
-    if (bankingInfo) {
-      data.bankingInfo = bankingInfo
-    }
+  const [{ profile: sellerProfile }, brandOwner] = await Promise.all([
+    fetchCompanyOperationalProfile(supabase, {
+      id: data.companyId || null,
+      code: data.companyCode || null,
+    }),
+    fetchBrandOwnership(brand),
+  ])
+
+  const effectiveSellerId = data.companyId || sellerProfile?.id || null
+  const effectiveSellerName = data.companyName || sellerProfile?.name || "Empresa"
+  const effectiveSellerRuc = data.companyRuc || sellerProfile?.ruc || "N/A"
+  if (!data.bankingInfo && sellerProfile) {
+    data.bankingInfo = profileToBankingInfo(sellerProfile) || undefined
   }
 
-  // Identificar Propietario de la Marca vs Vendedor
-  const cleanBrand = brand.trim().toUpperCase()
-  // Manual check for common variations just in case
-  let mappedOwner = BRAND_TO_COMPANY[cleanBrand]
+  const isReseller = Boolean(
+    brandOwner.companyId && effectiveSellerId && brandOwner.companyId !== effectiveSellerId,
+  )
+  const ownerName = brandOwner.companyName || effectiveSellerName
 
-  if (!mappedOwner) {
-    // Fuzzy check or fallback
-    if (cleanBrand.includes("WORLD") || cleanBrand.includes("LIFE")) mappedOwner = "ARM";
-    else if (cleanBrand.includes("HOPE")) mappedOwner = "ARM";
-    else if (cleanBrand.includes("ZEUS")) mappedOwner = "AGLE";
-    else if (cleanBrand.includes("VALH")) mappedOwner = "AGLE";
-    else mappedOwner = "AGLE"; // Default fallback
-  }
+  // Prioridad de membrete: marca (si es garantía directa) -> empresa vendedora -> diseño limpio
+  const letterheadUrl = isReseller
+    ? sellerProfile?.letterhead_url || brandOwner.letterheadUrl || undefined
+    : brandOwner.letterheadUrl || sellerProfile?.letterhead_url || undefined
 
-  const brandOwnerCode = mappedOwner
-  const sellerCode = data.companyCode
-  const isReseller = brandOwnerCode !== sellerCode
+  const htmlContent = isReseller
+    ? createSupplierWarrantyLetterHTML(
+        { ...data, companyName: effectiveSellerName, companyRuc: effectiveSellerRuc },
+        sellerProfile,
+        letterheadUrl,
+        ownerName,
+      )
+    : createDirectWarrantyLetterHTML(
+        { ...data, companyName: effectiveSellerName, companyRuc: effectiveSellerRuc },
+        brand,
+        sellerProfile,
+        letterheadUrl,
+      )
 
-  console.log(`🔍 Debug Reseller Logic: Brand='${brand}' Clean='${cleanBrand}' Owner='${brandOwnerCode}' Seller='${sellerCode}' isReseller=${isReseller}`)
-
-  // Determinar Membrete y Plantilla
-  let letterheadUrl = await fetchLetterheadUrl(brand, 'brand') // Por defecto usa el de la marca
-
-  if (isReseller) {
-    // Si es revendedor, usar membrete corporativo de la empresa vendedora
-    const corporateLetterhead = await fetchLetterheadUrl(sellerCode, 'company')
-
-    if (corporateLetterhead) {
-      letterheadUrl = corporateLetterhead
-    } else {
-      // Fallbacks si no hay membrete corporativo definido
-      // Intenta buscar el membrete de la marca "principal" de esa empresa
-      if (sellerCode === "AGLE") letterheadUrl = await fetchLetterheadUrl("ZEUS", 'brand')
-      else if (sellerCode === "ARM") letterheadUrl = await fetchLetterheadUrl("WORLDLIFE", 'brand')
-      else if (sellerCode === "GALUR") letterheadUrl = await fetchLetterheadUrl("ZEUS", 'brand') // Fallback for Galur, or search for GALUR brand if it exists
-    }
-  }
-
-
-  console.log(`🎨 Creando contenido HTML para ${brand} (Vendedor: ${sellerCode}, Dueño Marca: ${brandOwnerCode})...`)
-
-  // Crear el HTML según si es Grantía de Marca o Garantía de Proveedor
-  let htmlContent = ""
-
-  if (isReseller) {
-    // Usar plantilla de Garantía de Proveedor (Linked Warranty)
-    htmlContent = createSupplierWarrantyLetterHTML(data, brand, letterheadUrl || undefined, brandOwnerCode)
-  } else {
-    // Usar plantilla estándar de Marca (AGLE o ARM según la marca)
-    htmlContent =
-      brandOwnerCode === "AGLE"
-        ? createAGLEWarrantyLetterHTML(data, brand, letterheadUrl || undefined)
-        : createARMWarrantyLetterHTML(data, brand, letterheadUrl || undefined)
-  }
-
-  // Crear un elemento temporal en el DOM
   const tempDiv = document.createElement("div")
   tempDiv.innerHTML = htmlContent
   tempDiv.style.position = "absolute"
   tempDiv.style.left = "-9999px"
   tempDiv.style.top = "0"
-  tempDiv.style.width = "210mm" // A4 width exactly
+  tempDiv.style.width = "210mm"
   tempDiv.style.backgroundColor = "white"
   tempDiv.style.fontFamily = "Arial, sans-serif"
   document.body.appendChild(tempDiv)
 
   try {
-    console.log("⏳ Esperando renderizado del contenido...")
-
-    // Esperar un poco para que el contenido se renderice
-    await new Promise((resolve) => setTimeout(resolve, 3000))
-
-    // Obtener las dimensiones reales del contenido
-    const contentHeight = tempDiv.scrollHeight
-    const contentWidth = tempDiv.scrollWidth
-
-    console.log("📐 Dimensiones del contenido:", { width: contentWidth, height: contentHeight })
-
-    // Convertir HTML a canvas con configuración para A4
-    console.log("🖼️ Convirtiendo HTML a canvas...")
-
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    const contentHeight = tempDiv.scrollHeight || 1123
     const canvas = await html2canvas(tempDiv, {
       scale: 2,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
-      width: 794, // A4 width in pixels at 96 DPI
+      width: 794,
       height: contentHeight,
       scrollX: 0,
       scrollY: 0,
       logging: false,
     })
 
-    // Dimensiones A4 en mm
     const a4Width = 210
     const a4Height = 297
-
-    const imgWidth = canvas.width
-    const imgHeight = canvas.height
-
-    // Calcular altura proporcional manteniendo el ancho A4
-    const pdfHeight = (imgHeight * a4Width) / imgWidth
-
-    console.log("📄 Creando PDF con dimensiones A4:", { width: a4Width, height: pdfHeight })
-
-    // Crear PDF con formato A4
+    const pdfHeight = (canvas.height * a4Width) / canvas.width
     const pdf = new jsPDF({
       orientation: "portrait",
       unit: "mm",
       format: pdfHeight > a4Height ? [a4Width, pdfHeight] : "a4",
     })
-
-    // Convertir canvas a imagen
-    const imgData = canvas.toDataURL("image/png", 1.0) // Máxima calidad
-
-    // Agregar la imagen al PDF ocupando todo el ancho A4
-    pdf.addImage(imgData, "PNG", 0, 0, a4Width, pdfHeight, undefined, "FAST")
-
-    // Descargar el PDF
-    const fileName = `Certificado_Garantia_${brand}_${data.letterNumber}_${data.clientName.replace(/\s+/g, "_")}.pdf`
-    pdf.save(fileName)
-
-    console.log(`✅ Carta de Garantía ${brand} generada y descargada exitosamente:`, fileName)
-  } catch (error) {
-    console.error(`❌ Error en generación de Carta de Garantía ${brand}:`, error)
-    throw error
+    pdf.addImage(canvas.toDataURL("image/png", 1.0), "PNG", 0, 0, a4Width, pdfHeight, undefined, "FAST")
+    const safeBrand = brand.replace(/[^a-zA-Z0-9]+/g, "_")
+    const safeClient = data.clientName.replace(/[^a-zA-Z0-9]+/g, "_").slice(0, 40)
+    pdf.save(`Certificado_Garantia_${safeBrand}_${data.letterNumber}_${safeClient}.pdf`)
   } finally {
-    // Limpiar el elemento temporal
     if (document.body.contains(tempDiv)) {
       document.body.removeChild(tempDiv)
     }
   }
 }
 
-// Función helper para obtener el texto del producto con fallback
-const getProductDisplayText = (product: WarrantyLetterData["products"][0]): string => {
-  // Usar modelo si existe, sino usar description, sino usar "PRODUCTO"
-  return product.modelo?.trim() || product.description?.trim() || "PRODUCTO"
+function buildHeaderHTML(
+  companyName: string,
+  companyRuc: string,
+  letterNumber: string,
+  label: string,
+  accentColor: string,
+  logoUrl?: string | null,
+): string {
+  return `
+    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid ${escapeHtml(accentColor)}; padding-bottom: 10px; margin-bottom: 18px;">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" crossorigin="anonymous" alt="Logo" style="max-height: 48px; max-width: 110px; object-fit: contain;" />` : ""}
+        <div>
+          <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">${escapeHtml(companyName)}</h2>
+          <p style="margin: 2px 0 0 0; font-size: 11px; color: #475569; font-family: monospace;">RUC: ${escapeHtml(companyRuc)}</p>
+        </div>
+      </div>
+      <div style="text-align: right; font-size: 10px; color: #64748b;">
+        <p style="margin: 0; font-weight: 700; color: ${escapeHtml(accentColor)};">${escapeHtml(label)}</p>
+        <p style="margin: 2px 0 0 0; font-family: monospace;">N° ${escapeHtml(letterNumber)}</p>
+      </div>
+    </div>
+  `
 }
 
-const createAGLEWarrantyLetterHTML = (data: WarrantyLetterData, brand: string, letterheadUrl?: string): string => {
-  const currentDate = data.customDate
-    ? data.customDate.toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    : new Date().toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
+function createDirectWarrantyLetterHTML(
+  data: WarrantyLetterData,
+  brand: string,
+  profile: CompanyOperationalProfile | null,
+  letterheadUrl?: string,
+): string {
+  const accentColor = profile?.color || "#1348C7"
+  const city = profile?.fiscalCity || "Lima"
+  const currentDate = (data.customDate || new Date()).toLocaleDateString("es-PE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
   const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
+  const monthsText =
+    data.warrantyMonths === 1
+      ? "un (1) mes"
+      : data.warrantyMonths === 12
+        ? "doce (12) meses"
+        : `${data.warrantyMonths} meses`
+  const topPadding = letterheadUrl ? "38mm" : "20mm"
 
   return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #000; position: relative; overflow: hidden; margin: 0; padding: 0;">
+    <div style="width: 210mm; min-height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #0f172a; position: relative; overflow: hidden; margin: 0; padding: 0;">
+      ${
+        letterheadUrl
+          ? `<div style="position: absolute; inset: 0; z-index: 1;"><img src="${escapeHtml(letterheadUrl)}" alt="Membrete" style="width: 100%; height: 100%; object-fit: cover;" crossorigin="anonymous" /></div>`
+          : ""
+      }
+      <div style="position: relative; z-index: 2; padding: ${topPadding} 24mm 20mm 24mm; box-sizing: border-box;">
+        ${!letterheadUrl ? buildHeaderHTML(data.companyName, data.companyRuc, data.letterNumber, "CERTIFICADO DE GARANTÍA", accentColor, profile?.logo_url || data.companyLogoUrl) : ""}
 
-      <!-- Membrete de fondo -->
-      ${letterheadUrl
-      ? `
-        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-          <img src="${letterheadUrl}" alt="Membrete ${brand}" style="width: 100%; height: 100%; object-fit: cover; object-position: center;" crossorigin="anonymous" />
-        </div>
-      `
-      : ""
-    }
-
-      <!-- Contenido principal - Posicionado para no interferir con el membrete -->
-      <div style="position: relative; z-index: 2; padding: 30mm 30mm 20mm 30mm; height: calc(297mm - 80mm); box-sizing: border-box;">
-
-        <!-- Título principal -->
-        <div style="text-align: center; margin-bottom: 12mm;">
-          <h1 style="margin: 0; font-size: 16px; font-weight: 800; color: #000; letter-spacing: 1px;">
-            CERTIFICADO DE GARANTÍA
-          </h1>
-          <p style="margin: 0; font-size: 11px; font-weight: 600; color: #000;">N° ${data.letterNumber}</p>
-        </div>
-        <!-- Información del destinatario -->
-        <div style="margin-bottom: 4mm;">
-          <p style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 600; color: #000;">Lima, ${currentDate}</p>
-          <p style="margin: 0 0 1mm 0; font-size: 11px; font-weight: 600; color: #000;">SEÑORES:</p>
-          <h3 style="margin: 0 0 1mm 0; font-size: 13px; font-weight: 800; color: #000;">${data.clientName}</h3>
-          <p style="margin: 0 0 1mm 0; font-size: 10px; color: #000;">Ruc: ${data.clientRuc}</p>
-          <p style="margin: 0 0 1mm 0; font-size: 10px; color: #000; line-height: 1.4;">${addressToDisplay}.</p>
+        <div style="text-align: center; margin-bottom: 14px;">
+          <h1 style="margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.6px;">CERTIFICADO DE GARANTÍA</h1>
+          <p style="margin: 3px 0 0 0; font-size: 12px; font-weight: 700;">N° ${escapeHtml(data.letterNumber)}</p>
         </div>
 
-        <!-- Contenido principal -->
-        <div style="margin-bottom: 3mm; line-height: 1.5; text-align: justify;">
-          <p style="margin: 0 0 3mm 0; font-size: 10px; color: #000;">
-            Por medio de la presente, <strong>AGLE PERUVIAN COMPANY E.I.R.L.</strong> garantiza este producto por un período de <strong>${data.warrantyMonths === 1 ? "un (1) mes" : data.warrantyMonths === 12 ? "doce (12) meses" : `${data.warrantyMonths} meses`}</strong> contados a partir de la fecha de entrega al usuario final. Esta garantía cubre defectos de fabricación y fallos de funcionamiento en todos los componentes, así como la mano de obra necesaria para su reparación o reemplazo, siempre que dichos defectos sean atribuibles a procesos de fabricación.
+        <div style="margin-bottom: 14px; font-size: 11px; line-height: 1.45;">
+          <p style="margin: 0 0 8px 0; text-align: right; font-weight: 600;">${escapeHtml(city)}, ${escapeHtml(currentDate)}</p>
+          <p style="margin: 0 0 2px 0; font-weight: 700;">SEÑORES:</p>
+          <h3 style="margin: 0 0 2px 0; font-size: 13px; font-weight: 800;">${escapeHtml(data.clientName)}</h3>
+          <p style="margin: 0 0 2px 0;">RUC: ${escapeHtml(data.clientRuc)}</p>
+          <p style="margin: 0;">${escapeHtml(addressToDisplay)}</p>
+        </div>
+
+        <div style="font-size: 11px; line-height: 1.55; text-align: justify; margin-bottom: 14px;">
+          <p style="margin: 0 0 10px 0;">
+            Por medio de la presente, <strong>${escapeHtml(data.companyName)}</strong> (RUC ${escapeHtml(data.companyRuc)})
+            garantiza los siguientes bienes por un período de <strong>${escapeHtml(monthsText)}</strong> contados a partir de la
+            fecha de entrega al usuario final, cubriendo defectos de fabricación y fallos de funcionamiento bajo condiciones
+            normales de operación:
           </p>
 
-          <p style="margin: 0 0  3mm 0; font-size: 10px; color: #000;">
-            El producto ha sido sometido a estrictos procedimientos de control de calidad antes de su distribución. En caso de detectarse alguna falla dentro del periodo de garantía, el cliente deberá contactarse a través de los canales autorizados indicados en este documento, para los siguientes bienes:
-          </p>
-
-          <!-- Lista de productos usando MODELO con fallback a descripción -->
-          <div style="margin: 5mm 0;">
-            <p style="margin: 0 0 3mm 0; font-size: 10px; font-weight: 700; color: #000;">➤ Producto:</p>
+          <div style="margin: 10px 0; padding: 10px 14px; border-left: 3px solid ${escapeHtml(accentColor)}; background: #f8fafc;">
             ${data.products
-      .map(
-        (product) => `
-              <p style="margin: 0 0 3mm 0; font-size: 10px; color: #000; font-weight: 700;">
-                ${brand} ${getProductDisplayText(product).toUpperCase()} CÓDIGO ${(product.code || "N/A").toUpperCase()}, ${product.quantity.toString().padStart(2, "0")} UNIDADES.
+              .map(
+                (product) => `
+              <p style="margin: 0 0 5px 0; font-size: 10.5px; font-weight: 700;">
+                • ${product.quantity.toString().padStart(2, "0")} UND. ${escapeHtml(brand)} ${escapeHtml(getProductDisplayText(product).toUpperCase())} — CÓDIGO ${escapeHtml((product.code || "S/N").toUpperCase())}
               </p>
             `,
-      )
-      .join("")}
+              )
+              .join("")}
           </div>
 
-          <p style="margin: 3mm 0 0 0; font-size: 10px; color: #000;">
-            <strong>➤ Fabricante/Distribuidor:</strong> AGLE PERUVIAN COMPANY E.I.R.L.
+          <p style="margin: 8px 0 0 0;">
+            <strong>Titular / Distribuidor autorizado:</strong> ${escapeHtml(data.companyName)}
           </p>
         </div>
 
-        <!-- Exclusiones de garantía -->
-        <div style="margin-bottom: 5mm;">
-          <h3 style="margin: 0 0 4mm 0; font-size: 11px; font-weight: 700; color: #000;">Exclusiones de la Garantía</h3>
-          
-          <p style="margin: 0 0 4mm 0; font-size: 10px; font-weight: 700; color: #000;">Esta garantía no será válida en los siguientes casos:</p>
-          
-          <div style="margin-bottom: 3mm;">
-            <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-              • Cuando el producto haya sido utilizado en condiciones distintas a las especificadas por el fabricante o fuera de sus parámetros normales de operación.
-            </p>
-            
-            <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-              • Si el producto ha sido intervenido, modificado, reparado o alterado por personas o servicios técnicos no autorizados por AGLE PERUVIAN COMPANY E.I.R.L.
-            </p>
-            
-            <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-              • En caso de uso indebido, negligencia, daño intencional o manipulación incorrecta por parte del usuario final.
-            </p>
+        <div style="margin-bottom: 12px; font-size: 10.5px; line-height: 1.45;">
+          <h3 style="margin: 0 0 6px 0; font-size: 11.5px; font-weight: 700;">Exclusiones de la Garantía</h3>
+          <p style="margin: 0 0 4px 0;">Esta garantía no será válida en los siguientes casos:</p>
+          <p style="margin: 0 0 3px 0;">• Uso en condiciones distintas a las especificadas por el fabricante.</p>
+          <p style="margin: 0 0 3px 0;">• Intervención, modificación o reparación realizada por terceros no autorizados por ${escapeHtml(data.companyName)}.</p>
+          <p style="margin: 0 0 3px 0;">• Uso indebido, negligencia, accidentes, sobrecargas eléctricas, exposición a líquidos o daño intencional.</p>
+        </div>
 
-            <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-              • Daños ocasionados por causas externas, tales como: accidentes, desastres naturales, sobrecargas eléctricas, exposición a líquidos, o uso de accesorios no originales.
-            </p>
+        <div style="margin-bottom: 14px; padding: 8px 12px; border: 1px solid #cbd5e1; text-align: center; font-size: 10px; font-weight: 700;">
+          ESTA GARANTÍA AMPARA ÚNICAMENTE LOS BIENES DESCRITOS EN ESTE DOCUMENTO Y NO ES TRANSFERIBLE.
+        </div>
+
+        <div style="margin-top: 22px; font-size: 11px;">
+          <p style="margin: 0 0 10px 0;">Atentamente,</p>
+          <div style="margin-top: 10px; width: 230px; text-align: center;">
+            ${
+              profile?.signatureUrl
+                ? `<img src="${escapeHtml(profile.signatureUrl)}" crossorigin="anonymous" alt="Firma" style="max-height: 55px; max-width: 170px; object-fit: contain; margin: 0 auto 4px auto; display: block;" />`
+                : `<div style="height: 40px;"></div>`
+            }
+            <div style="border-top: 1px solid #0f172a; padding-top: 6px;">
+              <p style="margin: 0; font-weight: 700; font-size: 10.5px;">${escapeHtml(profile?.legalRepresentative || data.companyName)}</p>
+              <p style="margin: 2px 0 0 0; font-size: 9.5px; color: #475569;">${escapeHtml(profile?.legalRepresentativeRole || "Representante Legal")}</p>
+            </div>
           </div>
-        </div>
-
-        <!-- Limitación de responsabilidad -->
-        <div style="margin-bottom: 5mm;">
-          <h3 style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 700; color: #000;">Limitación de Responsabilidad</h3>
-          
-          <p style="margin: 0 0 3mm 0; font-size: 10px; color: #000;">AGLE PERUVIAN COMPANY E.I.R.L. no será responsable en ningún caso por:</p>
-          
-          <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">• Pérdida de beneficios o lucro cesante.</p>
-          <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">• Daños indirectos, incidentales o consecuenciales.</p>
-          <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">• Cualquier otro perjuicio económico, personal o material derivado del uso, mal funcionamiento o imposibilidad de uso del producto.</p>
-        </div>
-
-        <!-- Alcance de la garantía -->
-        <div style="margin-bottom: 6mm;">
-          <p style="margin: 0 0 5mm 0; font-size: 10px; color: #000; text-align: justify;">
-            Esta garantía ampara únicamente el producto identificado en este documento y no es transferible. Cualquier servicio prestado fuera del periodo de garantía, o que no esté cubierto por las condiciones aquí descritas, estará sujeto a cargos adicionales por parte del proveedor. <strong>¡Gracias por confiar en nosotros!</strong>
-          </p>
-        </div>
-
-        <!-- Firma -->
-        <div style="margin-top: 5mm;">
-          <p style="margin: 0 0 6mm 10mm; font-size: 10px; color: #000;">Atentamente,</p>
         </div>
       </div>
     </div>
   `
 }
 
-const createARMWarrantyLetterHTML = (data: WarrantyLetterData, brand: string, letterheadUrl?: string): string => {
-  const currentDate = data.customDate
-    ? data.customDate.toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    : new Date().toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
+function createSupplierWarrantyLetterHTML(
+  data: WarrantyLetterData,
+  profile: CompanyOperationalProfile | null,
+  letterheadUrl: string | undefined,
+  ownerName: string,
+): string {
+  const accentColor = profile?.color || "#1348C7"
+  const city = profile?.fiscalCity || "Lima"
+  const currentDate = (data.customDate || new Date()).toLocaleDateString("es-PE", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  })
   const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
+  const topPadding = letterheadUrl ? "38mm" : "20mm"
 
   return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #000; position: relative; overflow: hidden; margin: 0; padding: 0;">
+    <div style="width: 210mm; min-height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #0f172a; position: relative; overflow: hidden; margin: 0; padding: 0;">
+      ${
+        letterheadUrl
+          ? `<div style="position: absolute; inset: 0; z-index: 1;"><img src="${escapeHtml(letterheadUrl)}" alt="Membrete" style="width: 100%; height: 100%; object-fit: cover;" crossorigin="anonymous" /></div>`
+          : ""
+      }
+      <div style="position: relative; z-index: 2; padding: ${topPadding} 24mm 20mm 24mm; box-sizing: border-box;">
+        ${!letterheadUrl ? buildHeaderHTML(data.companyName, data.companyRuc, data.letterNumber, "GARANTÍA DE PROVEEDOR", accentColor, profile?.logo_url || data.companyLogoUrl) : ""}
 
-
-      <!-- Membrete de fondo -->
-      ${letterheadUrl
-      ? `
-        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-          <img src="${letterheadUrl}" alt="Membrete ${brand}" style="width: 100%; height: 100%; object-fit: cover; object-position: center;" crossorigin="anonymous" />
-        </div>
-      `
-      : ""
-    }
-
-      <!-- Contenido principal - Posicionado para no interferir con el membrete -->
-      <div style="position: relative; z-index: 2; padding: 45mm 25mm 20mm 25mm; height: calc(297mm - 80mm); box-sizing: border-box;">
-
-        <!-- Título principal -->
-        <div style="text-align: center; margin-bottom: 7mm;">
-          <h1 style="margin: 0; font-size: 18px; font-weight: 800; color: #000; letter-spacing: 1px;">
-            CARTA DE GARANTÍA
-          </h1>
+        <div style="text-align: center; margin-bottom: 14px;">
+          <h1 style="margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.6px;">CARTA DE GARANTÍA DE PROVEEDOR</h1>
+          <p style="margin: 3px 0 0 0; font-size: 12px; font-weight: 700;">N° ${escapeHtml(data.letterNumber)}</p>
         </div>
 
-        <div style="text-align: right; margin-bottom: 5mm;">
-          <p style="margin: 0; font-size: 12px; font-weight: 600; color: #000;">N° ${data.letterNumber}</p>
+        <div style="text-align: right; margin-bottom: 12px; font-size: 11px; font-weight: 600;">
+          ${escapeHtml(city)}, ${escapeHtml(currentDate)}
         </div>
 
-        <!-- Fecha -->
-        <div style="text-align: right; margin-bottom: 15mm;">
-          <p style="margin: 0; font-size: 12px; font-weight: 600; color: #000;">Lima, ${currentDate}.</p>
+        <div style="margin-bottom: 14px; font-size: 11px; line-height: 1.45;">
+          <p style="margin: 0 0 2px 0; font-weight: 700;">SEÑORES:</p>
+          <h3 style="margin: 0 0 2px 0; font-size: 13px; font-weight: 800;">${escapeHtml(data.clientName)}</h3>
+          <p style="margin: 0 0 2px 0;">RUC: ${escapeHtml(data.clientRuc)}</p>
+          <p style="margin: 0;">DIRECCIÓN: ${escapeHtml(addressToDisplay)}</p>
         </div>
 
-        <!-- Información del destinatario -->
-        <div style="margin-bottom: 10mm;">
-          <p style="margin: 0 0 4mm 0; font-size: 11px; font-weight: 600; color: #000;">Señor(a)(es):</p>
-          <h3 style="margin: 0 0 4mm 0; font-size: 13px; font-weight: 800; color: #000;">${data.clientName}</h3>
-          <p style="margin: 0 0 4mm 0; font-size: 10px; color: #000;">RUC: ${data.clientRuc}</p>
-          <p style="margin: 0 0 8mm 0; font-size: 10px; color: #000; line-height: 1.4;">DIRECCIÓN: ${addressToDisplay}</p>
-        </div>
-
-        <!-- Contenido principal -->
-        <div style="margin-bottom: 8mm; line-height: 1.5; text-align: justify;">
-          <p style="margin: 0 0 6mm 0; font-size: 11px; color: #000;">
-            Por medio de la presente, la empresa <strong>ARM CORPORATIONS DEL PERÚ E.I.R.L.</strong> les garantiza que los siguientes bienes:
+        <div style="font-size: 11px; line-height: 1.55; text-align: justify; margin-bottom: 14px;">
+          <p style="margin: 0 0 10px 0;">
+            Por medio de la presente, <strong>${escapeHtml(data.companyName)}</strong> extiende la presente garantía en
+            calidad de proveedor autorizado, respaldando la operatividad y calidad de los siguientes bienes:
           </p>
 
-          <!-- Lista de productos usando MODELO con fallback a descripción -->
-          <div style="margin: 5mm 0;">
+          <div style="margin: 10px 0; padding: 10px 14px; border-left: 3px solid ${escapeHtml(accentColor)}; background: #f8fafc;">
             ${data.products
-      .map(
-        (product) => `
-              <p style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 700; color: #000; line-height: 1.3;">
-                ${product.quantity} UNIDADES DE ${getProductDisplayText(product).toUpperCase()} DE MARCA ${product.brand.toUpperCase()}${product.code ? ` CON CÓDIGO ${product.code.toUpperCase()}` : ""}.
+              .map(
+                (product) => `
+              <p style="margin: 0 0 5px 0; font-size: 10.5px; font-weight: 700;">
+                • ${product.quantity} UND. ${escapeHtml(getProductDisplayText(product).toUpperCase())} (MARCA: ${escapeHtml(product.brand.toUpperCase())})
               </p>
             `,
-      )
-      .join("")}
+              )
+              .join("")}
           </div>
 
-          <p style="margin: 5mm 0; font-size: 11px; color: #000;">
-            Cuentan con una garantía de <strong>${data.warrantyMonths} MESES</strong>, en todas sus partes y mano de obra, contra cualquier defecto de fabricación y funcionamiento a partir de la fecha entregada al consumidor final. El producto adquirido ha sido sometido a los más estrictos procesos de control de calidad antes de llegar a usted; por lo que, si se presenta algún desperfecto en su funcionamiento, atribuible a su fabricación, durante la vigencia del plazo de esta garantía, le rogaríamos contactarnos a través de algunos de los medios especificados en el presente certificado.
+          <p style="margin: 10px 0;">
+            Esta garantía tiene una validez de <strong>${data.warrantyMonths} MESES</strong> y se emite en respaldo a la
+            <strong>Garantía Original N° ${escapeHtml(data.linkedWarrantyNumber || "____________")}</strong> otorgada por el
+            propietario de la marca, <strong>${escapeHtml(ownerName)}</strong>.
           </p>
-
-          <p style="margin: 5mm 0; font-size: 11px; color: #000;">
-            Asimismo, <strong>ARM CORPORATIONS DEL PERÚ E.I.R.L.</strong> no se responsabiliza de modo alguno por lucro de pérdida de utilidades, daños indirectos, ni por ningún otro perjuicio que surja como consecuencia de un indebido funcionamiento del producto adquirido.
+          <p style="margin: 0;">
+            Nuestra empresa asume la responsabilidad de gestionar cualquier reclamo de garantía directamente con el titular
+            de la marca para asegurar el soporte técnico, reparación o reemplazo que corresponda.
           </p>
         </div>
 
-        <!-- Condiciones de garantía -->
-        <div style="margin-bottom: 4mm;">
-          <p style="margin: 0 0 4mm 0; font-size: 10px; font-weight: 700; color: #000;">ESTA GARANTÍA NO ES VÁLIDA EN CUALQUIERA DE LOS SIGUIENTES CASOS:</p>
-          
-          <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-            • Cuando el producto se hubiese utilizado en condiciones distintas a lo normal.
-          </p>
-          
-          <p style="margin: 0 0 2mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-            • Cuando el producto hubiese sido alterado o manipulado por terceros.
-          </p>
-          
-          <p style="margin: 0 0 6mm 0; font-size: 10px; line-height: 1.3; color: #000;">
-            • Cuando el producto haya tenido un mal uso por parte del usuario final.
-          </p>
-
-          <div style="text-align: center; padding: 4mm; border: 1px solid #000; margin-top: 4mm;">
-            <p style="margin: 0; font-size: 10px; font-weight: 700; color: #000;">
-              ESTA GARANTÍA AMPARA ÚNICAMENTE AL PRODUCTO DESCRITO EN ESTE DOCUMENTO.
-            </p>
+        <div style="margin-top: 22px; font-size: 11px;">
+          <p style="margin: 0 0 10px 0;">Atentamente,</p>
+          <div style="margin-top: 10px; width: 230px; text-align: center;">
+            ${
+              profile?.signatureUrl
+                ? `<img src="${escapeHtml(profile.signatureUrl)}" crossorigin="anonymous" alt="Firma" style="max-height: 55px; max-width: 170px; object-fit: contain; margin: 0 auto 4px auto; display: block;" />`
+                : `<div style="height: 40px;"></div>`
+            }
+            <div style="border-top: 1px solid #0f172a; padding-top: 6px;">
+              <p style="margin: 0; font-weight: 700; font-size: 10.5px;">${escapeHtml(profile?.legalRepresentative || data.companyName)}</p>
+              <p style="margin: 2px 0 0 0; font-size: 9.5px; color: #475569;">${escapeHtml(profile?.legalRepresentativeRole || "Representante Legal")}</p>
+            </div>
           </div>
-        </div>
-
-        <!-- Firma -->
-        <div style="margin-top: 0mm;">
-          <p style="margin: 0 0 2mm 0; font-size: 10px; color: #000;">Atentamente,</p>
-          
         </div>
       </div>
     </div>
   `
 }
 
-// Función de compatibilidad hacia atrás
 export const generateWarrantyLetter = generateWarrantyLetters
-
-const createSupplierWarrantyLetterHTML = (data: WarrantyLetterData, brand: string, letterheadUrl?: string, brandOwnerCode?: string): string => {
-  const currentDate = data.customDate
-    ? data.customDate.toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    : new Date().toLocaleDateString("es-PE", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-  const addressToDisplay = data.clientFiscalAddress || data.clientAddress || "Dirección no especificada"
-  const ownerName = brandOwnerCode === "AGLE" ? "AGLE PERUVIAN COMPANY E.I.R.L." : "ARM CORPORATIONS DEL PERÚ E.I.R.L."
-
-  return `
-    <div style="width: 210mm; height: 297mm; background: white; font-family: 'Arial', sans-serif; color: #000; position: relative; overflow: hidden; margin: 0; padding: 0;">
-
-      <!-- Membrete de fondo -->
-      ${letterheadUrl
-      ? `
-        <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-          <img src="${letterheadUrl}" alt="Membrete" style="width: 100%; height: 100%; object-fit: cover; object-position: center;" crossorigin="anonymous" />
-        </div>
-      `
-      : ""
-    }
-
-      <!-- Contenido principal -->
-      <div style="position: relative; z-index: 2; padding: 40mm 25mm 20mm 25mm; height: calc(297mm - 60mm); box-sizing: border-box;">
-
-        <!-- Título principal -->
-        <div style="text-align: center; margin-bottom: 10mm;">
-          <h1 style="margin: 0; font-size: 18px; font-weight: 800; color: #000; letter-spacing: 1px;">
-            CARTA DE GARANTÍA DE PROVEEDOR
-          </h1>
-          <p style="margin: 2mm 0 0 0; font-size: 12px; font-weight: 600;">N° ${data.letterNumber}</p>
-        </div>
-
-        <!-- Fecha -->
-        <div style="text-align: right; margin-bottom: 10mm;">
-          <p style="margin: 0; font-size: 12px; font-weight: 600; color: #000;">Lima, ${currentDate}</p>
-        </div>
-
-        <!-- Información del destinatario -->
-        <div style="margin-bottom: 8mm;">
-          <p style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 600; color: #000;">Señor(a)(es):</p>
-          <h3 style="margin: 0 0 3mm 0; font-size: 13px; font-weight: 800; color: #000;">${data.clientName}</h3>
-          <p style="margin: 0 0 3mm 0; font-size: 10px; color: #000;">RUC: ${data.clientRuc}</p>
-          <p style="margin: 0 0 3mm 0; font-size: 10px; color: #000;">DIRECCIÓN: ${addressToDisplay}</p>
-        </div>
-
-        <!-- Cuerpo -->
-        <div style="margin-bottom: 8mm; line-height: 1.5; text-align: justify;">
-          <p style="margin: 0 0 5mm 0; font-size: 11px; color: #000;">
-            Por medio de la presente, <strong>${data.companyName}</strong> extiende la presente garantía en calidad de proveedor autorizado, respaldando la operatividad y calidad de los siguientes bienes:
-          </p>
-
-          <!-- Lista de productos -->
-          <div style="margin: 5mm 0; padding: 2mm; border-left: 2px solid #000;">
-            ${data.products
-      .map(
-        (product) => `
-              <p style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 700; color: #000; line-height: 1.3;">
-                • ${product.quantity} UND. ${getProductDisplayText(product).toUpperCase()} (MARCA: ${product.brand.toUpperCase()})
-              </p>
-            `,
-      )
-      .join("")}
-          </div>
-
-          <p style="margin: 5mm 0; font-size: 11px; color: #000;">
-            Esta garantía tiene una validez de <strong>${data.warrantyMonths} MESES</strong> y se emite en respaldo a la 
-            <strong>Garantía Original N° ${data.linkedWarrantyNumber || "____________"}</strong> otorgada por el propietario de la marca, 
-            <strong>${ownerName}</strong>. 
-          </p>
-
-          <p style="margin: 5mm 0; font-size: 11px; color: #000;">
-            Nuestra empresa asume la responsabilidad de gestionar cualquier reclamo de garantía directamente con la marca titular, asegurando que el cliente final reciba el soporte técnico, reparación o reemplazo que corresponda según los términos de la garantía original.
-          </p>
-        </div>
-
-        <!-- Condiciones -->
-        <div style="margin-bottom: 5mm;">
-          <h4 style="margin: 0 0 3mm 0; font-size: 11px; font-weight: 700; color: #000;">Condiciones Generales:</h4>
-          <ul style="margin: 0; padding-left: 5mm; font-size: 10px; line-height: 1.4; color: #000;">
-            <li>La garantía cubre defectos de fabricación y funcionamiento bajo condiciones normales de uso.</li>
-            <li>No cubre daños por mal uso, manipulación indebida, accidentes o factores externos.</li>
-            <li>Para hacer efectiva la garantía, es indispensable presentar este documento junto con el comprobante de pago.</li>
-          </ul>
-        </div>
-
-        <!-- Firma -->
-        <div style="margin-top: 15mm;">
-          <p style="margin: 0 0 2mm 0; font-size: 10px; color: #000;">Atentamente,</p>
-        </div>
-
-      </div>
-    </div>
-  `
-}
-
