@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 20 de diciembre de 2026 se completó la revisión de rutas parametrizadas y guías, con pruebas de escritura por perfil en ATLASedu. El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. Pendiente de revisión e integración en `main`. El despliegue indicado a continuación corresponde a la versión anterior.
+El 20 de diciembre de 2026 se completó la revisión de rutas parametrizadas y guías, con pruebas de escritura por perfil en ATLASedu. El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. Se aprobó la integración íntegra en `main` tras las pruebas.
 
 Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
 
@@ -28,12 +28,12 @@ Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral complet
 Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consultar la bitácora antes de repetirlos con otros perfiles. Priorizar los flujos entre empresas y las operaciones de escritura en datos ficticios.
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
-2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reintentos de adjuntos con interrupción real y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
+2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas, reconexión tras pérdida total de red y recepción de mensajes. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
 3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes, rutas y PDF de cada empresa.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes, adjuntos, nota de ingreso y descargas Excel, CSV y PDF. Contrastar actividad y asistencia del Dashboard con cada perfil.
 5. En dos sesiones ficticias comprobar recepción en chat y ventana flotante, cambio de sala, archivos, historial de más de 50 mensajes, presencia y avisos después de reconectar. Revisar también derivaciones, semáforo documental, descarga de CSV y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
 6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, el expediente con más de 25 archivos, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
-7. Probar en ATLASedu con datos ficticios el arrastre y edición de entregas, adjuntos múltiples, vínculos, notas, etiquetas por lote, avisos y la doble confirmación desde dos ventanas de navegador. `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` ya está configurada en Vercel y `.env.local`; pendiente únicamente comprobar cálculo y guardado de rutas reales en navegador.
+7. Probar en ATLASedu con datos ficticios vínculos de entregas, etiquetas por lote, avisos y la doble confirmación desde dos ventanas de navegador. `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` ya está configurada en Vercel y `.env.local`; pendiente únicamente comprobar cálculo y guardado de rutas reales en navegador.
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: importación Excel por lotes en Datos Abiertos, generación de PDF semanal, alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno. Contrastar la ventana de 1 000 movimientos de Estadísticas con volúmenes grandes antes de cambiar sus límites.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
 10. Revisar políticas de Storage y visibilidad de archivos antes de usar documentos sensibles: en la auditoría de solo lectura de ATLASedu, **11 de los 12 buckets están públicos** (`avatars`, `candidates_cv`, `chat-files`, `delivery-attachments`, `document_attachments`, `documents`, `images`, `inventory-attachments`, `payment-vouchers`, `request-attachments`, `support-attachments`) y solo `hr-documents` es privado. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
@@ -53,11 +53,17 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-20 · codex/atlas-andes · Adjuntos y arrastre en Kanban
+
+- En Chrome con datos ficticios de DM1, Ventas arrastró la tarjeta a preparación y guardó notas, supervisión la pasó a enviada y administración a entregada. Los tres perfiles subieron tres archivos cada uno y probaron el borrado. Contabilidad descargó en modo consulta y Almacén quedó fuera del tablero.
+- Se interrumpió el segundo registro de una carga triple. El reintento guardó solo el pendiente y se cotejaron registros, objetos y descargas. La aplicación comprueba las escrituras, usa descargas autenticadas y admite referencias antiguas.
+- Compilación de producción, TypeScript y 132 pruebas aprobadas, incluida la simulación de políticas en PostgreSQL local. Aplicar atlas_edu_delivery_files y privatizar el bucket de entregas con la integración. Verificar los perfiles de nuevo y retirar la venta ficticia.
+
 ### 2026-12-20 · codex/atlas-andes · Cierre en Chrome de aprobaciones y Kanban
 
 - Con las sesiones definitivas y las políticas RLS de ATLASedu, supervisión aprobó la solicitud de Ventas y administración la ejecutó. Se verificaron ambos estados y la identidad de cada revisor en la base. Ambos tenían asignaciones temporales para el tipo y departamento correspondientes.
 - Se conectó el selector de estado que faltaba en las tarjetas del tablero. Se desactivaron selector y arrastre en entregas firmadas o canceladas. En Chrome, supervisión llevó una entrega de DM1 desde pendiente hasta guía firmada mediante el selector. Se confirmaron los cuatro estados en la base, cuatro entradas de historial del supervisor, una sola cobranza y el bloqueo final de la tarjeta.
-- Compilación de producción aislada, TypeScript sin errores y 130 pruebas aprobadas. Se retiraron y verificaron todos los registros temporales de esta prueba. Sin cambios en políticas ni migraciones. Siguiente paso — Revisar la rama para integración y probar el arrastre manual y los adjuntos de entregas indicados en el plan.
+- Compilación de producción aislada, TypeScript sin errores y 130 pruebas aprobadas. Se retiraron y verificaron todos los registros temporales de esta prueba. Sin cambios en políticas ni migraciones.
 
 ### 2026-12-20 · codex/atlas-andes · Escrituras por rol en DM1
 

@@ -551,7 +551,7 @@ const DeliveryCard = memo(
                   size="icon"
                   className="h-6 w-6 rounded-md hover:bg-white dark:hover:bg-slate-700 hover:text-indigo-600 hover:shadow-sm transition-all"
                   onClick={(e) => { e.stopPropagation(); onEditDelivery(delivery); }}
-                  title="Editar"
+                  title={canEditDeliveryStatus ? "Editar" : "Consultar adjuntos"}
                 >
                   <Edit className="h-3 w-3" />
                 </Button>
@@ -768,8 +768,8 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
 
   const handleDragEnd = useCallback(
     async (result: DropResult) => {
-      if (!canEditDeliveryStatus) {
-        toast.error("Solo los supervisores pueden mover las entregas")
+      if (!canEditDeliveryStatus || moving || loading) {
+        toast.error("La entrega no está disponible para moverla en este momento.")
         return
       }
 
@@ -826,7 +826,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
         setMoving(false)
       }
     },
-    [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
+    [canEditDeliveryStatus, moving, loading, columns, user?.id, fetchDeliveries],
   )
 
   const handleDragStart = useCallback(() => {
@@ -836,7 +836,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
   const handleUpdateDelivery = useCallback(async () => {
     if (!selectedDelivery || !canEditDeliveryStatus) return
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("deliveries")
         .update({
           tracking_number: editingDelivery.tracking_number,
@@ -844,9 +844,11 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
           assigned_to: editingDelivery.assigned_to || null,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", selectedDelivery.id)
+        .eq("id", selectedDelivery.id).eq("sale_id", selectedDelivery.sale_id)
+        .select("id").maybeSingle()
 
       if (error) throw error
+      if (!data) throw new Error("La entrega ya no está disponible.")
 
       toast.success("Entrega actualizada correctamente")
       setSelectedDelivery(null)
@@ -952,7 +954,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
         setMoving(false)
       }
     },
-    [canEditDeliveryStatus, columns, user?.id, fetchDeliveries],
+    [canEditDeliveryStatus, moving, loading, columns, user?.id, fetchDeliveries],
   )
 
   const containerVariants = {
@@ -969,6 +971,8 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
     hidden: { opacity: 0, y: 20 },
     show: { opacity: 1, y: 0 },
   }
+
+  if (user && !hasSalesAccess) return <p role="alert">No tienes acceso al tablero de entregas.</p>
 
   if (loading && columns.length === 0) {
     return (
@@ -1303,8 +1307,8 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
           <Dialog open={!!selectedDelivery} onOpenChange={(open) => !open && setSelectedDelivery(null)}>
             <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto rounded-2xl">
               <DialogHeader>
-                <DialogTitle>Editar Entrega</DialogTitle>
-                <DialogDescription>Actualiza los detalles de la entrega.</DialogDescription>
+                <DialogTitle>{canEditDeliveryStatus ? "Editar Entrega" : "Consultar entrega"}</DialogTitle>
+                <DialogDescription>{canEditDeliveryStatus ? "Los adjuntos se guardan al subirlos." : "Consulta los datos y descarga los adjuntos."}</DialogDescription>
               </DialogHeader>
               {selectedDelivery && (
                 <div className="grid gap-4 py-4">
@@ -1312,6 +1316,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                     <Label htmlFor="tracking">Número de Tracking</Label>
                     <Input
                       id="tracking"
+                      readOnly={!canEditDeliveryStatus}
                       value={editingDelivery.tracking_number || ""}
                       onChange={(e) => setEditingDelivery({ ...editingDelivery, tracking_number: e.target.value })}
                       placeholder="Ej: 123456789"
@@ -1321,6 +1326,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                     <Label htmlFor="assigned">Asignado a</Label>
                     <Input
                       id="assigned"
+                      readOnly={!canEditDeliveryStatus}
                       value={editingDelivery.assigned_to || ""}
                       onChange={(e) => setEditingDelivery({ ...editingDelivery, assigned_to: e.target.value })}
                       placeholder="ID del perfil del repartidor"
@@ -1330,6 +1336,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                     <Label htmlFor="notes">Notas</Label>
                     <Textarea
                       id="notes"
+                      readOnly={!canEditDeliveryStatus}
                       value={editingDelivery.notes || ""}
                       onChange={(e) => setEditingDelivery({ ...editingDelivery, notes: e.target.value })}
                       placeholder="Notas adicionales..."
@@ -1350,6 +1357,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                   <div className="grid gap-2">
                     <Label>Adjuntos</Label>
                     <DeliveryAttachments
+                      key={selectedDelivery.id}
                       deliveryId={selectedDelivery.id}
                       attachments={selectedDelivery.delivery_attachments || []}
                       onAttachmentsChange={(atts: any) => {

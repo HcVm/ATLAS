@@ -209,3 +209,13 @@ for (const mode of ["doble confirmación","rechazo","actualización simultánea"
     }
   })
 }
+
+test("Los adjuntos aceptan rutas privadas y URL antiguas de la misma entrega", () => {
+  const { attachmentPath } = load("components/deliveries/delivery-attachments.tsx", {"@/lib/supabase": {}})
+  const prefix = "https://example.org/storage/v1/object/public/delivery-attachments/"
+  assert.equal(attachmentPath("a", "a/file.pdf"), "a/file.pdf")
+  assert.equal(attachmentPath("a", prefix + "a/gu%C3%ADa.pdf"), "a/guía.pdf")
+  for (const path of ["b/file.pdf", prefix + "b/file.pdf", prefix + "a/%2E%2E", "a/../b"]) {
+    assert.throws(() => attachmentPath("a", path))
+  }
+})
