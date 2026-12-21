@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { toast } from "sonner"
@@ -72,7 +72,8 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   const { user } = useAuth()
   const [notes, setNotes] = useState<CollectionNote[]>([])
   const [loadingNotes, setLoadingNotes] = useState(false)
-  const [newStatus, setNewStatus] = useState(collection.collection_status)
+  const changing = useRef(false)
+  const [savingStatus, setSavingStatus] = useState(false)
   const [attachments, setAttachments] = useState<DeliveryAttachment[] | null>(null)
   const [linkedDocuments, setLinkedDocuments] = useState<LinkedDocument[] | null>(null)
   const [tab, setTab] = useState("informacion")
@@ -81,6 +82,37 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   const [loadedNotes, setLoadedNotes] = useState(false)
   const [showNoteForm, setShowNoteForm] = useState(false)
   const [currentSaleStatus, setCurrentSaleStatus] = useState(collection.sales?.sale_status)
+
+  useEffect(() => {
+    setCurrentSaleStatus(collection.sales?.sale_status)
+  }, [collection.sales?.sale_status])
+
+  useEffect(() => {
+    if (!open || tab !== "seguimiento" || !loadedNotes || typeof window === "undefined") return
+    const controller = new AbortController()
+    let checking = false
+    async function checkNotes() {
+      if (document.hidden || checking) return
+      checking = true
+      try {
+        const { data, count, error } = await supabase.from("collection_notes")
+          .select("id", { count: "exact" }).eq("sale_id", collection.sale_id)
+          .order("created_at", { ascending: false }).order("id").limit(1).abortSignal(controller.signal)
+        if (!controller.signal.aborted && !error && (count !== notes.length || data?.[0]?.id !== notes[0]?.id)) {
+          setLoadedNotes(false)
+        }
+      } finally {
+        checking = false
+      }
+    }
+    const timer = window.setInterval(checkNotes, 10000)
+    window.addEventListener("focus", checkNotes)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+      window.removeEventListener("focus", checkNotes)
+    }
+  }, [open, tab, loadedNotes, collection.sale_id, notes])
 
   useEffect(() => {
     if (!open || tab === "informacion" || (tab === "seguimiento" && loadedNotes)
@@ -129,7 +161,9 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   }, [tab, open, collection.sale_id, collection.delivery_id, loadedNotes, attachments, linkedDocuments, revision])
 
   const handleStatusUpdate = async (newSt: string) => {
-    if (readOnly) return;
+    if (readOnly || changing.current || newSt === collection.collection_status) return
+    changing.current = true
+    setSavingStatus(true)
     try {
       const { data, error } = await supabase
         .from("collection_tracking")
@@ -140,10 +174,17 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
           updated_at: new Date().toISOString(),
         })
         .eq("id", collection.id).eq("sale_id", collection.sale_id)
-        .eq("collection_status", collection.collection_status).select("id").maybeSingle()
+        .eq("collection_status", collection.collection_status)
+        .eq("status_start_date", collection.status_start_date)
+        .select("id")
 
       if (error) throw error
-      if (!data) throw new Error("La cobranza cambió. Actualiza el listado.")
+      if (!data?.length) {
+        toast.warning("Otra sesión modificó la cobranza. Actualizamos la lista sin aplicar tu cambio.")
+        onRefresh()
+        onOpenChange(false)
+        return
+      }
 
       if (newSt === "verde" && collection.sales?.company_id && isValidUUID(collection.sales.company_id)) {
         try {
@@ -211,6 +252,9 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
       onOpenChange(false)
     } catch (error: any) {
       toast.error("Error al actualizar: " + error.message)
+    } finally {
+      changing.current = false
+      setSavingStatus(false)
     }
   }
 
@@ -335,14 +379,17 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         Cambiar Estado
                       </p>
+                      {showNoteForm && <p className="text-sm text-muted-foreground">Guarda o cancela la nota de seguimiento antes de cambiar el estado.</p>}
                       <div className="flex gap-2 flex-wrap">
                         {["pendiente", "verde", "amarillo", "rojo", "pagado"].map((status) => (
                           <Button
                             key={status}
-                            variant={newStatus === status ? "default" : "outline"}
+                            variant={collection.collection_status === status ? "default" : "outline"}
                             size="sm"
+                            disabled={savingStatus || showNoteForm || collection.collection_status === status}
+                            aria-pressed={collection.collection_status === status}
                             onClick={() => handleStatusUpdate(status)}
-                            className={newStatus === status ? getStatusColor(status) : ""}
+                            className={collection.collection_status === status ? getStatusColor(status) : ""}
                           >
                             {status === "pendiente" ? "A ESPERA" : status.toUpperCase()}
                           </Button>
@@ -354,10 +401,10 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
               </Card>
             </TabsContent>
 
-            <TabsContent value="seguimiento" className="mt-0 space-y-4">
+            <TabsContent value="seguimiento" forceMount={showNoteForm || undefined} className="mt-0 space-y-4 data-[state=inactive]:hidden">
               {!readOnly && (
                 <div className="flex justify-end">
-                  <Button onClick={() => setShowNoteForm(true)} size="sm">
+                  <Button disabled={showNoteForm} onClick={() => setShowNoteForm(true)} size="sm">
                     <Plus className="h-4 w-4 mr-2" />
                     Agregar Nota
                   </Button>
@@ -368,7 +415,15 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
                 <CollectionNoteForm
                   collectionId={collection.id}
                   saleId={collection.sale_id}
-                  onSuccess={() => {
+                  saleStatus={currentSaleStatus}
+                  onConflict={(status) => {
+                    setCurrentSaleStatus(status)
+                    setLoadedNotes(false)
+                    onRefresh()
+                  }}
+                  onSuccess={(status) => {
+                    setCurrentSaleStatus(status)
+                    onRefresh()
                     setShowNoteForm(false)
                     setLoadedNotes(false)
                   }}

@@ -135,6 +135,32 @@ test("Seguimiento consulta cada pestaña solo al abrirla y reutiliza los datos",
   assert.deepEqual(queries,["delivery_attachments","collection_notes","delivery_documents"])
 })
 
+test("Cobranzas no reinicia el estado actual ni repite un cambio obsoleto", async t => {
+  const requests = []
+  const supabase = client((table,calls) => {
+    requests.push({table,calls})
+    return {data:[]}
+  })
+  const {CollectionDetailsModal} = load("components/collections/collection-details-modal.tsx", {"@/lib/supabase":{supabase}})
+  const events = []
+  let root
+  await act(async()=>{root=create(React.createElement(CollectionDetailsModal,{
+    open:true, collection:{id:"c",delivery_id:"d",sale_id:"s",collection_status:"pendiente",status_start_date:"inicio",sales:{}},
+    onRefresh:()=>events.push("refresh"),onOpenChange:open=>events.push(open)
+  }))})
+  t.after(()=>act(()=>root.unmount()))
+  const status = name => root.root.findAllByType("Button").find(b=>b.children.includes(name))
+  assert.equal(status("A ESPERA").props.disabled,true)
+  const change = status("ROJO").props.onClick
+  await act(async()=>{await Promise.all([change(),change()])})
+  assert.equal(requests.length,1)
+  assert.equal(requests[0].table,"collection_tracking")
+  assert.deepEqual(requests[0].calls.filter(([method])=>method==="eq"),[
+    ["eq","id","c"],["eq","sale_id","s"],["eq","collection_status","pendiente"],["eq","status_start_date","inicio"]
+  ])
+  assert.deepEqual(events,["refresh",false])
+})
+
 test("Adjuntos conserva todos los archivos al cargar varios y no repite la consulta al montar",async t=>{
   const files=[]
   const supabase=client((table,calls)=>{

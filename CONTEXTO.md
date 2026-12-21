@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+El 21 de diciembre de 2026 se completó la prueba de concurrencia de Cobranzas con dos sesiones ficticias en Chrome. Se corrigieron el registro simultáneo de notas, la recuperación ante cambios de estado incompatibles y la actualización del detalle bajo filtros.
+
 El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `main`. Ventas, Cotizaciones y Productos muestran recuentos globales de la búsqueda. El menú de cuenta permite cambiar la densidad de las listas. Se simplificó el acceso móvil y se ajustó el contraste en claro y Noir. Se completó la prueba de tres páginas en Chrome con perfiles restringidos en DM2 y comprobación de aislamiento desde DM1. Ventas tiene acceso de consulta al catálogo tanto en la interfaz como en las políticas de Productos de ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
@@ -26,8 +28,8 @@ El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `m
 Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consultar la bitácora antes de repetirlos con otros perfiles. Priorizar los flujos entre empresas y las operaciones de escritura en datos ficticios.
 
 1. El segundo equipo ya tiene la clave de servidor de desarrollo en `.env.local`. Comprobar la configuración del otro equipo y actualizar cada copia local al rotar las claves. Nunca usar credenciales de producción en desarrollo.
-2. Completar una prueba en navegador con dos sesiones ficticias. Revisar navegación y filtros de Cobranzas. La concurrencia ya se verificó con dos clientes autenticados a través de la API.
-3. Comprobar en navegador las altas y ediciones simples y múltiples, cambios de estado, garantías, comprobantes y PDF comerciales de cada empresa.
+2. Comprobar en navegador las altas y ediciones comerciales simples y múltiples de cada empresa.
+3. Verificar cambios de estado, garantías, comprobantes y PDF comerciales de cada empresa.
 4. Con dos empresas ficticias revisar en navegador el filtro de stock bajo, altas y ediciones de movimientos, lotes y adjuntos. Contrastar actividad y asistencia del Dashboard con cada perfil.
 5. Revisar semáforo documental y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
 6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
@@ -51,13 +53,21 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Concurrencia de Cobranzas
+
+- Dos sesiones simultáneas de Chrome local con Ventas y Contabilidad de DM2, en claro y Noir. Se reprodujo la regresión de Firmado a Comprometido al guardar notas y el detalle obsoleto tras una edición concurrente. Se confirmó además que el borrador se perdía al cambiar de pestaña.
+- Migración aplicada en ATLASedu `20261221160821_atlas_edu_collection_notes`. La función `atlas_add_collection_note` usa permisos del usuario, bloquea la fila de venta durante la escritura, mantiene el estado si no se pide cambiarlo y reconoce el reintento por identificador. Las solicitudes incompatibles conservan el texto para revisión.
+- El semáforo comprueba estado y fecha inicial antes de escribir. Se impiden dobles envíos y reinicios del estado actual. Las vistas visibles revisan cambios al recuperar el foco y cada 20 s para la lista y 10 s para las notas. Si un registro deja de coincidir con el filtro, el detalle se consulta por empresa e identificador sin perder el borrador.
+- Se verificaron dos cambios simultáneos con un solo ganador y listas iguales, dos notas compatibles, dos incompatibles con revisión, un reintento tras perder la respuesta y la salida de una fila del filtro durante la edición. Al pasar dos sesiones a verde se crearon cuatro recordatorios sin repetir usuario y fecha. Se eliminaron y verificaron a cero las ventas, entregas, cobranzas, notas y eventos temporales.
+- TypeScript, compilación de producción y 157/157 pruebas correctos. Siguiente paso del plan general: verificar altas y ediciones comerciales simples y múltiples con las dos empresas ficticias.
+
 ### 2026-12-21 · main · Tres páginas y perfiles restringidos en ATLASedu
 
 - Chrome local en escritorio y móvil, claro y Noir. Se probaron Ventas, Contabilidad y Almacén de DM2 y Ventas de DM1. Se recorrieron tres páginas sin duplicados, se volvió a la anterior y se filtraron coincidencias exclusivas de la última página. Se comprobó el cambio lista/tablero comercial, el límite final y la ausencia de resultados del lote de DM2 en los cuatro listados de DM1.
 - Ventas vio 53 ventas y 53 cotizaciones propias. Contabilidad vio 54 ventas, sin acceso a Cotizaciones. Cobranzas conserva el alcance de empresa para Ventas y Contabilidad y aclara que sus indicadores resumen el ejercicio. Almacén pudo editar Productos y no entró a Ventas, Cotizaciones ni Cobranzas. El filtro de agotados recuperó el único producto sin stock del lote.
 - Se devolvió el foco al inicio de los resultados al paginar. La interfaz aplica los permisos de edición comercial a las altas, la conversión y la edición de entidades, y el de generación de lotes al gestor de series. Productos unifica permisos de catálogo, detalle, alta y edición, también por enlace directo.
 - Aplicada en ATLASedu la migración `20261221155703_atlas_edu_products_sales_read_only`. Se verificó una actualización sin cambio de valor sobre un producto temporal, con cero filas para Ventas y una para Almacén. Se retiraron los 54 registros ficticios de cada una de las seis tablas de prueba y se verificó que no quedaron registros del lote.
-- TypeScript y compilación correctos, 155/155 pruebas. Se completó la revisión de paginación pendiente. Siguiente control independiente del plan general: probar la concurrencia de dos sesiones en Cobranzas con datos ficticios.
+- TypeScript y compilación correctos, 155/155 pruebas. Se completó la revisión de paginación pendiente.
 
 ### 2026-12-21 · main · Filtros globales, densidad y acceso móvil
 

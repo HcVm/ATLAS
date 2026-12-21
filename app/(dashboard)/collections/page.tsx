@@ -126,7 +126,10 @@ export default function CollectionsPage() {
   useEffect(() => {
     if (!companyId || !canAccessCollections) return
     const controller = new AbortController()
-    async function load() {
+    let inFlight = false
+    async function load(background = false) {
+      if (inFlight || (background && document.hidden)) return
+      inFlight = true
       try {
         const { data, error } = await (supabase as SupabaseClient)
           .rpc("atlas_collections_page", {
@@ -143,12 +146,55 @@ export default function CollectionsPage() {
       } catch (error) {
         if (controller.signal.aborted) return
         console.error("Error al cargar cobranzas", error)
-        setResult({ key, data: null })
+        if (!background) setResult({ key, data: null })
+      } finally {
+        inFlight = false
       }
     }
     void load()
-    return () => controller.abort()
+    const check = () => void load(true)
+    const timer = window.setInterval(check, 20000)
+    window.addEventListener("focus", check)
+    return () => {
+      controller.abort()
+      window.clearInterval(timer)
+      window.removeEventListener("focus", check)
+    }
   }, [companyId, canAccessCollections, key, selectedYear, statusFilter, search, page])
+
+  // Una actualización de otra sesión puede sacar la cobranza de la página o del filtro.
+  // Mantener el detalle al día sin desmontar el formulario de seguimiento.
+  const openId = showDetailsModal ? selectedCollection?.id : undefined
+  useEffect(() => {
+    if (!current || !openId || !companyId || !canAccessCollections) return
+    const row = current.rows.find(item => item.id === openId)
+    if (row) {
+      setSelectedCollection(row)
+      return
+    }
+    const controller = new AbortController()
+    async function syncDetail(id: string, company: string) {
+      const { data, error } = await supabase.from("collection_tracking")
+        .select("collection_status,days_in_current_status,status_start_date,sales!collection_tracking_sale_id_fkey!inner(company_id,sale_status)")
+        .eq("id", id).eq("sales.company_id", company)
+        .abortSignal(controller.signal).maybeSingle()
+      if (controller.signal.aborted || error) return
+      if (!data) {
+        setShowDetailsModal(false)
+        setSelectedCollection(null)
+        return
+      }
+      setSelectedCollection(previous => previous?.id === id ? {
+        ...previous,
+        collection_status: data.collection_status as CollectionData["collection_status"],
+        days_in_current_status: data.days_in_current_status ?? 0,
+        status_start_date: data.status_start_date,
+        sales: { ...previous.sales, sale_status: data.sales.sale_status ?? previous.sales.sale_status },
+      } : previous)
+    }
+    void syncDetail(openId, companyId)
+    return () => controller.abort()
+  }, [current, openId, companyId, canAccessCollections])
 
   const getStatusBadge = (status: string, daysInStatus: number) => {
     switch (status) {

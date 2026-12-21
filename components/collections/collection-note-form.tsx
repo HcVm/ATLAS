@@ -2,7 +2,8 @@
 
 import type React from "react"
 
-import { useState } from "react"
+import type { SupabaseClient } from "@supabase/supabase-js"
+import { useRef, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -16,23 +17,30 @@ import { Loader2 } from "lucide-react"
 interface CollectionNoteFormProps {
   collectionId: string
   saleId: string
-  onSuccess: () => void
+  saleStatus: string
+  onSuccess: (status: string) => void
+  onConflict: (status: string) => void
   onCancel: () => void
 }
 
-export function CollectionNoteForm({ collectionId, saleId, onSuccess, onCancel }: CollectionNoteFormProps) {
+export function CollectionNoteForm({ collectionId, saleId, saleStatus, onSuccess, onConflict, onCancel }: CollectionNoteFormProps) {
   const [loading, setLoading] = useState(false)
+  const saving = useRef(false)
+  const requestId = useRef<string | null>(null)
+  const [expected, setExpected] = useState(saleStatus)
+  const [conflict, setConflict] = useState(false)
   const [formData, setFormData] = useState({
     attended_by: "", // Changed from auto-filled user ID to empty manual field
     action_taken: "",
     instructions_given: "",
     next_steps: "",
-    collection_sale_status: "comprometido",
+    collection_sale_status: saleStatus,
     notes: "",
   })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (saving.current) return
 
     if (
       !formData.attended_by.trim() ||
@@ -45,24 +53,35 @@ export function CollectionNoteForm({ collectionId, saleId, onSuccess, onCancel }
     }
 
     try {
+      saving.current = true
       setLoading(true)
-      const { error } = await supabase.from("collection_notes").insert({
-        collection_tracking_id: collectionId,
-        sale_id: saleId,
-        attended_by: formData.attended_by, // Now storing the contact person name as text
-        action_taken: formData.action_taken,
-        instructions_given: formData.instructions_given,
-        next_steps: formData.next_steps,
-        collection_sale_status: formData.collection_sale_status,
-        notes: formData.notes || null,
+      requestId.current ??= crypto.randomUUID()
+      const { collection_sale_status, ...fields } = formData
+      const { data, error } = await (supabase as SupabaseClient).rpc("atlas_add_collection_note", {
+        p_id: requestId.current,
+        p_tracking: collectionId,
+        p_sale: saleId,
+        p_expected: expected,
+        p_requested: collection_sale_status === expected ? null : collection_sale_status,
+        p_note: { ...fields, notes: fields.notes || null },
       })
-
       if (error) throw error
+      if (typeof data?.saved !== "boolean" || typeof data.status !== "string") {
+        throw new Error("No se pudo confirmar el registro de la nota.")
+      }
+      if (!data.saved) {
+        setExpected(data.status)
+        setFormData(previous => ({ ...previous, collection_sale_status: data.status }))
+        setConflict(true)
+        onConflict(data.status)
+        return
+      }
       toast.success("Nota de seguimiento registrada")
-      onSuccess()
+      onSuccess(data.status)
     } catch (error: any) {
       toast.error("Error: " + error.message)
     } finally {
+      saving.current = false
       setLoading(false)
     }
   }
@@ -121,13 +140,19 @@ export function CollectionNoteForm({ collectionId, saleId, onSuccess, onCancel }
           </div>
 
           <div>
+            {conflict && (
+              <p role="alert" className="mb-3 rounded-lg border border-coral/40 bg-coral/10 p-3 text-sm text-foreground">
+                Otra persona cambió la venta a <strong>{expected}</strong>. Conservamos tu borrador.
+                Revisa el estado antes de guardar de nuevo.
+              </p>
+            )}
             <Label htmlFor="status">Estado de Venta</Label>
             <Select
               value={formData.collection_sale_status}
               onValueChange={(value) => setFormData({ ...formData, collection_sale_status: value })}
               disabled={loading}
             >
-              <SelectTrigger>
+              <SelectTrigger id="status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -152,10 +177,10 @@ export function CollectionNoteForm({ collectionId, saleId, onSuccess, onCancel }
           </div>
 
           <div className="flex gap-2 justify-end pt-4">
-            <Button variant="outline" onClick={onCancel} disabled={loading}>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={loading}>
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} disabled={loading}>
+            <Button type="submit" disabled={loading}>
               {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
               Guardar Nota
             </Button>
