@@ -12,9 +12,7 @@ import {
   Shield,
   FileText,
   Building,
-  User,
   Calendar,
-  Hash,
   AlertTriangle,
 } from "lucide-react"
 import { formatDateLong, formatDateTime, getCurrentDateTimeISO } from "@/lib/date-utils"
@@ -23,15 +21,11 @@ import { ThemeToggle } from "@/components/theme-toggle"
 
 interface ValidationData {
   quotationNumber: string
-  clientName: string
-  clientRuc: string
   companyName: string
   companyRuc: string
   totalAmount: number
   quotationDate: string
-  createdBy: string
   createdAt: string
-  validationHash: string
 }
 
 export default function ValidateQuotationPage() {
@@ -42,27 +36,30 @@ export default function ValidateQuotationPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!hash) return
+    const abort = new AbortController()
+    setError(null)
+    setValidation(null)
 
     const validateQuotation = async () => {
       try {
         setLoading(true)
-        const response = await fetch(`/api/validate-quotation/${hash}`)
+        const response = await fetch(`/api/validate-quotation/${encodeURIComponent(hash)}`, { signal: abort.signal, cache: "no-store" })
         const data = await response.json()
 
         if (!response.ok) {
           throw new Error(data.error || "Error al validar cotización")
         }
 
-        setValidation(data.validation)
+        if (!abort.signal.aborted) setValidation(data.validation)
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Error desconocido")
+        if (!abort.signal.aborted) setError(err instanceof Error ? err.message : "Error desconocido")
       } finally {
-        setLoading(false)
+        if (!abort.signal.aborted) setLoading(false)
       }
     }
 
-    validateQuotation()
+    void validateQuotation()
+    return () => abort.abort()
   }, [hash])
 
   const formatCurrency = (amount: number) => {
@@ -119,9 +116,6 @@ export default function ValidateQuotationPage() {
             <li>La cotización ha sido desactivada</li>
             <li>Error temporal del servidor</li>
           </ul>
-          <Badge variant="outline" className="font-mono text-xs bg-destructive/10 text-destructive border-destructive/25">
-            Hash: {hash?.substring(0, 16)}...
-          </Badge>
         </CardContent>
       </Card>
     )
@@ -152,17 +146,17 @@ export default function ValidateQuotationPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="bg-card text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1">
                   <Shield className="h-3 w-3" />
-                  Válido y Auténtico
+                  Código registrado
                 </Badge>
                 <Badge variant="outline" className="font-mono bg-card">
                   {validation.quotationNumber}
                 </Badge>
               </div>
               <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
-                Cotización Validada Exitosamente
+                Cotización registrada en ATLAS
               </h1>
               <p className="text-sm text-muted-foreground">
-                Esta cotización fue verificada oficialmente por el sistema ATLAS.
+                Compara el número, emisor, importe y fecha con el documento recibido.
               </p>
             </div>
           </div>
@@ -187,10 +181,10 @@ export default function ValidateQuotationPage() {
             </div>
             <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1">
               <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-primary" />
-                Creado por
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                Emisión del código
               </dt>
-              <dd className="text-sm font-semibold text-foreground">{validation.createdBy}</dd>
+              <dd className="text-sm font-semibold text-foreground">{formatDateTimeLocal(validation.createdAt)}</dd>
             </div>
           </dl>
         </CardContent>
@@ -201,71 +195,21 @@ export default function ValidateQuotationPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Building className="h-5 w-5 text-primary" />
-            Partes Involucradas
+            Empresa emisora
           </CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5" />
-              Cliente
-            </p>
-            <p className="font-semibold text-base text-foreground">{validation.clientName}</p>
-            <p className="text-sm text-muted-foreground font-mono tabular-nums">RUC: {validation.clientRuc}</p>
-          </div>
-          <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-1.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Building className="h-3.5 w-3.5" />
-              Empresa Emisora
-            </p>
+        <CardContent>
+          <div>
             <p className="font-semibold text-base text-foreground">{validation.companyName}</p>
             <p className="text-sm text-muted-foreground font-mono tabular-nums">RUC: {validation.companyRuc}</p>
           </div>
         </CardContent>
       </Card>
 
-      {/* Surface 3: Cryptographic Verification & Notice */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-lg">
-            <Shield className="h-5 w-5 text-primary" />
-            Verificación Criptográfica
-          </CardTitle>
-          <CardDescription>Firma SHA-256 que garantiza la integridad del documento</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="md:col-span-2 space-y-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Hash className="h-3.5 w-3.5 text-primary" />
-                Hash SHA-256
-              </span>
-              <div className="bg-muted/50 border border-border p-3 rounded-xl">
-                <code className="text-xs font-mono break-all text-foreground">{validation.validationHash}</code>
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-primary" />
-                Emisión de Hash
-              </span>
-              <div className="bg-emerald-500/10 border border-emerald-500/25 p-3 rounded-xl">
-                <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  {formatDateTimeLocal(validation.createdAt)}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
-            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-foreground/90">
-              Esta validación confirma que la cotización fue generada por el sistema oficial de ATLAS. Validación
-              realizada el {formatDateTime(getCurrentDateTimeISO())}.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <p className="text-sm text-muted-foreground">
+        La consulta del {formatDateTime(getCurrentDateTimeISO())} muestra los datos registrados al emitir el QR.
+        No certifica el archivo completo ni la vigencia comercial de la oferta.
+      </p>
     </div>
   )
 }

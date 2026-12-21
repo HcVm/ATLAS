@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import { AlertTriangle, ExternalLink, FileText, CheckCircle2, ChevronDown, ArrowLeft } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
-import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -14,7 +13,6 @@ import { SerialValidator } from "@/components/serial-validator"
 import Link from "next/link"
 
 interface Product {
-  id: string
   code: string
   name: string
   description: string | null
@@ -24,12 +22,10 @@ interface Product {
   manual: string | null
   image_url: string | null
   brands?: {
-    id: string
     name: string
     color: string
   } | null
   product_categories?: {
-    id: string
     name: string
     color: string
   } | null
@@ -74,37 +70,31 @@ export default function PublicProductPage() {
   const [caracteristicasOpen, setCaracteristicasOpen] = useState(true) // Abierto por defecto
   const [documentacionOpen, setDocumentacionOpen] = useState(false)
 
+  const productHash = String(params.hash)
   useEffect(() => {
-    if (params.hash) {
-      fetchProduct()
-    }
-  }, [params.hash])
-
-  const fetchProduct = async () => {
+    const abort = new AbortController()
     setLoading(true)
     setError(null)
-    try {
-      const { data, error: productError } = await supabase
-        .from("products")
-        .select(`
-          id, code, name, description, unit_of_measure, modelo, 
-          ficha_tecnica, manual, image_url,
-          brands (id, name, color),
-          product_categories (id, name, color)
-        `)
-        .eq("qr_code_hash", String(params.hash))
-        .maybeSingle()
-
-      if (productError) throw productError
-      if (!data) throw new Error("Producto no encontrado. Verifica que el código QR sea válido.")
-      
-      setProduct(data as Product)
-    } catch (err: any) {
-      setError(err.message || "Ocurrió un error inesperado al cargar la información.")
-    } finally {
-      setLoading(false)
+    setProduct(null)
+    async function fetchProduct() {
+      try {
+        const res = await fetch("/api/validate-product", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ productHash }), signal: abort.signal,
+        })
+        const data = await res.json()
+        if (abort.signal.aborted) return
+        if (!res.ok) setError(data.error)
+        else setProduct(data.product)
+      } catch {
+        if (!abort.signal.aborted) setError("No se pudo consultar el producto.")
+      } finally {
+        if (!abort.signal.aborted) setLoading(false)
+      }
     }
-  }
+    void fetchProduct()
+    return () => abort.abort()
+  }, [productHash])
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -328,7 +318,7 @@ export default function PublicProductPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <SerialValidator />
+              <SerialValidator key={productHash} productHash={productHash} />
             </CardContent>
           </Card>
         </motion.div>

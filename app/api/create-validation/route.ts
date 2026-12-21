@@ -1,81 +1,47 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { randomBytes } from "node:crypto"
+import type { NextRequest } from "next/server"
 import { createServiceClient } from "@/lib/supabase-server"
 import { canAccessCompany, getAuthenticatedActor } from "@/lib/server-auth"
+import { checkQuota, qrError, qrJson } from "@/lib/qr-access"
 
 export async function POST(request: NextRequest) {
-  const actor = await getAuthenticatedActor()
-  if (!actor) {
-    return NextResponse.json({ error: "Sesión requerida" }, { status: 401 })
-  }
-
   try {
-    const body = await request.json()
-    const { quotationNumber, clientRuc, clientName, companyRuc, companyName, totalAmount, quotationDate } = body
-
-    if (!quotationNumber || !clientRuc || !companyRuc || totalAmount === undefined || totalAmount === null) {
-      return NextResponse.json({ error: "Faltan datos requeridos" }, { status: 400 })
+    const actor = await getAuthenticatedActor()
+    if (!actor) return qrJson({ error: "Sesión requerida" }, 401)
+    const body = await request.json().catch(() => null)
+    const number = typeof body?.quotationNumber === "string" ? body.quotationNumber.trim() : ""
+    const ruc = typeof body?.companyRuc === "string" ? body.companyRuc.trim() : ""
+    if (!number || number.length > 100 || !ruc || ruc.length > 32 || !Number.isFinite(body.totalAmount)) {
+      return qrError(400)
     }
 
-    // Validar bajo RLS que la cotización sea visible para el usuario y coincida con la empresa indicada.
-    const { data: quote, error: quoteError } = await actor.client
-      .from("quotations")
-      .select("id, company_id, company_ruc, quotation_number")
-      .eq("quotation_number", String(quotationNumber).trim())
-      .eq("company_ruc", String(companyRuc).trim())
-      .maybeSingle()
-
-    if (quoteError || !quote || !canAccessCompany(actor, quote.company_id)) {
-      return NextResponse.json({ error: "Cotización no autorizada para validación" }, { status: 403 })
+    // El servidor reproduce el cálculo de los PDF con las líneas visibles bajo RLS.
+    const { data: quote, error } = await actor.client.from("quotations")
+      .select("company_id,company_ruc,company_name,quotation_number,quotation_date,entity_name,entity_ruc,quotation_items(offer_total_with_tax,platform_total)")
+      .eq("quotation_number", number).eq("company_ruc", ruc).maybeSingle()
+    if (error || !quote || !canAccessCompany(actor, quote.company_id)) return qrError(403)
+    const items = quote.quotation_items
+    const total = items.reduce((sum, item) => sum + (item.offer_total_with_tax || item.platform_total || 0), 0)
+    if (!items.length || !quote.quotation_date || quote.entity_ruc !== body.clientRuc ||
+      Math.round(total * 100) !== Math.round(body.totalAmount * 100)) {
+      return qrJson({ error: "La cotización no coincide con los datos guardados. Actualiza la página." }, 409)
     }
-
-    const timestamp = new Date().getTime()
-    const uniqueData = `${quotationNumber}-${clientRuc}-${totalAmount}-${quotationDate}-${companyRuc}-${timestamp}`
-
-    const encoder = new TextEncoder()
-    const dataBuffer = encoder.encode(uniqueData)
-    const hashBuffer = await crypto.subtle.digest("SHA-256", dataBuffer)
-    const hashArray = Array.from(new Uint8Array(hashBuffer))
-    const validationHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("")
-
-    const supabase = createServiceClient()
-
-    const { error: insertError } = await supabase
-      .from("quotation_validations")
-      .insert({
-        validation_hash: validationHash,
-        quotation_number: String(quotationNumber).trim(),
-        client_ruc: String(clientRuc).trim(),
-        client_name: String(clientName || ""),
-        company_ruc: String(companyRuc).trim(),
-        company_name: String(companyName || ""),
-        total_amount: Number(totalAmount),
-        quotation_date: String(quotationDate || new Date().toISOString().slice(0, 10)),
-        created_by: actor.user.id,
-        is_active: true,
-        validated_count: 0,
-      })
-
-    if (insertError) {
-      console.error("❌ Error guardando en BD:", insertError)
-      return NextResponse.json({ error: `Error en base de datos: ${insertError.message}` }, { status: 500 })
-    }
-
-    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
-    const validationUrl = `${baseUrl}/validate-quotation/${validationHash}`
-
-    return NextResponse.json({
-      success: true,
-      validationHash,
-      validationUrl,
-      message: "Validación creada exitosamente",
+    const db = createServiceClient()
+    const blocked = await checkQuota(db, request, "issue", actor.user.id)
+    if (blocked) return blocked
+    const validationHash = randomBytes(32).toString("hex")
+    const { error: insertError } = await db.from("quotation_validations").insert({
+      validation_hash: validationHash, quotation_number: number,
+      client_ruc: quote.entity_ruc, client_name: quote.entity_name,
+      company_ruc: quote.company_ruc, company_name: quote.company_name,
+      total_amount: Math.round(total * 100) / 100, quotation_date: quote.quotation_date,
+      created_by: actor.user.id, is_active: true, validated_count: 0,
     })
-  } catch (error) {
-    console.error("❌ Error completo en API:", error)
-    return NextResponse.json(
-      {
-        error: error instanceof Error ? error.message : "Error interno del servidor",
-      },
-      { status: 500 },
-    )
+    if (insertError) return qrError(503)
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
+    const validationUrl = new URL("/validate-quotation/" + validationHash, origin).href
+    return qrJson({ success: true, validationHash, validationUrl })
+  } catch {
+    return qrError(503)
   }
 }

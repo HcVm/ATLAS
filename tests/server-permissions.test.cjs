@@ -229,6 +229,7 @@ test("resetUserPassword bloquea que soporte de DM2 restablezca usuarios de DM1 o
 test("POST /api/create-validation exige sesión y cotización visible bajo RLS", async () => {
   let actor = null
   const mod = load("app/api/create-validation/route.ts", {
+    "@/lib/qr-access": load("lib/qr-access.ts", { "server-only": {} }),
     "next/server": { NextResponse: jsonRes },
     "@/lib/supabase-server": { createServiceClient: () => client(() => ({})) },
     "@/lib/server-auth": { ...serverAuth, getAuthenticatedActor: async () => actor },

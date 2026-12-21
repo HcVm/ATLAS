@@ -72,7 +72,6 @@ export const generateEntityQuotationPDF = async (data: EntityQuotationPDFData): 
   }
 
   // Generar validación usando API endpoint
-  let validationHash = ""
   let qrCodeDataUrl = ""
 
   try {
@@ -102,11 +101,8 @@ export const generateEntityQuotationPDF = async (data: EntityQuotationPDFData): 
     }
 
     const validationData = await response.json()
-    validationHash = validationData.validationHash
     const validationUrl = validationData.validationUrl
 
-    console.log("✅ Validación creada:", validationHash.substring(0, 16) + "...")
-    console.log("🔗 URL de validación:", validationUrl)
 
     // Generar QR usando EXACTAMENTE la misma configuración que funciona en documentos
     console.log("📱 Generando código QR...")
@@ -219,7 +215,7 @@ export const generateEntityQuotationPDF = async (data: EntityQuotationPDFData): 
 
     // Mostrar mensaje de éxito con toast
     toast.success("PDF generado exitosamente con código QR de validación.", {
-      description: `Archivo: ${fileName}\nHash de validación: ${validationHash.substring(0, 16)}...`,
+      description: `Archivo: ${fileName}`,
       duration: 8000, // Show for a longer duration
     })
   } catch (error) {
@@ -523,7 +519,7 @@ const createEntityQuotationHTML = (data: EntityQuotationPDFData, qrCodeDataUrl: 
                 />
               </div>
               <p style="margin: 8px 0 0 0; font-size: 8px; color: #6b7280; font-weight: 500; line-height: 1.2;">
-                Escanee para verificar autenticidad
+                Escanee para comparar los datos registrados
               </p>
             </div>
           </div>

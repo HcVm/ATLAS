@@ -7045,6 +7045,7 @@ export type Database = {
       }
     }
     Functions: {
+      atlas_take_qr_request: { Args: { p_subject: string; p_limit: number }; Returns: boolean }
       atlas_manage_personnel_files: { Args: { employee: string }; Returns: boolean }
       add_external_brand: {
         Args: {

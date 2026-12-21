@@ -34,12 +34,34 @@ const nextConfig = {
     },
   },
   async headers() {
+    const development = process.env.NODE_ENV === "development"
+    const policy = [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+      "form-action 'self'",
+      "script-src 'self' 'unsafe-inline' https://maps.googleapis.com https://maps.gstatic.com https://va.vercel-scripts.com" +
+        (development ? " 'unsafe-eval'" : ""),
+      "script-src-attr 'none'",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' data: https://fonts.gstatic.com",
+      "img-src 'self' https: data: blob:",
+      "connect-src 'self' https: wss: blob: data:" + (development ? " ws:" : ""),
+      "worker-src 'self' blob:",
+      "frame-src 'self' https: blob: data:",
+      "media-src 'self' https: blob: data:",
+    ].join("; ")
     return [
       {
         source: '/(.*)',
         headers: [
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Content-Security-Policy', value: policy },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Permissions-Policy', value: 'camera=(self), geolocation=(self), microphone=(), payment=(), usb=()' },
+          ...(!development ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
         ],
       },
     ]

@@ -4,6 +4,18 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Validación QR, cabeceras y tablas internas · 21 de diciembre de 2026
+
+**Cotizaciones.** El emisor contrasta la empresa, la cotización y sus líneas con la sesión del usuario. El enlace contiene un código aleatorio de 32 bytes y dura 90 días desde la emisión. El plazo es una decisión operativa revisable y no alarga la oferta comercial. El resultado permite comparar número, emisor, importe y fecha registrados al emitir el QR. No prueba la integridad de todo el PDF. La página antigua que aceptaba datos de la URL ya no muestra resultados válidos.
+
+**Productos y series.** Solo un QR de producto activo permite consultar la ficha y validar la serie de ese producto en su empresa. La serie viaja en el cuerpo de POST. No se exponen el coste, el stock, identificadores internos ni teléfonos de configuración. Los productos sin QR siguen sin tener ficha pública. El contrato anterior de consulta por serie sola queda retirado.
+
+**Límites iniciales.** Por minuto se admiten 10 consultas de series y 30 por cada una de las otras consultas por origen. La emisión permite 30 por usuario. Se usa la [cabecera normalizada de Vercel](https://vercel.com/docs/headers/request-headers) y se comparte la cuota anónima si no está disponible. Los contadores son comunes a las instancias, sin IP en claro. Los excesos devuelven 429 y los fallos del contador bloquean la consulta. Revisar los umbrales con carga de prueba.
+
+**Cabeceras.** Se activaron HSTS para producción, CSP, protección de referencia y permisos de navegador. Continúan la protección de marcos y de tipo MIME. La CSP permite scripts en línea para el arranque de Next y limita los orígenes externos de scripts. No permite evaluación dinámica en producción. Comprobar mapas, asistencia, PDF, recursos multimedia e integraciones en navegador antes de abrir el piloto.
+
+**Supabase.** Con las [migraciones 22 y 23](MIGRACIONES_Y_RESTAURACION.md) no quedan avisos por tablas con RLS sin políticas. Se mantienen dos excepciones de funciones privilegiadas, la extensión vector y la protección de contraseñas filtradas desactivada. ATLASedu usa el plan Free. [Supabase requiere Pro o superior para el bloqueo de contraseñas filtradas](https://supabase.com/docs/guides/auth/password-security). El perfil y la ruta de Usuarios aceptan desde seis caracteres en la aplicación. Revisar el mínimo y activar la protección en el destino antes de admitir credenciales reales.
+
 ## Preferencias y funciones de Supabase · 21 de diciembre de 2026
 
 La [migración 21](../database/20261221225910_atlas_edu_user_settings.sql) se aplicó en ATLASedu. Cada usuario puede consultar y modificar únicamente sus preferencias, incluido el administrador. Se añadieron columnas para Inventario y Ventas. Configuración espera a que se cargue la sesión, guarda solo el campo modificado y comprueba la fila devuelta. Si la base rechaza el cambio, conserva el valor previo y muestra un error. El alcance es la persistencia de preferencias. La entrega de mensajes y alertas por cada canal requiere verificación independiente.
@@ -35,8 +47,7 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 
 ### Hallazgos adicionales y criterios de aceptación
 
-- **Validación QR.** La ruta de series utiliza el rol anónimo sin permiso de lectura sobre `product_serials`. Definir si será interna o pública. La validación de cotizaciones usa permisos de servidor. Acordar datos mínimos, límites de solicitudes y respuestas para códigos inválidos en ambas rutas.
-- **Entorno y privacidad.** El servidor local envía protección de marcos y tipos MIME. Validar en el destino las cabeceras de transporte, contenido, referencia y permisos, las claves propias del entorno, la configuración de cron y Blob y las escrituras atómicas. Sustituir los contactos de ejemplo en términos y aprobar la retención de datos y respaldos.
+- **Entorno y privacidad.** Validar en el destino las claves propias del entorno, la configuración de cron y Blob y las escrituras atómicas. Sustituir los contactos de ejemplo en términos y aprobar la retención de datos y respaldos.
 
 ## Seguimiento del P0 · 21 de diciembre de 2026
 

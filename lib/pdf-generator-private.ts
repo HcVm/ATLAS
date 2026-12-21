@@ -86,11 +86,8 @@ export const generateQRForQuotation = async (
     }
 
     const validationData = await response.json()
-    const validationHash = validationData.validationHash
     const validationUrl = validationData.validationUrl
 
-    console.log("✅ Validación creada:", validationHash.substring(0, 16) + "...")
-    console.log("🔗 URL de validación:", validationUrl)
 
     // Generar QR usando EXACTAMENTE la misma configuración que funciona en documentos
     console.log("📱 Generando código QR...")
@@ -106,8 +103,7 @@ export const generateQRForQuotation = async (
     console.log("✅ QR Code generado exitosamente")
     return qrCodeDataUrl
   } catch (error) {
-    console.error("Error generating QR code:", error)
-    return ""
+    throw error instanceof Error ? error : new Error("No se pudo emitir el QR de la cotización")
   }
 }
 
@@ -980,7 +976,7 @@ export const generatePrivateQuotationHTML = (data: PrivateQuotationPDFData): str
                 </div>
                 <div class="validation-info-panel">
                     <h3>VALIDACIÓN DEL DOCUMENTO</h3>
-                    <p>Escanee el código QR para validar la autenticidad</p>
+                    <p>Escanee el QR para comparar los datos registrados por ATLAS.</p>
                     <p>Código: ${data.quotationNumber}</p>
                     <p>Generado: ${currentDate}</p>
                 </div>

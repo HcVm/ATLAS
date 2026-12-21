@@ -1,110 +1,41 @@
-import { createClient } from "@supabase/supabase-js"
-import { NextResponse } from "next/server"
+import { createServiceClient } from "@/lib/supabase-server"
+import { checkQuota, productToken, qrError, qrJson } from "@/lib/qr-access"
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url)
-  const serialNumber = searchParams.get("serial")
-
-  if (!serialNumber) {
-    return NextResponse.json({ error: "Serial number is required" }, { status: 400 })
-  }
-
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!)
-
-  const { data: serialData, error } = await supabase
-    .from("product_serials")
-    .select(`
-      *,
-      products:product_id (
-        brands (
-          name,
-          company_id
-        )
-      ),
-      product_lots:lot_id (
-        status,
-        delivery_date
-      ),
-      sales:sale_id (
-        delivery_start_date,
-        delivery_end_date,
-        sale_date
-      )
-    `)
-    .eq("serial_number", serialNumber)
-    .single()
-
-  if (error || !serialData) {
-    return NextResponse.json({
-      isValid: false,
-      message: "Número de serie no encontrado en nuestro sistema",
-    })
-  }
-
-  const brandName = (serialData.products as any)?.brands?.name || null
-  const brandCompanyId = (serialData.products as any)?.brands?.company_id || null
-
-  let supportContact: { phone1?: string | null; phone2?: string | null } | null = null
-  if (brandCompanyId) {
-    try {
-      const { data: settings, error: settingsError } = await supabase
-        .from("company_settings")
-        .select("phone, mobile")
-        .eq("company_id", brandCompanyId)
-        .maybeSingle()
-      if (!settingsError && settings && (settings.phone || settings.mobile)) {
-        supportContact = { phone1: settings.phone || null, phone2: settings.mobile || null }
-      }
-    } catch {
-      supportContact = null
+export async function POST(request: Request) {
+  try {
+    const body = await request.json().catch(() => null)
+    const hash = body?.productHash
+    const serial = typeof body?.serial === "string" ? body.serial.trim() : ""
+    if (typeof hash !== "string" || !productToken.test(hash) || !serial ||
+      serial.length > 128 || /[\u0000-\u001f\u007f]/.test(serial)) return qrError(404)
+    const db = createServiceClient()
+    const blocked = await checkQuota(db, request, "serial")
+    if (blocked) return blocked
+    const { data: product, error } = await db.from("products").select("id,company_id,name,code")
+      .eq("qr_code_hash", hash).eq("is_active", true).maybeSingle()
+    if (error) return qrError(503)
+    if (!product?.company_id) return qrError(404)
+    const { data, error: serialError } = await db.from("product_serials")
+      .select("product_lots:lot_id(status,delivery_date,company_id,product_id),sales:sale_id(company_id,delivery_start_date,delivery_end_date,sale_date)")
+      .eq("product_id", product.id).eq("company_id", product.company_id).eq("serial_number", serial).maybeSingle()
+    if (serialError) return qrError(503)
+    if (!data) return qrError(404)
+    const lot = data.product_lots
+    const sale = data.sales
+    if ((lot && (lot.company_id !== product.company_id || lot.product_id !== product.id)) ||
+        (sale && sale.company_id !== product.company_id)) return qrError(404)
+    const details = { isValid: true, serialNumber: serial, productName: product.name, productCode: product.code }
+    const deliveryDate = lot?.delivery_date || sale?.delivery_end_date || sale?.delivery_start_date || sale?.sale_date
+    if (!deliveryDate || (lot?.status !== "delivered" && lot?.status !== "sold")) {
+      return qrJson({ ...details, isDelivered: false, message: "Producto registrado sin entrega confirmada" })
     }
+    const expires = new Date(deliveryDate)
+    expires.setUTCMonth(expires.getUTCMonth() + 12)
+    const remainingDays = Math.max(0, Math.ceil((expires.getTime() - Date.now()) / 86400000))
+    return qrJson({ ...details, isDelivered: true, deliveryDate, warrantyExpirationDate: expires.toISOString(),
+      isWarrantyActive: remainingDays > 0, remainingDays, remainingMonths: Math.floor(remainingDays / 30),
+      message: remainingDays > 0 ? "Garantía activa" : "Garantía expirada" })
+  } catch {
+    return qrError(503)
   }
-
-  const lot = serialData.product_lots as any
-  const sale = serialData.sales as any
-
-  // Determinar si fue entregado basándose en el estado del lote
-  const isDeliveredByLot = lot?.status === "delivered" || lot?.status === "sold"
-  const deliveryDate = lot?.delivery_date || sale?.delivery_end_date || sale?.delivery_start_date || sale?.sale_date
-
-  if (!isDeliveredByLot || !deliveryDate) {
-    return NextResponse.json({
-      isValid: true,
-      isDelivered: false,
-      message: "Producto registrado pero aún no entregado",
-      serialNumber: serialData.serial_number,
-      productName: serialData.product_name,
-      productCode: serialData.product_code,
-      brandName,
-      supportContact,
-    })
-  }
-
-  const deliveryDateObj = new Date(deliveryDate)
-  const warrantyExpirationDate = new Date(deliveryDateObj)
-  warrantyExpirationDate.setMonth(warrantyExpirationDate.getMonth() + 12)
-
-  const today = new Date()
-  const isWarrantyActive = today < warrantyExpirationDate
-
-  const remainingDays = Math.ceil((warrantyExpirationDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
-  const remainingMonths = Math.floor(remainingDays / 30)
-
-  return NextResponse.json({
-    isValid: true,
-    isDelivered: true,
-    serialNumber: serialData.serial_number,
-    productName: serialData.product_name,
-    productCode: serialData.product_code,
-    brandName,
-    supportContact,
-    deliveryDate: deliveryDate,
-    warrantyExpirationDate: warrantyExpirationDate.toISOString(),
-    isWarrantyActive,
-    remainingDays: isWarrantyActive ? remainingDays : 0,
-    remainingMonths: isWarrantyActive ? remainingMonths : 0,
-    message: isWarrantyActive
-      ? `Garantía activa - ${remainingMonths} ${remainingMonths === 1 ? "mes" : "meses"} restantes`
-      : "Garantía expirada",
-  })
 }

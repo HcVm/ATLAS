@@ -16,6 +16,8 @@ This directory contains the Next.js API Routes (server-side endpoints). These en
   - `open-data`: Huge module for "Peru Compras" / "Acuerdos Marco" analysis (`brand-alerts`, `rankings`, etc.).
   - `generate-quotation-pdf`: Server-side PDF generation using libraries like `puppeteer` or `pdfkit`.
   - `generate-qr`: Dynamic QR code generation.
+  - `create-validation`: Requires a session and matching quotation under RLS. Never trust PDF amounts as the source of truth.
+  - `validate-quotation`, `validate-product`, `validate-serial`: Public only with a valid QR, shared quota and explicit response fields. Scope serials by product and company. Do not log tokens or grant browser access to validation records.
 - **Integrations**:
   - `maps`: Google Maps or similar geo-services.
   - `webhooks`: Listeners for external events (e.g., payment gateways, external syncs).

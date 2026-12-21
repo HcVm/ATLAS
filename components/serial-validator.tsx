@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState } from "react"
-import { Search, CheckCircle2, XCircle, Clock, Package, Shield, Phone, AlertCircle } from "lucide-react"
+import { Search, CheckCircle2, XCircle, Clock, Package, Shield, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
@@ -15,11 +15,6 @@ interface ValidationResult {
   serialNumber?: string
   productName?: string
   productCode?: string
-  brandName?: string
-  supportContact?: {
-    phone1?: string | null
-    phone2?: string | null
-  } | null
   deliveryDate?: string
   warrantyExpirationDate?: string
   isWarrantyActive?: boolean
@@ -28,19 +23,22 @@ interface ValidationResult {
   message: string
 }
 
-export function SerialValidator() {
+export function SerialValidator({ productHash }: { productHash: string }) {
   const [serialNumber, setSerialNumber] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<ValidationResult | null>(null)
 
   const handleValidate = async () => {
-    if (!serialNumber.trim()) return
+    if (isLoading || !serialNumber.trim()) return
 
     setIsLoading(true)
     setResult(null)
 
     try {
-      const response = await fetch(`/api/validate-serial?serial=${encodeURIComponent(serialNumber.trim())}`)
+      const response = await fetch("/api/validate-serial", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serial: serialNumber.trim(), productHash }),
+      })
       const data = await response.json()
       setResult(data)
     } catch (error) {
@@ -58,10 +56,6 @@ export function SerialValidator() {
       handleValidate()
     }
   }
-
-  const contactInfo = result?.supportContact && (result.supportContact.phone1 || result.supportContact.phone2)
-    ? result.supportContact
-    : null
 
   return (
     <div className="space-y-6">
@@ -211,26 +205,7 @@ export function SerialValidator() {
                   </div>
                 )}
 
-                {result.isValid && contactInfo && (
-                  <div className="bg-blue-50 dark:bg-blue-950/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
-                    <div className="flex items-start gap-3">
-                      <Phone className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5" />
-                      <div className="space-y-2">
-                        <p className="font-semibold text-blue-900 dark:text-blue-100">
-                          Para información precisa sobre garantía
-                        </p>
-                        <div className="space-y-1 text-sm text-blue-800 dark:text-blue-200">
-                          <p>
-                            📞 <span className="font-medium">{contactInfo.phone1}</span>
-                          </p>
-                          <p>
-                            📱 <span className="font-medium">{contactInfo.phone2}</span>
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
+
               </div>
             </div>
           </CardContent>
