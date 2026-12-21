@@ -430,8 +430,8 @@ export default function SaleForm({ onSuccess }: SaleFormProps) {
           </div>
         </div>
         {selectedCompany?.code && (
-          <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-            <p className="text-sm text-blue-700">
+          <div className="p-3 bg-muted/40 rounded-lg border border-border">
+            <p className="text-sm text-foreground">
               <strong>Código de empresa:</strong> {selectedCompany.code} - Las ventas se generarán con el formato: VEN-
               {new Date().getFullYear()}-{selectedCompany.code}-XXXX
             </p>

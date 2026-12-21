@@ -448,7 +448,7 @@ export default function BrandAlertsPage() {
                   <div key={alertId} className="space-y-2 p-4 bg-muted border border-border rounded-xl">
                     <div className="flex items-center justify-between mb-2">
                       <Badge variant="outline" className={`
-                        ${isObserved ? "bg-blue-50 text-blue-700 border-blue-200" : "bg-green-50 text-green-700 border-green-200"}
+                        ${isObserved ? "bg-[#F49050]/10 text-[#d46f2c] dark:text-[#F49050] border-[#F49050]/25" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"}
                       `}>
                         Orden: {order?.orden_electronica}
                       </Badge>

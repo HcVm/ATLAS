@@ -172,7 +172,7 @@ export default function UsersPage() {
         toast({
           title: "Contraseña Restablecida Exitosamente",
           description: "La contraseña ha sido actualizada.",
-          className: "bg-green-50 border-green-200 text-green-900"
+          className: "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400"
         })
 
         try {

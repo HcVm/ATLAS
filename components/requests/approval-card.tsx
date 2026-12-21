@@ -171,7 +171,7 @@ export function ApprovalCard({ request, onApprove, onReject, onViewDetails }: Ap
       <CardHeader className="pb-3 pl-5">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2.5 rounded-xl shadow-sm ring-1 ring-black/5 ${requestType?.color || "bg-gray-100 text-gray-800"}`}>
+            <div className={`p-2.5 rounded-xl shadow-sm ring-1 ring-black/5 ${requestType?.color || "bg-muted text-foreground"}`}>
               <Icon className="h-4 w-4" />
             </div>
             <div className="flex-1">

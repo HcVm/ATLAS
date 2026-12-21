@@ -967,7 +967,7 @@ export default function InternalProductsPage() {
                             </Button>
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="font-mono text-xs bg-slate-50 text-slate-600 border-slate-200">{product.code}</Badge>
+                            <Badge variant="outline" className="font-mono text-xs bg-muted text-muted-foreground border-border">{product.code}</Badge>
                           </TableCell>
                           <TableCell>
                             <div>

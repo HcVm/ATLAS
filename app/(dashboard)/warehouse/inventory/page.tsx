@@ -633,7 +633,7 @@ export default function InventoryPage() {
                             {movement.products?.name ?? "Producto eliminado"}
                           </div>
                           <div className="flex items-center gap-2 mt-1">
-                            <Badge variant="secondary" className="font-mono text-[10px] bg-slate-100 text-slate-500 border-slate-200">
+                            <Badge variant="secondary" className="font-mono text-[10px] bg-muted text-muted-foreground border-border">
                               {movement.products?.code}
                             </Badge>
                           </div>
@@ -693,14 +693,14 @@ export default function InventoryPage() {
                         <div className="text-sm space-y-1.5">
                           {movement.purchase_order_number && (
                             <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-slate-50">OC</Badge>
+                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-muted text-muted-foreground border-border">OC</Badge>
                               <span className="font-medium text-xs">{movement.purchase_order_number}</span>
                             </div>
                           )}
                           {movement.destination_entity_name && (
                             <div className="text-slate-700 dark:text-slate-300">
                               <div className="flex items-center gap-1.5">
-                                <Badge variant="outline" className="text-[10px] py-0 h-5 bg-slate-50">Cliente</Badge>
+                                <Badge variant="outline" className="text-[10px] py-0 h-5 bg-muted text-muted-foreground border-border">Cliente</Badge>
                                 <span className="font-medium text-xs truncate max-w-[150px]" title={movement.destination_entity_name}>{movement.destination_entity_name}</span>
                               </div>
                               {movement.destination_address && (
@@ -712,13 +712,13 @@ export default function InventoryPage() {
                           )}
                           {movement.peru_departments?.name && (
                             <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-slate-50">Destino</Badge>
+                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-muted text-muted-foreground border-border">Destino</Badge>
                               <span className="text-xs">{movement.peru_departments.name}</span>
                             </div>
                           )}
                           {movement.supplier && (
                             <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-slate-50">Prov.</Badge>
+                              <Badge variant="outline" className="text-[10px] py-0 h-5 bg-muted text-muted-foreground border-border">Prov.</Badge>
                               <span className="font-medium text-xs truncate max-w-[150px]" title={movement.supplier}>{movement.supplier}</span>
                             </div>
                           )}

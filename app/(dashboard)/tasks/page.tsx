@@ -1114,7 +1114,7 @@ export default function TasksPage() {
                         <div className="flex items-center gap-2">
                           <Badge className={`
                            px-3 py-1 text-sm font-medium
-                           ${currentBoard.status === "active" ? "bg-green-100 text-green-700 hover:bg-green-200" : "bg-slate-100 text-slate-600"}
+                           ${currentBoard.status === "active" ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20" : "bg-muted text-muted-foreground"}
                         `}>
                             {currentBoard.status === "active" ? "Activo" : "Cerrado"}
                           </Badge>
@@ -1283,9 +1283,9 @@ export default function TasksPage() {
                               <div className="flex items-center gap-2">
                                 <Badge className={`
                                    flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border
-                                   ${effectiveStatus === "completed" ? "bg-green-50 text-green-700 border-green-200" :
+                                   ${effectiveStatus === "completed" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25" :
                                     effectiveStatus === "in_progress" ? "bg-muted text-foreground border-border" :
-                                      effectiveStatus === "pending" ? "bg-yellow-50 text-yellow-700 border-yellow-200" : "bg-slate-100 text-slate-600 border-slate-200"}
+                                      effectiveStatus === "pending" ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/25" : "bg-muted text-muted-foreground border-border"}
                                 `}>
                                   <StatusIcon className="h-3.5 w-3.5" />
                                   {effectiveStatus === "pending" && "Pendiente"}
@@ -1336,7 +1336,7 @@ export default function TasksPage() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => updateTaskStatus(task.id, "completed")}
-                                className="h-9 w-9 p-0 rounded-full border-green-200 text-green-600 hover:bg-green-50 hover:text-green-700 hover:border-green-300 shadow-sm"
+                                className="h-9 w-9 p-0 rounded-full border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300"
                                 title="Completar"
                               >
                                 <CheckCircle className="h-4 w-4" />

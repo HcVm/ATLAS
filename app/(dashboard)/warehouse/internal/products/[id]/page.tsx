@@ -117,10 +117,10 @@ interface Department {
 }
 
 const MOVEMENT_TYPES = [
-  { value: "entrada", label: "Entrada", icon: ArrowUp, color: "text-green-600", bgColor: "bg-green-50" },
-  { value: "salida", label: "Asignación", icon: ArrowDown, color: "text-red-600", bgColor: "bg-red-50" },
-  { value: "ajuste", icon: RotateCcw, color: "text-blue-600", bgColor: "bg-blue-50", label: "Ajuste" },
-  { value: "baja", label: "Baja del Sistema", icon: Trash2, color: "text-orange-600", bgColor: "bg-orange-50" }, // ← NUEVO
+  { value: "entrada", label: "Entrada", icon: ArrowUp, color: "text-emerald-600 dark:text-emerald-400", bgColor: "bg-emerald-500/10" },
+  { value: "salida", label: "Asignación", icon: ArrowDown, color: "text-destructive", bgColor: "bg-destructive/10" },
+  { value: "ajuste", icon: RotateCcw, color: "text-foreground", bgColor: "bg-muted", label: "Ajuste" },
+  { value: "baja", label: "Baja del Sistema", icon: Trash2, color: "text-[#d46f2c] dark:text-[#F49050]", bgColor: "bg-[#F49050]/10" }, // ← NUEVO
 ]
 
 export default function InternalProductDetailPage() {

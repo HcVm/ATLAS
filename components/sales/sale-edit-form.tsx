@@ -219,9 +219,9 @@ export default function SaleEditForm({ sale, onSuccess, onCancel }: SaleEditForm
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       {sale.sale_number && (
-        <div className="p-4 bg-blue-50 rounded-lg">
-          <h3 className="text-lg font-semibold text-blue-900">Editando Venta: {sale.sale_number}</h3>
-          <p className="text-sm text-blue-700">
+        <div className="p-4 bg-muted/40 border border-border rounded-xl">
+          <h3 className="text-base font-semibold text-foreground">Editando Venta: {sale.sale_number}</h3>
+          <p className="text-sm text-muted-foreground">
             Fecha de venta: {new Date(sale.sale_date).toLocaleDateString("es-PE")}
           </p>
         </div>

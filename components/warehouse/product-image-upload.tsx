@@ -184,7 +184,7 @@ export default function ProductImageUpload({
         {/* Preview de la imagen */}
         {previewUrl && (
           <div className="relative group">
-            <div className="relative overflow-hidden rounded-lg border bg-gray-50">
+            <div className="relative overflow-hidden rounded-lg border border-border bg-muted/40">
               <img
                 src={previewUrl || "/placeholder.svg"}
                 alt="Preview del producto"
@@ -220,12 +220,12 @@ export default function ProductImageUpload({
 
         {/* Información de compresión */}
         {compressionInfo && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <div className="flex items-center gap-2 text-green-800">
+          <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-3">
+            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
               <Info className="h-4 w-4" />
               <span className="text-sm font-medium">Imagen Optimizada</span>
             </div>
-            <div className="text-xs text-green-700 mt-1 space-y-1">
+            <div className="text-xs text-emerald-700/90 dark:text-emerald-400/90 mt-1 space-y-1">
               <p>Tamaño original: {formatFileSize(compressionInfo.originalSize)}</p>
               <p>Tamaño optimizado: {formatFileSize(compressionInfo.compressedSize)}</p>
               <p>Ahorro: {compressionInfo.ratio}% menos espacio</p>
@@ -243,8 +243,8 @@ export default function ProductImageUpload({
             onDrop={handleDrop}
           >
             <div className="space-y-4">
-              <div className="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                <ImageIcon className="h-6 w-6 text-gray-400" />
+              <div className="mx-auto w-12 h-12 bg-muted rounded-full flex items-center justify-center">
+                <ImageIcon className="h-6 w-6 text-muted-foreground" />
               </div>
 
               <div>

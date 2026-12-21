@@ -144,13 +144,13 @@ export default function NewDepartmentPage() {
     return (
       <div className="min-h-screen">
         <div className="max-w-4xl mx-auto p-3 sm:p-4 lg:p-6">
-          <Card className="border-red-200 bg-red-50">
+          <Card className="border-destructive/30 bg-destructive/10">
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <AlertCircle className="h-8 w-8 text-red-600 flex-shrink-0" />
+                <AlertCircle className="h-8 w-8 text-destructive flex-shrink-0" />
                 <div>
-                  <h3 className="text-lg font-semibold text-red-800">Empresa requerida</h3>
-                  <p className="text-sm text-red-700 mt-1">
+                  <h3 className="text-lg font-semibold text-destructive">Empresa requerida</h3>
+                  <p className="text-sm text-destructive/90 mt-1">
                     Para crear departamentos, debes seleccionar una empresa específica en el selector de empresas.
                   </p>
                   <Button asChild className="mt-4" variant="outline">

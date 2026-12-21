@@ -310,7 +310,7 @@ export default function AttendancePage() {
                                                     <span>Tardanza ({record.late_minutes}m)</span>
                                                 </Badge>
                                             ) : (
-                                                <Badge variant="outline" className="pl-1 pr-2 py-0.5 h-6 gap-1 font-normal bg-green-50 text-green-700 border-green-200 hover:bg-green-50 hover:text-green-800">
+                                                <Badge variant="outline" className="pl-1 pr-2 py-0.5 h-6 gap-1 font-normal bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25">
                                                     <CalendarCheck className="w-3 h-3" />
                                                     <span>Puntual</span>
                                                 </Badge>

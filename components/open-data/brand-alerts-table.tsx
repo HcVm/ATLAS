@@ -645,7 +645,7 @@ export function BrandAlertsTable({ status, onAlertsUpdated, refreshTrigger }: Br
             <Button variant="outline" onClick={() => setObservingAlert(null)}>
               Cancelar
             </Button>
-            <Button onClick={handleObservationSubmit} className="bg-orange-600 hover:bg-orange-700">
+            <Button onClick={handleObservationSubmit}>
               Marcar como Observada
             </Button>
           </DialogFooter>

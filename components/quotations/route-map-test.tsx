@@ -105,8 +105,8 @@ export default function RouteMapTest() {
           </div>
 
           {error && (
-            <div className="p-4 bg-red-50 border border-red-200 rounded-md">
-              <p className="text-red-800">Error: {error}</p>
+            <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-md">
+              <p className="text-destructive">Error: {error}</p>
             </div>
           )}
 

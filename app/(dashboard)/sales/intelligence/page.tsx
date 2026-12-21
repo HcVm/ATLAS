@@ -78,19 +78,19 @@ function followUpBadge(status: FollowUpHealth, days: number | null) {
       )
     case "cooling":
       return (
-        <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800 text-[11px]">
+        <Badge variant="outline" className="border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[11px]">
           Por enfriar ({days ?? 0}d)
         </Badge>
       )
     case "at_risk":
       return (
-        <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700 text-[11px]">
+        <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive text-[11px]">
           En riesgo ({days ?? 0}d)
         </Badge>
       )
     default:
       return (
-        <Badge variant="outline" className="border-slate-200 bg-slate-50 text-slate-600 text-[11px]">
+        <Badge variant="outline" className="border-border bg-muted text-muted-foreground text-[11px]">
           Sin contacto
         </Badge>
       )

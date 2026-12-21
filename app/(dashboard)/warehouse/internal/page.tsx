@@ -595,7 +595,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
                         {(product.location || product.is_serialized) && (
                           <div className="flex gap-2 pt-1">
                             {product.location && (
-                              <Badge variant="outline" className="text-xs bg-slate-50 text-slate-600 border-slate-200">
+                              <Badge variant="outline" className="text-xs bg-muted text-muted-foreground border-border">
                                 {product.location}
                               </Badge>
                             )}
@@ -765,7 +765,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
                                 {movement.internal_products?.name || 'Producto desconocido'}
                               </h4>
                               <div className="flex flex-wrap gap-2 items-center mt-1">
-                                <Badge variant="outline" className="bg-slate-50 text-slate-600 border-slate-200 font-mono text-[10px]">
+                                <Badge variant="outline" className="bg-muted text-muted-foreground border-border font-mono text-[10px]">
                                   {movement.internal_products?.code || 'N/A'}
                                 </Badge>
                                 {movement.internal_product_serials?.serial_number && (

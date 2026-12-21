@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityFilterCard, ClarityPageHeader } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -298,114 +298,69 @@ export default function PersonnelPage() {
             {/* Dashboard Stats */}
             {/* Dashboard Stats */}
             <Workbench title="Plantilla" summary={
-              <motion.div
-                    className="atlas-metrics"
-                    variants={containerVariants}
-                    initial="hidden"
-                    animate="visible"
-                >
-                    <motion.div variants={itemVariants}>
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Total Personal</CardTitle>
-                                <Users className="h-4 w-4 text-muted-foreground" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{loading ? "-" : stats.total}</div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                    <motion.div variants={itemVariants}>
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Activos</CardTitle>
-                                <div className="h-2 w-2 rounded-full bg-green-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{loading ? "-" : stats.active}</div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                    <motion.div variants={itemVariants}>
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">En Licencia</CardTitle>
-                                <div className="h-2 w-2 rounded-full bg-yellow-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{loading ? "-" : stats.onLeave}</div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                    <motion.div variants={itemVariants}>
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <CardTitle className="text-sm font-medium">Cesados</CardTitle>
-                                <div className="h-2 w-2 rounded-full bg-red-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{loading ? "-" : stats.terminated}</div>
-                            </CardContent>
-                        </Card>
-                    </motion.div>
-                </motion.div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <ClarityFilterCard
+                  label="Total personal"
+                  value={loading ? "—" : stats.total}
+                  note="Toda la plantilla"
+                  tone="neutral"
+                  active={statusFilter === "all"}
+                  onClick={() => setStatusFilter("all")}
+                />
+                <ClarityFilterCard
+                  label="Activos"
+                  value={loading ? "—" : stats.active}
+                  note="En funciones"
+                  tone="emerald"
+                  active={statusFilter === "active"}
+                  onClick={() => setStatusFilter("active")}
+                />
+                <ClarityFilterCard
+                  label="En licencia"
+                  value={loading ? "—" : stats.onLeave}
+                  note="Permiso temporal"
+                  tone="coral"
+                  active={statusFilter === "on_leave"}
+                  onClick={() => setStatusFilter("on_leave")}
+                />
+                <ClarityFilterCard
+                  label="Cesados"
+                  value={loading ? "—" : stats.terminated}
+                  note="Baja registrada"
+                  tone="red"
+                  active={statusFilter === "terminated"}
+                  onClick={() => setStatusFilter("terminated")}
+                />
+              </div>
             }>
               {/* Controls Bar */}
-              {/* Controls Bar */}
-              <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                  <div className="flex items-center bg-muted/60 p-1 rounded-lg border border-border">
-                      {[
-                          { id: "all", label: "Todos", color: "text-foreground" },
-                          { id: "active", label: "Activos", color: "text-emerald-700 dark:text-emerald-400" },
-                          { id: "on_leave", label: "Licencia", color: "text-[#F49050]" },
-                          { id: "terminated", label: "Cesados", color: "text-foreground" }
-                      ].map((tab) => (
-                          <button
-                              key={tab.id}
-                              onClick={() => setStatusFilter(tab.id)}
-                              className={`relative px-4 py-1.5 text-sm font-medium transition-colors ${statusFilter === tab.id ? tab.color : "text-muted-foreground hover:text-foreground"
-                                  }`}
-                          >
-                              {statusFilter === tab.id && (
-                                  <motion.div
-                                      layoutId="activeFilter"
-                                      className="absolute inset-0 bg-card rounded-md border border-border"
-                                      transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-                                  />
-                              )}
-                              <span className="relative z-10">{tab.label}</span>
-                          </button>
-                      ))}
+              <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                  <div className="relative flex-1 sm:max-w-sm">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                          placeholder="Buscar por nombre, correo o área..."
+                          className="pl-9 bg-card"
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                      />
                   </div>
-
-                  <div className="flex gap-2 w-full md:w-auto">
-                      <div className="relative flex-1 md:w-[300px]">
-                          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                          <Input
-                              placeholder="Buscar por nombre, correo o área..."
-                              className="pl-9 bg-card"
-                              value={searchTerm}
-                              onChange={(e) => setSearchTerm(e.target.value)}
-                          />
-                      </div>
-                      <div className="flex items-center bg-muted/60 p-1 rounded-md border border-border">
-                          <Button
-                              variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => setViewMode('grid')}
-                          >
-                              <LayoutGrid className="h-4 w-4" />
-                          </Button>
-                          <Button
-                              variant={viewMode === 'list' ? 'secondary' : 'ghost'}
-                              size="icon"
-                              className="h-8 w-8"
-                              onClick={() => setViewMode('list')}
-                          >
-                              <List className="h-4 w-4" />
-                          </Button>
-                      </div>
+                  <div className="flex items-center self-end sm:self-auto bg-muted/60 p-1 rounded-lg border border-border">
+                      <Button
+                          variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => setViewMode('grid')}
+                      >
+                          <LayoutGrid className="h-4 w-4" />
+                      </Button>
+                      <Button
+                          variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+                          size="icon"
+                          className="h-8 w-8"
+                          onClick={() => setViewMode('list')}
+                      >
+                          <List className="h-4 w-4" />
+                      </Button>
                   </div>
               </div>
 
@@ -433,7 +388,7 @@ export default function PersonnelPage() {
                           key="empty"
                           initial={{ opacity: 0, scale: 0.95 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed rounded-lg bg-slate-50/50"
+                          className="flex flex-col items-center justify-center py-16 text-center border-2 border-dashed border-border rounded-2xl bg-muted/30"
                       >
                           <Users className="h-16 w-16 text-muted-foreground/30 mb-4" />
                           <h3 className="text-lg font-medium">No se encontraron colaboradores</h3>

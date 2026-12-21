@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -62,8 +63,8 @@ interface BrandRankingsProps {
 const renderGradients = () => (
   <defs>
     <linearGradient id="colorBrandUnits" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8} />
-      <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1} />
+      <stop offset="5%" stopColor="#F49050" stopOpacity={0.9} />
+      <stop offset="95%" stopColor="#F49050" stopOpacity={0.35} />
     </linearGradient>
   </defs>
 )
@@ -170,97 +171,55 @@ export default function BrandRankings({ data }: BrandRankingsProps) {
   // === PARTICIPACIÓN POR CATÁLOGO ===
   const catalogShare = (finalData.catalogShare || []).slice(0, 8)
 
-  const PIE_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899']
+  const PIE_COLORS = ['#F49050', '#10B981', '#18181B', '#52525B', '#A1A1AA', '#71717A']
 
   return (
     <div className="space-y-6">
-      {/* Market Insight Banner */}
-      <div className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 right-0 opacity-10">
-           <Activity size={200} />
-        </div>
-        <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6">
-           <div>
-              <h3 className="text-lg font-semibold mb-1 flex items-center gap-2">
-                 <Target className="h-5 w-5" /> Estructura del Mercado
-              </h3>
-              <p className="text-indigo-100 text-sm">
-                 El mercado está <strong>{marketType}</strong>. Las 3 principales marcas controlan el <strong>{marketConcentration.toFixed(1)}%</strong> del valor total transaccionado.
+      {/* Market Insight Panel */}
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:divide-x md:divide-border">
+           <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                 <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                 Estructura del mercado
+              </span>
+              <p className="text-sm text-foreground leading-relaxed">
+                 El mercado está <strong>{marketType}</strong>. Las 3 principales marcas controlan el{" "}
+                 <strong className="tabular-nums">{marketConcentration.toFixed(1)}%</strong> del valor total transaccionado.
               </p>
            </div>
-           <div>
-              <h3 className="text-lg font-semibold mb-1">Líder del Mercado</h3>
-              <div className="text-3xl font-bold">{topBrandsByShare[0]?.brand}</div>
-              <div className="text-indigo-100 text-sm">
+           <div className="md:pl-6 space-y-1">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Líder del mercado</span>
+              <div className="text-2xl font-semibold tracking-tight text-foreground">{topBrandsByShare[0]?.brand}</div>
+              <div className="text-xs text-muted-foreground tabular-nums">
                  {topBrandsByShare[0]?.marketShare.toFixed(1)}% de participación
               </div>
            </div>
-           <div>
-              <h3 className="text-lg font-semibold mb-1">Ticket Promedio Global</h3>
-              <div className="text-3xl font-bold">S/ {(finalData.stats.totalAmount / finalData.stats.totalOrders || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}</div>
-              <div className="text-indigo-100 text-sm">Por orden de compra</div>
+           <div className="md:pl-6 space-y-1">
+              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Ticket promedio global</span>
+              <div className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                 S/ {(finalData.stats.totalAmount / finalData.stats.totalOrders || 0).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              </div>
+              <div className="text-xs text-muted-foreground">Por orden de compra</div>
            </div>
         </div>
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-           <CardContent className="p-5">
-              <div className="flex justify-between items-start mb-2">
-                 <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                    <Award className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                 </div>
-              </div>
-              <div className="text-3xl font-bold text-foreground">{finalData.stats.totalBrands}</div>
-              <div className="text-sm text-muted-foreground mt-1">Marcas Activas</div>
-           </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-           <CardContent className="p-5">
-              <div className="flex justify-between items-start mb-2">
-                 <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                    <Star className="h-5 w-5 text-green-600 dark:text-green-400" />
-                 </div>
-              </div>
-              <div className="text-3xl font-bold text-foreground">{finalData.stats.ourBrandsCount}</div>
-              <div className="text-sm text-muted-foreground mt-1">Nuestras Marcas</div>
-           </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-           <CardContent className="p-5">
-              <div className="flex justify-between items-start mb-2">
-                 <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                    <Package className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                 </div>
-              </div>
-              <div className="text-3xl font-bold text-foreground">{finalData.stats.totalUnits.toLocaleString()}</div>
-              <div className="text-sm text-muted-foreground mt-1">Unidades</div>
-           </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-           <CardContent className="p-5">
-              <div className="flex justify-between items-start mb-2">
-                 <div className="p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                    <TrendingUp className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                 </div>
-              </div>
-              <div className="text-3xl font-bold text-foreground">S/ {(finalData.stats.totalAmount / 1e6).toFixed(1)}M</div>
-              <div className="text-sm text-muted-foreground mt-1">Monto Total</div>
-           </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <ClarityFilterCard label="Marcas activas" value={finalData.stats.totalBrands} note="En el mercado" tone="neutral" />
+        <ClarityFilterCard label="Nuestras marcas" value={finalData.stats.ourBrandsCount} note="En portafolio" tone="emerald" />
+        <ClarityFilterCard label="Unidades" value={finalData.stats.totalUnits.toLocaleString()} note="Total adjudicado" tone="neutral" />
+        <ClarityFilterCard label="Monto total" value={`S/ ${(finalData.stats.totalAmount / 1e6).toFixed(1)}M`} note="Valor del mercado" tone="coral" />
       </div>
 
       <Tabs defaultValue="all" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 bg-muted backdrop-blur-sm p-1 rounded-xl mb-6">
-          <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">Todas</TabsTrigger>
-          <TabsTrigger value="our" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">Nuestras</TabsTrigger>
-          <TabsTrigger value="competitors" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">Competidores</TabsTrigger>
-          <TabsTrigger value="orders" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">Órdenes</TabsTrigger>
-          <TabsTrigger value="catalogs" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">Catálogos</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5 bg-muted/60 border border-border p-1 rounded-xl mb-6 h-auto">
+          <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none">Todas</TabsTrigger>
+          <TabsTrigger value="our" className="rounded-lg data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none">Nuestras</TabsTrigger>
+          <TabsTrigger value="competitors" className="rounded-lg data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none">Competidores</TabsTrigger>
+          <TabsTrigger value="orders" className="rounded-lg data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none">Órdenes</TabsTrigger>
+          <TabsTrigger value="catalogs" className="rounded-lg data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-none">Catálogos</TabsTrigger>
         </TabsList>
 
         {/* === TODAS LAS MARCAS === */}

@@ -185,12 +185,12 @@ export default function DepartmentsPage() {
               <Building2 className="h-4 w-4" />
               Departamentos
               {isGeneralView && (
-                <Badge variant="outline" className="ml-2 bg-blue-50 text-blue-700 border-blue-200">
+                <Badge variant="outline" className="ml-2 bg-muted text-foreground border-border">
                   Vista General
                 </Badge>
               )}
               {!isGeneralView && selectedCompany && (
-                <Badge variant="outline" className="ml-2 bg-green-50 text-green-700 border-green-200">
+                <Badge variant="outline" className="ml-2 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25">
                   {selectedCompany.name}
                 </Badge>
               )}

@@ -324,15 +324,15 @@ export function CatalogPerformance({ period }: CatalogPerformanceProps) {
                 </div>
 
                 <div>
-                  <h4 className="font-medium text-sm text-slate-700 mb-2">Top Catálogos:</h4>
+                  <h4 className="font-medium text-sm text-foreground mb-2">Top Catálogos:</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                     {agreement.catalogs.slice(0, 4).map((catalog) => (
                       <div
                         key={catalog.catalogo}
-                        className="flex items-center justify-between p-2 bg-slate-50 rounded text-sm"
+                        className="flex items-center justify-between p-2 bg-muted/40 border border-border rounded-lg text-sm"
                       >
-                        <span className="truncate">{catalog.catalogo}</span>
-                        <Badge variant="outline" className="text-xs">
+                        <span className="truncate text-foreground">{catalog.catalogo}</span>
+                        <Badge variant="outline" className="text-xs tabular-nums">
                           {Math.round(catalog.efficiency)}%
                         </Badge>
                       </div>

@@ -1081,19 +1081,21 @@ export default function QuotationsPage() {
                       </div>
                       {selectedQuotation.route_distance_km != null && (
                         <div className="grid grid-cols-2 gap-3 pt-1">
-                          <div className="p-2.5 bg-emerald-500/10 rounded-lg border border-emerald-500/25">
-                            <span className="text-[11px] text-emerald-700 dark:text-emerald-300 font-semibold block">
+                          <div className="p-2.5 bg-muted/40 rounded-lg border border-border">
+                            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
                               Distancia
                             </span>
-                            <span className="text-sm font-semibold tabular-nums text-foreground">
+                            <span className="mt-0.5 block text-sm font-semibold tabular-nums text-foreground">
                               {selectedQuotation.route_distance_km.toFixed(2)} km
                             </span>
                           </div>
-                          <div className="p-2.5 bg-blue-500/10 rounded-lg border border-blue-500/25">
-                            <span className="text-[11px] text-blue-700 dark:text-blue-300 font-semibold block">
+                          <div className="p-2.5 bg-muted/40 rounded-lg border border-border">
+                            <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
+                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                               Tiempo Est.
                             </span>
-                            <span className="text-sm font-semibold tabular-nums text-foreground">
+                            <span className="mt-0.5 block text-sm font-semibold tabular-nums text-foreground">
                               {selectedQuotation.route_duration_minutes != null
                                 ? `${Math.floor(selectedQuotation.route_duration_minutes / 60)}h ${selectedQuotation.route_duration_minutes % 60}m`
                                 : "N/A"}

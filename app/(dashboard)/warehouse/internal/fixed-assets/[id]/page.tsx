@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
@@ -196,63 +197,31 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
         </Button>
       </motion.div>
 
-      <motion.div variants={itemVariants} className="atlas-metrics">
-        <Card>
-          <CardContent className="flex items-center gap-3.5 p-5">
-            <div className="atlas-symbol">
-              <DollarSign className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs font-medium text-muted-foreground">Costo Total</h3>
-              <p className="text-xl font-bold text-foreground font-mono tabular-nums truncate">
-                S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3.5 p-5">
-            <div className="atlas-symbol">
-              <TrendingDown className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs font-medium text-muted-foreground">Depre. Acumulada</h3>
-              <p className="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono tabular-nums truncate">
-                S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="flex items-center gap-3.5 p-5">
-            <div className="atlas-symbol">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="text-xs font-medium text-muted-foreground">Valor en Libros</h3>
-              <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono tabular-nums truncate">
-                S/ {asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="space-y-2 p-5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-muted-foreground">Depreciado</span>
-              <span className="font-bold text-foreground tabular-nums">{depreciationPct}%</span>
-            </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-500"
-                style={{ width: `${depreciationPct}%` }}
-              />
-            </div>
-            <p className="text-[11px] text-muted-foreground tabular-nums">
-              Tasa {asset.depreciation_rate}% · Vida útil {asset.fixed_asset_accounts?.useful_life_years ?? "—"} años
-            </p>
-          </CardContent>
-        </Card>
+      <motion.div variants={itemVariants} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <ClarityFilterCard
+          label="Costo total"
+          value={`S/ ${asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+          note="Base de adquisición"
+          tone="neutral"
+        />
+        <ClarityFilterCard
+          label="Depreciación acumulada"
+          value={`S/ ${asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+          note="Desgaste contabilizado"
+          tone="coral"
+        />
+        <ClarityFilterCard
+          label="Valor en libros"
+          value={`S/ ${asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+          note="Valor neto actual"
+          tone="emerald"
+        />
+        <ClarityFilterCard
+          label="Depreciado"
+          value={`${depreciationPct}%`}
+          note={`Tasa ${asset.depreciation_rate}% · Vida útil ${asset.fixed_asset_accounts?.useful_life_years ?? "—"} años`}
+          tone={depreciationPct >= 80 ? "coral" : "neutral"}
+        />
       </motion.div>
 
       <div className="atlas-editor">
@@ -352,47 +321,49 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
         </motion.div>
 
         <motion.aside variants={itemVariants}>
-          <Card className="lg:sticky lg:top-20">
-            <CardHeader>
-              <CardTitle className="text-base">Desglose Contable</CardTitle>
+          <Card className="lg:sticky lg:top-20 rounded-2xl border border-border bg-card shadow-none overflow-hidden">
+            <CardHeader className="border-b border-border pb-4">
+              <CardTitle className="text-base font-semibold">Desglose contable</CardTitle>
               <CardDescription>Composición del valor en libros</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between items-center py-2 border-b border-border/60">
-                <span className="text-muted-foreground">Saldos Iniciales</span>
-                <span className="font-mono text-foreground tabular-nums">
-                  S/ {(asset.initial_balance || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-border/60">
-                <span className="text-muted-foreground">Compras</span>
-                <span className="font-mono text-foreground tabular-nums">
-                  S/ {(asset.purchases || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2.5 px-3 rounded-xl bg-accent/60 border border-primary/20">
-                <span className="font-semibold text-foreground">Costo Total</span>
-                <span className="font-mono font-bold text-primary tabular-nums">
-                  S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-border/60">
-                <span className="text-muted-foreground">Valor Residual</span>
-                <span className="font-mono text-foreground tabular-nums">
-                  S/ {(asset.salvage_value || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b border-border/60">
-                <span className="text-muted-foreground">Depre. Acumulada</span>
-                <span className="font-mono font-medium text-amber-600 dark:text-amber-400 tabular-nums">
-                  - S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
-              </div>
-              <div className="flex justify-between items-center py-2.5 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                <span className="font-semibold text-foreground">Valor en Libros</span>
-                <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                  S/ {asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </span>
+            <CardContent className="p-0 text-sm">
+              <div className="divide-y divide-border">
+                <div className="flex justify-between items-center px-5 py-3">
+                  <span className="text-muted-foreground">Saldos iniciales</span>
+                  <span className="font-mono text-foreground tabular-nums">
+                    S/ {(asset.initial_balance || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center px-5 py-3">
+                  <span className="text-muted-foreground">Compras</span>
+                  <span className="font-mono text-foreground tabular-nums">
+                    S/ {(asset.purchases || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center px-5 py-3 bg-muted/40">
+                  <span className="font-semibold text-foreground">Costo total</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    S/ {asset.acquisition_cost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center px-5 py-3">
+                  <span className="text-muted-foreground">Valor residual</span>
+                  <span className="font-mono text-foreground tabular-nums">
+                    S/ {(asset.salvage_value || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center px-5 py-3">
+                  <span className="text-muted-foreground">Depreciación acumulada</span>
+                  <span className="font-mono font-medium text-[#d46f2c] dark:text-[#F49050] tabular-nums">
+                    − S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center px-5 py-3.5 bg-emerald-500/10">
+                  <span className="font-semibold text-foreground">Valor en libros</span>
+                  <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                    S/ {asset.book_value.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
               </div>
             </CardContent>
           </Card>

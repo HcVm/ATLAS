@@ -79,12 +79,12 @@ export default async function RankingsPage({ searchParams }: PageProps) {
       </div>
 
       {/* Common Filters Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 p-1 bg-muted rounded-xl border border-border backdrop-blur-sm">
-        <div className="flex items-center gap-2 px-3 py-2">
-          <Filter className="h-4 w-4 text-slate-500" />
-          <span className="text-sm font-medium text-slate-700 dark:text-slate-300">Periodo de Análisis:</span>
+      <div className="flex flex-wrap items-center justify-between gap-4 p-1.5 bg-muted/50 rounded-xl border border-border">
+        <div className="flex items-center gap-2 px-3 py-1.5">
+          <Filter className="h-4 w-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">Periodo de análisis</span>
         </div>
-        <div className="flex gap-1 p-1">
+        <div className="flex gap-1 p-0.5">
           {[
             { label: "Trimestral", value: "3months" },
             { label: "Semestral", value: "6months" },
@@ -94,7 +94,7 @@ export default async function RankingsPage({ searchParams }: PageProps) {
               <Button
                 variant={period === opt.value ? "secondary" : "ghost"}
                 size="sm"
-                className={`rounded-lg text-xs ${period === opt.value ? "bg-white dark:bg-slate-700 shadow-sm" : "text-slate-500"}`}
+                className={`rounded-lg text-xs h-8 ${period === opt.value ? "bg-card text-foreground border border-border shadow-none font-semibold" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {opt.label}
               </Button>

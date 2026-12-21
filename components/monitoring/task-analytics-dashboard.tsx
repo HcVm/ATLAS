@@ -614,10 +614,10 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
               >
                 <div className="flex items-center gap-3">
                   <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
-                    index === 0 ? "bg-yellow-100 text-yellow-700" :
-                    index === 1 ? "bg-slate-100 text-slate-700" :
-                    index === 2 ? "bg-orange-100 text-orange-700" :
-                    "bg-slate-50 text-slate-500"
+                    index === 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-400" :
+                    index === 1 ? "bg-muted text-foreground" :
+                    index === 2 ? "bg-[#F49050]/15 text-[#d46f2c] dark:text-[#F49050]" :
+                    "bg-muted/60 text-muted-foreground"
                   }`}>
                     {index + 1}
                   </div>

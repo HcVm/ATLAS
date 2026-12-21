@@ -363,7 +363,7 @@ export function ChatWidget() {
                     </Tooltip>
                     <Tooltip>
                       <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-indigo-600 bg-indigo-50 hover:bg-accent dark:hover:bg-indigo-900/40" onClick={() => setView("new")}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full text-foreground bg-muted hover:bg-accent" onClick={() => setView("new")}>
                           <Plus className="h-4 w-4" />
                         </Button>
                       </TooltipTrigger>
@@ -737,7 +737,7 @@ export function ChatWidget() {
                           >
                             <Avatar className="h-10 w-10 border border-slate-100 dark:border-slate-800">
                               <AvatarImage src={u.avatar_url || ""} />
-                              <AvatarFallback className="text-xs bg-indigo-50 text-indigo-600">
+                              <AvatarFallback className="text-xs bg-muted text-foreground">
                                 {getInitials(u.full_name)}
                               </AvatarFallback>
                             </Avatar>
@@ -772,7 +772,7 @@ export function ChatWidget() {
                   {/* Botón de crear */}
                   {selectedUsers.length > 0 && (
                     <div className="shrink-0 p-3 border-t border-slate-100 dark:border-slate-800 relative z-20">
-                      <Button className="w-full rounded-xl text-sm bg-indigo-600 hover:bg-indigo-700 shadow-lg shadow-primary/10" onClick={handleCreateConversation}>
+                      <Button className="w-full rounded-xl text-sm" onClick={handleCreateConversation}>
                         {selectedUsers.length === 1
                           ? `Chatear con ${selectedUsers[0].full_name}`
                           : `Crear grupo (${selectedUsers.length} personas)`}

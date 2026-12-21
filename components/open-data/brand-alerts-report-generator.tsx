@@ -273,19 +273,19 @@ export function BrandAlertsReportGenerator() {
                 <h3 className="font-semibold text-sm">Resumen por Acuerdo Marco:</h3>
                 <div className="grid grid-cols-1 gap-2">
                   {Object.entries(reportData.alertsByFramework).map(([framework, data]) => (
-                    <div key={framework} className="bg-slate-50 p-3 rounded-lg border">
+                    <div key={framework} className="bg-muted/40 p-3 rounded-lg border border-border">
                       <div className="flex justify-between items-start">
                         <div>
-                          <p className="font-semibold text-sm">{framework}</p>
-                          <p className="text-xs text-gray-600">
+                          <p className="font-semibold text-sm text-foreground">{framework}</p>
+                          <p className="text-xs text-muted-foreground">
                             {data.totalItems} orden{data.totalItems !== 1 ? "es" : ""}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-sm text-green-600">
+                          <p className="font-semibold text-sm tabular-nums text-emerald-600 dark:text-emerald-400">
                             S/ {data.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </p>
-                          <p className="text-xs text-gray-600">
+                          <p className="text-xs text-muted-foreground tabular-nums">
                             Promedio: S/{" "}
                             {(data.totalAmount / data.totalItems).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                           </p>
@@ -302,7 +302,7 @@ export function BrandAlertsReportGenerator() {
             <Button variant="outline" onClick={() => setShowPreview(false)}>
               Cerrar
             </Button>
-            <Button onClick={handleExportReport} disabled={exportLoading} className="bg-green-600 hover:bg-green-700">
+            <Button onClick={handleExportReport} disabled={exportLoading}>
               <Download className="h-4 w-4 mr-2" />
               {exportLoading ? "Generando PDF..." : "Descargar PDF"}
             </Button>

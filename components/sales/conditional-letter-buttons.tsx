@@ -82,7 +82,7 @@ export function ConditionalLetterButtons({
         <Button
           variant="outline"
           size={size}
-          className="w-full bg-transparent text-green-600 hover:bg-green-50"
+          className="w-full bg-transparent text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10"
           onClick={onGenerateWarranty}
         >
           <Shield className="h-4 w-4 mr-1" />
@@ -93,7 +93,7 @@ export function ConditionalLetterButtons({
         <Button
           variant="outline"
           size={size}
-          className="w-full bg-transparent text-blue-600 hover:bg-blue-50"
+          className="w-full bg-transparent text-foreground hover:bg-muted"
           onClick={onGenerateCCI}
         >
           <CreditCard className="h-4 w-4 mr-1" />

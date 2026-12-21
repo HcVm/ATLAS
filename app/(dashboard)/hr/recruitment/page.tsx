@@ -353,13 +353,13 @@ export default function RecruitmentPage() {
                               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                               <Input
                                   placeholder="Buscar candidato..."
-                                  className="pl-9 bg-white"
+                                  className="pl-9 bg-card"
                                   value={searchQuery}
                                   onChange={(e) => setSearchQuery(e.target.value)}
                               />
                           </div>
                           <Select value={selectedJob} onValueChange={setSelectedJob}>
-                              <SelectTrigger className="w-[200px] bg-white">
+                              <SelectTrigger className="w-[200px] bg-card">
                                   <SelectValue placeholder="Filtrar por puesto" />
                               </SelectTrigger>
                               <SelectContent>
@@ -408,7 +408,7 @@ export default function RecruitmentPage() {
                                                           <div
                                                               {...provided.droppableProps}
                                                               ref={provided.innerRef}
-                                                              className={`flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar transition-colors ${snapshot.isDraggingOver ? 'bg-slate-100/50' : ''}`}
+                                                              className={`flex-1 p-3 space-y-3 overflow-y-auto custom-scrollbar transition-colors ${snapshot.isDraggingOver ? 'bg-muted/60' : ''}`}
                                                           >
                                                               {columnCandidates.map((candidate, index) => (
                                                                   <Draggable key={candidate.id} draggableId={candidate.id} index={index}>
@@ -418,13 +418,13 @@ export default function RecruitmentPage() {
                                                                               {...provided.draggableProps}
                                                                               {...provided.dragHandleProps}
                                                                               className={`
-                                                                                  group relative bg-white p-4 rounded-xl shadow-sm border border-slate-200
+                                                                                  group relative bg-card p-4 rounded-xl shadow-sm border border-border
                                                                                   hover:shadow-md transition-all cursor-grab active:cursor-grabbing
-                                                                                  ${snapshot.isDragging ? 'rotate-2 scale-105 shadow-xl ring-2 ring-slate-900 z-50' : ''}
+                                                                                  ${snapshot.isDragging ? 'rotate-2 scale-105 shadow-xl ring-2 ring-ring z-50' : ''}
                                                                               `}
                                                                           >
                                                                               <div className="flex justify-between items-start mb-3">
-                                                                                  <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground bg-slate-50">
+                                                                                  <Badge variant="outline" className="text-[10px] font-normal text-muted-foreground bg-muted/40 border-border">
                                                                                       {candidate.job_title}
                                                                                   </Badge>
                                                                                   <DropdownMenu>
@@ -449,7 +449,7 @@ export default function RecruitmentPage() {
                                                                                           </DropdownMenuItem>
                                                                                           <DropdownThemeSeparator />
                                                                                           <DropdownMenuItem
-                                                                                              className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                                                                                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
                                                                                               onClick={async () => {
                                                                                                   try {
                                                                                                       const { error } = await supabase
@@ -481,14 +481,14 @@ export default function RecruitmentPage() {
                                                                               </div>
 
                                                                               <div className="flex items-center gap-3 mb-3">
-                                                                                  <Avatar className="h-10 w-10 border-2 border-white shadow-sm">
+                                                                                  <Avatar className="h-10 w-10 border border-border shadow-sm">
                                                                                       <AvatarImage src={candidate.avatar_url || ''} />
-                                                                                      <AvatarFallback className="bg-slate-100 text-slate-600 font-bold">
+                                                                                      <AvatarFallback className="bg-muted text-muted-foreground font-bold">
                                                                                           {candidate.first_name?.[0]}{candidate.last_name?.[0]}
                                                                                       </AvatarFallback>
                                                                                   </Avatar>
                                                                                   <div>
-                                                                                      <h4 className="font-semibold text-sm text-slate-900 leading-tight">{candidate.first_name} {candidate.last_name}</h4>
+                                                                                      <h4 className="font-semibold text-sm text-foreground leading-tight">{candidate.first_name} {candidate.last_name}</h4>
                                                                                       <div className="flex items-center text-xs text-muted-foreground mt-0.5">
                                                                                           <Clock className="h-3 w-3 mr-1" />
                                                                                           {candidate.applied_at ? new Date(candidate.applied_at).toLocaleDateString() : 'N/A'}
@@ -532,13 +532,13 @@ export default function RecruitmentPage() {
                           <div>
                               <div className="atlas-directory">
                                   {jobs.filter(j => j.status !== 'archived').map(job => (
-                                      <Card key={job.id} className={`hover:shadow-md transition-shadow group cursor-pointer border-slate-200 ${job.status === 'closed' ? 'opacity-75 bg-slate-50' : ''}`}>
+                                      <Card key={job.id} className={`hover:shadow-md transition-shadow group cursor-pointer border-border ${job.status === 'closed' ? 'opacity-75 bg-muted/40' : ''}`}>
                                           <CardHeader className="relative">
                                               <div className="flex justify-between items-start">
                                                   <div className="space-y-1">
                                                       <div className="flex gap-2 mb-2">
                                                           <Badge variant="secondary" className="w-fit">{job.departments?.name || 'General'}</Badge>
-                                                          {job.status === 'closed' && <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50">Pausada</Badge>}
+                                                          {job.status === 'closed' && <Badge variant="outline" className="text-[#d46f2c] dark:text-[#F49050] border-[#F49050]/30 bg-[#F49050]/10">Pausada</Badge>}
                                                       </div>
                                                       <CardTitle className="text-xl group-hover:text-primary transition-colors">{job.title}</CardTitle>
                                                   </div>
@@ -574,7 +574,7 @@ export default function RecruitmentPage() {
 
                                                           <DropdownMenuSeparator />
                                                           <DropdownMenuItem
-                                                              className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                                                              className="text-destructive focus:text-destructive focus:bg-destructive/10"
                                                               onClick={() => deleteJob(job.id)}
                                                           >
                                                               Eliminar
@@ -636,14 +636,14 @@ export default function RecruitmentPage() {
 
                                   <Button
                                       variant="outline"
-                                      className="h-auto min-h-[250px] border-dashed border-2 flex flex-col gap-2 hover:bg-slate-50 hover:border-slate-300"
+                                      className="h-auto min-h-[250px] border-dashed border-2 flex flex-col gap-2 hover:bg-muted/40"
                                       onClick={() => {
                                           setSelectedJobToEdit(null)
                                           setIsNewJobOpen(true)
                                       }}
                                   >
-                                      <div className="h-12 w-12 rounded-full bg-slate-100 flex items-center justify-center">
-                                          <Plus className="h-6 w-6 text-slate-600" />
+                                      <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                                          <Plus className="h-6 w-6 text-muted-foreground" />
                                       </div>
                                       <span className="font-medium text-lg">Publicar Nueva Vacante</span>
                                       <span className="text-sm text-muted-foreground">Definir perfil, requisitos y oferta</span>
@@ -653,22 +653,22 @@ export default function RecruitmentPage() {
 
                           {/* Archived Jobs Section */}
                           {jobs.some(j => j.status === 'archived') && (
-                              <div className="pt-6 border-t border-slate-200">
-                                  <h3 className="text-lg font-semibold text-slate-500 mb-6 flex items-center gap-2">
+                              <div className="pt-6 border-t border-border">
+                                  <h3 className="text-lg font-semibold text-muted-foreground mb-6 flex items-center gap-2">
                                       <Archive className="h-5 w-5" />
                                       Vacantes Archivadas
                                   </h3>
                                   <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3 opacity-75 grayscale-[0.8]">
                                       {jobs.filter(j => j.status === 'archived').map(job => (
-                                          <Card key={job.id} className="hover:shadow-md transition-shadow group cursor-pointer border-slate-200 bg-slate-50">
+                                          <Card key={job.id} className="hover:shadow-md transition-shadow group cursor-pointer border-border bg-muted/40">
                                               <CardHeader className="relative">
                                                   <div className="flex justify-between items-start">
                                                       <div className="space-y-1">
                                                           <div className="flex gap-2 mb-2">
                                                               <Badge variant="secondary" className="w-fit">{job.departments?.name || 'General'}</Badge>
-                                                              <Badge variant="outline" className="text-slate-600 border-slate-200 bg-slate-100">Archivada</Badge>
+                                                              <Badge variant="outline" className="text-muted-foreground border-border bg-muted">Archivada</Badge>
                                                           </div>
-                                                          <CardTitle className="text-xl text-slate-700">{job.title}</CardTitle>
+                                                          <CardTitle className="text-xl text-foreground">{job.title}</CardTitle>
                                                       </div>
                                                       <DropdownMenu>
                                                           <DropdownMenuTrigger asChild>
@@ -682,7 +682,7 @@ export default function RecruitmentPage() {
                                                               </DropdownMenuItem>
                                                               <DropdownMenuSeparator />
                                                               <DropdownMenuItem
-                                                                  className="text-red-600 focus:text-red-600 focus:bg-red-50"
+                                                                  className="text-destructive focus:text-destructive focus:bg-destructive/10"
                                                                   onClick={() => deleteJob(job.id)}
                                                               >
                                                                   Eliminar Definitivamente
@@ -724,14 +724,14 @@ export default function RecruitmentPage() {
                                   ) : (
                                       <div className="text-left space-y-2">
                                           {candidates.map(c => (
-                                              <div key={c.id} className="p-4 border rounded-xl flex items-center justify-between hover:bg-slate-50 transition-colors">
+                                              <div key={c.id} className="p-4 border border-border rounded-xl flex items-center justify-between hover:bg-muted/40 transition-colors">
                                                   <div className="flex items-center gap-4">
                                                       <Avatar>
                                                           <AvatarImage src={c.avatar_url || ''} />
                                                           <AvatarFallback>{c.first_name[0]}{c.last_name[0]}</AvatarFallback>
                                                       </Avatar>
                                                       <div>
-                                                          <p className="font-semibold text-sm text-slate-900">{c.first_name} {c.last_name}</p>
+                                                          <p className="font-semibold text-sm text-foreground">{c.first_name} {c.last_name}</p>
                                                           <p className="text-xs text-muted-foreground flex items-center gap-1">
                                                               {c.job_title} • <Clock className="h-3 w-3" /> {c.applied_at ? new Date(c.applied_at).toLocaleDateString() : ''}
                                                           </p>
@@ -800,5 +800,5 @@ export default function RecruitmentPage() {
 }
 
 function DropdownThemeSeparator() {
-    return <div className="h-px bg-slate-100 my-1" />
+    return <div className="h-px bg-border my-1" />
 }

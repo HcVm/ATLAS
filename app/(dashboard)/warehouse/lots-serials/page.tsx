@@ -944,7 +944,7 @@ export default function LotsAndSerialsPage() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <div className="flex gap-3 justify-end mt-6">
-              <AlertDialogCancel disabled={isUpdating} className="rounded-xl border-slate-200 hover:bg-slate-100 text-slate-600">
+              <AlertDialogCancel disabled={isUpdating} className="rounded-xl border-border hover:bg-muted text-foreground">
                 Cancelar
               </AlertDialogCancel>
               <AlertDialogAction

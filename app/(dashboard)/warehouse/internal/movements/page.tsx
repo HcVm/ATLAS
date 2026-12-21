@@ -114,10 +114,10 @@ interface Movement {
 }
 
 const MOVEMENT_TYPES = [
-  { value: "entrada", label: "Entrada", icon: ArrowUp, color: "text-green-600", bgColor: "bg-green-50" },
-  { value: "salida", label: "Asignación", icon: ArrowDown, color: "text-red-600", bgColor: "bg-red-50" },
-  { value: "ajuste", label: "Ajuste", icon: RotateCcw, color: "text-blue-600", bgColor: "bg-blue-50" },
-  { value: "baja", label: "Baja del Sistema", icon: Trash, color: "text-orange-600", bgColor: "bg-orange-50" },
+  { value: "entrada", label: "Entrada", icon: ArrowUp, color: "text-emerald-600 dark:text-emerald-400", bgColor: "bg-emerald-500/10" },
+  { value: "salida", label: "Asignación", icon: ArrowDown, color: "text-destructive", bgColor: "bg-destructive/10" },
+  { value: "ajuste", label: "Ajuste", icon: RotateCcw, color: "text-foreground", bgColor: "bg-muted" },
+  { value: "baja", label: "Baja del Sistema", icon: Trash, color: "text-[#d46f2c] dark:text-[#F49050]", bgColor: "bg-[#F49050]/10" },
 ]
 
 const containerVariants: any = {
@@ -961,7 +961,7 @@ export default function InternalMovementsPage() {
           <CardContent className="p-0">
             {filteredMovements.length === 0 ? (
               <div className="text-center py-12">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
                   <Package className="h-8 w-8 text-muted-foreground" />
                 </div>
                 <h3 className="text-lg font-semibold text-foreground">

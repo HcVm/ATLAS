@@ -487,7 +487,7 @@ export default function OpenDataUploadPage() {
                 <li>Puedes reintentar la carga sin repetir las líneas ya importadas.</li>
               </ul>
               <div className="pt-2">
-                <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
+                <Badge variant="outline" className="bg-muted text-foreground border-border">
                   Hasta 500 filas por envío
                 </Badge>
               </div>

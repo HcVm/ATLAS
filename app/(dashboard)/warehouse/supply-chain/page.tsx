@@ -806,7 +806,7 @@ export default function SupplyChainPage() {
                           <TableCell className="text-xs">{formatDate(row.deadlineDate)}</TableCell>
                           <TableCell className="text-xs">
                             {row.hasStockShortage ? (
-                              <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700 text-[11px]">
+                              <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive text-[11px]">
                                 Faltante: {row.shortageProducts.join(", ")}
                               </Badge>
                             ) : (

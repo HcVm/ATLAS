@@ -616,7 +616,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                     En Sistema
                                                 </Badge>
                                             ) : (
-                                                <Badge variant="outline" className="text-[10px] h-5 text-slate-500 border-slate-200 bg-slate-50">
+                                                <Badge variant="outline" className="text-[10px] h-5 text-muted-foreground border-border bg-muted">
                                                     Competencia
                                                 </Badge>
                                             )}
@@ -981,7 +981,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                 ) : (
                                     <div className="flex flex-col items-center justify-center h-full py-12 text-center">
                                         <Search className="h-12 w-12 text-slate-200 mb-3" />
-                                        <h3 className="text-lg font-medium text-slate-900">No se encontraron productos</h3>
+                                        <h3 className="text-lg font-medium text-foreground">No se encontraron productos</h3>
                                         <p className="text-sm text-muted-foreground max-w-xs mb-4">
                                             No encontramos coincidencias para "{verifyingProduct?.description}" con los filtros actuales.
                                         </p>
@@ -1019,7 +1019,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                     <div className="border rounded-lg overflow-hidden bg-white dark:bg-slate-950">
                                         <Table>
                                             <TableHeader>
-                                                <TableRow className="bg-muted hover:bg-slate-50">
+                                                <TableRow className="bg-muted hover:bg-muted/80">
                                                     <TableHead className="w-[100px]">Fecha</TableHead>
                                                     <TableHead>Entidad</TableHead>
                                                     <TableHead className="text-right">Precio Unit.</TableHead>

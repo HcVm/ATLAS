@@ -113,14 +113,14 @@ export function LotSerialManager({ saleId, onStatusChange }: LotSerialManagerPro
         )
       case "in_inventory":
         return (
-          <Badge variant="default" className="text-green-600 bg-green-50 border-green-200">
+          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25">
             <CheckCircle className="h-3 w-3 mr-1" />
             En Inventario
           </Badge>
         )
       case "sold":
         return (
-          <Badge variant="default" className="text-blue-600 bg-blue-50 border-blue-200">
+          <Badge variant="outline" className="bg-muted text-foreground border-border">
             <CheckCircle className="h-3 w-3 mr-1" />
             Asignado
           </Badge>
@@ -164,8 +164,8 @@ export function LotSerialManager({ saleId, onStatusChange }: LotSerialManagerPro
           <CardDescription>No se han generado lotes para esta venta aún</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center py-8 space-y-4">
-          <div className="p-3 bg-slate-100 rounded-full">
-            <Barcode className="h-8 w-8 text-slate-400" />
+          <div className="p-3 bg-muted rounded-full">
+            <Barcode className="h-8 w-8 text-muted-foreground" />
           </div>
           <p className="text-slate-500 text-center max-w-md">
             Puedes generar automáticamente los lotes y series para los productos de esta venta.

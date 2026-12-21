@@ -566,7 +566,7 @@ export default function ApprovalsPage() {
             </TabsTrigger>
             <TabsTrigger value="DESAPROBADA">Rechazadas ({getRequestsByStatus("DESAPROBADA").length})</TabsTrigger>
             <TabsTrigger value="CANCELADA" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all whitespace-nowrap">
-              Canceladas <Badge variant="secondary" className="ml-2 bg-slate-100 text-slate-700">{getRequestsByStatus("CANCELADA").length}</Badge>
+              Canceladas <Badge variant="secondary" className="ml-2 bg-muted text-muted-foreground">{getRequestsByStatus("CANCELADA").length}</Badge>
             </TabsTrigger>
             {user.role === "supervisor" && (
               <TabsTrigger

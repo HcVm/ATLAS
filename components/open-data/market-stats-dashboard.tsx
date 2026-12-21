@@ -51,7 +51,7 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
   }
 
   if (loading && !initialStats) {
-    return <div className="h-[400px] flex items-center justify-center"><div className="animate-spin h-8 w-8 border-4 border-indigo-500 rounded-full border-t-transparent"></div></div>
+    return <div className="h-[400px] flex items-center justify-center"><div className="animate-spin h-8 w-8 border-2 border-[#F49050] rounded-full border-t-transparent"></div></div>
   }
 
   if (!stats) {
@@ -60,65 +60,67 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
 
   return (
     <div className="space-y-4">
-      <Card className="bg-indigo-600 text-white border-none shadow-xl shadow-primary/10">
-        <CardContent className="p-6">
-           <div className="flex items-center gap-3 mb-2">
-              <div className="p-2 bg-white/20 rounded-lg"><DollarSign className="h-5 w-5 text-white" /></div>
-              <span className="text-indigo-100 font-medium text-sm">Monto Total</span>
-           </div>
-           <div className="text-3xl font-bold mb-1">{formatCurrency(stats.totalAmount)}</div>
-           <div className="flex items-center gap-1 text-indigo-100 text-sm">
-              <TrendingUp className="h-3 w-3" />
-              <span className={stats.growthRate >= 0 ? "text-emerald-300 font-bold" : "text-red-300 font-bold"}>
-                 {formatPercentage(stats.growthRate)}
-              </span>
-              <span className="opacity-80"> vs periodo anterior</span>
-           </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid grid-cols-2 gap-4">
-        <Card className="bg-card backdrop-blur border-border">
-           <CardContent className="p-4">
-              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Órdenes</div>
-              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalOrders)}</div>
-           </CardContent>
-        </Card>
-        <Card className="bg-card backdrop-blur border-border">
-           <CardContent className="p-4">
-              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Proveedores</div>
-              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalSuppliers)}</div>
-           </CardContent>
-        </Card>
-        <Card className="bg-card backdrop-blur border-border">
-           <CardContent className="p-4">
-              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Entidades</div>
-              <div className="text-xl font-bold text-foreground">{formatNumber(stats.totalEntities)}</div>
-           </CardContent>
-        </Card>
-        <Card className="bg-card backdrop-blur border-border">
-           <CardContent className="p-4">
-              <div className="text-muted-foreground text-xs mb-1 uppercase font-bold tracking-wider">Ticket Prom</div>
-              <div className="text-xl font-bold text-foreground">{formatCurrency(stats.avgOrderValue)}</div>
-           </CardContent>
-        </Card>
+      <div className="rounded-2xl border border-border bg-card p-6">
+        <div className="flex items-center justify-between gap-3 mb-3">
+          <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+            Monto total
+          </span>
+          <DollarSign className="h-4 w-4 text-muted-foreground" />
+        </div>
+        <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+          {formatCurrency(stats.totalAmount)}
+        </div>
+        <div className="mt-2.5 flex items-center gap-2 text-xs">
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold tabular-nums ${
+              stats.growthRate >= 0
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                : "bg-destructive/10 text-destructive"
+            }`}
+          >
+            <TrendingUp className="h-3 w-3" />
+            {formatPercentage(stats.growthRate)}
+          </span>
+          <span className="text-muted-foreground">vs periodo anterior</span>
+        </div>
       </div>
 
-      <Card className="border-none shadow-md bg-white dark:bg-slate-950">
-        <CardHeader className="pb-2">
-           <CardTitle className="text-sm font-semibold text-slate-700 dark:text-slate-300">Top 5 Categorías</CardTitle>
-        </CardHeader>
-        <CardContent>
-           <div className="space-y-3">
-              {stats.topCategories && stats.topCategories.slice(0, 5).map((cat: any, i: number) => (
-                 <div key={i} className="flex items-center justify-between text-sm">
-                    <span className="truncate max-w-[150px] text-muted-foreground" title={cat.category}>{cat.category}</span>
-                    <span className="font-medium text-foreground">{formatCurrency(cat.amount)}</span>
-                 </div>
-              ))}
-           </div>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="text-muted-foreground text-[11px] mb-1 uppercase font-medium tracking-wider">Órdenes</div>
+          <div className="text-xl font-semibold tabular-nums text-foreground">{formatNumber(stats.totalOrders)}</div>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="text-muted-foreground text-[11px] mb-1 uppercase font-medium tracking-wider">Proveedores</div>
+          <div className="text-xl font-semibold tabular-nums text-foreground">{formatNumber(stats.totalSuppliers)}</div>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="text-muted-foreground text-[11px] mb-1 uppercase font-medium tracking-wider">Entidades</div>
+          <div className="text-xl font-semibold tabular-nums text-foreground">{formatNumber(stats.totalEntities)}</div>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-4">
+          <div className="text-muted-foreground text-[11px] mb-1 uppercase font-medium tracking-wider">Ticket prom.</div>
+          <div className="text-xl font-semibold tabular-nums text-foreground">{formatCurrency(stats.avgOrderValue)}</div>
+        </div>
+      </div>
+
+      <div className="rounded-2xl border border-border bg-card overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-border">
+          <h3 className="text-sm font-semibold text-foreground">Top 5 categorías</h3>
+        </div>
+        <div className="divide-y divide-border">
+          {stats.topCategories && stats.topCategories.slice(0, 5).map((cat: any, i: number) => (
+            <div key={i} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="text-xs font-mono text-muted-foreground tabular-nums">{i + 1}</span>
+                <span className="truncate text-foreground" title={cat.category}>{cat.category}</span>
+              </div>
+              <span className="font-semibold tabular-nums text-foreground shrink-0">{formatCurrency(cat.amount)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityFilterCard, ClarityPageHeader } from "@/components/ui/clarity-header"
 
 import { downloadCsv } from "@/lib/csv"
 
@@ -79,7 +79,7 @@ interface DepartmentStats {
   punctualityRate: number
 }
 
-const COLORS = ["#10b981", "#f59e0b", "#ef4444", "#6b7280"]
+const COLORS = ["#10B981", "#F49050", "#09090B", "#71717A"]
 
 export default function AttendancePage() {
   const { user } = useAuth()
@@ -382,8 +382,8 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
     <Button onClick={() => setRevision(n => n + 1)}>Reintentar</Button></div>
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div>
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#F49050]"></div>
       </div>
     )
   }
@@ -458,103 +458,65 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
           <TabsTrigger value="records">Registros</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="overview" className="space-y-6">
-          {/* Stats Cards */}
-          <div className="atlas-metrics">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Empleados Totales</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.totalEmployees}</div>
-                <p className="text-xs text-muted-foreground">Personal activo</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Presentes Hoy</CardTitle>
-                <CheckCircle className="h-4 w-4 text-green-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{stats.presentToday}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.totalEmployees > 0 ? ((stats.presentToday / stats.totalEmployees) * 100).toFixed(1) : 0}% del
-                  total
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Tardanzas Hoy</CardTitle>
-                <AlertCircle className="h-4 w-4 text-yellow-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">{stats.lateToday}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.presentToday > 0 ? ((stats.lateToday / stats.presentToday) * 100).toFixed(1) : 0}% de presentes
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Puntualidad</CardTitle>
-                <TrendingUp className="h-4 w-4 text-blue-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">{stats.punctualityRate.toFixed(1)}%</div>
-                <p className="text-xs text-muted-foreground">Promedio general</p>
-              </CardContent>
-            </Card>
+        <TabsContent value="overview" className="space-y-5">
+          {/* Primary KPIs */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <ClarityFilterCard
+              label="Empleados totales"
+              value={stats.totalEmployees}
+              note="Personal activo"
+              tone="neutral"
+            />
+            <ClarityFilterCard
+              label="Presentes hoy"
+              value={stats.presentToday}
+              note={`${stats.totalEmployees > 0 ? ((stats.presentToday / stats.totalEmployees) * 100).toFixed(1) : 0}% del total`}
+              tone="emerald"
+            />
+            <ClarityFilterCard
+              label="Tardanzas hoy"
+              value={stats.lateToday}
+              note={`${stats.presentToday > 0 ? ((stats.lateToday / stats.presentToday) * 100).toFixed(1) : 0}% de presentes`}
+              tone="coral"
+            />
+            <ClarityFilterCard
+              label="Puntualidad"
+              value={`${stats.punctualityRate.toFixed(1)}%`}
+              note="Promedio general"
+              tone="emerald"
+            />
           </div>
 
-          <div className="atlas-metrics">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Cumplimiento Almuerzo</CardTitle>
-                <Clock className="h-4 w-4 text-purple-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-purple-600">{stats.lunchComplianceRate.toFixed(1)}%</div>
-                <p className="text-xs text-muted-foreground">Horarios apropiados</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Duración Promedio</CardTitle>
-                <Clock className="h-4 w-4 text-indigo-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-indigo-600">{Math.round(stats.averageLunchDuration)}m</div>
-                <p className="text-xs text-muted-foreground">Tiempo de almuerzo</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Salidas a Tiempo</CardTitle>
-                <CheckCircle className="h-4 w-4 text-green-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{stats.onTimeLunchStart}</div>
-                <p className="text-xs text-muted-foreground">Cerca de la 1:00 PM</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Regresos a Tiempo</CardTitle>
-                <CheckCircle className="h-4 w-4 text-blue-600" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">{stats.onTimeLunchReturn}</div>
-                <p className="text-xs text-muted-foreground">Cerca de las 2:00 PM</p>
-              </CardContent>
-            </Card>
+          {/* Lunch Metrics Compact Strip */}
+          <div className="rounded-2xl border border-border bg-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border">
+            <div className="px-5 py-4">
+              <p className="text-xs font-medium text-muted-foreground">Cumplimiento almuerzo</p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-foreground">
+                {stats.lunchComplianceRate.toFixed(1)}%
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Horarios apropiados</p>
+            </div>
+            <div className="px-5 py-4">
+              <p className="text-xs font-medium text-muted-foreground">Duración promedio</p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-foreground">
+                {Math.round(stats.averageLunchDuration)}m
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Tiempo de almuerzo</p>
+            </div>
+            <div className="px-5 py-4">
+              <p className="text-xs font-medium text-muted-foreground">Salidas a tiempo</p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-foreground">
+                {stats.onTimeLunchStart}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Cerca de la 1:00 PM</p>
+            </div>
+            <div className="px-5 py-4">
+              <p className="text-xs font-medium text-muted-foreground">Regresos a tiempo</p>
+              <p className="mt-1.5 text-xl font-semibold tabular-nums text-foreground">
+                {stats.onTimeLunchReturn}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Cerca de las 2:00 PM</p>
+            </div>
           </div>
 
           {/* Quick Charts */}
@@ -663,31 +625,46 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
         </TabsContent>
 
         <TabsContent value="departments" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
             {departmentStats.map((dept) => (
-              <Card key={dept.department}>
-                <CardHeader>
-                  <CardTitle className="text-lg">{dept.department}</CardTitle>
-                  <CardDescription>{dept.total} empleados</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div className="text-center p-2 bg-green-50 dark:bg-green-900/20 rounded">
-                      <div className="font-bold text-green-600">{dept.present}</div>
-                      <div className="text-xs">Presentes</div>
+              <Card key={dept.department} className="rounded-2xl border border-border bg-card shadow-none">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-base font-semibold text-foreground">{dept.department}</CardTitle>
+                      <CardDescription>{dept.total} empleados</CardDescription>
                     </div>
-                    <div className="text-center p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded">
-                      <div className="font-bold text-yellow-600">{dept.late}</div>
-                      <div className="text-xs">Tarde</div>
-                    </div>
-                    <div className="text-center p-2 bg-red-50 dark:bg-red-900/20 rounded">
-                      <div className="font-bold text-red-600">{dept.absent}</div>
-                      <div className="text-xs">Ausentes</div>
+                    <div className="text-right shrink-0">
+                      <div className="text-xl font-semibold tabular-nums text-foreground">
+                        {dept.punctualityRate.toFixed(1)}%
+                      </div>
+                      <div className="text-[11px] text-muted-foreground">Puntualidad</div>
                     </div>
                   </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-blue-600">{dept.punctualityRate.toFixed(1)}%</div>
-                    <div className="text-xs text-muted-foreground">Puntualidad</div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-3 gap-2 text-sm">
+                    <div className="text-center p-2.5 bg-muted/40 border border-border rounded-xl">
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        Presentes
+                      </div>
+                      <div className="mt-0.5 font-semibold tabular-nums text-foreground">{dept.present}</div>
+                    </div>
+                    <div className="text-center p-2.5 bg-muted/40 border border-border rounded-xl">
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+                        Tarde
+                      </div>
+                      <div className="mt-0.5 font-semibold tabular-nums text-foreground">{dept.late}</div>
+                    </div>
+                    <div className="text-center p-2.5 bg-muted/40 border border-border rounded-xl">
+                      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+                        <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                        Ausentes
+                      </div>
+                      <div className="mt-0.5 font-semibold tabular-nums text-foreground">{dept.absent}</div>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -696,105 +673,120 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
         </TabsContent>
 
         <TabsContent value="records" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Registros de Asistencia</CardTitle>
-              <CardDescription>{filteredRecords.length} registros encontrados</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {filteredRecords.slice((page - 1) * 25, page * 25).map((record) => (
-                  <div
-                    key={record.id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800"
-                  >
-                    <div className="flex items-center space-x-4">
-                      <Avatar>
-                        <AvatarFallback>
-                          {record.user_profile?.full_name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">{record.user_profile?.full_name}</div>
-                        <div className="text-sm text-muted-foreground">
-                          {record.user_profile?.departments?.name} • {record.attendance_date}
-                        </div>
+          <div className="rounded-2xl border border-border bg-card overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+              <div>
+                <h2 className="text-base font-semibold text-foreground">Registros de asistencia</h2>
+                <p className="text-xs text-muted-foreground mt-0.5">{filteredRecords.length} registros encontrados</p>
+              </div>
+            </div>
+            <div className="divide-y divide-border">
+              {filteredRecords.slice((page - 1) * 25, page * 25).map((record) => (
+                <div
+                  key={record.id}
+                  className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_auto] gap-4 items-center px-5 py-4 hover:bg-muted/30 transition-colors"
+                >
+                  {/* Column 1: Employee / Dept / Date */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Avatar className="h-9 w-9 shrink-0">
+                      <AvatarFallback className="text-xs bg-muted text-foreground">
+                        {record.user_profile?.full_name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="font-medium text-sm text-foreground truncate">
+                        {record.user_profile?.full_name}
                       </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <div className="text-center">
-                        <div className="text-sm font-medium">Entrada</div>
-                        <div className="text-sm">{formatTime(record.check_in_time)}</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-sm font-medium">Salida</div>
-                        <div className="text-sm">{formatTime(record.check_out_time)}</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-sm font-medium">Almuerzo</div>
-                        <div className="text-sm">
-                          {record.lunch_start_time ? formatTime(record.lunch_start_time) : "--:--"}
-                          {" - "}
-                          {record.lunch_end_time ? formatTime(record.lunch_end_time) : "--:--"}
-                        </div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-sm font-medium">Duración</div>
-                        <div className="text-sm">{formatLunchDuration(record)}</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-sm font-medium">Horas</div>
-                        <div className="text-sm">{record.worked_hours.toFixed(1)}h</div>
-                      </div>
-                      <div className="flex flex-col items-end space-y-1">
-                        {record.is_late && (
-                          <Badge variant="destructive" className="text-xs">
-                            {record.late_minutes} min tarde
-                          </Badge>
-                        )}
-                        {record.lunch_start_time && record.lunch_end_time && (
-                          <Badge variant="secondary" className="text-xs">
-                            {(() => {
-                              try {
-                                const start = parseISO(record.lunch_start_time!)
-                                const end = parseISO(record.lunch_end_time!)
-                                const startHour = start.getHours()
-                                const startMinute = start.getMinutes()
-                                const endHour = end.getHours()
-                                const endMinute = end.getMinutes()
-
-                                const onTimeStart =
-                                  (startHour === 12 && startMinute >= 58) || (startHour === 13 && startMinute <= 15)
-                                const onTimeEnd =
-                                  (endHour === 13 && endMinute >= 45) || (endHour === 14 && endMinute <= 15)
-
-                                if (onTimeStart && onTimeEnd) return "Almuerzo OK"
-                                if (onTimeStart) return "Salida OK"
-                                if (onTimeEnd) return "Regreso OK"
-                                return "Fuera de horario"
-                              } catch {
-                                return "Error"
-                              }
-                            })()}
-                          </Badge>
-                        )}
-                        {record.check_in_location && (
-                          <div className="flex items-center text-xs text-muted-foreground">
-                            <MapPin className="h-3 w-3 mr-1" />
-                            Ubicación
-                          </div>
-                        )}
+                      <div className="text-xs text-muted-foreground truncate">
+                        {record.user_profile?.departments?.name} · {record.attendance_date}
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Column 2: Compact schedule times */}
+                  <div className="grid grid-cols-5 gap-2 text-center sm:text-left">
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">Entrada</div>
+                      <div className="text-xs font-medium tabular-nums text-foreground">
+                        {formatTime(record.check_in_time)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">Salida</div>
+                      <div className="text-xs font-medium tabular-nums text-foreground">
+                        {formatTime(record.check_out_time)}
+                      </div>
+                    </div>
+                    <div className="col-span-2">
+                      <div className="text-[11px] text-muted-foreground">Almuerzo</div>
+                      <div className="text-xs font-medium tabular-nums text-foreground">
+                        {record.lunch_start_time ? formatTime(record.lunch_start_time) : "--:--"}
+                        {" – "}
+                        {record.lunch_end_time ? formatTime(record.lunch_end_time) : "--:--"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">Horas</div>
+                      <div className="text-xs font-semibold tabular-nums text-foreground">
+                        {record.worked_hours.toFixed(1)}h
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Column 3: Status badges */}
+                  <div className="flex flex-wrap lg:flex-col items-center lg:items-end gap-1.5">
+                    {record.is_late ? (
+                      <Badge variant="destructive" className="text-[11px] tabular-nums">
+                        {record.late_minutes} min tarde
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25">
+                        Puntual
+                      </Badge>
+                    )}
+                    {record.lunch_start_time && record.lunch_end_time && (
+                      <Badge variant="secondary" className="text-[11px]">
+                        {(() => {
+                          try {
+                            const start = parseISO(record.lunch_start_time!)
+                            const end = parseISO(record.lunch_end_time!)
+                            const startHour = start.getHours()
+                            const startMinute = start.getMinutes()
+                            const endHour = end.getHours()
+                            const endMinute = end.getMinutes()
+
+                            const onTimeStart =
+                              (startHour === 12 && startMinute >= 58) || (startHour === 13 && startMinute <= 15)
+                            const onTimeEnd =
+                              (endHour === 13 && endMinute >= 45) || (endHour === 14 && endMinute <= 15)
+
+                            if (onTimeStart && onTimeEnd) return `Almuerzo OK (${formatLunchDuration(record)})`
+                            if (onTimeStart) return "Salida OK"
+                            if (onTimeEnd) return "Regreso OK"
+                            return "Fuera de horario"
+                          } catch {
+                            return "Error"
+                          }
+                        })()}
+                      </Badge>
+                    )}
+                    {record.check_in_location && (
+                      <span className="inline-flex items-center text-[11px] text-muted-foreground">
+                        <MapPin className="h-3 w-3 mr-1" />
+                        Ubicación
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="px-5 py-3 border-t border-border">
               <CommercialPagination page={page} total={filteredRecords.length} onChange={setPage} label="registros" />
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
     </div>

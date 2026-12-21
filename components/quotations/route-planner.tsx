@@ -246,151 +246,134 @@ export default function RoutePlanner({
   )
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Estado de Google Maps */}
       {mapsError && (
-        <Card className="border-red-200 bg-red-50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 text-red-700">
-              <AlertCircle className="h-5 w-5" />
-              <span className="font-medium">Error con Google Maps:</span>
+        <div className="rounded-2xl border border-destructive/30 bg-destructive/10 p-4">
+          <div className="flex items-start gap-2.5 text-sm text-destructive">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <div>
+              <span className="font-semibold">Error con Google Maps:</span>{" "}
               <span>{mapsError}</span>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       )}
 
       {/* Configuración de Ruta */}
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 border-slate-200 shadow-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-slate-800">
-            <Route className="h-5 w-5" />
-            Planificador de Ruta
+      <Card className="rounded-2xl border border-border bg-card shadow-none">
+        <CardHeader className="pb-4">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
+            <Route className="h-4 w-4 text-[#F49050]" />
+            Planificador de ruta
           </CardTitle>
-          <CardDescription className="text-slate-600">
+          <CardDescription className="text-muted-foreground">
             Calcula la ruta óptima para la entrega de esta cotización
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {/* Origen y Destino */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="route-origin" className="text-slate-700">
+            <div className="space-y-1.5">
+              <Label htmlFor="route-origin" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Origen
               </Label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 h-4 w-4 text-green-500" />
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
                 <Input
                   id="route-origin"
                   value={origin}
                   onChange={handleOriginChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Dirección de origen..."
-                  className="pl-10 border-slate-200 focus:border-slate-400"
+                  className="pl-10"
                 />
               </div>
             </div>
-            <div>
-              <Label htmlFor="route-destination" className="text-slate-700">
+            <div className="space-y-1.5">
+              <Label htmlFor="route-destination" className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 Destino
               </Label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-3 h-4 w-4 text-red-500" />
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#F49050]" />
                 <Input
                   id="route-destination"
                   value={destination}
                   onChange={handleDestinationChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Dirección de destino..."
-                  className="pl-10 border-slate-200 focus:border-slate-400"
+                  className="pl-10"
                 />
               </div>
             </div>
           </div>
 
-          {/* Opciones de Ruta */}
-          <div className="flex gap-6">
-            <div className="flex items-center space-x-2">
-              <Switch id="avoid-tolls" checked={avoidTolls} onCheckedChange={setAvoidTolls} />
-              <Label htmlFor="avoid-tolls" className="text-slate-700">
-                Evitar peajes
-              </Label>
+          {/* Opciones y acción principal */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
+            <div className="flex flex-wrap items-center gap-5">
+              <div className="flex items-center space-x-2">
+                <Switch id="avoid-tolls" checked={avoidTolls} onCheckedChange={setAvoidTolls} />
+                <Label htmlFor="avoid-tolls" className="text-sm text-foreground cursor-pointer">
+                  Evitar peajes
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Switch id="avoid-highways" checked={avoidHighways} onCheckedChange={setAvoidHighways} />
+                <Label htmlFor="avoid-highways" className="text-sm text-foreground cursor-pointer">
+                  Evitar autopistas
+                </Label>
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Switch id="avoid-highways" checked={avoidHighways} onCheckedChange={setAvoidHighways} />
-              <Label htmlFor="avoid-highways" className="text-slate-700">
-                Evitar autopistas
-              </Label>
-            </div>
-          </div>
 
-          {/* Botón Calcular */}
-          <Button
-            type="button"
-            onClick={handleCalculateRoute}
-            disabled={loading || saving || !mapsLoaded || !!mapsError}
-            className="w-full bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Calculando ruta...
-              </>
-            ) : (
-              <>
-                <Navigation className="mr-2 h-4 w-4" />
-                Calcular Ruta
-              </>
-            )}
-          </Button>
+            <Button
+              type="button"
+              onClick={handleCalculateRoute}
+              disabled={loading || saving || !mapsLoaded || !!mapsError}
+              className="w-full sm:w-auto"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Calculando ruta...
+                </>
+              ) : (
+                <>
+                  <Navigation className="mr-2 h-4 w-4" />
+                  Calcular Ruta
+                </>
+              )}
+            </Button>
+          </div>
 
           {/* Estado de carga */}
           {!mapsLoaded && !mapsError && (
-            <div className="text-center text-slate-600">
-              <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
-              <p>Cargando Google Maps...</p>
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/40 py-2.5 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Cargando Google Maps...</span>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Mapa */}
-      <Card className="bg-gradient-to-br from-white to-slate-50/50 border-slate-200 shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-slate-800">Mapa de Ruta</CardTitle>
-        </CardHeader>
-        <CardContent className="relative">
-          <div
-            ref={mapRef}
-            className="w-full h-96 rounded-lg border border-slate-200 bg-slate-100"
-            style={{ minHeight: "400px" }}
-          />
-          {!mapsLoaded && !mapsError && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-100 rounded-lg">
-              <div className="text-center">
-                <Loader2 className="h-8 w-8 animate-spin mx-auto mb-2 text-slate-600" />
-                <p className="text-slate-600">Cargando Google Maps...</p>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Información de Ruta */}
+      {/* Resumen de Ruta Calculada */}
       {routeInfo && (
-        <Card className="bg-gradient-to-br from-white to-slate-50/50 border-slate-200 shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-slate-800">
-              <span>Información de Ruta</span>
-              <div className="flex gap-2">
+        <Card className="rounded-2xl border border-border bg-card shadow-none">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <CardTitle className="text-base font-semibold text-foreground">Resumen de ruta</CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  Distancia y tiempo estimado para el recorrido seleccionado
+                </CardDescription>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
                   onClick={() => window.open(routeInfo.googleMapsUrl, "_blank")}
-                  className="border-slate-200 hover:bg-slate-100"
                 >
-                  <ExternalLink className="h-4 w-4 mr-1" />
+                  <ExternalLink className="h-4 w-4 mr-1.5" />
                   Ver en Maps
                 </Button>
                 <Button
@@ -398,61 +381,94 @@ export default function RoutePlanner({
                   size="sm"
                   onClick={handleSaveRoute}
                   disabled={saving || readOnly || loading}
-                  className="bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800"
                 >
                   {saving ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                      <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
                       Guardando...
                     </>
                   ) : (
                     <>
-                      <Save className="h-4 w-4 mr-1" />
+                      <Save className="h-4 w-4 mr-1.5" />
                       Guardar Ruta
                     </>
                   )}
                 </Button>
               </div>
-            </CardTitle>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-center gap-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <Route className="h-10 w-10 text-blue-600" />
-                <div>
-                  <p className="text-sm text-slate-600">Distancia Total</p>
-                  <p className="text-xl font-bold text-blue-600">{formatDistance(routeInfo.distance.value)}</p>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                  Distancia total
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <Route className="h-4 w-4 text-muted-foreground" />
+                  <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+                    {formatDistance(routeInfo.distance.value)}
+                  </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 p-4 bg-green-50 rounded-lg border border-green-200">
-                <Clock className="h-10 w-10 text-green-600" />
-                <div>
-                  <p className="text-sm text-slate-600">Duración Estimada</p>
-                  <p className="text-xl font-bold text-green-600">{formatDuration(routeInfo.duration.value)}</p>
+              <div className="rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Duración estimada
+                </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <p className="text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+                    {formatDuration(routeInfo.duration.value)}
+                  </p>
                 </div>
               </div>
             </div>
 
-            <Separator className="my-4" />
+            <Separator />
 
-            <div className="space-y-3">
-              <div>
-                <Label className="text-sm font-medium text-slate-600">Origen</Label>
-                <p className="text-sm text-slate-700 bg-slate-50 p-2 rounded border border-slate-200">
-                  {routeInfo.origin}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
+                <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Origen
                 </p>
+                <p className="mt-1 text-sm text-foreground">{routeInfo.origin}</p>
               </div>
-              <div>
-                <Label className="text-sm font-medium text-slate-600">Destino</Label>
-                <p className="text-sm text-slate-700 bg-slate-50 p-2 rounded border border-slate-200">
-                  {routeInfo.destination}
+              <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
+                <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+                  Destino
                 </p>
+                <p className="mt-1 text-sm text-foreground">{routeInfo.destination}</p>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
+
+      {/* Mapa */}
+      <Card className="rounded-2xl border border-border bg-card shadow-none overflow-hidden">
+        <CardHeader className="pb-3 border-b border-border">
+          <CardTitle className="text-base font-semibold text-foreground">Mapa de ruta</CardTitle>
+        </CardHeader>
+        <CardContent className="relative p-4">
+          <div
+            ref={mapRef}
+            className="w-full h-96 rounded-xl border border-border bg-muted/40"
+            style={{ minHeight: "400px" }}
+          />
+          {!mapsLoaded && !mapsError && (
+            <div className="absolute inset-4 flex items-center justify-center bg-muted/40 rounded-xl">
+              <div className="text-center">
+                <Loader2 className="h-7 w-7 animate-spin mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm text-muted-foreground">Cargando Google Maps...</p>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   )
 }

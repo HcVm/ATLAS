@@ -221,7 +221,7 @@ const DeliveryDetailsDialog = memo(
         signed_guide: "bg-emerald-100 text-emerald-800",
         cancelled: "bg-red-100 text-red-800", // Added cancelled status color
       }
-      return map[status] || "bg-gray-100 text-gray-800"
+      return map[status] || "bg-muted text-foreground"
     }
 
     return (
@@ -1030,13 +1030,13 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
       case "shipped":
         return "bg-purple-100 text-purple-800 border-purple-200"
       case "delivered":
-        return "bg-green-100 text-green-800 border-green-200"
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"
       case "signed_guide":
-        return "bg-emerald-100 text-emerald-800 border-emerald-200"
+        return "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
       case "cancelled":
-        return "bg-red-100 text-red-800 border-red-200"
+        return "bg-destructive/10 text-destructive border-destructive/25"
       default:
-        return "bg-slate-100 text-slate-800 border-slate-200"
+        return "bg-muted text-foreground border-border"
     }
   }
 
@@ -1206,7 +1206,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                           #{delivery.sales.sale_number || "S/N"}
                         </div>
                         {delivery.sales.ocam && (
-                          <span className="text-[10px] text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100">
+                          <span className="text-[10px] text-[#d46f2c] dark:text-[#F49050] bg-[#F49050]/10 px-1.5 py-0.5 rounded border border-[#F49050]/25">
                             OCAM: {delivery.sales.ocam}
                           </span>
                         )}

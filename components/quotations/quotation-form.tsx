@@ -303,8 +303,8 @@ return (
         </div>
       </div>
       {selectedCompany?.code && (
-        <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
-          <p className="text-sm text-blue-700">
+        <div className="p-3 bg-muted/40 rounded-lg border border-border">
+          <p className="text-sm text-foreground">
             <strong>Código de empresa:</strong> {selectedCompany.code} - Las cotizaciones se generarán con el formato:
             COT-{new Date().getFullYear()}-{selectedCompany.code}-XXXX
           </p>
@@ -576,9 +576,9 @@ return (
             </div>
           </div>
           {totals.budget_ceiling_total > 0 && (
-            <div className="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-200">
-              <Label className="text-sm font-medium text-orange-600">Total Techo Presupuestal</Label>
-              <p className="text-lg font-bold text-orange-700">
+            <div className="mt-4 p-3 bg-[#F49050]/10 rounded-lg border border-[#F49050]/25">
+              <Label className="text-xs font-medium uppercase tracking-wide text-[#d46f2c] dark:text-[#F49050]">Total Techo Presupuestal</Label>
+              <p className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
                 S/ {totals.budget_ceiling_total.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
 
               </p>
@@ -621,20 +621,20 @@ return (
 
           {/* Mostrar cálculos de comisión */}
           {totals.commission_base_amount > 0 && (
-            <div className="grid grid-cols-3 gap-4 p-4 bg-slate-50 rounded-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 bg-muted/40 border border-border rounded-xl">
               <div className="text-center">
-                <p className="text-sm text-slate-600">Total sin IGV</p>
-                <p className="text-lg font-bold text-slate-700">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Total sin IGV</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">
                   S/ {totals.commission_base_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </p>
               </div>
               <div className="text-center">
-                <p className="text-sm text-slate-600">Porcentaje</p>
-                <p className="text-lg font-bold text-blue-600">{formData.commission_percentage || "0"}%</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Porcentaje</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-[#F49050]">{formData.commission_percentage || "0"}%</p>
               </div>
               <div className="text-center">
-                <p className="text-sm text-slate-600">Comisión a Pagar</p>
-                <p className="text-lg font-bold text-green-600">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Comisión a Pagar</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                   S/ {totals.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
 
                 </p>

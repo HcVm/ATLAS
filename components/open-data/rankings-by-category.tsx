@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
@@ -135,114 +136,74 @@ export function RankingsByCategory({ period }: RankingsByCategoryProps) {
 
   return (
     <div className="space-y-6">
-       {/* Insight Banner */}
-       <div className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
-          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
-             <div>
-                <h3 className="text-xl font-bold mb-2 flex items-center gap-2">
-                   <AlertCircle className="h-6 w-6" /> Análisis de Concentración (Pareto)
-                </h3>
-                <p className="text-emerald-50 text-base max-w-2xl">
-                   {paretoText} Enfocar esfuerzos en estas categorías maximizará el impacto comercial.
+       {/* Insight Panel */}
+       <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+             <div className="space-y-1.5">
+                <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Análisis de concentración (Pareto)
+                </span>
+                <h3 className="text-lg font-semibold text-foreground">{paretoText}</h3>
+                <p className="text-sm text-muted-foreground max-w-2xl">
+                   Enfocar esfuerzos en estas categorías maximizará el impacto comercial.
                 </p>
              </div>
-             <div className="bg-white/10 backdrop-blur-md p-4 rounded-xl border border-white/20 min-w-[200px] text-center">
-                <div className="text-3xl font-bold">{(categoriesWithShare[0]?.share || 0).toFixed(1)}%</div>
-                <div className="text-xs text-emerald-100 uppercase tracking-wider">Share de la Categoría Líder</div>
-                <div className="text-sm font-medium mt-1 truncate max-w-[180px] mx-auto">{categoriesWithShare[0]?.categoria}</div>
+             <div className="rounded-xl border border-border bg-muted/40 px-5 py-4 min-w-[210px] text-center shrink-0">
+                <div className="text-3xl font-semibold tabular-nums tracking-tight text-foreground">{(categoriesWithShare[0]?.share || 0).toFixed(1)}%</div>
+                <div className="text-[11px] text-muted-foreground uppercase tracking-wider mt-1">Share categoría líder</div>
+                <div className="text-xs font-medium text-foreground mt-1 truncate max-w-[180px] mx-auto">{categoriesWithShare[0]?.categoria}</div>
              </div>
           </div>
        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-2">
-               <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                  <Layers className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-               </div>
-            </div>
-            <div className="text-3xl font-bold text-foreground">{data.stats.totalCategories}</div>
-            <div className="text-sm text-muted-foreground mt-1">Categorías</div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-2">
-               <div className="p-2 bg-green-50 dark:bg-green-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                  <DollarSign className="h-5 w-5 text-green-600 dark:text-green-400" />
-               </div>
-            </div>
-            <div className="text-3xl font-bold text-foreground">{(data.stats.totalAmount / 1000000).toFixed(1)}M</div>
-            <div className="text-sm text-muted-foreground mt-1">Monto Total</div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-2">
-               <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                  <FileText className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-               </div>
-            </div>
-            <div className="text-3xl font-bold text-foreground">{data.stats.totalRecords.toLocaleString()}</div>
-            <div className="text-sm text-muted-foreground mt-1">Registros Totales</div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-2">
-               <div className="p-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg group-hover:scale-110 transition-transform">
-                  <ShoppingCart className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-               </div>
-            </div>
-            <div className="text-3xl font-bold text-foreground">{data.rankings.length}</div>
-            <div className="text-sm text-muted-foreground mt-1">Categorías Únicas</div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <ClarityFilterCard label="Categorías" value={data.stats.totalCategories} note="Activas en el periodo" tone="neutral" />
+        <ClarityFilterCard label="Monto total" value={`S/ ${(data.stats.totalAmount / 1000000).toFixed(1)}M`} note="Valor adjudicado" tone="emerald" />
+        <ClarityFilterCard label="Registros totales" value={data.stats.totalRecords.toLocaleString()} note="Líneas analizadas" tone="neutral" />
+        <ClarityFilterCard label="Categorías únicas" value={data.rankings.length} note="Con transacciones" tone="coral" />
       </div>
 
-      <Card className="bg-card border-border shadow-lg">
+      <Card className="bg-card border-border shadow-none rounded-2xl">
         <CardHeader>
-          <CardTitle className="text-lg text-foreground">Top 10 Categorías por Monto</CardTitle>
+          <CardTitle className="text-base font-semibold text-foreground">Top 10 categorías por monto</CardTitle>
         </CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
               {renderGradients()}
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" horizontal={true} vertical={false} />
-              <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
-              <YAxis dataKey="name" type="category" width={180} tick={{ fill: '#64748b', fontSize: 11, fontWeight: 500 }} axisLine={false} tickLine={false} />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(148, 163, 184, 0.1)' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" horizontal={true} vertical={false} />
+              <XAxis type="number" tick={{ fill: '#71717A', fontSize: 12 }} axisLine={false} tickLine={false} />
+              <YAxis dataKey="name" type="category" width={180} tick={{ fill: '#71717A', fontSize: 11, fontWeight: 500 }} axisLine={false} tickLine={false} />
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }} />
               <Bar dataKey="amount" name="Monto" fill="url(#colorCategoryAmount)" radius={[0, 6, 6, 0]} barSize={24} />
             </BarChart>
           </ResponsiveContainer>
         </CardContent>
       </Card>
 
-      <Card className="bg-card border-border shadow-lg">
-        <CardHeader>
-          <CardTitle className="text-lg text-foreground">Detalle de Categorías (Total: {data.rankings.length})</CardTitle>
+      <Card className="bg-card border-border shadow-none rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-border">
+          <CardTitle className="text-base font-semibold text-foreground">Detalle de categorías ({data.rankings.length})</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
+        <CardContent className="p-0">
+          <div className="divide-y divide-border">
             {data.rankings.map((category, index) => (
-              <div key={category.categoria} className="border border-slate-100 dark:border-slate-800 rounded-xl p-4 bg-card hover:bg-white/80 dark:hover:bg-slate-900/80 transition-colors">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                       <h3 className="font-semibold text-foreground text-base">
-                         #{index + 1} - {category.categoria}
+              <div key={category.categoria} className="p-5 hover:bg-muted/30 transition-colors">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                       <span className="text-xs font-mono text-muted-foreground tabular-nums">#{index + 1}</span>
+                       <h3 className="font-semibold text-foreground text-sm">
+                         {category.categoria}
                        </h3>
                        {index < top80Count && (
-                          <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white border-none">Top 80%</Badge>
+                          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 text-[10px]">Top 80%</Badge>
                        )}
                     </div>
                     
                     {/* Barra de progreso visual del share */}
-                    <div className="w-full max-w-md h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full mb-3 overflow-hidden">
+                    <div className="w-full max-w-md h-1.5 bg-muted rounded-full mb-3 overflow-hidden">
                        <div 
                           className="h-full bg-emerald-500 rounded-full" 
                           style={{ width: `${(category.totalAmount / totalAmount) * 100}%` }} 
@@ -250,30 +211,30 @@ export function RankingsByCategory({ period }: RankingsByCategoryProps) {
                     </div>
 
                     <div className="flex items-center gap-2 mt-2 flex-wrap">
-                      <Badge variant="outline" className="text-xs border-border bg-muted">
+                      <Badge variant="outline" className="text-xs border-border bg-muted/40 text-muted-foreground">
                         {category.totalCatalogs} catálogos
                       </Badge>
-                      <Badge variant="outline" className="text-xs border-border bg-muted">
+                      <Badge variant="outline" className="text-xs border-border bg-muted/40 text-muted-foreground">
                         {category.totalBrands} marcas
                       </Badge>
-                      <Badge variant="outline" className="text-xs border-border bg-muted">
+                      <Badge variant="outline" className="text-xs border-border bg-muted/40 text-muted-foreground">
                         {category.totalSuppliers} proveedores
                       </Badge>
-                      <Badge variant="outline" className="text-xs border-border bg-muted">
+                      <Badge variant="outline" className="text-xs border-border bg-muted/40 text-muted-foreground">
                         {category.totalOrders.toLocaleString()} órdenes
                       </Badge>
-                      <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground">
-                         Ticket Prom: S/ {(category.totalAmount / category.totalOrders).toLocaleString(undefined, { maximumFractionDigits: 0 })}
+                      <Badge variant="secondary" className="text-xs bg-muted text-muted-foreground tabular-nums">
+                         Ticket prom.: S/ {(category.totalAmount / category.totalOrders).toLocaleString(undefined, { maximumFractionDigits: 0 })}
                       </Badge>
                     </div>
                   </div>
-                  <div className="text-right whitespace-nowrap pl-4">
-                    <div className="text-xl font-bold text-green-600 dark:text-green-400">
+                  <div className="text-right whitespace-nowrap shrink-0">
+                    <div className="text-lg font-semibold tabular-nums text-foreground">
                       S/ {(category.totalAmount / 1000000).toFixed(2)}M
                     </div>
-                    <div className="text-xs text-muted-foreground mt-1">{category.totalUnits.toLocaleString()} unidades</div>
-                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1">
-                       {((category.totalAmount / totalAmount) * 100).toFixed(1)}% Share
+                    <div className="text-xs text-muted-foreground mt-0.5 tabular-nums">{category.totalUnits.toLocaleString()} unidades</div>
+                    <div className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">
+                       {((category.totalAmount / totalAmount) * 100).toFixed(1)}% share
                     </div>
                   </div>
                 </div>
