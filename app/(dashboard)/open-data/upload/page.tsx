@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import type React from "react"
 import { useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -251,20 +253,18 @@ export default function OpenDataUploadPage() {
     >
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
-        <div className="flex items-center gap-4">
-          <Link href="/open-data">
-            <Button variant="ghost" size="icon" className="hover:bg-slate-100 dark:hover:bg-slate-800">
-              <ArrowLeft className="h-5 w-5" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-foreground atlas-heading">
-              Carga de Datos
-            </h1>
-            <p className="text-muted-foreground">
-              Importación masiva de Acuerdos Marco
-            </p>
-          </div>
+        <div className="flex flex-col gap-2">
+          <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
+            <Link href="/open-data">
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
+              Volver a Datos Abiertos
+            </Link>
+          </Button>
+          <ClarityPageHeader
+            eyebrow="Datos Abiertos"
+            title="Carga de Datos"
+            description="Importación masiva de Acuerdos Marco"
+          />
         </div>
       </div>
 

@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -191,23 +193,20 @@ export default function SupportPage() {
       className="min-w-0 space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Ticket className="h-8 w-8 text-blue-600" />
-            Soporte Técnico
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            {canViewAllTickets ? "Gestiona todos los tickets de soporte" : "Gestiona tus tickets de soporte"}
-            {selectedCompany && <span className="ml-2 text-primary font-medium">- {selectedCompany.name}</span>}
-          </p>
-        </div>
-        <Link href="/support/new">
-          <Button className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
-            <Plus className="h-4 w-4 mr-2" />
-            Nuevo Ticket
-          </Button>
-        </Link>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={selectedCompany?.name || "Atención"}
+          title="Soporte Técnico"
+          description={canViewAllTickets ? "Gestiona todos los tickets de soporte" : "Gestiona tus tickets de soporte"}
+          actions={
+            <Button asChild size="sm" className="h-9 px-4">
+              <Link href="/support/new">
+                <Plus className="h-4 w-4 mr-1.5" />
+                Nuevo ticket
+              </Link>
+            </Button>
+          }
+        />
       </motion.div>
 
       {/* Stats Cards */}

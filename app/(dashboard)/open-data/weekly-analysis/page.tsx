@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useCallback, useMemo } from "react"
 import { useDropzone } from "react-dropzone"
 
@@ -580,21 +582,19 @@ function WeeklyReport() {
 
     return (
         <div className="min-w-0 w-full space-y-5">
-            <div className="flex flex-col gap-2">
-                <h1 className="tracking-tight text-foreground atlas-heading">Análisis Semanal</h1>
-                <p className="text-muted-foreground">
-                    Sube tu reporte de ventas (Excel/CSV) para generar insights automáticos sobre competidores y precios.
-                </p>
-            </div>
-
-            {reportData && (
-                <div className="flex justify-end">
-                    <Button disabled={generatingPDF} onClick={generatePDF} className="bg-red-600 hover:bg-red-700 text-white">
-                        <Download className="mr-2 h-4 w-4" />
-                        Descargar Informe PDF
-                    </Button>
-                </div>
-            )}
+            <ClarityPageHeader
+                eyebrow="Datos Abiertos"
+                title="Análisis Semanal"
+                description="Sube tu reporte de ventas para generar indicadores automáticos de competencia y precios"
+                actions={
+                    reportData ? (
+                        <Button disabled={generatingPDF} size="sm" onClick={generatePDF} className="h-9 bg-destructive hover:bg-destructive/90 text-destructive-foreground">
+                            <Download className="mr-1.5 h-4 w-4" />
+                            Descargar informe PDF
+                        </Button>
+                    ) : undefined
+                }
+            />
 
             {/* Upload Section */}
             <Card className="border-dashed border-2 bg-muted">

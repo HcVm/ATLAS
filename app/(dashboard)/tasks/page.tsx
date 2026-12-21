@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useMemo } from "react"
 import { readRows } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -665,49 +667,41 @@ export default function TasksPage() {
       animate="visible"
     >
       {/* Header */}
-      <motion.div
-        variants={itemVariants}
-        className="flex flex-col xl:flex-row xl:items-center justify-between gap-4"
-      >
-        <div className="flex-1">
-          <h1 className="text-foreground atlas-heading">
-            Pizarrones de Tareas
-          </h1>
-          <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
-            <Clock className="h-5 w-5 text-indigo-500" />
-            Organiza las tareas por fecha y equipo.
-          </p>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow="Equipo"
+          title="Tareas Diarias"
+          description="Organiza las tareas por fecha y equipo"
+          actions={
+            <div className="flex flex-wrap gap-2 items-center">
+              <div className="flex items-center gap-2 bg-card px-2 py-0.5 rounded-lg border border-border">
+                <Input
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  className="h-8 w-auto border-none shadow-none focus-visible:ring-0 bg-transparent text-xs"
+                />
+              </div>
 
-        <div className="flex flex-wrap gap-2 items-center">
-          <div className="flex items-center gap-2 bg-card p-1.5 rounded-xl border border-border shadow-sm">
-            <Input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className="w-auto border-none shadow-none focus-visible:ring-0 bg-transparent"
-            />
-          </div>
-
-          <div className="flex bg-muted p-1.5 rounded-xl border border-border">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLayoutMode("list")}
-              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "list" ? "bg-card shadow-sm text-primary font-semibold" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
-            >
-              <ListIcon className="h-4 w-4 mr-2" />
-              Lista
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setLayoutMode("kanban")}
-              className={`h-9 px-4 rounded-lg transition-all ${layoutMode === "kanban" ? "bg-card shadow-sm text-primary font-semibold" : "text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"}`}
-            >
-              <LayoutGrid className="h-4 w-4 mr-2" />
-              Tablero
-            </Button>
+              <div className="flex bg-muted p-0.5 rounded-lg border border-border">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLayoutMode("list")}
+                  className={`h-8 px-3 rounded-md text-xs ${layoutMode === "list" ? "bg-card shadow-sm text-foreground font-semibold" : "text-muted-foreground"}`}
+                >
+                  <ListIcon className="h-3.5 w-3.5 mr-1.5" />
+                  Lista
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setLayoutMode("kanban")}
+                  className={`h-8 px-3 rounded-md text-xs ${layoutMode === "kanban" ? "bg-card shadow-sm text-foreground font-semibold" : "text-muted-foreground"}`}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5 mr-1.5" />
+                  Tablero
+                </Button>
           </div>
 
           {canViewAllBoards && (
@@ -735,6 +729,8 @@ export default function TasksPage() {
             </Button>
           )}
         </div>
+          }
+        />
       </motion.div>
 
       {/* Create Today Board Button */}

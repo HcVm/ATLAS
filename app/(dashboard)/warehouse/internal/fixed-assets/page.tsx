@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -258,30 +260,28 @@ export default function FixedAssetsPage() {
       className="min-w-0 space-y-6 w-full"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="tracking-tight text-foreground atlas-heading">
-            Activos Fijos
-          </h1>
-          <p className="text-muted-foreground">Gestión de activos fijos con depreciación - Año {selectedYear}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
-            <Link href="/warehouse/internal/fixed-assets/depreciation">
-              <Calculator className="h-4 w-4 mr-2" />
-              Calcular Depreciación
-            </Link>
-          </Button>
-          <Button
-            asChild
-            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md"
-          >
-            <Link href="/warehouse/internal/fixed-assets/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Activo
-            </Link>
-          </Button>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={`Almacén Interno · Año ${selectedYear}`}
+          title="Activos Fijos"
+          description="Control patrimonial y depreciación"
+          actions={
+            <>
+              <Button variant="outline" size="sm" asChild className="h-9">
+                <Link href="/warehouse/internal/fixed-assets/depreciation">
+                  <Calculator className="h-4 w-4 mr-1.5" />
+                  Depreciación
+                </Link>
+              </Button>
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/warehouse/internal/fixed-assets/new">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo activo
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </motion.div>
 
       {/* Stats Cards */}

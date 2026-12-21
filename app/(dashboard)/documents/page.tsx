@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
 import { readActivity } from "@/lib/activity-reads"
@@ -260,73 +261,57 @@ export default function DocumentsPage() {
       className="min-w-0 space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <FileText className="h-8 w-8 text-indigo-500" />
-            Documentos
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">
-            Gestión y seguimiento de documentos
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={refresh} disabled={refreshing} className="rounded-xl">
-            <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
-            Actualizar
-          </Button>
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[100px] rounded-xl bg-card shadow-sm">
-              <SelectValue placeholder="Año" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="2025">2025</SelectItem>
-              <SelectItem value="2026">2026</SelectItem>
-            </SelectContent>
-          </Select>
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 rounded-xl">
-            <Link href="/documents/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Documento
-            </Link>
-          </Button>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={`Gestión documental · ${selectedYear}`}
+          title="Documentos"
+          description="Seguimiento y control de expedientes y archivos"
+          actions={
+            <>
+              <Button variant="outline" size="sm" onClick={refresh} disabled={refreshing} className="h-9">
+                <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", refreshing && "animate-spin")} />
+                Actualizar
+              </Button>
+              <Select value={selectedYear} onValueChange={setSelectedYear}>
+                <SelectTrigger className="h-9 w-[100px] rounded-lg bg-card">
+                  <SelectValue placeholder="Año" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="2025">2025</SelectItem>
+                  <SelectItem value="2026">2026</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/documents/new">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo documento
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </motion.div>
 
       {/* Stats Cards - Clickable */}
       <Workbench title="Filtrar por estado" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            {[
-              { label: "Total", value: stats.total, icon: File, color: "blue", filter: "all" },
-              { label: "Pendientes", value: stats.pending, icon: Clock, color: "amber", filter: "pending" },
-              { label: "Completados", value: stats.completed, icon: CheckCircle2, color: "emerald", filter: "completed" },
-              { label: "Urgentes", value: stats.urgent, icon: AlertCircle, color: "red", filter: "urgent", isUrgent: true }
-            ].map((stat, i) => (
-              <Button
-                key={stat.filter}
-                variant="outline"
-                aria-pressed={selectedStatus === stat.filter}
-                onClick={() => setSelectedStatus(stat.filter)}
-                className={cn(
-                  "h-auto justify-start whitespace-normal rounded-2xl bg-card p-0 text-left",
-                  stat.isUrgent && stat.value > 0 && "border-destructive/50",
-                  selectedStatus === stat.filter && "border-primary bg-accent ring-1 ring-primary"
-                )}
-              >
-                <span className="flex items-center gap-3 p-3 sm:p-4">
-                  <span className={cn("hidden rounded-xl p-2 lg:block", `bg-${stat.color}-50 dark:bg-${stat.color}-900/20 text-${stat.color}-600`)}>
-                    <stat.icon className="h-6 w-6" />
-                  </span>
-                  <span>
-                    <span className="block text-sm text-muted-foreground font-medium">{stat.label}</span>
-                    <span className={cn("block text-2xl font-bold", stat.isUrgent && stat.value > 0 ? "text-red-600" : "text-slate-800 dark:text-white")}>
-                      {loading ? "-" : stat.value}
-                    </span>
-                  </span>
-                </span>
-              </Button>
-            ))}
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {[
+            { label: "Total", value: loading ? "—" : stats.total, tone: "neutral" as const, filter: "all", note: "Todos los documentos" },
+            { label: "Pendientes", value: loading ? "—" : stats.pending, tone: "coral" as const, filter: "pending", note: "En espera de atención" },
+            { label: "Completados", value: loading ? "—" : stats.completed, tone: "emerald" as const, filter: "completed", note: "Cerrados en el año" },
+            { label: "Urgentes", value: loading ? "—" : stats.urgent, tone: "red" as const, filter: "urgent", note: "Más de 3 días pendientes" },
+          ].map((stat) => (
+            <ClarityFilterCard
+              key={stat.filter}
+              label={stat.label}
+              value={stat.value}
+              note={stat.note}
+              tone={stat.tone}
+              active={selectedStatus === stat.filter}
+              onClick={() => setSelectedStatus(stat.filter)}
+            />
+          ))}
+        </motion.div>
       }>
         <AnimatePresence>
           {error && (

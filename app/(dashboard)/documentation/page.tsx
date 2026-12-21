@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -220,12 +222,13 @@ export default function DocumentationPage() {
   return (
     <div className="space-y-5">
       <div className="space-y-5">
-        <header className="flex flex-col gap-4 rounded-2xl bg-accent p-5 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <h1 className="atlas-heading">Centro de ayuda</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Busca un procedimiento o elige un área de trabajo.</p>
-          </div>
-          <Input type="search" className="xl:max-w-sm" aria-label="Buscar guías" placeholder="Buscar por módulo o tarea…"
+        <header className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 xl:flex-row xl:items-center xl:justify-between">
+          <ClarityPageHeader
+            eyebrow="Ayuda"
+            title="Centro de ayuda"
+            description="Busca un procedimiento o elige un área de trabajo"
+          />
+          <Input type="search" className="xl:max-w-sm bg-background" aria-label="Buscar guías" placeholder="Buscar por módulo o tarea…"
             value={query} onChange={event => { setQuery(event.target.value); setArea("") }} />
         </header>
         {!sections.length && <p role="status">No hay guías para esa búsqueda.</p>}

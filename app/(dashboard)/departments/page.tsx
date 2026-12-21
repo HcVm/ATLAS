@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -197,34 +199,30 @@ export default function DepartmentsPage() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-foreground atlas-heading">
-            Departamentos
-          </h1>
-          <p className="text-base text-muted-foreground mt-1">
-            {isGeneralView
-              ? "Gestiona todos los departamentos de todas las empresas"
-              : `Gestiona los departamentos de ${selectedCompany?.name || "la empresa seleccionada"}`}
-          </p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <ClarityPageHeader
+          eyebrow="Administración"
+          title="Departamentos"
+          description={
+            isGeneralView
+              ? "Gestiona los departamentos de todas las empresas"
+              : `Gestiona los departamentos de ${selectedCompany?.name || "la empresa seleccionada"}`
+          }
+        />
 
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>
               <div>
                 <Button
+                  size="sm"
                   onClick={handleCreateDepartment}
                   disabled={!canCreateDepartment}
-                  className={`w-full sm:w-auto shadow-lg hover:shadow-xl transition-all duration-300 rounded-xl ${
-                    canCreateDepartment
-                      ? "bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black dark:from-white dark:to-slate-200 dark:hover:from-slate-200 dark:hover:to-slate-300 text-white dark:text-slate-900 hover:scale-105"
-                      : "bg-slate-200 text-slate-500 cursor-not-allowed dark:bg-slate-800 dark:text-slate-600"
-                  }`}
+                  className="h-9 px-4"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
-                  <span className="sm:hidden">Nuevo Depto</span>
-                  <span className="hidden sm:inline">Nuevo Departamento</span>
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  <span className="sm:hidden">Nuevo depto</span>
+                  <span className="hidden sm:inline">Nuevo departamento</span>
                 </Button>
               </div>
             </TooltipTrigger>

@@ -1,5 +1,7 @@
 ﻿"use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { RoleGuard } from "@/components/role-guard"
@@ -1811,21 +1813,17 @@ export default function TechnicalDocsPage() {
             <div className="p-4 md:p-6 w-full space-y-6 md:space-y-8">
 
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-                            <Code className="h-8 w-8 text-foreground" />
-                            Especificaciones Técnicas
-                        </h1>
-                        <p className="text-muted-foreground mt-2">
-                            Vista de arquitectura interna, diagramas de flujo y componentes del sistema ATLAS.
-                            <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">
-                                <Lock className="w-3 h-3 mr-1" />
-                                Admin Only
-                            </span>
-                        </p>
-                    </div>
-                </div>
+                <ClarityPageHeader
+                    eyebrow="Solo administración"
+                    title="Especificaciones Técnicas"
+                    description="Arquitectura interna, diagramas de flujo y componentes de ATLAS"
+                    actions={
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground">
+                            <Lock className="w-3.5 h-3.5 text-[#F49050]" />
+                            Admin Only
+                        </span>
+                    }
+                />
 
                 {/* Main Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

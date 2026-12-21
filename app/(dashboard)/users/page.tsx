@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useState, useEffect } from "react"
 import { CommercialPagination } from "@/components/commercial-pagination"
@@ -207,22 +209,17 @@ export default function UsersPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-foreground atlas-heading">
-            Usuarios del Sistema
-          </h1>
-          <p className="text-base text-muted-foreground mt-1">
-            {selectedCompany ? `Gestión de usuarios para ${selectedCompany.name}` : "Administración global de usuarios"}
-          </p>
-        </div>
-        <div className="text-sm bg-blue-50/50 backdrop-blur-sm border border-blue-200/50 rounded-xl p-4 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300 dark:border-blue-800/30 shadow-sm">
-          <p className="flex items-center gap-2">
-            <Users className="h-4 w-4" />
-            Los usuarios deben registrarse desde la página pública de registro.
-          </p>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow={selectedCompany ? selectedCompany.name : "Administración"}
+        title="Usuarios"
+        description={selectedCompany ? `Gestión de cuentas para ${selectedCompany.name}` : "Administración global de usuarios"}
+        actions={
+          <div className="text-xs bg-muted border border-border rounded-full px-3.5 py-2 text-muted-foreground inline-flex items-center gap-1.5">
+            <Users className="h-3.5 w-3.5 text-[#F49050]" />
+            Alta desde la página pública de registro
+          </div>
+        }
+      />
 
       <Card className="shadow-xl border-border bg-card overflow-hidden">
         <CardContent className="p-6">

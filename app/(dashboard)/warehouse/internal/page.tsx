@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useRef } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -428,48 +430,46 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
       className="min-w-0 space-y-5"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Package className="h-8 w-8 text-indigo-500" />
-            Almacén Interno
-          </h1>
-          <p className="text-muted-foreground mt-1">Gestión de artículos de uso interno y activos</p>
-        </div>
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
-          <Button asChild className="flex-1 sm:flex-none shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
-            <Link href="/warehouse/internal/products/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Producto
-            </Link>
-          </Button>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="flex-1 sm:flex-none border-border hover:bg-slate-50 dark:hover:bg-slate-800">
-                <FileText className="h-4 w-4 mr-2" />
-                Exportar
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow="Uso interno"
+          title="Almacén Interno"
+          description="Artículos, consumibles y activos asignados"
+          actions={
+            <>
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/warehouse/internal/products/new">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo producto
+                </Link>
               </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExportExcel} className="cursor-pointer">
-                <FileText className="h-4 w-4 mr-2 text-indigo-500" />
-                <span>Exportar a Excel</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportPDF} className="cursor-pointer">
-                <FileText className="h-4 w-4 mr-2 text-red-500" />
-                <span>Exportar a PDF</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          <Button variant="outline" asChild className="flex-1 sm:flex-none border-border hover:bg-slate-50 dark:hover:bg-slate-800">
-            <Link href="/warehouse/internal/movements">
-              <FileText className="h-4 w-4 mr-2" />
-              Movimientos
-            </Link>
-          </Button>
-        </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-9">
+                    <FileText className="h-4 w-4 mr-1.5" />
+                    Exportar
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleExportExcel} className="cursor-pointer">
+                    <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                    <span>Exportar a Excel</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleExportPDF} className="cursor-pointer">
+                    <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                    <span>Exportar a PDF</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button variant="outline" size="sm" asChild className="h-9">
+                <Link href="/warehouse/internal/movements">
+                  <FileText className="h-4 w-4 mr-1.5" />
+                  Movimientos
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </motion.div>
 
       {/* Stats Cards */}

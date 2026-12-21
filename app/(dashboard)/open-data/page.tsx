@@ -1,3 +1,4 @@
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { Suspense } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -237,25 +238,22 @@ export default async function OpenDataPage() {
   return (
     <div className="min-w-0 w-full space-y-5">
       {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <h1 className="text-foreground atlas-heading">
-            Datos Abiertos
-          </h1>
-          <p className="text-lg text-muted-foreground max-w-2xl">
-            Transparencia en contrataciones públicas. Accede y analiza la información detallada de los Acuerdos Marco {currentYear}.
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <SettingsDialog initialConfig={{ year: currentYear, catalogs }} />
-          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105">
-            <Link href="/open-data/upload">
-              <Database className="h-4 w-4 mr-2" />
-              Subir Nuevo Dataset
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow={`Perú Compras · ${currentYear}`}
+        title="Datos Abiertos"
+        description="Transparencia y análisis de los Acuerdos Marco"
+        actions={
+          <>
+            <SettingsDialog initialConfig={{ year: currentYear, catalogs }} />
+            <Button asChild size="sm" className="h-9 px-4">
+              <Link href="/open-data/upload">
+                <Database className="h-4 w-4 mr-1.5" />
+                Subir dataset
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <Suspense
         fallback={

@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Suspense, useState, useCallback, useMemo, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -186,20 +188,12 @@ export default function BrandAlertsPage() {
           </Button>
         </div>
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
-              <AlertTriangle className="h-6 w-6" />
-            </div>
-            <div>
-              <h1 className="text-foreground atlas-heading">Alertas de Marca</h1>
-              <p className="text-muted-foreground font-medium">
-                Monitoreo estratégico de ventas y competencia
-              </p>
-            </div>
-          </div>
-          <BrandAlertsRepairButton onRepairComplete={handleAlertsUpdated} />
-        </div>
+        <ClarityPageHeader
+          eyebrow="Perú Compras"
+          title="Alertas de Marca"
+          description="Monitoreo estratégico de ventas y competencia"
+          actions={<BrandAlertsRepairButton onRepairComplete={handleAlertsUpdated} />}
+        />
       </div>
 
       {/* Stats */}

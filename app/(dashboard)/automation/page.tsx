@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
@@ -307,53 +309,50 @@ export default function AutomationPage() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Sparkles className="h-8 w-8 text-primary" />
-            Automatización e Inteligencia Artificial
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Bandeja ejecutiva unificada, Copiloto Operativo ATLAS sobre datos reales y monitor de cron jobs seguros.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-card">
-              <SelectValue placeholder="Ejercicio" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="all">Todos los años</SelectItem>
-              {validYears.map((y) => (
-                <SelectItem key={y} value={y}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportQueue}
-            disabled={loading || failedSources.length > 0 || exporting || filteredActions.length === 0}
-            className="rounded-xl"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {exporting ? "Exportando..." : "Excel"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRevision((r) => r + 1)}
-            disabled={loading}
-            className="rounded-xl"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Análisis y automatización"
+        title="Automatización y Copiloto"
+        description="Bandeja ejecutiva unificada, Copiloto Operativo ATLAS y monitor de tareas programadas"
+        actions={
+          <>
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-[150px] h-9 rounded-lg bg-card">
+                <SelectValue placeholder="Ejercicio" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los años</SelectItem>
+                {validYears.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportQueue}
+              disabled={loading || failedSources.length > 0 || exporting || filteredActions.length === 0}
+              className="h-9"
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              {exporting ? "Exportando..." : "Excel"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRevision((r) => r + 1)}
+              disabled={loading}
+              className="h-9"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+              Actualizar
+            </Button>
+          </>
+        }
+      />
 
       {failedSources.length > 0 && (
         <p role="alert" className="rounded-xl border border-amber-500 p-4">

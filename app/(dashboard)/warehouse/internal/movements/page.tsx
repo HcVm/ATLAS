@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { downloadCsv } from "@/lib/csv"
 
 import type React from "react"
@@ -607,31 +609,28 @@ export default function InternalMovementsPage() {
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" asChild className="hover:bg-background/80 transition-colors">
+          <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
             <Link href="/warehouse/internal">
-              <ArrowLeft className="h-4 w-4 mr-2" />
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
               Volver
             </Link>
           </Button>
-          <div>
-            <h1 className="tracking-tight text-foreground atlas-heading">
-              Movimientos de Inventario
-            </h1>
-            <p className="text-muted-foreground">
-              Historial de movimientos de productos internos y activos fijos.
-            </p>
-          </div>
+          <ClarityPageHeader
+            eyebrow="Almacén Interno"
+            title="Movimientos Internos"
+            description="Historial de productos internos y activos fijos"
+          />
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={loading} onClick={handleExportCsv} className="bg-white/50 backdrop-blur-sm border-gray-200">
-            <FileText className="h-4 w-4 mr-2" />
+          <Button variant="outline" size="sm" disabled={loading} onClick={handleExportCsv} className="h-9">
+            <FileText className="h-4 w-4 mr-1.5" />
             Exportar CSV
           </Button>
           <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md">
-                <PlusCircle className="h-4 w-4 mr-2" />
-                Registrar Movimiento
+              <Button size="sm" className="h-9 px-4">
+                <PlusCircle className="h-4 w-4 mr-1.5" />
+                Registrar movimiento
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-card border-white/20 dark:border-slate-800 shadow-2xl">

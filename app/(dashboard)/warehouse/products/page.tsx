@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -181,73 +182,57 @@ export default function ProductsPage() {
       className="min-w-0 space-y-5"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Package className="h-8 w-8 text-indigo-500" />
-            Catálogo de Productos
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            {isSalesUser ? "Consulta de disponibilidad y precios" : "Gestión maestra de inventario"}
-            {user?.role === "admin" && selectedCompany && (
-              <span className="ml-2 font-medium text-primary">- {selectedCompany.name}</span>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button disabled={!canExport}
-                variant="outline"
-                className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800 gap-2"
-              >
-                <FileDown className="h-4 w-4 text-slate-500" />
-                <span className="hidden sm:inline">{exporting ? "Exportando…" : "Exportar"}</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExportExcel} className="cursor-pointer">
-                <TableIcon className="h-4 w-4 mr-2 text-indigo-500" />
-                <span>Exportar a Excel</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleExportPDF} className="cursor-pointer">
-                <FileText className="h-4 w-4 mr-2 text-red-500" />
-                <span>Exportar a PDF</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={user?.role === "admin" && selectedCompany ? selectedCompany.name : "Almacén"}
+          title="Productos"
+          description={isSalesUser ? "Consulta de disponibilidad y precios" : "Catálogo maestro de inventario"}
+          actions={
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button disabled={!canExport} variant="outline" size="sm" className="h-9 gap-1.5">
+                    <FileDown className="h-4 w-4 text-muted-foreground" />
+                    <span className="hidden sm:inline">{exporting ? "Exportando…" : "Exportar"}</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={handleExportExcel} className="cursor-pointer">
+                    <TableIcon className="h-4 w-4 mr-2 text-muted-foreground" />
+                    <span>Exportar a Excel</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleExportPDF} className="cursor-pointer">
+                    <FileText className="h-4 w-4 mr-2 text-muted-foreground" />
+                    <span>Exportar a PDF</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
-          <Button
-            variant="outline"
-            onClick={refresh}
-            disabled={refreshing}
-            className="rounded-xl border-border hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-          {!isSalesUser && (
-            <Button
-              asChild
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10"
-            >
-              <Link href="/warehouse/products/new">
-                <Plus className="h-4 w-4 mr-2" />
-                Nuevo Producto
-              </Link>
-            </Button>
-          )}
-        </div>
+              <Button variant="outline" size="sm" onClick={refresh} disabled={refreshing} className="h-9">
+                <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
+                Actualizar
+              </Button>
+              {!isSalesUser && (
+                <Button asChild size="sm" className="h-9 px-4">
+                  <Link href="/warehouse/products/new">
+                    <Plus className="h-4 w-4 mr-1.5" />
+                    Nuevo producto
+                  </Link>
+                </Button>
+              )}
+            </>
+          }
+        />
       </motion.div>
 
       {isSalesUser && (
-        <motion.div variants={itemVariants} className="p-4 bg-blue-50/80 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-2xl flex items-center gap-3">
-          <div className="p-2 bg-blue-100 dark:bg-blue-800 rounded-lg">
-            <Eye className="h-5 w-5 text-blue-600 dark:text-blue-300" />
+        <motion.div variants={itemVariants} className="p-4 bg-muted/60 border border-border rounded-2xl flex items-center gap-3">
+          <div className="p-2 bg-card border border-border rounded-lg">
+            <Eye className="h-4 w-4 text-[#F49050]" />
           </div>
           <div>
-            <h4 className="font-semibold text-blue-700 dark:text-blue-300 text-sm">Modo Consulta</h4>
-            <p className="text-xs text-blue-600 dark:text-blue-400">Visualización de stock y precios en tiempo real</p>
+            <h4 className="font-semibold text-foreground text-sm">Modo Consulta</h4>
+            <p className="text-xs text-muted-foreground">Visualización de stock y precios en tiempo real</p>
           </div>
         </motion.div>
       )}

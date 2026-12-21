@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { readEquipment } from "@/lib/department-equipment"
@@ -755,23 +757,23 @@ export default function EquipmentByDepartmentPage() {
     >
       {/* Header */}
       <motion.div variants={itemVariants} className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
-          <Button variant="ghost" size="sm" asChild className="pl-0 hover:bg-transparent hover:text-blue-600 dark:hover:text-blue-400 mb-2">
+        <div className="space-y-2">
+          <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit text-muted-foreground hover:text-foreground">
             <Link href="/warehouse/internal">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver al Almacén
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
+              Volver al almacén interno
             </Link>
           </Button>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Building2 className="h-8 w-8 text-blue-600" />
-            Mobiliario y Equipos
-          </h1>
-          <p className="text-muted-foreground mt-1">Visualiza y gestiona los equipos asignados a cada departamento</p>
+          <ClarityPageHeader
+            eyebrow="Almacén Interno"
+            title="Equipos por Departamento"
+            description="Distribución y valor de mobiliario y equipos asignados"
+          />
         </div>
-        <Button asChild className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
+        <Button asChild size="sm" className="h-9 px-4">
           <Link href="/warehouse/internal/products/new">
-            <Plus className="h-4 w-4 mr-2" />
-            Nuevo Equipo
+            <Plus className="h-4 w-4 mr-1.5" />
+            Nuevo equipo
           </Link>
         </Button>
       </motion.div>

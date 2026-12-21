@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { readBoard, readDelivery } from "@/lib/logistics"
 import { CommercialPagination } from "@/components/commercial-pagination"
 import { moveDelivery } from "@/lib/stable-writes"
@@ -1055,71 +1057,65 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
           initial="hidden"
           animate="show"
         >
-          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h1 className="text-xl flex items-center gap-2 text-foreground atlas-heading">
-                <Truck className="h-6 w-6 text-primary" />
-                Tablero de Entregas
-              </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground font-medium">
-                Gestión de: <span className="font-semibold text-foreground">{companyToUse?.name || "N/A"}</span>
-                {!canViewAllSales && <span className="ml-2 text-xs text-orange-600 font-medium">(Tus ventas)</span>}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Select value={selectedYear} onValueChange={setSelectedYear}>
-                <SelectTrigger className="w-[100px] h-8 text-xs rounded-lg bg-white/80 dark:bg-slate-800 border-border">
-                  <SelectValue placeholder="Año" />
-                </SelectTrigger>
-                <SelectContent>
-                  {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              <div className="bg-muted p-0.5 rounded-lg flex items-center">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`h-7 px-2 text-xs rounded-md transition-all ${viewMode === "board" ? "bg-white dark:bg-slate-700 shadow-sm" : ""}`}
-                  onClick={() => setViewMode("board")}
-                >
-                  <LayoutGrid className="h-3.5 w-3.5 mr-1.5" />
-                  Tablero
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className={`h-7 px-2 text-xs rounded-md transition-all ${viewMode === "list" ? "bg-white dark:bg-slate-700 shadow-sm" : ""}`}
-                  onClick={() => setViewMode("list")}
-                >
-                  <List className="h-3.5 w-3.5 mr-1.5" />
-                  Lista
-                </Button>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                {canEditDeliveryStatus ? (
-                  <Badge variant="default" className="text-[10px] h-7 px-2">
-                    <Edit className="h-3 w-3 mr-1" />
-                    Edición
-                  </Badge>
-                ) : (
-                  <Badge variant="secondary" className="text-[10px] h-7 px-2">
-                    <Eye className="h-3 w-3 mr-1" />
-                    Lectura
-                  </Badge>
-                )}
-              </div>
-              <Button
-                onClick={fetchDeliveries}
-                disabled={loading || moving || isDragging}
-                variant="outline"
-                size="sm"
-                className="h-7 px-2 text-xs bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-border hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
-              >
-                <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
-                Actualizar
-              </Button>
-            </div>
+          <motion.div variants={itemVariants}>
+            <ClarityPageHeader
+              eyebrow={`${companyToUse?.name || "Comercial"} · Ejercicio ${selectedYear}${!canViewAllSales ? " · Tus ventas" : ""}`}
+              title="Tablero de Entregas"
+              description="Seguimiento visual de despachos, guías y confirmaciones"
+              actions={
+                <div className="flex flex-wrap items-center gap-2">
+                  <Select value={selectedYear} onValueChange={setSelectedYear}>
+                    <SelectTrigger className="w-[104px] h-9 text-xs rounded-lg bg-card border-border">
+                      <SelectValue placeholder="Año" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <div className="bg-muted p-0.5 rounded-lg border border-border flex items-center">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`h-8 px-2.5 text-xs rounded-md transition-all ${viewMode === "board" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+                      onClick={() => setViewMode("board")}
+                    >
+                      <LayoutGrid className="h-3.5 w-3.5 mr-1.5" />
+                      Tablero
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={`h-8 px-2.5 text-xs rounded-md transition-all ${viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"}`}
+                      onClick={() => setViewMode("list")}
+                    >
+                      <List className="h-3.5 w-3.5 mr-1.5" />
+                      Lista
+                    </Button>
+                  </div>
+                  {canEditDeliveryStatus ? (
+                    <Badge variant="outline" className="text-xs h-9 px-2.5 rounded-lg border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                      <Edit className="h-3 w-3 mr-1" />
+                      Edición
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-xs h-9 px-2.5 rounded-lg">
+                      <Eye className="h-3 w-3 mr-1" />
+                      Lectura
+                    </Badge>
+                  )}
+                  <Button
+                    onClick={fetchDeliveries}
+                    disabled={loading || moving || isDragging}
+                    variant="outline"
+                    size="sm"
+                    className="h-9 px-3 text-xs"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+                    Actualizar
+                  </Button>
+                </div>
+              }
+            />
           </motion.div>
 
           {opening && <p role="status" className="text-sm">Cargando entrega…</p>}

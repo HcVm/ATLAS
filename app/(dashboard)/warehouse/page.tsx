@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { useSummary } from "@/hooks/use-warehouse-data"
@@ -140,50 +141,34 @@ export default function WarehousePage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
-            <Warehouse className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
-            Almacén General
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Gestión integral de inventario y movimientos
-            {user?.role === "admin" && selectedCompany && (
-              <span className="ml-2 font-medium text-slate-700 dark:text-slate-300">- {selectedCompany.name}</span>
-            )}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <Button
-            variant="outline"
-            asChild
-            className="rounded-full"
-          >
-            <Link href="/warehouse/supply-chain">
-              <TrendingUp className="h-4 w-4 mr-2" />
-              Compras y Disponibilidad
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            asChild
-            className="rounded-full"
-          >
-            <Link href="/warehouse/inventory">
-              <Boxes className="h-4 w-4 mr-2" />
-              Inventario
-            </Link>
-          </Button>
-          <Button
-            asChild
-            className="rounded-full px-5"
-          >
-            <Link href="/warehouse/products/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Producto
-            </Link>
-          </Button>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={user?.role === "admin" && selectedCompany ? selectedCompany.name : "Logística"}
+          title="Almacén General"
+          description="Control de existencias, disponibilidad y movimientos"
+          actions={
+            <>
+              <Button variant="outline" size="sm" asChild className="h-9">
+                <Link href="/warehouse/supply-chain">
+                  <TrendingUp className="h-4 w-4 mr-1.5" />
+                  Compras y ATP
+                </Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild className="h-9">
+                <Link href="/warehouse/inventory">
+                  <Boxes className="h-4 w-4 mr-1.5" />
+                  Inventario
+                </Link>
+              </Button>
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/warehouse/products/new">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo producto
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </motion.div>
 
       {/* Estadísticas principales */}

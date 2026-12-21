@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Clock, Download, Filter, CalendarCheck, AlertCircle, ChevronLeft, ChevronRight, Calculator, Calendar as CalendarIcon, User } from "lucide-react"
 import { useEffect, useState, useMemo } from "react"
@@ -109,25 +111,24 @@ export default function AttendancePage() {
     return (
         <div className="space-y-6">
             {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="tracking-tight atlas-heading">Registro de Asistencia</h1>
-                    <p className="text-muted-foreground">
-                        Semana del {format(weekStart, "d 'de' MMMM", { locale: es })} al {format(weekEnd, "d 'de' MMMM", { locale: es })}
-                    </p>
-                </div>
-                <div className="flex items-center gap-2 bg-secondary/50 p-1 rounded-lg">
-                    <Button variant="ghost" size="icon" aria-label="Semana anterior" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
-                        <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setCurrentDate(new Date())} className="text-xs font-medium">
-                        Hoy
-                    </Button>
-                    <Button variant="ghost" size="icon" aria-label="Semana siguiente" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
-                        <ChevronRight className="h-4 w-4" />
-                    </Button>
-                </div>
-            </div>
+            <ClarityPageHeader
+                eyebrow="Recursos Humanos"
+                title="Asistencia"
+                description={`Semana del ${format(weekStart, "d 'de' MMMM", { locale: es })} al ${format(weekEnd, "d 'de' MMMM", { locale: es })}`}
+                actions={
+                    <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg border border-border">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Semana anterior" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
+                            <ChevronLeft className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setCurrentDate(new Date())} className="h-8 text-xs font-medium">
+                            Hoy
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Semana siguiente" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
+                            <ChevronRight className="h-4 w-4" />
+                        </Button>
+                    </div>
+                }
+            />
 
             {/* Week Grid Cards */}
             <div className="grid grid-cols-7 gap-1 lg:gap-2">

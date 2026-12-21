@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -212,14 +214,11 @@ export default function SettingsPage() {
       className="min-w-0 space-y-5"
     >
       {/* Header */}
-      <div className="flex flex-col gap-1.5">
-        <h1 className="tracking-tight text-foreground atlas-heading">
-          Configuración
-        </h1>
-        <p className="text-sm text-muted-foreground">
-          Personaliza tu experiencia, gestiona tu cuenta y configura tus empresas
-        </p>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Cuenta y preferencias"
+        title="Configuración"
+        description="Personaliza la apariencia, tu cuenta y las empresas"
+      />
 
       <div className="atlas-editor">
         <div className="lg:col-span-2 space-y-8">

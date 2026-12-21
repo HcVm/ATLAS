@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, FileText, Calendar, Clock, Briefcase, ArrowRight, Upload, UserPlus, AlertCircle, CheckCircle, Clock as ClockIcon } from "lucide-react"
@@ -33,14 +35,11 @@ export default function HumanResourcesPage() {
     return (
         <div className="min-w-0 space-y-6 max-w-[1600px]">
             {/* Title Section */}
-            <div className="flex flex-col gap-1">
-                <h1 className="tracking-tight text-foreground atlas-heading">
-                    Panel de Recursos Humanos
-                </h1>
-                <p className="text-muted-foreground">
-                    Resumen general y métricas clave de la organización.
-                </p>
-            </div>
+            <ClarityPageHeader
+                eyebrow="Organización"
+                title="Recursos Humanos"
+                description="Resumen general y métricas clave de la plantilla"
+            />
 
             {/* Top Metrics Row */}
             <Workbench title="Personal" summary={

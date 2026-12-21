@@ -1,3 +1,4 @@
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { Suspense } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -53,30 +54,28 @@ export default async function RankingsPage({ searchParams }: PageProps) {
   return (
     <div className="min-w-0 w-full space-y-5">
       {/* Top Navigation: Executive vs Analyst */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-border pb-6">
-        <div>
-          <h1 className="text-foreground atlas-heading">
-            Inteligencia de Mercado
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Plataforma estratégica de compras públicas
-          </p>
-        </div>
-
-        <div className="bg-muted p-1 rounded-xl flex gap-1">
-          <Link href={`/open-data/rankings?period=${period}&view=executive`}>
-            <Button variant="ghost" className={`rounded-lg ${view === "executive" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
-              <BarChart3 className="h-4 w-4 mr-2" />
-              Vista Ejecutiva
-            </Button>
-          </Link>
-          <Link href={`/open-data/rankings?period=${period}&view=analyst`}>
-            <Button variant="ghost" className={`rounded-lg ${view === "analyst" ? "shadow-sm bg-white dark:bg-slate-800 text-indigo-600" : "text-slate-500"}`}>
-              <LineChart className="h-4 w-4 mr-2" />
-              Vista de Analista
-            </Button>
-          </Link>
-        </div>
+      <div className="border-b border-border pb-5">
+        <ClarityPageHeader
+          eyebrow="Datos Abiertos"
+          title="Rankings y Mercado"
+          description="Plataforma estratégica de compras públicas"
+          actions={
+            <div className="bg-muted p-0.5 rounded-lg border border-border flex gap-0.5">
+              <Link href={`/open-data/rankings?period=${period}&view=executive`}>
+                <Button variant="ghost" size="sm" className={`h-8 rounded-md text-xs ${view === "executive" ? "shadow-sm bg-card text-foreground font-semibold" : "text-muted-foreground"}`}>
+                  <BarChart3 className="h-3.5 w-3.5 mr-1.5" />
+                  Ejecutiva
+                </Button>
+              </Link>
+              <Link href={`/open-data/rankings?period=${period}&view=analyst`}>
+                <Button variant="ghost" size="sm" className={`h-8 rounded-md text-xs ${view === "analyst" ? "shadow-sm bg-card text-foreground font-semibold" : "text-muted-foreground"}`}>
+                  <LineChart className="h-3.5 w-3.5 mr-1.5" />
+                  Analista
+                </Button>
+              </Link>
+            </div>
+          }
+        />
       </div>
 
       {/* Common Filters Bar */}

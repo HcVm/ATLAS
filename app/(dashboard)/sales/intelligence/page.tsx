@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useEffect, useMemo, useState } from "react"
 import Link from "next/link"
@@ -253,55 +255,50 @@ export default function CommercialIntelligencePage() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <BarChart3 className="h-8 w-8 text-primary" />
-            Inteligencia Comercial
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Embudo de conversión real, motivos de pérdida, clientes sin seguimiento y comparador de precios de Perú Compras.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-card">
-              <SelectValue placeholder="Ejercicio" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="all">Todos los años</SelectItem>
-              {validYears.map((y) => (
-                <SelectItem key={y} value={y}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExport}
-            disabled={!!summary?.restrictedSources?.length || loading || exporting || !summary}
-            className="rounded-xl"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {exporting ? "Exportando..." : "Excel"}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRevision((r) => r + 1)}
-            disabled={loading}
-            className="rounded-xl"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Comercial"
+        title="Inteligencia Comercial"
+        description="Embudo de conversión real, motivos de pérdida y referencia de precios de Perú Compras"
+        actions={
+          <>
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-[150px] h-9 rounded-lg bg-card">
+                <SelectValue placeholder="Ejercicio" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los años</SelectItem>
+                {validYears.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={!!summary?.restrictedSources?.length || loading || exporting || !summary}
+              className="h-9"
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              {exporting ? "Exportando..." : "Excel"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRevision((r) => r + 1)}
+              disabled={loading}
+              className="h-9"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+              Actualizar
+            </Button>
+          </>
+        }
+      />
 
       {!!summary?.restrictedSources?.length && (
         <p role="alert" className="rounded-xl border border-amber-500 p-4">

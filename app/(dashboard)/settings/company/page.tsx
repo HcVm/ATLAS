@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import Link from "next/link"
 import { ArrowLeft, ShieldAlert } from "lucide-react"
 import { useAuth } from "@/lib/auth-context"
@@ -45,13 +47,11 @@ export default function CompanySettingsPage() {
               Configuración
             </Link>
           </Button>
-          <h1 className="tracking-tight text-foreground atlas-heading">
-            Configuración de Empresas (Perú)
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Gestiona una o varias empresas con sus propios datos SUNAT, cuentas bancarias, firma digital, prefijos
-            documentales, hojas membretadas y marcas monitoreadas.
-          </p>
+          <ClarityPageHeader
+            eyebrow="Administración · Perú"
+            title="Empresas"
+            description="Datos SUNAT, cuentas bancarias, firma digital, prefijos, hojas membretadas y marcas monitoreadas"
+          />
         </div>
       </div>
 

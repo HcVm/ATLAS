@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -100,36 +101,27 @@ export default function NewRequestPage() {
       className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
-      <div className="flex flex-col gap-4">
-        <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
+      <div className="flex flex-col gap-3">
+        <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
           <Link href="/requests">
-            <ArrowLeft className="h-4 w-4 mr-2" />
+            <ArrowLeft className="h-4 w-4 mr-1.5" />
             Volver a Mis Solicitudes
           </Link>
         </Button>
-        <div>
-          <h1 className="text-foreground atlas-heading">
-            Nueva Solicitud
-          </h1>
-          <p className="text-muted-foreground text-lg mt-1">
-            Selecciona el tipo de trámite que deseas realizar
-          </p>
-        </div>
+        <ClarityPageHeader
+          eyebrow="Trámites internos"
+          title="Nueva Solicitud"
+          description="Selecciona el tipo de trámite que deseas iniciar"
+        />
       </div>
 
       {/* Info Alert */}
-      <Card className="border-blue-200/50 dark:border-blue-800/50 bg-blue-50/50 dark:bg-blue-900/20 backdrop-blur-sm">
-        <CardContent className="p-4 flex items-start gap-4">
-          <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600 dark:text-blue-400">
-            <Info className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-1">Información Importante</h3>
-            <p className="text-sm text-blue-800 dark:text-blue-200 leading-relaxed">
-              Algunas solicitudes tienen plazos estrictos de presentación. Por favor revisa los indicadores de tiempo antes de continuar.
-              Las solicitudes urgentes marcadas con alerta deben procesarse de inmediato.
-            </p>
-          </div>
+      <Card className="border-[#F49050]/30 bg-[#F49050]/10">
+        <CardContent className="p-4 flex items-start gap-3">
+          <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#C2410C] dark:text-[#FDBA74]" />
+          <p className="text-sm text-foreground leading-relaxed">
+            Algunas solicitudes tienen plazos estrictos de presentación. Revisa el plazo de cada tipo antes de continuar.
+          </p>
         </CardContent>
       </Card>
 
@@ -146,28 +138,26 @@ export default function NewRequestPage() {
               transition={{ delay: index * 0.1 }}
               onClick={() => handleSelectType(type.id)}
             >
-              <Card className="h-full cursor-pointer group hover:shadow-xl transition-all duration-300 border-border bg-card overflow-hidden relative">
-                <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${type.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-
+              <Card className="h-full cursor-pointer group border-border bg-card transition-colors hover:border-foreground overflow-hidden relative">
                 <CardHeader className="pb-4">
                   <div className="flex items-start justify-between mb-2">
-                    <div className={`p-3.5 rounded-2xl ${type.bg} ${type.color} group-hover:scale-110 transition-transform duration-300 shadow-sm`}>
-                      <Icon className="h-6 w-6" />
+                    <div className="p-2.5 rounded-xl border border-border bg-background text-foreground group-hover:border-[#F49050]/50 transition-colors">
+                      <Icon className="h-5 w-5" />
                     </div>
-                    <div className="flex flex-col items-end gap-2">
+                    <div className="flex flex-col items-end gap-1.5">
                       {type.urgent && (
-                        <Badge variant="destructive" className="text-[10px] px-2 py-0.5 shadow-sm bg-red-500 hover:bg-red-600 border-0">
+                        <Badge variant="outline" className="text-[10px] rounded-full border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74]">
                           <AlertCircle className="h-3 w-3 mr-1" />
                           Urgente
                         </Badge>
                       )}
-                      <Badge variant="outline" className="text-[10px] bg-muted border-border">
-                        <Clock className="h-3 w-3 mr-1 text-slate-400" />
+                      <Badge variant="outline" className="text-[10px] rounded-full bg-muted border-border">
+                        <Clock className="h-3 w-3 mr-1 text-muted-foreground" />
                         {type.timeLimit}
                       </Badge>
                     </div>
                   </div>
-                  <CardTitle className="text-lg font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                  <CardTitle className="text-base font-bold text-foreground">
                     {type.title}
                   </CardTitle>
                   <CardDescription className="line-clamp-2">

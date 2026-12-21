@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { groupByKey, readRows } from "@/lib/list-reads"
@@ -290,26 +292,23 @@ export default function RecruitmentPage() {
         <div className="min-w-0 space-y-6 max-w-[1600px]">
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-foreground atlas-heading">
-                        Reclutamiento y Selección
-                    </h1>
-                    <p className="text-muted-foreground mt-1">
-                        Gestiona vacantes y el flujo de talento de la organización.
-                    </p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button variant="outline">
-                        <FileText className="mr-2 h-4 w-4" />
-                        Reportes
-                    </Button>
-                    <Button className="bg-primary hover:bg-primary/90" onClick={() => setIsNewJobOpen(true)}>
-                        <Plus className="mr-2 h-4 w-4" />
-                        Nueva Vacante
-                    </Button>
-                </div>
-            </div>
+            <ClarityPageHeader
+                eyebrow="Recursos Humanos"
+                title="Reclutamiento"
+                description="Gestiona vacantes y el flujo de talento de la organización"
+                actions={
+                    <>
+                        <Button variant="outline" size="sm" className="h-9">
+                            <FileText className="mr-1.5 h-4 w-4" />
+                            Reportes
+                        </Button>
+                        <Button size="sm" className="h-9 px-4" onClick={() => setIsNewJobOpen(true)}>
+                            <Plus className="mr-1.5 h-4 w-4" />
+                            Nueva vacante
+                        </Button>
+                    </>
+                }
+            />
 
             {/* Stats Overview */}
             <Workbench title="Vacantes" summary={

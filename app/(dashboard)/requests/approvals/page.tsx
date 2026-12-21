@@ -1,6 +1,7 @@
 "use client"
 
 import { assignedRequests, reviewRequest } from "@/app/actions/request-approval"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -524,48 +525,30 @@ export default function ApprovalsPage() {
       transition={{ duration: 0.5 }}
       className="min-w-0 w-full space-y-5"
     >
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-foreground atlas-heading">
-            Aprobaciones
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Gestión de solicitudes de {user.role === "admin" ? "todos los departamentos" : "tu equipo"}
-          </p>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow={user.role === "admin" ? "Todos los departamentos" : "Tu equipo"}
+        title="Aprobaciones"
+        description="Revisa, aprueba o da seguimiento a las solicitudes pendientes"
+      />
 
-      {/* Stats Cards */}
+      {/* Summary Cards */}
       <Workbench title="Por revisar" summary={
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { label: "Ingresadas", status: "INGRESADA", icon: AlertCircle, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-              { label: "En Gestión", status: "EN_GESTION", icon: Loader2, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
-              { label: "Aprobadas", status: "APROBADA", icon: CheckCircle, color: "text-green-500", bg: "bg-green-50 dark:bg-green-900/20" },
-              { label: "Ejecutadas", status: "EJECUTADA", icon: CheckCircle, color: "text-teal-500", bg: "bg-teal-50 dark:bg-teal-900/20" },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
-                  <CardContent className="p-5 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                      <p className="text-3xl font-bold text-foreground mt-1">
-                        {stat.status === "TOTAL" ? filteredRequests.length : getRequestsByStatus(stat.status).length}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded-xl ${stat.bg}`}>
-                      <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {[
+            { label: "Ingresadas", status: "INGRESADA", tone: "coral" as const, note: "Por atender" },
+            { label: "En Gestión", status: "EN_GESTION", tone: "neutral" as const, note: "En revisión" },
+            { label: "Aprobadas", status: "APROBADA", tone: "emerald" as const, note: "Autorizadas" },
+            { label: "Ejecutadas", status: "EJECUTADA", tone: "emerald" as const, note: "Completadas" },
+          ].map((stat) => (
+            <ClarityFilterCard
+              key={stat.label}
+              label={stat.label}
+              value={getRequestsByStatus(stat.status).length}
+              note={stat.note}
+              tone={stat.tone}
+            />
+          ))}
+        </div>
       }>
         {/* Filters */}
         <Card className="border-border bg-card shadow-sm">

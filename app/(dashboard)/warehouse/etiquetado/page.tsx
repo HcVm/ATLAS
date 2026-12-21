@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -663,16 +664,12 @@ export default function EtiquetadoPage() {
       variants={containerVariants}
       className="min-w-0 space-y-5"
     >
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <ScanBarcode className="h-8 w-8 text-indigo-500" />
-            Etiquetado
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Generación de códigos de barras y QR para impresión
-          </p>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow="Almacén"
+          title="Etiquetado"
+          description="Generación de códigos de barras y QR para impresión"
+        />
       </motion.div>
 
       <Tabs defaultValue="labeling" className="w-full">

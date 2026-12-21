@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import type React from "react"
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
@@ -329,14 +331,11 @@ export default function ProfilePage() {
       transition={{ duration: 0.5 }}
       className="min-w-0 space-y-5 max-w-7xl"
     >
-      <div className="flex flex-col gap-2">
-        <h1 className="text-foreground atlas-heading">
-          Mi Perfil
-        </h1>
-        <p className="text-muted-foreground">
-          Gestiona tu credencial digital y configuración de cuenta
-        </p>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Cuenta"
+        title="Mi Perfil"
+        description="Gestiona tu credencial digital y tus datos personales"
+      />
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         {/* Left Column: Photocheck Card */}

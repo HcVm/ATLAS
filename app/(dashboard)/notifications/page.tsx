@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { format } from "date-fns"
@@ -271,44 +273,29 @@ export default function NotificationsPage() {
 
   return (
     <div className="min-w-0">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-2 sm:gap-3 atlas-heading">
-            <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-lg">
-              <Bell className="h-4 w-4 sm:h-6 sm:w-6" />
-            </div>
-            <span className="bg-gradient-to-r from-slate-700 via-slate-600 to-slate-500 bg-clip-text text-transparent">
-              Notificaciones
-            </span>
-          </h1>
-          <p className="text-sm sm:text-base text-slate-500">Gestiona tus notificaciones del sistema</p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleRefresh}
-            className="w-full sm:w-auto hover:scale-105 transition-all duration-300 bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300 text-slate-600"
-          >
-            <RefreshCw className="h-4 w-4 mr-1" />
-            Actualizar
-          </Button>
-          {counts.unread > 0 && (
-            <Button
-              variant="default"
-              size="sm"
-              onClick={handleMarkAllAsRead}
-              className="w-full sm:w-auto bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-            >
-              <Check className="h-4 w-4 mr-1" />
-              <span className="sm:hidden">Marcar todas</span>
-              <span className="hidden sm:inline">Marcar todas como leídas</span>
+      <ClarityPageHeader
+        eyebrow="Actividad"
+        title="Notificaciones"
+        description="Avisos del sistema y actualizaciones pendientes"
+        className="mb-6"
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={handleRefresh} className="h-9">
+              <RefreshCw className="h-3.5 w-3.5 mr-1.5" />
+              Actualizar
             </Button>
-          )}
-        </div>
-      </div>
+            {counts.unread > 0 && (
+              <Button size="sm" onClick={handleMarkAllAsRead} className="h-9">
+                <Check className="h-3.5 w-3.5 mr-1.5" />
+                <span className="sm:hidden">Marcar todas</span>
+                <span className="hidden sm:inline">Marcar todas como leídas</span>
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <Card className="shadow-xl border-0 bg-muted backdrop-blur-sm transition-all duration-300 hover:shadow-2xl">
+      <Card className="border-border bg-card">
         <CardHeader className="pb-3 p-4 sm:p-6">
           <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-lg self-start">

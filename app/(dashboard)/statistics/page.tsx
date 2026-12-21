@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
 import { countBy, readRows } from "@/lib/list-reads"
@@ -589,27 +591,17 @@ export default function StatisticsPage() {
   return (
     <div className="min-w-0 space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <BarChart3 className="h-8 w-8 text-foreground" />
-            Panel de Análisis
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Visión integral del rendimiento y métricas del sistema
-            {selectedCompany && <span className="font-semibold text-slate-700 dark:text-slate-300"> • {selectedCompany.name}</span>}
-          </p>
-        </div>
-        <Button
-          onClick={handleRefresh}
-          disabled={refreshing}
-          variant="outline"
-          className="bg-card border-border hover:bg-white dark:hover:bg-slate-900 shadow-sm"
-        >
-          <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? "animate-spin" : ""}`} />
-          {refreshing ? "Actualizando..." : "Actualizar Datos"}
-        </Button>
-      </div>
+      <ClarityPageHeader
+        eyebrow={selectedCompany?.name || "Análisis"}
+        title="Estadísticas"
+        description="Visión integral del rendimiento y métricas operativas"
+        actions={
+          <Button onClick={handleRefresh} disabled={refreshing} variant="outline" size="sm" className="h-9">
+            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Actualizando..." : "Actualizar"}
+          </Button>
+        }
+      />
 
       {/* Summary Stats Cards */}
       <Workbench title="Actividad" mode="report" summary={

@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { createBrowserClient } from "@supabase/ssr"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import {
@@ -468,55 +469,37 @@ export default function AdminRequestsPage() {
       className="min-w-0 w-full space-y-5"
     >
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-foreground atlas-heading">
-            Administración de Solicitudes
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Gestiona todas las solicitudes del sistema - {selectedCompany.name}
-          </p>
-        </div>
-        <Button
-          onClick={() => setShowApproverDialog(true)}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200 shadow-lg shadow-slate-900/10 transition-all hover:scale-105"
-        >
-          <Settings className="h-4 w-4 mr-2" />
-          Gestionar Aprobadores
-        </Button>
-      </div>
+      <ClarityPageHeader
+        eyebrow={selectedCompany.name}
+        title="Administrar Solicitudes"
+        description="Control central de solicitudes y aprobadores"
+        actions={
+          <Button size="sm" className="h-9 px-4" onClick={() => setShowApproverDialog(true)}>
+            <Settings className="h-4 w-4 mr-1.5" />
+            Gestionar aprobadores
+          </Button>
+        }
+      />
 
-      {/* Stats Cards */}
+      {/* Interactive Filter Cards */}
       {stats && (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
-            { label: "Total", value: stats.total, icon: BarChart3, color: "text-slate-500", bg: "bg-slate-50 dark:bg-slate-900/20" },
-            { label: "Ingresadas", value: stats.ingresada, icon: AlertCircle, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-            { label: "En Gestión", value: stats.en_gestion, icon: Loader2, color: "text-orange-500", bg: "bg-orange-50 dark:bg-orange-900/20" },
-            { label: "Aprobadas", value: stats.aprobada, icon: CheckCircle, color: "text-green-500", bg: "bg-green-50 dark:bg-green-900/20" },
-            { label: "Desaprobadas", value: stats.desaprobada, icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
-            { label: "Expiradas", value: stats.expired, icon: AlertCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
-          ].map((stat, index) => (
-            <motion.div
+            { label: "Total", value: stats.total, filter: "all", tone: "neutral" as const },
+            { label: "Ingresadas", value: stats.ingresada, filter: "ingresada", tone: "coral" as const },
+            { label: "En Gestión", value: stats.en_gestion, filter: "en_gestion", tone: "neutral" as const },
+            { label: "Aprobadas", value: stats.aprobada, filter: "aprobada", tone: "emerald" as const },
+            { label: "Desaprobadas", value: stats.desaprobada, filter: "desaprobada", tone: "red" as const },
+            { label: "Expiradas", value: stats.expired, filter: "expired", tone: "red" as const },
+          ].map((stat) => (
+            <ClarityFilterCard
               key={stat.label}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-            >
-              <Card className="h-full border-border bg-card shadow-sm hover:shadow-md transition-all">
-                <CardContent className="p-5 flex flex-col justify-between h-full">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                    <div className={`p-2 rounded-lg ${stat.bg}`}>
-                      <stat.icon className={`h-4 w-4 ${stat.color}`} />
-                    </div>
-                  </div>
-                  <div className="text-2xl font-bold text-foreground">
-                    {stat.value}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+              label={stat.label}
+              value={stat.value}
+              tone={stat.tone}
+              active={statusFilter === stat.filter}
+              onClick={() => setStatusFilter(statusFilter === stat.filter ? "all" : stat.filter)}
+            />
           ))}
         </div>
       )}

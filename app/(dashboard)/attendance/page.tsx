@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { downloadCsv } from "@/lib/csv"
 
 import { useState, useEffect, useMemo } from "react"
@@ -389,16 +391,17 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
   return (
     <div className="min-w-0 w-full space-y-6">
       <div className="flex flex-col space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-foreground atlas-heading">Análisis de Asistencia</h1>
-            <p className="text-muted-foreground">Monitorea y analiza la asistencia de todos los empleados</p>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Clock className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span className="text-sm font-medium dark:text-gray-300">{format(new Date(), "dd/MM/yyyy HH:mm")}</span>
-          </div>
-        </div>
+        <ClarityPageHeader
+          eyebrow="Equipo"
+          title="Asistencia"
+          description="Monitorea y analiza la asistencia de los empleados"
+          actions={
+            <Badge variant="outline" className="h-9 rounded-full px-3.5 text-xs gap-1.5 font-normal tabular-nums">
+              <Clock className="h-3.5 w-3.5 text-[#F49050]" />
+              {format(new Date(), "dd/MM/yyyy HH:mm")}
+            </Badge>
+          }
+        />
 
         {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4">

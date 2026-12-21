@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { getCommercialPermissions } from "@/lib/role-capabilities"
@@ -71,22 +73,18 @@ export default function ManualOperationsPage() {
       variants={containerVariants}
       className="min-w-0 space-y-5"
     >
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Settings2 className="h-8 w-8 text-indigo-500" />
-            Operaciones Manuales
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Gestión documental personalizada para <span className="font-semibold text-primary">{selectedCompany?.name}</span>
-          </p>
-        </div>
-        <Dialog open={showNewCCIDialog} onOpenChange={setShowNewCCIDialog}>
-          <DialogTrigger asChild>
-            <Button className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 px-6">
-              <Plus className="h-4 w-4 mr-2" /> Crear Carta CCI Manual
-            </Button>
-          </DialogTrigger>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow={selectedCompany?.name || "Comercial"}
+          title="Operaciones Manuales"
+          description="Gestión documental personalizada sin vínculo automático a venta"
+          actions={
+            <Dialog open={showNewCCIDialog} onOpenChange={setShowNewCCIDialog}>
+              <DialogTrigger asChild>
+                <Button size="sm" className="h-9 px-4">
+                  <Plus className="h-4 w-4 mr-1.5" /> Crear carta CCI manual
+                </Button>
+              </DialogTrigger>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border">
             <DialogHeader>
               <DialogTitle className="text-2xl font-bold flex items-center gap-2">
@@ -104,6 +102,8 @@ export default function ManualOperationsPage() {
             />
           </DialogContent>
         </Dialog>
+          }
+        />
       </motion.div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

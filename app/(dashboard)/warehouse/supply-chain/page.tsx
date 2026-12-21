@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
@@ -288,52 +289,49 @@ export default function SupplyChainPage() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <ShoppingCart className="h-8 w-8 text-primary" />
-            Compras, Proveedores y Logística
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Stock físico vs reservado vs disponible prometible (ATP), plan de reposición por proveedor y SLA de despachos.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button asChild variant="outline" className="rounded-xl">
-            <Link href="/warehouse/inventory">
-              <Boxes className="h-4 w-4 mr-2" />
-              Inventario
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="rounded-xl">
-            <Link href="/sales/kanban">
-              <Truck className="h-4 w-4 mr-2" />
-              Kanban
-            </Link>
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportPlan}
-            disabled={!!summary?.restrictedSources?.length || loading || exporting || filteredPurchasePlan.length === 0}
-            className="rounded-xl"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {exporting ? "Exportando..." : "Plan Compras"}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRevision((r) => r + 1)}
-            disabled={loading}
-            className="rounded-xl"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Almacén y logística"
+        title="Compras y Disponibilidad"
+        description="Stock físico vs reservado vs disponible (ATP), reposición por proveedor y despachos"
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm" className="h-9">
+              <Link href="/warehouse/inventory">
+                <Boxes className="h-4 w-4 mr-1.5" />
+                Inventario
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="h-9">
+              <Link href="/sales/kanban">
+                <Truck className="h-4 w-4 mr-1.5" />
+                Kanban
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportPlan}
+              disabled={!!summary?.restrictedSources?.length || loading || exporting || filteredPurchasePlan.length === 0}
+              className="h-9"
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              {exporting ? "Exportando..." : "Plan compras"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRevision((r) => r + 1)}
+              disabled={loading}
+              className="h-9"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+              Actualizar
+            </Button>
+          </>
+        }
+      />
 
       {!!summary?.restrictedSources?.length && (
         <p role="alert" className="rounded-xl border border-amber-500 p-4">

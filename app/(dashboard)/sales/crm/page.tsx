@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { AlertDialogContent } from "@/components/ui/alert-dialog"
 import { AlertDialogAction } from "@/components/ui/alert-dialog"
 import { AlertDialogCancel } from "@/components/ui/alert-dialog"
@@ -347,54 +349,49 @@ export default function CRMPage() {
           animate="visible"
         >
           {/* Header */}
-          <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-                <Users className="h-8 w-8 text-primary" />
-                CRM - Gestión de Clientes
-              </h1>
-              <p className="text-muted-foreground mt-2 font-medium">
-                {clients.length} cliente{clients.length !== 1 ? "s" : ""} registrado{clients.length !== 1 ? "s" : ""}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-               <div className="bg-muted p-1 rounded-lg flex items-center border border-border">
+          <motion.div variants={itemVariants}>
+            <ClarityPageHeader
+              eyebrow="Comercial"
+              title="CRM Comercial"
+              description={`${clients.length} cliente${clients.length !== 1 ? "s" : ""} registrado${clients.length !== 1 ? "s" : ""}`}
+              actions={
+                <>
+                  <div className="bg-muted p-0.5 rounded-lg flex items-center border border-border">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setViewMode("grid")}
+                      className={`h-8 w-8 p-0 rounded-md ${
+                        viewMode === "grid" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                      }`}
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setViewMode("list")}
+                      className={`h-8 w-8 p-0 rounded-md ${
+                        viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                      }`}
+                    >
+                      <ListIcon className="h-4 w-4" />
+                    </Button>
+                  </div>
                   <Button
-                     variant="ghost"
-                     size="sm"
-                     onClick={() => setViewMode("grid")}
-                     className={`h-8 w-8 p-0 rounded-md transition-all ${
-                        viewMode === "grid" 
-                        ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400" 
-                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                     }`}
+                    size="sm"
+                    onClick={() => {
+                      setEditingClient(null)
+                      setShowCreateForm(true)
+                    }}
+                    className="h-9 px-4"
                   >
-                     <LayoutGrid className="h-4 w-4" />
+                    <Plus className="h-4 w-4 mr-1.5" />
+                    Nuevo cliente
                   </Button>
-                  <Button
-                     variant="ghost"
-                     size="sm"
-                     onClick={() => setViewMode("list")}
-                     className={`h-8 w-8 p-0 rounded-md transition-all ${
-                        viewMode === "list" 
-                        ? "bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-400" 
-                        : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
-                     }`}
-                  >
-                     <ListIcon className="h-4 w-4" />
-                  </Button>
-               </div>
-               <Button
-                  onClick={() => {
-                  setEditingClient(null)
-                  setShowCreateForm(true)
-                  }}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-indigo-500 dark:hover:bg-indigo-600 shadow-lg shadow-primary/10 transition-all hover:scale-105 rounded-xl h-11 px-6"
-               >
-                  <Plus className="h-5 w-5 mr-2" />
-                  Nuevo Cliente
-               </Button>
-            </div>
+                </>
+              }
+            />
           </motion.div>
 
           {/* Search Bar */}

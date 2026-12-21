@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -319,54 +320,40 @@ export default function RequestsPage() {
       transition={{ duration: 0.5 }}
       className="min-w-0 w-full space-y-5"
     >
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-1">
-          <h1 className="text-foreground atlas-heading">
-            Mis Solicitudes
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Gestiona y monitorea el estado de tus requerimientos
-          </p>
-        </div>
-        <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105">
-          <Link href="/requests/new">
-            <Plus className="h-5 w-5 mr-2" />
-            Nueva Solicitud
-          </Link>
-        </Button>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Trámites internos"
+        title="Mis Solicitudes"
+        description="Consulta y da seguimiento a tus requerimientos"
+        actions={
+          <Button asChild size="sm" className="h-9 px-4">
+            <Link href="/requests/new">
+              <Plus className="h-4 w-4 mr-1.5" />
+              Nueva solicitud
+            </Link>
+          </Button>
+        }
+      />
 
-      {/* Stats Cards */}
+      {/* Interactive Status Filter Cards */}
       <Workbench title="Mis trámites" summary={
-        <div className="atlas-metrics">
-            {[
-              { label: "Pendientes", status: "INGRESADA", icon: AlertCircle, color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-900/20" },
-              { label: "En Proceso", status: "EN_GESTION", icon: Loader2, color: "text-blue-500", bg: "bg-blue-50 dark:bg-blue-900/20" },
-              { label: "Aprobadas", status: "APROBADA", icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-50 dark:bg-emerald-900/20" },
-              { label: "Rechazadas", status: "DESAPROBADA", icon: XCircle, color: "text-red-500", bg: "bg-red-50 dark:bg-red-900/20" },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <Card className="border-border bg-card shadow-sm hover:shadow-md transition-all">
-                  <CardContent className="p-5 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                      <p className="text-3xl font-bold text-foreground mt-1">
-                        {totals.get(stat.status) ?? 0}
-                      </p>
-                    </div>
-                    <div className={`p-3 rounded-xl ${stat.bg}`}>
-                      <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
-          </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {[
+            { label: "Pendientes", status: "INGRESADA", tone: "coral" as const, note: "Por revisar" },
+            { label: "En Proceso", status: "EN_GESTION", tone: "neutral" as const, note: "En evaluación" },
+            { label: "Aprobadas", status: "APROBADA", tone: "emerald" as const, note: "Autorizadas" },
+            { label: "Rechazadas", status: "DESAPROBADA", tone: "red" as const, note: "No procedentes" },
+          ].map((stat) => (
+            <ClarityFilterCard
+              key={stat.status}
+              label={stat.label}
+              value={totals.get(stat.status) ?? 0}
+              note={stat.note}
+              tone={stat.tone}
+              active={statusFilter === stat.status}
+              onClick={() => setStatusFilter(statusFilter === stat.status ? "all" : stat.status)}
+            />
+          ))}
+        </div>
       }>
         {/* Filters */}
         <Card className="border-border bg-card shadow-sm">

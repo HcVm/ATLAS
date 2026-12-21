@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { movementAmount } from "@/lib/movement-amount"
 import { csvRecords, downloadCsv } from "@/lib/csv"
 
@@ -493,23 +494,18 @@ export default function InventoryPage() {
       variants={containerVariants}
       className="min-w-0 space-y-5"
     >
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <ClipboardList className="h-8 w-8 text-indigo-500" />
-            Movimientos de Inventario
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Historial de entradas, salidas y ajustes de inventario
-          </p>
-        </div>
-        <Button
-          onClick={() => setShowMovementForm(true)}
-          className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Nuevo Movimiento
-        </Button>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow="Almacén"
+          title="Inventario"
+          description="Entradas, salidas y ajustes de stock"
+          actions={
+            <Button size="sm" onClick={() => setShowMovementForm(true)} className="h-9 px-4">
+              <Plus className="h-4 w-4 mr-1.5" />
+              Nuevo movimiento
+            </Button>
+          }
+        />
       </motion.div>
 
       <motion.div variants={itemVariants}>

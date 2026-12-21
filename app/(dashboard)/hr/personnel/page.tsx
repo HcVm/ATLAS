@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, LayoutGrid, List } from "lucide-react"
@@ -287,12 +289,11 @@ export default function PersonnelPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-2">
-                <h1 className="tracking-tight atlas-heading">Directorio de Personal - {selectedCompany.name}</h1>
-                <p className="text-muted-foreground">
-                    Gestión de empleados, roles y departamentos.
-                </p>
-            </div>
+            <ClarityPageHeader
+                eyebrow={selectedCompany.name}
+                title="Personal"
+                description="Gestión de empleados, roles y departamentos"
+            />
 
             {/* Dashboard Stats */}
             {/* Dashboard Stats */}

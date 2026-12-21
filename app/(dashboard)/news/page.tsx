@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -193,35 +195,28 @@ export default function NewsPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-foreground atlas-heading">
-            {selectedCompany ? `Noticias - ${selectedCompany.name}` : "Noticias"}
-          </h1>
-          <p className="text-base text-muted-foreground mt-1">Gestiona y publica comunicados importantes para la organización.</p>
-        </div>
-        <Button
-          asChild
-          className="w-full sm:w-auto bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-lg hover:shadow-orange-500/20 transition-all duration-300 hover:-translate-y-0.5 rounded-xl"
-        >
-          <Link href="/news/create">
-            <Plus className="h-4 w-4 mr-2" />
-            <span className="hidden sm:inline">Nueva Noticia</span>
-            <span className="sm:hidden">Crear</span>
-          </Link>
-        </Button>
-        {(user?.role === "admin" || user?.role === "supervisor") && (
-          <Button
-            variant="outline"
-            onClick={handleSync}
-            disabled={syncing}
-            className="w-full sm:w-auto rounded-xl border-orange-200 dark:border-orange-800 hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-700 dark:text-orange-300"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${syncing ? "animate-spin" : ""}`} />
-            {syncing ? "Sincronizando..." : "Sincronizar Perú Compras"}
-          </Button>
-        )}
-      </div>
+      <ClarityPageHeader
+        eyebrow={selectedCompany ? selectedCompany.name : "Comunicación"}
+        title="Noticias"
+        description="Publica comunicados y avisos para la organización"
+        actions={
+          <>
+            {(user?.role === "admin" || user?.role === "supervisor") && (
+              <Button variant="outline" size="sm" onClick={handleSync} disabled={syncing} className="h-9">
+                <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${syncing ? "animate-spin" : ""}`} />
+                {syncing ? "Sincronizando..." : "Sincronizar Perú Compras"}
+              </Button>
+            )}
+            <Button asChild size="sm" className="h-9 px-4">
+              <Link href="/news/create">
+                <Plus className="h-4 w-4 mr-1.5" />
+                <span className="hidden sm:inline">Nueva noticia</span>
+                <span className="sm:hidden">Crear</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <Card className="shadow-xl border-border bg-card overflow-hidden">
         <CardContent className="p-6">

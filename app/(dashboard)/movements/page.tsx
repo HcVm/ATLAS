@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
 import { cn } from "@/lib/utils"
 
 // Variantes de animación
@@ -292,56 +293,45 @@ export default function MovementsPage() {
          className="min-w-0 w-full space-y-5"
       >
          {/* Header */}
-         <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-               <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-                  <ArrowRight className="h-8 w-8 text-indigo-500" />
-                  {getPageTitle()}
-               </h1>
-               <p className="text-sm sm:text-base text-muted-foreground mt-1">
-                  Rastreo y auditoría de flujo de documentos
-               </p>
-            </div>
-            <Button
-               onClick={() => fetchMovements(true)}
-               disabled={refreshing}
-               variant="outline"
-               className="rounded-xl border-border shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800"
-            >
-               <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
-               {refreshing ? "Actualizando..." : "Actualizar Lista"}
-            </Button>
+         <motion.div variants={itemVariants}>
+            <ClarityPageHeader
+               eyebrow={selectedCompany?.name || "Trazabilidad"}
+               title={getPageTitle().replace(/^Movimientos\s*-\s*/i, "Movimientos · ")}
+               description="Historial y seguimiento de pases entre departamentos"
+               actions={
+                  <Button
+                     onClick={() => fetchMovements(true)}
+                     disabled={refreshing}
+                     variant="outline"
+                     size="sm"
+                     className="h-9"
+                  >
+                     <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", refreshing && "animate-spin")} />
+                     {refreshing ? "Actualizando..." : "Actualizar"}
+                  </Button>
+               }
+            />
          </motion.div>
 
          {/* Filters Card */}
          <motion.div variants={itemVariants}>
-            <Card className="bg-card rounded-2xl overflow-hidden">
-               <CardHeader className="p-4 sm:p-6 border-b border-slate-100 dark:border-slate-800 bg-muted">
-                  <div className="flex items-center justify-between">
-                     <CardTitle className="flex items-center gap-2 text-base font-semibold text-slate-700 dark:text-slate-200">
-                        <Filter className="h-4 w-4" /> Filtros
-                     </CardTitle>
-                     <Badge variant="secondary" className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300">
-                        {filteredMovements.length} movimientos
-                     </Badge>
-                  </div>
-               </CardHeader>
-               <CardContent className="p-4 sm:p-6 bg-muted">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                     <div className="relative group">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
+            <Card className="bg-card border-border overflow-hidden">
+               <CardContent className="p-4 sm:p-5">
+                  <div className="flex flex-col md:flex-row gap-3 md:items-center">
+                     <div className="relative flex-1">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                           placeholder="Buscar por título, número, persona..."
-                           className="pl-10 h-11 rounded-xl bg-card border-border focus:ring-2 focus:ring-ring/20"
+                           placeholder="Buscar por título, número o persona..."
+                           className="pl-9 h-9 bg-background border-input"
                            value={searchQuery}
                            onChange={(e) => setSearchQuery(e.target.value)}
                         />
                      </div>
                      <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                        <SelectTrigger className="h-11 rounded-xl bg-card border-border">
+                        <SelectTrigger className="h-9 md:w-[240px] bg-background border-input">
                            <SelectValue placeholder="Todos los departamentos" />
                         </SelectTrigger>
-                        <SelectContent className="rounded-xl">
+                        <SelectContent>
                            <SelectItem value="all">Todos los departamentos</SelectItem>
                            {departments.map((department) => (
                               <SelectItem key={department.id} value={department.id}>
@@ -353,6 +343,9 @@ export default function MovementsPage() {
                            ))}
                         </SelectContent>
                      </Select>
+                     <Badge variant="outline" className="w-fit rounded-full text-xs tabular-nums">
+                        {filteredMovements.length} movimientos
+                     </Badge>
                   </div>
                </CardContent>
             </Card>

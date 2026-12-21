@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useMemo } from "react"
 import { readRows, groupByKey } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -354,38 +356,27 @@ export default function CalendarPage() {
     <div className="min-w-0 w-full space-y-5">
       {/* Header Section */}
       <motion.div
-        initial={{ opacity: 0, y: -20 }}
+        initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
-        <div className="flex-1">
-          <h1 className="text-foreground atlas-heading">
-            Calendario de Actividades
-          </h1>
-          <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
-            <CalendarIcon className="h-5 w-5 text-indigo-500" />
-            Organiza tus tareas y eventos importantes
-          </p>
-        </div>
-
-        <div className="flex gap-3">
-          <Button
-            className="h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1"
-            onClick={() => handleOpenEventForm()}
-          >
-            <Plus className="h-5 w-5 mr-2" />
-            <span>Nuevo Evento</span>
-          </Button>
-
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="h-12 w-12 rounded-xl border-border hover:bg-slate-100 dark:hover:bg-slate-800"
-              >
-                <Filter className="h-5 w-5 text-muted-foreground" /><span className="sr-only">Filtros del calendario</span>
+        <ClarityPageHeader
+          eyebrow="Agenda"
+          title="Calendario"
+          description="Organiza tus eventos, recordatorios y reuniones"
+          actions={
+            <>
+              <Button size="sm" className="h-9 px-4" onClick={() => handleOpenEventForm()}>
+                <Plus className="h-4 w-4 mr-1.5" />
+                <span>Nuevo evento</span>
               </Button>
-            </PopoverTrigger>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-9 w-9">
+                    <Filter className="h-4 w-4 text-muted-foreground" />
+                    <span className="sr-only">Filtros del calendario</span>
+                  </Button>
+                </PopoverTrigger>
             <PopoverContent className="w-64 bg-card border-border shadow-2xl rounded-xl p-4">
               <div className="space-y-4">
                 <div>
@@ -432,7 +423,9 @@ export default function CalendarPage() {
               </div>
             </PopoverContent>
           </Popover>
-        </div>
+        </>
+          }
+        />
       </motion.div>
 
       <div className="atlas-month grid grid-cols-1 gap-4">

@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
@@ -268,69 +270,64 @@ export default function FinancePage() {
   return (
     <div className="min-w-0 space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <DollarSign className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-            Rentabilidad y Gestión Financiera
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Margen real vs cotizado, costo financiero del plazo de cobro y cartera separada por bloqueo documental vs mora real.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[155px] rounded-xl bg-card">
-              <SelectValue placeholder="Ejercicio" />
-            </SelectTrigger>
-            <SelectContent className="rounded-xl">
-              <SelectItem value="all">Todos los años</SelectItem>
-              {validYears.map((y) => (
-                <SelectItem key={y} value={y}>
-                  {y}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setShowAssumptions((prev) => !prev)}
-            className="rounded-xl"
-          >
-            <SlidersHorizontal className="h-4 w-4 mr-2" />
-            Supuestos
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleExportExcel}
-            disabled={!!dataset?.restrictedSources?.length || loading || exporting || filteredOperations.length === 0}
-            className="rounded-xl"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            {exporting ? "Exportando..." : "Excel"}
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setRevision((r) => r + 1)}
-            disabled={loading}
-            className="rounded-xl"
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
-            Actualizar
-          </Button>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Análisis"
+        title="Finanzas y Rentabilidad"
+        description="Margen real vs cotizado, costo financiero y cartera separada por bloqueo documental vs deuda vencida"
+        actions={
+          <>
+            <Select value={selectedYear} onValueChange={setSelectedYear}>
+              <SelectTrigger className="w-[150px] h-9 rounded-lg bg-card">
+                <SelectValue placeholder="Ejercicio" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los años</SelectItem>
+                {validYears.map((y) => (
+                  <SelectItem key={y} value={y}>
+                    {y}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAssumptions((prev) => !prev)}
+              className="h-9"
+            >
+              <SlidersHorizontal className="h-4 w-4 mr-1.5" />
+              Supuestos
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleExportExcel}
+              disabled={!!dataset?.restrictedSources?.length || loading || exporting || filteredOperations.length === 0}
+              className="h-9"
+            >
+              <Download className="h-4 w-4 mr-1.5" />
+              {exporting ? "Exportando..." : "Excel"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRevision((r) => r + 1)}
+              disabled={loading}
+              className="h-9"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+              Actualizar
+            </Button>
+          </>
+        }
+      />
 
       {/* Supuestos Financieros */}
       {showAssumptions && (
-        <Card className="border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/40 dark:bg-indigo-950/20">
+        <Card className="border-border bg-muted/40">
           <CardHeader className="pb-3 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-base">Supuestos Financieros de Cálculo</CardTitle>

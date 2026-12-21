@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { lowStockIds, serialPrintStats } from "@/lib/internal-stock"
@@ -616,28 +618,28 @@ export default function InternalProductsPage() {
       />
 
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-            <Package className="h-8 w-8 text-indigo-500" />
-            Productos Internos
-          </h1>
-          <p className="text-muted-foreground mt-1">Gestiona los productos de uso interno de la empresa</p>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
-          {selectedProductIds.length > 0 && (
-            <Button variant="outline" onClick={handleBulkPrintStickers} disabled={isBulkPrinting} className="border-border hover:bg-slate-50 dark:hover:bg-slate-800">
-              <Printer className="h-4 w-4 mr-2" />
-              Imprimir Seleccionados ({selectedProductIds.length})
-            </Button>
-          )}
-          <Button asChild className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
-            <Link href="/warehouse/internal/products/new">
-              <Plus className="h-4 w-4 mr-2" />
-              Nuevo Producto
-            </Link>
-          </Button>
-        </div>
+      <motion.div variants={itemVariants}>
+        <ClarityPageHeader
+          eyebrow="Almacén Interno"
+          title="Productos Internos"
+          description="Artículos y equipos de uso interno"
+          actions={
+            <>
+              {selectedProductIds.length > 0 && (
+                <Button variant="outline" size="sm" onClick={handleBulkPrintStickers} disabled={isBulkPrinting} className="h-9">
+                  <Printer className="h-4 w-4 mr-1.5" />
+                  Imprimir ({selectedProductIds.length})
+                </Button>
+              )}
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/warehouse/internal/products/new">
+                  <Plus className="h-4 w-4 mr-1.5" />
+                  Nuevo producto
+                </Link>
+              </Button>
+            </>
+          }
+        />
       </motion.div>
 
       {/* Stats Cards */}

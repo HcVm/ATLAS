@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useMemo } from "react"
 import { readRows } from "@/lib/list-reads"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -235,22 +237,17 @@ export default function SupervisionPage() {
 
   return (
     <div className="min-w-0 w-full space-y-5">
-      <div className="flex flex-col space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-foreground atlas-heading">
-              Supervisión de Tareas
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Monitorea y gestiona las tareas de todos los empleados
-            </p>
-          </div>
-          <div className="flex items-center space-x-2 bg-card px-4 py-2 rounded-full border border-border shadow-sm">
-            <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <span className="text-sm font-medium text-slate-700 dark:text-slate-300">{employees.length} Empleados</span>
-          </div>
-        </div>
-      </div>
+      <ClarityPageHeader
+        eyebrow="Seguimiento"
+        title="Supervisión"
+        description="Monitorea las tareas y el avance de cada empleado"
+        actions={
+          <Badge variant="outline" className="h-9 rounded-full px-3.5 text-xs font-medium gap-1.5">
+            <Users className="h-3.5 w-3.5 text-[#F49050]" />
+            {employees.length} empleados
+          </Badge>
+        }
+      />
 
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList className="grid w-full grid-cols-4 bg-muted backdrop-blur-sm p-1 rounded-xl">

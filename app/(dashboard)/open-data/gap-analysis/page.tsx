@@ -1,5 +1,6 @@
 'use client';
 
+import { ClarityPageHeader } from '@/components/ui/clarity-header';
 import React, { useState } from 'react';
 import { Upload, FileSpreadsheet, Search, CheckCircle, AlertTriangle, XCircle, Info, ExternalLink, Loader2, Eye, DollarSign, FileText, TrendingUp, Sparkles, Armchair, Hammer, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -80,15 +81,11 @@ export default function ProductGapAnalysisPage() {
 
     return (
         <div className="min-w-0 space-y-5 animate-in fade-in duration-500">
-            <div className="flex flex-col gap-2">
-                <h1 className="tracking-tight text-foreground atlas-heading">
-                    Análisis de Brechas de Mercado
-                </h1>
-                <p className="text-muted-foreground max-w-2xl">
-                    Sube tus catálogos de Perú Compras para comparar automáticamente contra toda la base de datos.
-                    Detecta productos faltantes en tus marcas y encuentra equivalencias en la competencia.
-                </p>
-            </div>
+            <ClarityPageHeader
+                eyebrow="Datos Abiertos"
+                title="Brechas de Mercado"
+                description="Compara tus catálogos de Perú Compras contra el mercado y detecta equivalencias"
+            />
 
             {/* Upload Section */}
             <Card className="border-indigo-100 dark:border-indigo-900/30 shadow-sm">

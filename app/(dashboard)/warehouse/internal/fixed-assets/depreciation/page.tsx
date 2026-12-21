@@ -1,5 +1,7 @@
 "use client"
 
+import { ClarityPageHeader } from "@/components/ui/clarity-header"
+
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
@@ -212,17 +214,18 @@ export default function DepreciationCalculatorPage() {
       animate="visible"
       className="min-w-0 space-y-6 w-full"
     >
-      <motion.div variants={itemVariants} className="flex items-center justify-between">
-        <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
+      <motion.div variants={itemVariants} className="space-y-3">
+        <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
           <Link href="/warehouse/internal/fixed-assets">
-            <ChevronLeft className="h-4 w-4 mr-2" />
+            <ChevronLeft className="h-4 w-4 mr-1.5" />
             Volver a Activos Fijos
           </Link>
         </Button>
-        <h1 className="tracking-tight text-foreground atlas-heading">
-          Calcular Depreciación
-        </h1>
-        <div className="w-[100px]" /> {/* Spacer for centering */}
+        <ClarityPageHeader
+          eyebrow="Activos Fijos"
+          title="Depreciación"
+          description="Cálculo mensual y acumulado por ejercicio"
+        />
       </motion.div>
 
       {/* Configuración */}
