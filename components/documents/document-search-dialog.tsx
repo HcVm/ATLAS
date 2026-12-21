@@ -48,25 +48,37 @@ const getStatusBadge = (status: string) => {
   switch (status) {
     case "pending":
       return (
-        <Badge className="bg-gradient-to-r from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800 shadow-sm">
+        <Badge
+          variant="outline"
+          className="bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25"
+        >
           Pendiente
         </Badge>
       )
     case "in_progress":
       return (
-        <Badge className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800 shadow-sm">
+        <Badge
+          variant="outline"
+          className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25"
+        >
           En Progreso
         </Badge>
       )
     case "completed":
       return (
-        <Badge className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 shadow-sm">
+        <Badge
+          variant="outline"
+          className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+        >
           Completado
         </Badge>
       )
     case "cancelled":
       return (
-        <Badge className="bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800 shadow-sm">
+        <Badge
+          variant="outline"
+          className="bg-destructive/10 text-destructive border-destructive/25"
+        >
           Cancelado
         </Badge>
       )
@@ -206,163 +218,144 @@ export function DocumentSearchDialog({ open, onOpenChange }: DocumentSearchDialo
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col bg-card border-border">
-        <DialogHeader className="border-b border-border pb-4">
-          <DialogTitle className="text-foreground flex items-center gap-2">
-            <Search className="h-5 w-5" />
+      <DialogContent className="atlas-dialog max-w-2xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="flex items-center gap-2">
+            <Search className="h-5 w-5 text-primary shrink-0" />
             Buscar Documento
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription>
             {user?.role === "admin"
-              ? "Busca cualquier documento en el sistema"
+              ? "Busca cualquier documento en el sistema."
               : user?.role === "supervisor"
-                ? "Busca documentos de tu empresa"
-                : "Busca documentos que hayas visto o creado"}
+                ? "Busca documentos de tu empresa."
+                : "Busca documentos que hayas visto o creado."}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex-1 overflow-hidden flex flex-col p-4 space-y-4">
-          {/* Search Input */}
-          <div className="relative flex-shrink-0">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 dark:text-slate-500 h-4 w-4" />
+        {/* Sticky Search Bar */}
+        <div className="shrink-0 border-b border-border bg-card px-4 sm:px-6 py-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
               placeholder="Ingrese número de documento (ej: DOC-001)"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-border focus:border-slate-400 focus:ring-slate-400/20 transition-all duration-300 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              className="pl-10"
               autoFocus
             />
           </div>
+        </div>
 
-          {/* Results */}
-          <div className="flex-1 overflow-y-auto pr-2 space-y-3">
-            {loading && (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        {/* Results */}
+        <div className="atlas-dialog-body space-y-3">
+          {loading && (
+            <div className="flex items-center justify-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+            </div>
+          )}
+
+          {!loading && !hasSearched && (
+            <div className="text-center py-10 text-muted-foreground">
+              <FileText className="h-10 w-10 mx-auto opacity-40 mb-3" />
+              <p className="text-sm">Ingresa un número de documento para buscar</p>
+            </div>
+          )}
+
+          {!loading && hasSearched && results.length === 0 && (
+            <div className="text-center py-10 text-muted-foreground">
+              <FileText className="h-10 w-10 mx-auto opacity-40 mb-3" />
+              <p className="text-sm">No se encontraron documentos</p>
+            </div>
+          )}
+
+          {results.map((doc) => {
+            const canDownload = canDownloadDocument(doc)
+
+            return (
+              <div
+                key={doc.id}
+                className="rounded-xl border border-border bg-muted/35 p-4 space-y-3 hover:border-primary/40 transition-colors"
+              >
+                {/* Header */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-foreground truncate">{doc.title || "Sin título"}</h3>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{doc.document_number}</p>
+                  </div>
+                  <div className="shrink-0">{getStatusBadge(doc.status ?? "pending")}</div>
+                </div>
+
+                {/* Info Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                  <div className="flex items-center gap-2 text-foreground">
+                    <MapPin className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{doc.departments?.name || "Sin departamento"}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-foreground">
+                    <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{doc.profiles?.full_name || "Usuario"}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-foreground tabular-nums">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span>
+                      {doc.created_at ? format(new Date(doc.created_at), "dd/MM/yyyy", { locale: es }) : "-"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {canDownload ? (
+                      <Badge
+                        variant="outline"
+                        className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 text-[11px]"
+                      >
+                        Acceso completo
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25 text-[11px]"
+                      >
+                        <Lock className="h-3 w-3 mr-1" />
+                        Solo lectura
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+
+                {/* Warning for read-only access */}
+                {!canDownload && (
+                  <div className="bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+                    Este documento está en otro departamento. Solo puedes ver la información, no descargar archivos.
+                  </div>
+                )}
+
+                {/* Actions */}
+                <div className="flex gap-2 pt-2 border-t border-border">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleViewDocument(doc.id)}
+                    className="flex-1"
+                  >
+                    <Eye className="h-4 w-4 mr-1.5" />
+                    Ver
+                  </Button>
+                  {canDownload && (
+                    <Button size="sm" onClick={() => handleViewDocument(doc.id)} className="flex-1">
+                      <Download className="h-4 w-4 mr-1.5" />
+                      Descargar
+                    </Button>
+                  )}
+                </div>
               </div>
-            )}
+            )
+          })}
+        </div>
 
-            {!loading && !hasSearched && (
-              <div className="text-center py-8 text-muted-foreground">
-                <FileText className="h-12 w-12 mx-auto opacity-40 mb-3" />
-                <p className="text-sm">Ingresa un número de documento para buscar</p>
-              </div>
-            )}
-
-            {!loading && hasSearched && results.length === 0 && (
-              <div className="text-center py-8 text-muted-foreground">
-                <FileText className="h-12 w-12 mx-auto opacity-40 mb-3" />
-                <p className="text-sm">No se encontraron documentos</p>
-              </div>
-            )}
-
-            {results.map((doc) => {
-              const canDownload = canDownloadDocument(doc)
-
-              return (
-                <Card
-                  key={doc.id}
-                  className="bg-muted border-slate-200 dark:border-slate-600 hover:shadow-md transition-all duration-200 cursor-pointer group"
-                >
-                  <CardContent className="p-4">
-                    <div className="space-y-3">
-                      {/* Header */}
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                            {doc.title || "Sin título"}
-                          </h3>
-                          <p className="text-sm text-muted-foreground font-mono">
-                            {doc.document_number}
-                          </p>
-                        </div>
-                        <div>{getStatusBadge(doc.status ?? "pending")}</div>
-                      </div>
-
-                      {/* Info Grid */}
-                      <div className="grid grid-cols-2 gap-3 text-sm">
-                        {/* Location */}
-                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">
-                            {doc.departments?.name || "Sin departamento"}
-                          </span>
-                        </div>
-
-                        {/* Creator */}
-                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <User className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">{doc.profiles?.full_name || "Usuario"}</span>
-                        </div>
-
-                        {/* Date */}
-                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                          <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                          <span className="truncate">
-                            {doc.created_at ? format(new Date(doc.created_at), "dd/MM/yyyy", { locale: es }) : "-"}
-                          </span>
-                        </div>
-
-                        {/* Permission Status */}
-                        <div className="flex items-center gap-2">
-                          {canDownload ? (
-                            <Badge
-                              variant="outline"
-                              className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300 border-green-200 dark:border-green-700 text-xs"
-                            >
-                              Acceso completo
-                            </Badge>
-                          ) : (
-                            <Badge
-                              variant="outline"
-                              className="bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700 text-xs"
-                            >
-                              <Lock className="h-3 w-3 mr-1" />
-                              Solo lectura
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="flex gap-2 pt-2 border-t border-slate-200 dark:border-slate-600">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleViewDocument(doc.id)}
-                          className="flex-1 hover:bg-slate-200 dark:hover:bg-slate-600"
-                        >
-                          <Eye className="h-4 w-4 mr-2" />
-                          Ver
-                        </Button>
-                        {canDownload && (
-                          <Button
-                            size="sm"
-                            variant="default"
-                            onClick={() => {
-                              handleViewDocument(doc.id)
-                            }}
-                            className="flex-1"
-                          >
-                            <Download className="h-4 w-4 mr-2" />
-                            Descargar
-                          </Button>
-                        )}
-                      </div>
-
-                      {/* Warning for read-only access */}
-                      {!canDownload && (
-                        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 rounded p-2 text-xs text-amber-700 dark:text-amber-300">
-                          Este documento está en otro departamento. Solo puedes ver la información, no descargar
-                          archivos.
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </div>
+        <div className="atlas-dialog-footer flex justify-end">
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

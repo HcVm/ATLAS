@@ -13,7 +13,8 @@ import { toast } from "sonner"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
-import { ChevronLeft, Save, Building2, Info, AlertCircle, ArrowLeft } from "lucide-react"
+import { Save, Info, AlertCircle, ArrowLeft, Loader2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { motion } from "framer-motion"
@@ -268,56 +269,52 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Building2 className="h-8 w-8 animate-spin text-indigo-500" />
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando activo fijo...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 space-y-6"
+      className="min-w-0 max-w-6xl mx-auto space-y-6"
     >
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <Button variant="ghost" size="sm" asChild className="pl-0 hover:bg-transparent hover:text-indigo-600 dark:hover:text-indigo-400 mb-2">
+      <motion.div variants={itemVariants} className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground -ml-2">
             <Link href={`/warehouse/internal/fixed-assets/${resolvedParams.id}`}>
               <ArrowLeft className="h-4 w-4 mr-2" />
               Volver al Activo
             </Link>
           </Button>
-          <h1 className="text-foreground atlas-heading">
-            Editar Activo Fijo
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="atlas-heading text-foreground">Editar Activo Fijo</h1>
+            {originalAsset?.code && (
+              <Badge variant="outline" className="font-mono bg-muted">
+                {originalAsset.code}
+              </Badge>
+            )}
+          </div>
+          {originalAsset?.name && (
+            <p className="text-muted-foreground">{originalAsset.name}</p>
+          )}
         </div>
       </motion.div>
 
-      {originalAsset && (
-        <motion.div variants={itemVariants}>
-          <Alert className="border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-900/20">
-            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            <AlertTitle className="text-amber-800 dark:text-amber-300">Código del Activo: {originalAsset.code}</AlertTitle>
-            <AlertDescription className="text-amber-700 dark:text-amber-400/90">
-              Este activo tiene una depreciación acumulada de S/{" "}
-              {originalAsset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}. Los cambios
-              en los valores contables afectarán el valor en libros pero no la depreciación ya registrada.
-            </AlertDescription>
-          </Alert>
-        </motion.div>
-      )}
-
-      <form onSubmit={handleSubmit} className="atlas-book">
-        <motion.div variants={itemVariants} className="atlas-editor">
-          {/* Información básica */}
-          <Card className="lg:col-span-2 bg-card">
+      <form onSubmit={handleSubmit} className="atlas-editor">
+        <motion.div variants={itemVariants} className="space-y-6 min-w-0">
+          <Card>
             <CardHeader>
               <CardTitle>Información del Activo</CardTitle>
-              <CardDescription>Datos básicos del activo fijo</CardDescription>
+              <CardDescription>Datos básicos, ubicación y proveedor</CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Nombre del Activo *</Label>
@@ -327,13 +324,12 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     onChange={handleChange}
                     placeholder="Ej: Laptop HP ProBook 450 G9"
                     required
-                    className="bg-white/50 dark:bg-slate-800/50"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="account_id">Cuenta Contable *</Label>
                   <Select value={formData.account_id} onValueChange={handleAccountChange} required>
-                    <SelectTrigger className="bg-white/50 dark:bg-slate-800/50">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar cuenta" />
                     </SelectTrigger>
                     <SelectContent>
@@ -353,7 +349,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     onChange={handleChange}
                     placeholder="Descripción detallada del activo"
                     rows={3}
-                    className="bg-white/50 dark:bg-slate-800/50 resize-none"
+                    className="resize-none"
                   />
                 </div>
                 <div className="space-y-2">
@@ -363,7 +359,6 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     value={formData.current_location}
                     onChange={handleChange}
                     placeholder="Ej: Oficina Principal, Piso 2"
-                    className="bg-white/50 dark:bg-slate-800/50"
                   />
                 </div>
                 <div className="space-y-2">
@@ -372,7 +367,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     value={formData.assigned_department_id}
                     onValueChange={(value) => handleSelectChange("assigned_department_id", value)}
                   >
-                    <SelectTrigger className="bg-white/50 dark:bg-slate-800/50">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar departamento" />
                     </SelectTrigger>
                     <SelectContent>
@@ -394,7 +389,6 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     value={formData.acquisition_date}
                     onChange={handleChange}
                     required
-                    className="bg-white/50 dark:bg-slate-800/50"
                   />
                 </div>
                 <div className="space-y-2">
@@ -404,7 +398,6 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     value={formData.invoice_number}
                     onChange={handleChange}
                     placeholder="Ej: F001-0944"
-                    className="bg-white/50 dark:bg-slate-800/50"
                   />
                 </div>
                 <div className="space-y-2">
@@ -415,7 +408,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     onChange={handleChange}
                     placeholder="Ej: 20123456789"
                     maxLength={11}
-                    className="bg-white/50 dark:bg-slate-800/50"
+                    className="font-mono"
                   />
                 </div>
                 <div className="space-y-2">
@@ -425,13 +418,12 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                     value={formData.supplier_name}
                     onChange={handleChange}
                     placeholder="Ej: Tech Solutions S.A.C."
-                    className="bg-white/50 dark:bg-slate-800/50"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="status">Estado del Activo</Label>
                   <Select value={formData.status} onValueChange={(value) => handleSelectChange("status", value)}>
-                    <SelectTrigger className="bg-white/50 dark:bg-slate-800/50">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar estado" />
                     </SelectTrigger>
                     <SelectContent>
@@ -447,96 +439,14 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
             </CardContent>
           </Card>
 
-          {/* Resumen de depreciación */}
-          <Card className="bg-card h-fit">
-            <CardHeader>
-              <CardTitle>Resumen de Depreciación</CardTitle>
-              <CardDescription>Cálculo estimado basado en los datos ingresados</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {selectedAccount && (
-                <Alert className="bg-indigo-50 border-indigo-200 dark:bg-indigo-900/20 dark:border-indigo-800">
-                  <Info className="h-4 w-4 text-primary" />
-                  <AlertDescription className="text-indigo-800 dark:text-indigo-300 text-xs">
-                    <strong>{selectedAccount.code}</strong>
-                    <br />
-                    Tasa: {selectedAccount.depreciation_rate}% anual
-                    <br />
-                    Vida útil: {selectedAccount.useful_life_years} años
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              <div className="space-y-3">
-                <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-muted-foreground text-sm">Costo Total:</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
-                    S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-muted-foreground text-sm">Valor Residual:</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
-                    S/{" "}
-                    {(Number.parseFloat(formData.salvage_value) || 0).toLocaleString("es-PE", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-muted-foreground text-sm">Base Depreciable:</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">
-                    S/{" "}
-                    {(totalCost - (Number.parseFloat(formData.salvage_value) || 0)).toLocaleString("es-PE", {
-                      minimumFractionDigits: 2,
-                    })}
-                  </span>
-                </div>
-                <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-muted-foreground text-sm">Tasa Anual:</span>
-                  <span className="font-semibold text-slate-700 dark:text-slate-200">{formData.depreciation_rate || 0}%</span>
-                </div>
-                {originalAsset && (
-                  <>
-                    <div className="flex justify-between py-2 border-b border-slate-100 dark:border-slate-800">
-                      <span className="text-muted-foreground text-sm">Depre. Acumulada:</span>
-                      <span className="font-semibold text-amber-600 dark:text-amber-400">
-                        S/{" "}
-                        {originalAsset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                      </span>
-                    </div>
-                    <div className="flex justify-between py-2 bg-emerald-50 dark:bg-emerald-900/20 rounded px-2">
-                      <span className="font-medium text-sm text-emerald-900 dark:text-emerald-100">Valor en Libros:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                        S/{" "}
-                        {(totalCost - originalAsset.accumulated_depreciation).toLocaleString("es-PE", {
-                          minimumFractionDigits: 2,
-                        })}
-                      </span>
-                    </div>
-                  </>
-                )}
-                <div className="flex justify-between py-2 bg-muted rounded px-2">
-                  <span className="text-muted-foreground text-sm">Depre. Mensual Est.:</span>
-                  <span className="font-bold text-amber-600 dark:text-amber-400">
-                    S/ {estimatedMonthlyDep.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Valores contables */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card">
+          <Card>
             <CardHeader>
               <CardTitle>Valores Contables</CardTitle>
               <CardDescription>
-                Ingresa los valores de adquisición del activo. El costo total se calculará automáticamente.
+                El costo total se calcula automáticamente a partir de saldos iniciales y compras.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <CardContent className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="initial_balance">Saldos Iniciales (S/)</Label>
                 <Input
@@ -547,12 +457,12 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                   onChange={handleChange}
                   placeholder="0.00"
                   min="0"
-                  className="bg-white/50 dark:bg-slate-800/50"
+                  className="font-mono tabular-nums"
                 />
-                <p className="text-xs text-muted-foreground">Valor de activos existentes</p>
+                <p className="text-xs text-muted-foreground">Valor inicial</p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="purchases">Compras del Período (S/)</Label>
+                <Label htmlFor="purchases">Compras (S/)</Label>
                 <Input
                   id="purchases"
                   type="number"
@@ -561,7 +471,7 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                   onChange={handleChange}
                   placeholder="0.00"
                   min="0"
-                  className="bg-white/50 dark:bg-slate-800/50"
+                  className="font-mono tabular-nums"
                 />
                 <p className="text-xs text-muted-foreground">Adquisiciones nuevas</p>
               </div>
@@ -575,32 +485,29 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                   onChange={handleChange}
                   placeholder="0.00"
                   min="0"
-                  className="bg-white/50 dark:bg-slate-800/50"
+                  className="font-mono tabular-nums"
                 />
-                <p className="text-xs text-muted-foreground">Valor al final de vida útil</p>
+                <p className="text-xs text-muted-foreground">Fin de vida útil</p>
               </div>
               <div className="flex items-end">
-                <div className="p-4 bg-muted rounded-lg w-full border border-border">
-                  <p className="text-sm text-muted-foreground mb-1">Costo Total Calculado</p>
-                  <p className="text-2xl font-bold text-foreground">
+                <div className="p-3.5 bg-accent/55 rounded-xl w-full border border-primary/20">
+                  <p className="text-xs font-medium text-muted-foreground mb-0.5">Costo Total</p>
+                  <p className="text-xl font-bold text-primary font-mono tabular-nums truncate">
                     S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                   </p>
                 </div>
               </div>
             </CardContent>
           </Card>
-        </motion.div>
 
-        {/* Configuración de depreciación */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card">
+          <Card>
             <CardHeader>
               <CardTitle>Configuración de Depreciación</CardTitle>
               <CardDescription>
-                La tasa se establece automáticamente según la cuenta contable seleccionada
+                La tasa se establece según la cuenta contable y puede ajustarse si corresponde.
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-2">
                 <Label htmlFor="depreciation_rate">Tasa de Depreciación Anual (%)</Label>
                 <Input
@@ -612,15 +519,15 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
                   placeholder="10.00"
                   min="0"
                   max="100"
-                  className="bg-white/50 dark:bg-slate-800/50"
+                  className="font-mono tabular-nums"
                 />
                 <p className="text-xs text-muted-foreground">
                   Según normativa peruana de la Ley del Impuesto a la Renta
                 </p>
               </div>
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-lg">
-                <h4 className="font-semibold text-blue-900 dark:text-blue-100 mb-2 text-sm">Tasas de Depreciación (Perú)</h4>
-                <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+              <div className="p-4 bg-accent/50 border border-border rounded-xl space-y-2">
+                <h4 className="font-semibold text-foreground text-sm">Tasas de Depreciación (Perú)</h4>
+                <ul className="text-xs text-muted-foreground space-y-1">
                   <li>• Edificios: 5% anual (desde 01-01-2010)</li>
                   <li>• Vehículos de transporte: 20%</li>
                   <li>• Maquinaria y equipo: 10%</li>
@@ -631,17 +538,104 @@ export default function EditFixedAssetPage({ params }: { params: Promise<{ id: s
               </div>
             </CardContent>
           </Card>
+
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-2">
+            <Button type="button" variant="outline" onClick={() => router.back()}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4 mr-2" />
+                  Guardar Cambios
+                </>
+              )}
+            </Button>
+          </div>
         </motion.div>
 
-        <motion.div variants={itemVariants} className="flex justify-end gap-4 pb-10">
-          <Button type="button" variant="outline" onClick={() => router.back()} className="border-border">
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
-            {isSubmitting ? "Guardando..." : "Guardar Cambios"}
-            <Save className="h-4 w-4 ml-2" />
-          </Button>
-        </motion.div>
+        <motion.aside variants={itemVariants} className="space-y-4 lg:sticky lg:top-20">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Resumen de Depreciación</CardTitle>
+              <CardDescription>Cálculo estimado en tiempo real</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {selectedAccount && (
+                <Alert className="bg-accent/60 border-primary/20">
+                  <Info className="h-4 w-4 text-primary" />
+                  <AlertDescription className="text-xs text-foreground">
+                    <strong>{selectedAccount.code}</strong>
+                    <br />
+                    Tasa: {selectedAccount.depreciation_rate}% anual · Vida útil: {selectedAccount.useful_life_years} años
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between py-2 border-b border-border/60">
+                  <span className="text-muted-foreground">Costo Total</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-border/60">
+                  <span className="text-muted-foreground">Valor Residual</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    S/ {(Number.parseFloat(formData.salvage_value) || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-border/60">
+                  <span className="text-muted-foreground">Base Depreciable</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">
+                    S/ {(totalCost - (Number.parseFloat(formData.salvage_value) || 0)).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex justify-between py-2 border-b border-border/60">
+                  <span className="text-muted-foreground">Tasa Anual</span>
+                  <span className="font-mono font-semibold text-foreground tabular-nums">{formData.depreciation_rate || 0}%</span>
+                </div>
+                {originalAsset && (
+                  <>
+                    <div className="flex justify-between py-2 border-b border-border/60">
+                      <span className="text-muted-foreground">Depre. Acumulada</span>
+                      <span className="font-mono font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                        S/ {originalAsset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center py-2.5 px-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                      <span className="font-semibold text-foreground">Valor en Libros</span>
+                      <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                        S/ {(totalCost - originalAsset.accumulated_depreciation).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      </span>
+                    </div>
+                  </>
+                )}
+                <div className="flex justify-between items-center py-2.5 px-3 rounded-xl bg-muted/60 border border-border">
+                  <span className="text-muted-foreground">Depre. Mensual Est.</span>
+                  <span className="font-mono font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                    S/ {estimatedMonthlyDep.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {originalAsset && (
+            <Alert className="border-amber-500/30 bg-amber-500/10 text-foreground">
+              <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              <AlertTitle className="text-sm">Nota contable</AlertTitle>
+              <AlertDescription className="text-xs text-muted-foreground">
+                Los cambios en los valores contables actualizan el valor en libros sin modificar la depreciación ya registrada.
+              </AlertDescription>
+            </Alert>
+          )}
+        </motion.aside>
       </form>
     </motion.div>
   )

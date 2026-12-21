@@ -99,22 +99,22 @@ export function ScheduleInterviewDialog({
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
+            <DialogContent className="atlas-dialog sm:max-w-md">
+                <DialogHeader className="atlas-dialog-header">
                     <DialogTitle>Agendar Entrevista</DialogTitle>
                     <DialogDescription>
                         Selecciona fecha y hora para la entrevista con <span className="font-semibold text-foreground">{candidateName}</span>.
-                        El candidato será movido automáticamente a la etapa de "Entrevista".
+                        El candidato será movido automáticamente a la etapa de &quot;Entrevista&quot;.
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="grid gap-4 py-4">
-                    <div className="grid gap-2">
+                <div className="atlas-dialog-body space-y-4">
+                    <div className="space-y-1.5">
                         <Label>Fecha</Label>
                         <Popover>
                             <PopoverTrigger asChild>
                                 <Button
-                                    variant={"outline"}
+                                    variant="outline"
                                     className={cn(
                                         "w-full justify-start text-left font-normal",
                                         !date && "text-muted-foreground"
@@ -136,11 +136,12 @@ export function ScheduleInterviewDialog({
                         </Popover>
                     </div>
 
-                    <div className="grid gap-2">
-                        <Label>Hora</Label>
+                    <div className="space-y-1.5">
+                        <Label htmlFor="interview-time">Hora</Label>
                         <div className="relative">
-                            <Clock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
+                                id="interview-time"
                                 type="time"
                                 className="pl-9"
                                 value={time}
@@ -150,7 +151,7 @@ export function ScheduleInterviewDialog({
                     </div>
                 </div>
 
-                <DialogFooter>
+                <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
                     <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
                     <Button onClick={handleSchedule} disabled={!date || !time || loading}>
                         {loading ? "Agendando..." : "Confirmar Entrevista"}

@@ -213,79 +213,80 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[800px] h-[85vh] p-0 overflow-hidden flex flex-col">
+            <DialogContent className="atlas-dialog sm:max-w-3xl">
                 {loading ? (
-                    <div className="flex items-center justify-center h-full">
-                        Cargando perfil...
+                    <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+                        <DialogTitle className="sr-only">Cargando perfil del candidato</DialogTitle>
+                        <DialogDescription className="sr-only">Espere mientras se carga la información.</DialogDescription>
+                        <span className="text-sm">Cargando perfil...</span>
                     </div>
                 ) : candidate ? (
                     <>
-                        <div className="p-6 pb-0">
-                            <DialogHeader className="mb-4">
-                                <div className="flex items-start justify-between">
-                                    <div className="flex gap-4">
-                                        <Avatar className="h-20 w-20 border-4 border-slate-50 shadow-md">
-                                            <AvatarImage src={candidate.avatar_url || ''} />
-                                            <AvatarFallback className="text-2xl bg-slate-100 text-slate-500">
-                                                {candidate.first_name[0]}{candidate.last_name[0]}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <DialogTitle className="text-2xl font-bold text-slate-900">
-                                                {candidate.first_name} {candidate.last_name}
-                                            </DialogTitle>
-                                            <DialogDescription className="text-slate-500 mt-1 flex items-center gap-2">
-                                                <Briefcase className="h-3.5 w-3.5" />
-                                                Postulante para <span className="font-medium text-slate-700">{candidate.job_title}</span>
-                                            </DialogDescription>
-                                            <div className="flex gap-2 mt-3">
-                                                <Badge variant="outline" className="gap-1 bg-slate-50">
-                                                    <Clock className="h-3 w-3" />
-                                                    {candidate.applied_at ? new Date(candidate.applied_at).toLocaleDateString() : 'N/A'}
-                                                </Badge>
-                                                <Badge className={`
-                                            capitalize
-                                            ${candidate.stage === 'applied' && 'bg-blue-100 text-blue-700 hover:bg-blue-200'}
-                                            ${candidate.stage === 'screening' && 'bg-purple-100 text-purple-700 hover:bg-purple-200'}
-                                            ${candidate.stage === 'interview' && 'bg-orange-100 text-orange-700 hover:bg-orange-200'}
-                                            ${candidate.stage === 'offer' && 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'}
-                                            ${candidate.stage === 'hired' && 'bg-slate-800 text-white'}
-                                            ${candidate.stage === 'rejected' && 'bg-red-100 text-red-700 hover:bg-red-200'}
-                                        `}>
-                                                    {candidate.stage === 'rejected' ? 'Rechazado' : candidate.stage}
-                                                </Badge>
-                                            </div>
-                                        </div>
+                        <DialogHeader className="atlas-dialog-header">
+                            <div className="flex items-start gap-4">
+                                <Avatar className="h-16 w-16 sm:h-20 sm:w-20 border-2 border-border shrink-0">
+                                    <AvatarImage src={candidate.avatar_url || ''} />
+                                    <AvatarFallback className="text-xl bg-accent text-primary font-semibold">
+                                        {candidate.first_name[0]}{candidate.last_name[0]}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="min-w-0 space-y-1.5">
+                                    <DialogTitle className="text-xl sm:text-2xl font-bold text-foreground break-words">
+                                        {candidate.first_name} {candidate.last_name}
+                                    </DialogTitle>
+                                    <DialogDescription className="text-muted-foreground flex flex-wrap items-center gap-1.5">
+                                        <Briefcase className="h-3.5 w-3.5 shrink-0" />
+                                        Postulante para <span className="font-medium text-foreground">{candidate.job_title}</span>
+                                    </DialogDescription>
+                                    <div className="flex flex-wrap gap-2 pt-1">
+                                        <Badge variant="outline" className="gap-1 bg-muted/40 tabular-nums">
+                                            <Clock className="h-3 w-3" />
+                                            {candidate.applied_at ? new Date(candidate.applied_at).toLocaleDateString("es-PE") : 'N/A'}
+                                        </Badge>
+                                        <Badge
+                                            variant="outline"
+                                            className={`capitalize ${
+                                                candidate.stage === 'applied' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25' :
+                                                candidate.stage === 'screening' ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/25' :
+                                                candidate.stage === 'interview' ? 'bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25' :
+                                                candidate.stage === 'offer' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25' :
+                                                candidate.stage === 'hired' ? 'bg-primary/10 text-primary border-primary/25' :
+                                                candidate.stage === 'rejected' ? 'bg-destructive/10 text-destructive border-destructive/25' :
+                                                'bg-muted text-muted-foreground border-border'
+                                            }`}
+                                        >
+                                            {candidate.stage === 'rejected' ? 'Rechazado' : candidate.stage}
+                                        </Badge>
                                     </div>
                                 </div>
-                            </DialogHeader>
-                        </div>
+                            </div>
+                        </DialogHeader>
 
-                        <ScrollArea className="flex-1 px-8 py-6">
-                            <div className="grid grid-cols-2 gap-10">
-                                <div className="space-y-6">
+                        <div className="atlas-dialog-body">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="space-y-5">
                                     <section>
-                                        <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                                            <Mail className="h-4 w-4 text-slate-400" />
+                                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-2">
+                                            <Mail className="h-3.5 w-3.5" />
                                             Contacto
                                         </h4>
-                                        <div className="space-y-3 text-sm text-slate-600">
-                                            <div className="flex items-center gap-2 p-2 bg-slate-50 rounded-md">
-                                                <Mail className="h-4 w-4 text-slate-400" />
-                                                <span>{candidate.email || 'No especificado'}</span>
+                                        <div className="space-y-2 text-sm">
+                                            <div className="flex items-center gap-2.5 p-3 bg-muted/40 border border-border rounded-xl">
+                                                <Mail className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <span className="text-foreground truncate">{candidate.email || 'No especificado'}</span>
                                             </div>
-                                            <div className="flex items-center gap-2 p-2 bg-slate-50 rounded-md">
-                                                <Phone className="h-4 w-4 text-slate-400" />
-                                                <span>{candidate.phone || 'No especificado'}</span>
+                                            <div className="flex items-center gap-2.5 p-3 bg-muted/40 border border-border rounded-xl">
+                                                <Phone className="h-4 w-4 text-muted-foreground shrink-0" />
+                                                <span className="text-foreground tabular-nums">{candidate.phone || 'No especificado'}</span>
                                             </div>
                                             {candidate.linkedin_url && (
                                                 <a
                                                     href={candidate.linkedin_url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center gap-2 p-2 bg-blue-50 text-blue-700 rounded-md hover:underline"
+                                                    className="flex items-center gap-2.5 p-3 bg-accent/55 border border-primary/20 text-primary rounded-xl hover:bg-accent transition-colors font-medium"
                                                 >
-                                                    <ExternalLink className="h-4 w-4" />
+                                                    <ExternalLink className="h-4 w-4 shrink-0" />
                                                     Perfil de LinkedIn
                                                 </a>
                                             )}
@@ -293,66 +294,65 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                                     </section>
 
                                     <section>
-                                        <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                                            <FileText className="h-4 w-4 text-slate-400" />
+                                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-2">
+                                            <FileText className="h-3.5 w-3.5" />
                                             Documentos
                                         </h4>
-                                        {candidate.resume_url ? (
-                                            <div className="p-4 border border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition-colors">
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="h-10 w-10 bg-white rounded-lg border flex items-center justify-center text-red-500">
-                                                            <FileText className="h-6 w-6" />
+                                        <div className="space-y-2.5">
+                                            {candidate.resume_url ? (
+                                                <div className="p-3.5 border border-border rounded-xl bg-card flex items-center justify-between gap-3">
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="h-10 w-10 bg-destructive/10 rounded-lg flex items-center justify-center text-destructive shrink-0">
+                                                            <FileText className="h-5 w-5" />
                                                         </div>
-                                                        <div>
-                                                            <p className="font-medium text-sm text-slate-900">Curriculum Vitae</p>
-                                                            <p className="text-xs text-slate-500">Documento Principal</p>
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-sm text-foreground truncate">Curriculum Vitae</p>
+                                                            <p className="text-xs text-muted-foreground">Documento Principal</p>
                                                         </div>
                                                     </div>
-                                                    <Button size="sm" variant="outline" asChild>
+                                                    <Button size="sm" variant="outline" asChild className="shrink-0">
                                                         <a href={candidate.resume_url} target="_blank" rel="noopener noreferrer">
                                                             Ver
                                                         </a>
                                                     </Button>
                                                 </div>
-                                            </div>
-                                        ) : (
-                                            <div className="text-sm text-slate-400 italic">No hay CV adjunto</div>
-                                        )}
+                                            ) : (
+                                                <div className="text-sm text-muted-foreground rounded-xl border border-dashed border-border p-3.5">
+                                                    No hay CV adjunto
+                                                </div>
+                                            )}
 
-                                        {/* Display Certi URL based on state */}
-                                        {candidate.certiUrl && (
-                                            <div className="mt-3 p-4 border border-slate-200 rounded-xl bg-orange-50/50 hover:bg-orange-50 transition-colors">
-                                                <div className="flex items-start justify-between">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="h-10 w-10 bg-white rounded-lg border flex items-center justify-center text-orange-500">
-                                                            <FileText className="h-6 w-6" />
+                                            {candidate.certiUrl && (
+                                                <div className="p-3.5 border border-amber-500/25 rounded-xl bg-amber-500/10 flex items-center justify-between gap-3">
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="h-10 w-10 bg-card rounded-lg border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+                                                            <FileText className="h-5 w-5" />
                                                         </div>
-                                                        <div>
-                                                            <p className="font-medium text-sm text-slate-900">Certificado</p>
-                                                            <p className="text-xs text-slate-500">Antecedentes</p>
+                                                        <div className="min-w-0">
+                                                            <p className="font-medium text-sm text-foreground truncate">Certificado</p>
+                                                            <p className="text-xs text-muted-foreground">Antecedentes</p>
                                                         </div>
                                                     </div>
-                                                    <Button size="sm" variant="outline" asChild>
+                                                    <Button size="sm" variant="outline" asChild className="shrink-0 bg-card">
                                                         <a href={candidate.certiUrl} target="_blank" rel="noopener noreferrer">
                                                             Ver
                                                         </a>
                                                     </Button>
                                                 </div>
-                                            </div>
-                                        )}
+                                            )}
+                                        </div>
                                     </section>
                                 </div>
 
-                                <div className="space-y-6">
-                                    <section className="h-full flex flex-col">
-                                        <h4 className="text-sm font-semibold text-slate-900 mb-3 flex items-center gap-2">
-                                            <FileText className="h-4 w-4 text-slate-400" />
+                                <div className="space-y-3 flex flex-col">
+                                    <section className="flex-1 flex flex-col">
+                                        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5 flex items-center gap-2">
+                                            <FileText className="h-3.5 w-3.5" />
                                             Notas Internas
                                         </h4>
-                                        <div className="flex-1 flex flex-col gap-2">
+                                        <div className="flex-1 flex flex-col gap-2.5">
                                             <Textarea
-                                                className="bg-yellow-50/50 border-yellow-100 min-h-[200px] resize-none focus-visible:ring-yellow-200 p-4"
+                                                className="bg-muted/35 min-h-[200px] flex-1 resize-none p-3.5"
                                                 placeholder="Escribe notas sobre el candidato, razones de rechazo o puntos clave..."
                                                 value={candidate.notes || ''}
                                                 onChange={(e) => setCandidate({ ...candidate, notes: e.target.value })}
@@ -360,10 +360,9 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                                             <div className="flex justify-end">
                                                 <Button
                                                     size="sm"
-                                                    variant="ghost"
+                                                    variant="outline"
                                                     onClick={saveNotes}
                                                     disabled={updating}
-                                                    className="text-xs h-8"
                                                 >
                                                     Guardar Notas
                                                 </Button>
@@ -372,51 +371,47 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                                     </section>
                                 </div>
                             </div>
-                        </ScrollArea>
+                        </div>
 
-                        <DialogFooter className="p-6 border-t bg-slate-50">
-                            <div className="flex w-full justify-between items-center">
-                                <Button variant="ghost" onClick={() => onOpenChange(false)}>
-                                    Cerrar
-                                </Button>
-                                <div className="flex gap-2">
-                                    {candidate.stage !== 'rejected' && (
-                                        <>
-                                            <Button
-                                                variant="outline"
-                                                className="border-red-200 hover:bg-red-50 text-red-600"
-                                                onClick={() => handleStageChange('rejected')}
-                                                disabled={updating}
-                                            >
-                                                Rechazar
-                                            </Button>
+                        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-between gap-2 sm:space-x-0">
+                            <Button variant="outline" onClick={() => onOpenChange(false)}>
+                                Cerrar
+                            </Button>
+                            {candidate.stage !== 'rejected' && (
+                                <div className="flex flex-wrap gap-2 justify-end">
+                                    <Button
+                                        variant="outline"
+                                        className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                        onClick={() => handleStageChange('rejected')}
+                                        disabled={updating}
+                                    >
+                                        Rechazar
+                                    </Button>
 
-                                            {/* Only show 'Screening' option if not already there or further */}
-                                            {candidate.stage === 'applied' && (
-                                                <Button
-                                                    variant="outline"
-                                                    onClick={() => handleStageChange('screening')}
-                                                    disabled={updating}
-                                                >
-                                                    Mover a Revisión
-                                                </Button>
-                                            )}
-                                            <Button
-                                                className="bg-slate-900"
-                                                onClick={() => handleStageChange('interview')}
-                                                disabled={updating}
-                                            >
-                                                Mover a Entrevista
-                                            </Button>
-                                        </>
+                                    {candidate.stage === 'applied' && (
+                                        <Button
+                                            variant="outline"
+                                            onClick={() => handleStageChange('screening')}
+                                            disabled={updating}
+                                        >
+                                            Mover a Revisión
+                                        </Button>
                                     )}
+                                    <Button
+                                        onClick={() => handleStageChange('interview')}
+                                        disabled={updating}
+                                    >
+                                        Mover a Entrevista
+                                    </Button>
                                 </div>
-                            </div>
+                            )}
                         </DialogFooter>
                     </>
                 ) : (
-                    <div className="flex items-center justify-center h-full text-slate-500">
-                        No se encontró información del candidato.
+                    <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+                        <DialogTitle className="sr-only">Perfil no encontrado</DialogTitle>
+                        <DialogDescription className="sr-only">No se encontró información del candidato.</DialogDescription>
+                        <p className="text-sm">No se encontró información del candidato.</p>
                     </div>
                 )}
             </DialogContent>

@@ -126,10 +126,10 @@ export function BrandCreatorDialog({ onBrandCreated, trigger }: BrandCreatorDial
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-md">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="flex items-center gap-2">
-            <Palette className="h-5 w-5" />
+            <Palette className="h-5 w-5 text-primary shrink-0" />
             Crear Nueva Marca
           </DialogTitle>
           <DialogDescription>
@@ -137,72 +137,74 @@ export function BrandCreatorDialog({ onBrandCreated, trigger }: BrandCreatorDial
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="brand-name">Nombre de la marca *</Label>
-            <Input
-              id="brand-name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Ej: Nike, Apple, Mi Marca..."
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="brand-description">Descripción (opcional)</Label>
-            <Textarea
-              id="brand-description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Breve descripción de la marca..."
-              rows={2}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Color de la marca</Label>
-            <div className="flex items-center gap-2">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="atlas-dialog-body space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="brand-name">Nombre de la marca *</Label>
               <Input
-                type="color"
-                value={formData.color}
-                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                className="w-12 h-8 p-1 border rounded"
+                id="brand-name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Ej: Nike, Apple, Mi Marca..."
+                required
               />
-              <div className="flex flex-wrap gap-1">
-                {PRESET_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className="w-6 h-6 rounded border-2 border-gray-200 hover:border-gray-400 transition-colors"
-                    style={{ backgroundColor: color }}
-                    onClick={() => setFormData({ ...formData, color })}
-                    title={color}
-                  />
-                ))}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="brand-description">Descripción (opcional)</Label>
+              <Textarea
+                id="brand-description"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Breve descripción de la marca..."
+                rows={2}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Color de la marca</Label>
+              <div className="flex items-center gap-2.5">
+                <Input
+                  type="color"
+                  value={formData.color}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  className="w-12 h-9 p-1 cursor-pointer"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      className="w-6 h-6 rounded-md border border-border hover:scale-105 transition-transform"
+                      style={{ backgroundColor: color }}
+                      onClick={() => setFormData({ ...formData, color })}
+                      title={color}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 p-3.5 bg-muted/40 border border-border rounded-xl">
+              <Switch
+                id="is-external"
+                checked={formData.isExternal}
+                onCheckedChange={(checked) => setFormData({ ...formData, isExternal: checked })}
+              />
+              <div className="flex-1">
+                <Label htmlFor="is-external" className="font-medium cursor-pointer">
+                  Marca externa
+                </Label>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {formData.isExternal
+                    ? "Esta marca estará disponible para todas las empresas"
+                    : "Esta marca solo estará disponible para tu empresa"}
+                </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 p-3 bg-muted rounded-lg">
-            <Switch
-              id="is-external"
-              checked={formData.isExternal}
-              onCheckedChange={(checked) => setFormData({ ...formData, isExternal: checked })}
-            />
-            <div className="flex-1">
-              <Label htmlFor="is-external" className="font-medium">
-                Marca externa
-              </Label>
-              <p className="text-sm text-muted-foreground">
-                {formData.isExternal
-                  ? "Esta marca estará disponible para todas las empresas"
-                  : "Esta marca solo estará disponible para tu empresa"}
-              </p>
-            </div>
-          </div>
-
-          <DialogFooter>
+          <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancelar
             </Button>

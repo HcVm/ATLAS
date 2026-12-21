@@ -34,27 +34,29 @@ export function DeleteConfirmationDialog({
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
-              <AlertTriangle className="h-5 w-5 text-red-600" />
+        <AlertDialogHeader className="space-y-4">
+          <div className="flex items-start gap-3 text-left">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+              <AlertTriangle className="h-5 w-5" />
             </div>
-            <div>
-              <AlertDialogTitle className="text-left">{title}</AlertDialogTitle>
+            <div className="space-y-1.5 min-w-0">
+              <AlertDialogTitle className="text-left leading-snug">{title}</AlertDialogTitle>
+              <AlertDialogDescription className="text-left">{description}</AlertDialogDescription>
             </div>
           </div>
-          <div className="space-y-3">
-            <AlertDialogDescription className="text-left">{description}</AlertDialogDescription>
-            {itemName && <div className="p-2 bg-muted rounded text-sm font-medium">{itemName}</div>}
-            <p className="text-xs text-muted-foreground">Esta acción no se puede deshacer.</p>
-          </div>
+          {itemName && (
+            <div className="rounded-lg border border-border bg-muted/50 px-3 py-2 text-left text-sm font-medium text-foreground break-words">
+              {itemName}
+            </div>
+          )}
+          <p className="text-left text-xs text-muted-foreground">Esta acción no se puede deshacer.</p>
         </AlertDialogHeader>
-        <AlertDialogFooter>
+        <AlertDialogFooter className="pt-2">
           <AlertDialogCancel disabled={isDeleting}>Cancelar</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isDeleting}
-            className="bg-red-600 hover:bg-red-700 focus:ring-red-600"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 focus:ring-destructive"
           >
             {isDeleting ? (
               <>

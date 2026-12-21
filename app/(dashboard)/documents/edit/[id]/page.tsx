@@ -4,7 +4,7 @@ import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DatePickerImproved } from "@/components/ui/date-picker-improved"
 import { useToast } from "@/hooks/use-toast"
+import { Badge } from "@/components/ui/badge"
 import { Loader2, Save, ArrowLeft, Shield, Calendar, User, FileText, CheckCircle2 } from "lucide-react"
 import { motion } from "framer-motion"
 import { cn } from "@/lib/utils"
@@ -167,258 +168,329 @@ export default function EditDocumentPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <Loader2 className="h-10 w-10 animate-spin text-indigo-500" />
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando documento...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <motion.div 
-      initial="hidden" 
-      animate="visible" 
+    <motion.div
+      initial="hidden"
+      animate="visible"
       variants={containerVariants}
-      className="min-w-0 max-w-5xl space-y-6"
+      className="min-w-0 max-w-5xl mx-auto space-y-6"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between">
-         <div className="flex items-center gap-4">
-            <Button 
-               variant="outline" 
-               size="icon" 
-               onClick={() => router.back()} 
-               className="rounded-xl bg-card border-border shadow-sm hover:translate-x-[-2px] transition-transform"
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          void handleSave()
+        }}
+        className="space-y-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3 min-w-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => router.back()}
+              aria-label="Volver"
+              className="shrink-0 mt-0.5"
             >
-               <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div>
-               <h1 className="text-foreground atlas-heading">
-                  Editar Documento
-               </h1>
-               <p className="text-sm text-muted-foreground mt-1">
-                  Actualiza la información y configuración
-               </p>
+            <div className="min-w-0">
+              <h1 className="atlas-heading text-foreground">Editar Documento</h1>
+              <p className="text-sm text-muted-foreground mt-1 truncate">
+                {documentNumber ? `#${documentNumber} · ` : ""}
+                {title || "Actualiza la información y configuración"}
+              </p>
             </div>
-         </div>
-         <Button 
-            onClick={handleSave} 
-            disabled={saving}
-            className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[140px]"
-         >
-            {saving ? (
-               <>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? (
+                <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando...
-               </>
-            ) : (
-               <>
+                </>
+              ) : (
+                <>
                   <Save className="mr-2 h-4 w-4" /> Guardar
-               </>
-            )}
-         </Button>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="atlas-tab-editor">
-        <TabsList className="bg-muted p-1 rounded-xl w-full flex justify-start overflow-x-auto">
-          <TabsTrigger value="general" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm px-6">
-            <FileText className="h-4 w-4 mr-2" /> Información General
-          </TabsTrigger>
-          <TabsTrigger value="access" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm px-6">
-            <User className="h-4 w-4 mr-2" /> Acceso y Visibilidad
-          </TabsTrigger>
-          <TabsTrigger value="certification" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm px-6">
-            <Shield className="h-4 w-4 mr-2" /> Certificación
-          </TabsTrigger>
-        </TabsList>
-
-        <div className="mt-6">
-           <TabsContent value="general">
-             <motion.div variants={itemVariants}>
-                <Card className="bg-card rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                      <CardTitle className="text-lg font-bold">Detalles Básicos</CardTitle>
-                      <CardDescription>Información principal del documento.</CardDescription>
-                   </CardHeader>
-                   <CardContent className="p-6 space-y-6">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                         <div className="space-y-2">
-                            <Label htmlFor="title" className="font-semibold text-slate-700 dark:text-slate-300">Título</Label>
-                            <Input
-                               id="title"
-                               value={title}
-                               onChange={(e) => setTitle(e.target.value)}
-                               className="h-11 rounded-xl bg-muted border-border"
-                            />
-                         </div>
-                         <div className="space-y-2">
-                            <Label htmlFor="documentNumber" className="font-semibold text-slate-700 dark:text-slate-300">Número de Documento</Label>
-                            <Input
-                               id="documentNumber"
-                               value={documentNumber}
-                               onChange={(e) => setDocumentNumber(e.target.value)}
-                               className="h-11 rounded-xl bg-muted border-border"
-                            />
-                         </div>
-                      </div>
-
-                      <div className="space-y-2">
-                         <Label htmlFor="description" className="font-semibold text-slate-700 dark:text-slate-300">Descripción</Label>
-                         <Textarea
-                            id="description"
-                            value={description}
-                            onChange={(e) => setDescription(e.target.value)}
-                            className="min-h-[120px] rounded-xl bg-muted border-border resize-none"
-                         />
-                      </div>
-
-                      <div className="space-y-2">
-                         <Label htmlFor="department" className="font-semibold text-slate-700 dark:text-slate-300">Departamento Actual</Label>
-                         <Select value={departmentId} onValueChange={setDepartmentId}>
-                            <SelectTrigger className="h-11 rounded-xl bg-muted border-border">
-                               <SelectValue placeholder="Seleccionar..." />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-xl">
-                               {departments.map((dept) => (
-                                  <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
-                               ))}
-                            </SelectContent>
-                         </Select>
-                      </div>
-                   </CardContent>
-                </Card>
-             </motion.div>
-           </TabsContent>
-
-           <TabsContent value="access">
-             <motion.div variants={itemVariants}>
-                <Card className="bg-card rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                      <CardTitle className="text-lg font-bold">Configuración de Visibilidad</CardTitle>
-                      <CardDescription>Controla quién puede ver este documento.</CardDescription>
-                   </CardHeader>
-                   <CardContent className="p-6 space-y-6">
-                      <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted">
-                         <div className="space-y-0.5">
-                            <Label htmlFor="isPublic" className="text-base font-semibold text-foreground">Acceso Público</Label>
-                            <p className="text-sm text-slate-500">Permitir acceso mediante QR sin inicio de sesión.</p>
-                         </div>
-                         <Checkbox
-                            id="isPublic"
-                            checked={isPublic}
-                            onCheckedChange={(checked) => setIsPublic(checked === true)}
-                            className="h-6 w-6 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 rounded-md"
-                         />
-                      </div>
-
-                      {isPublic ? (
-                         <div className="bg-accent p-4 rounded-xl border border-indigo-200 dark:border-indigo-800 flex gap-3">
-                            <CheckCircle2 className="h-5 w-5 text-primary mt-0.5" />
-                            <div>
-                               <h4 className="font-semibold text-indigo-900 dark:text-indigo-100">Acceso Público Habilitado</h4>
-                               <p className="text-sm text-indigo-800 dark:text-indigo-200 mt-1">
-                                  Cualquier persona con el enlace o código QR podrá ver este documento.
-                               </p>
-                            </div>
-                         </div>
-                      ) : (
-                         <div className="bg-muted p-4 rounded-xl border border-border flex gap-3">
-                            <Shield className="h-5 w-5 text-muted-foreground mt-0.5" />
-                            <div>
-                               <h4 className="font-semibold text-foreground">Acceso Restringido</h4>
-                               <p className="text-sm text-muted-foreground mt-1">
-                                  Solo usuarios autenticados del sistema pueden acceder.
-                               </p>
-                            </div>
-                         </div>
-                      )}
-                   </CardContent>
-                </Card>
-             </motion.div>
-           </TabsContent>
-
-           <TabsContent value="certification">
-             <motion.div variants={itemVariants}>
-                <Card className="bg-card rounded-2xl overflow-hidden">
-                   <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                      <CardTitle className="text-lg font-bold">Datos de Certificación</CardTitle>
-                      <CardDescription>Configura este documento como certificado oficial.</CardDescription>
-                   </CardHeader>
-                   <CardContent className="p-6 space-y-6">
-                      <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted">
-                         <div className="space-y-0.5">
-                            <Label htmlFor="isCertified" className="text-base font-semibold text-foreground">Es un Certificado</Label>
-                            <p className="text-sm text-slate-500">Habilita campos especiales de verificación.</p>
-                         </div>
-                         <Checkbox
-                            id="isCertified"
-                            checked={isCertified}
-                            onCheckedChange={(checked) => setIsCertified(checked === true)}
-                            className="h-6 w-6 data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600 rounded-md"
-                         />
-                      </div>
-
-                      {isCertified && (
-                         <div className="space-y-6 pt-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                               <div className="space-y-2">
-                                  <Label className="font-semibold">Tipo</Label>
-                                  <Select value={certificationType} onValueChange={setCertificationType}>
-                                     <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
-                                     <SelectContent className="rounded-xl">
-                                        {["Calidad", "Ergonomía", "Originalidad", "Autenticidad", "Conformidad"].map(t => (
-                                           <SelectItem key={t} value={`Certificado de ${t}`}>Certificado de {t}</SelectItem>
-                                        ))}
-                                     </SelectContent>
-                                  </Select>
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="font-semibold">Número de Certificado</Label>
-                                  <Input 
-                                     value={certificateNumber} 
-                                     onChange={(e) => setCertificateNumber(e.target.value)} 
-                                     className="h-11 rounded-xl"
-                                     placeholder="Ej: CERT-2024-001" 
-                                  />
-                               </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                               <div className="space-y-2">
-                                  <Label className="flex items-center font-semibold"><Calendar className="h-4 w-4 mr-2" /> Emisión</Label>
-                                  <DatePickerImproved date={issuedDate} setDate={setIssuedDate} placeholder="Fecha de emisión" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="flex items-center font-semibold"><Calendar className="h-4 w-4 mr-2" /> Expiración</Label>
-                                  <DatePickerImproved date={expiryDate} setDate={setExpiryDate} placeholder="Fecha de expiración" />
-                               </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                               <div className="space-y-2">
-                                  <Label className="flex items-center font-semibold"><User className="h-4 w-4 mr-2" /> Emisor</Label>
-                                  <Input value={issuerName} onChange={(e) => setIssuerName(e.target.value)} className="h-11 rounded-xl" placeholder="Nombre completo" />
-                               </div>
-                               <div className="space-y-2">
-                                  <Label className="font-semibold">Cargo</Label>
-                                  <Input value={issuerPosition} onChange={(e) => setIssuerPosition(e.target.value)} className="h-11 rounded-xl" placeholder="Ej: Director" />
-                               </div>
-                            </div>
-
-                            <div className="flex items-center space-x-2 pt-2">
-                               <Checkbox
-                                  id="verificationEnabled"
-                                  checked={verificationEnabled}
-                                  onCheckedChange={(checked) => setVerificationEnabled(checked === true)}
-                               />
-                               <Label htmlFor="verificationEnabled">Permitir verificación pública mediante QR</Label>
-                            </div>
-                         </div>
-                      )}
-                   </CardContent>
-                </Card>
-             </motion.div>
-           </TabsContent>
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-      </Tabs>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="atlas-tab-editor">
+          <TabsList>
+            <TabsTrigger value="general" className="gap-2">
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Información General</span>
+            </TabsTrigger>
+            <TabsTrigger value="access" className="gap-2 justify-between">
+              <span className="flex items-center gap-2">
+                <User className="h-4 w-4 shrink-0" />
+                <span>Acceso y Visibilidad</span>
+              </span>
+              {isPublic && <Badge variant="secondary" className="ml-auto text-[11px]">Público</Badge>}
+            </TabsTrigger>
+            <TabsTrigger value="certification" className="gap-2 justify-between">
+              <span className="flex items-center gap-2">
+                <Shield className="h-4 w-4 shrink-0" />
+                <span>Certificación</span>
+              </span>
+              {isCertified && <Badge variant="secondary" className="ml-auto text-[11px]">Certificado</Badge>}
+            </TabsTrigger>
+          </TabsList>
+
+          <div className="min-w-0">
+            <TabsContent value="general" className="mt-0">
+              <motion.div variants={itemVariants}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Detalles Básicos</CardTitle>
+                    <CardDescription>Información principal del documento.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="space-y-2">
+                        <Label htmlFor="title">Título</Label>
+                        <Input
+                          id="title"
+                          value={title}
+                          onChange={(e) => setTitle(e.target.value)}
+                          className="h-11"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="documentNumber">Número de Documento</Label>
+                        <Input
+                          id="documentNumber"
+                          value={documentNumber}
+                          onChange={(e) => setDocumentNumber(e.target.value)}
+                          className="h-11 font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Descripción</Label>
+                      <Textarea
+                        id="description"
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        className="min-h-[120px] resize-none"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="department">Departamento Actual</Label>
+                      <Select value={departmentId} onValueChange={setDepartmentId}>
+                        <SelectTrigger className="h-11">
+                          <SelectValue placeholder="Seleccionar..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {departments.map((dept) => (
+                            <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </CardContent>
+                  <CardFooter className="justify-end gap-3 border-t border-border pt-5">
+                    <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={saving}>
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" /> Guardar
+                        </>
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="access" className="mt-0">
+              <motion.div variants={itemVariants}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Configuración de Visibilidad</CardTitle>
+                    <CardDescription>Controla quién puede ver este documento.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-5">
+                    <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-border bg-muted/40">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="isPublic" className="text-base font-semibold text-foreground">Acceso Público</Label>
+                        <p className="text-sm text-muted-foreground">Permitir acceso mediante QR sin inicio de sesión.</p>
+                      </div>
+                      <Checkbox
+                        id="isPublic"
+                        checked={isPublic}
+                        onCheckedChange={(checked) => setIsPublic(checked === true)}
+                        className="h-5 w-5"
+                      />
+                    </div>
+
+                    {isPublic ? (
+                      <div className="bg-accent/70 p-4 rounded-xl border border-primary/20 flex gap-3">
+                        <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                        <div>
+                          <h4 className="font-semibold text-foreground">Acceso Público Habilitado</h4>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Cualquier persona con el enlace o código QR podrá ver este documento.
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="bg-muted/50 p-4 rounded-xl border border-border flex gap-3">
+                        <Shield className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                        <div>
+                          <h4 className="font-semibold text-foreground">Acceso Restringido</h4>
+                          <p className="text-sm text-muted-foreground mt-1">
+                            Solo usuarios autenticados del sistema pueden acceder.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                  <CardFooter className="justify-end gap-3 border-t border-border pt-5">
+                    <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={saving}>
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" /> Guardar
+                        </>
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            </TabsContent>
+
+            <TabsContent value="certification" className="mt-0">
+              <motion.div variants={itemVariants}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Datos de Certificación</CardTitle>
+                    <CardDescription>Configura este documento como certificado oficial.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-5">
+                    <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-border bg-muted/40">
+                      <div className="space-y-0.5">
+                        <Label htmlFor="isCertified" className="text-base font-semibold text-foreground">Es un Certificado</Label>
+                        <p className="text-sm text-muted-foreground">Habilita campos especiales de verificación.</p>
+                      </div>
+                      <Checkbox
+                        id="isCertified"
+                        checked={isCertified}
+                        onCheckedChange={(checked) => setIsCertified(checked === true)}
+                        className="h-5 w-5"
+                      />
+                    </div>
+
+                    {isCertified && (
+                      <div className="space-y-5 pt-2">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                          <div className="space-y-2">
+                            <Label>Tipo</Label>
+                            <Select value={certificationType} onValueChange={setCertificationType}>
+                              <SelectTrigger className="h-11"><SelectValue placeholder="Seleccionar..." /></SelectTrigger>
+                              <SelectContent>
+                                {["Calidad", "Ergonomía", "Originalidad", "Autenticidad", "Conformidad"].map(t => (
+                                  <SelectItem key={t} value={`Certificado de ${t}`}>Certificado de {t}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Número de Certificado</Label>
+                            <Input
+                              value={certificateNumber}
+                              onChange={(e) => setCertificateNumber(e.target.value)}
+                              className="h-11 font-mono"
+                              placeholder="Ej: CERT-2024-001"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                          <div className="space-y-2">
+                            <Label className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> Emisión</Label>
+                            <DatePickerImproved date={issuedDate} setDate={setIssuedDate} placeholder="Fecha de emisión" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label className="flex items-center gap-2"><Calendar className="h-4 w-4 text-muted-foreground" /> Expiración</Label>
+                            <DatePickerImproved date={expiryDate} setDate={setExpiryDate} placeholder="Fecha de expiración" />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                          <div className="space-y-2">
+                            <Label className="flex items-center gap-2"><User className="h-4 w-4 text-muted-foreground" /> Emisor</Label>
+                            <Input value={issuerName} onChange={(e) => setIssuerName(e.target.value)} className="h-11" placeholder="Nombre completo" />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Cargo</Label>
+                            <Input value={issuerPosition} onChange={(e) => setIssuerPosition(e.target.value)} className="h-11" placeholder="Ej: Director" />
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/30 p-3.5">
+                          <Checkbox
+                            id="verificationEnabled"
+                            checked={verificationEnabled}
+                            onCheckedChange={(checked) => setVerificationEnabled(checked === true)}
+                          />
+                          <Label htmlFor="verificationEnabled" className="cursor-pointer">
+                            Permitir verificación pública mediante QR
+                          </Label>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                  <CardFooter className="justify-end gap-3 border-t border-border pt-5">
+                    <Button type="button" variant="outline" onClick={() => router.back()} disabled={saving}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={saving}>
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Guardando...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" /> Guardar
+                        </>
+                      )}
+                    </Button>
+                  </CardFooter>
+                </Card>
+              </motion.div>
+            </TabsContent>
+          </div>
+        </Tabs>
+      </form>
     </motion.div>
   )
 }

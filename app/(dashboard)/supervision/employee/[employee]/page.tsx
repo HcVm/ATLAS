@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { CheckCircle, ArrowLeft, Calendar, Target, Timer, BarChart3, ChevronDown, ChevronUp } from "lucide-react"
+import { CheckCircle, ArrowLeft, Calendar, Target, Timer, BarChart3, ChevronDown, ChevronUp, AlertCircle, Clock } from "lucide-react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 import { TaskAssignmentModal } from "@/components/task-assignment-modal"
@@ -283,28 +283,28 @@ export default function EmployeeDetailPage() {
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case "urgent":
-        return "bg-purple-100 text-purple-800"
+        return "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20"
       case "high":
-        return "bg-red-100 text-red-800"
+        return "bg-destructive/10 text-destructive border-destructive/20"
       case "medium":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20"
       case "low":
-        return "bg-green-100 text-green-800"
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-muted-foreground border-border"
     }
   }
 
   const getStatusColor = (status: string | null) => {
     switch (status) {
       case "completed":
-        return "bg-green-100 text-green-800"
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20"
       case "in_progress":
-        return "bg-blue-100 text-blue-800"
+        return "bg-primary/10 text-primary border-primary/20"
       case "pending":
-        return "bg-yellow-100 text-yellow-800"
+        return "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-muted-foreground border-border"
     }
   }
 
@@ -328,22 +328,51 @@ export default function EmployeeDetailPage() {
 
   if (error) {
     return (
-      <div className="min-w-0 w-full">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-red-600 mb-2">Error</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
-          <Button onClick={() => router.back()}>Volver</Button>
-        </div>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="items-center text-center">
+          <div className="p-3 rounded-xl bg-destructive/10 text-destructive mb-2">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <CardTitle>Error</CardTitle>
+          <CardDescription>{error}</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button variant="outline" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   if (loading || !selectedCompany) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando datos del empleado...</p>
+      <div className="min-w-0 w-full space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="h-12 w-12 rounded-full bg-muted animate-pulse" />
+          <div className="space-y-2 flex-1 max-w-xs">
+            <div className="h-6 w-48 rounded-lg bg-muted animate-pulse" />
+            <div className="h-4 w-64 rounded-lg bg-muted animate-pulse" />
+          </div>
+        </div>
+        <div className="atlas-metrics">
+          {[1, 2, 3, 4].map((i) => (
+            <Card key={i}>
+              <CardContent className="p-5">
+                <div className="h-14 rounded-xl bg-muted animate-pulse" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="grid gap-4 xl:grid-cols-2">
+          {[1, 2].map((i) => (
+            <Card key={i}>
+              <CardContent className="p-6">
+                <div className="h-28 rounded-xl bg-muted animate-pulse" />
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     )
@@ -351,51 +380,54 @@ export default function EmployeeDetailPage() {
 
   if (!employee) {
     return (
-      <div className="min-w-0 w-full">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Empleado no encontrado</h2>
-          <p className="text-gray-600 mb-4">El empleado solicitado no existe o no tienes permisos para verlo.</p>
-          <Button onClick={() => router.back()}>Volver</Button>
-        </div>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <CardTitle>Empleado no encontrado</CardTitle>
+          <CardDescription>El empleado solicitado no existe o no tienes permisos para verlo.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button variant="outline" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
     <div className="min-w-0 w-full space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3.5 min-w-0">
           <Button variant="outline" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Volver
           </Button>
-          <div className="flex items-center space-x-3">
-            <Avatar className="h-12 w-12">
+          <div className="flex items-center gap-3 min-w-0">
+            <Avatar className="h-12 w-12 border border-border shrink-0">
               <AvatarImage src={employee.avatar_url || "/placeholder.svg"} />
-              <AvatarFallback>
+              <AvatarFallback className="bg-accent text-primary font-semibold">
                 {employee.full_name
                   .split(" ")
                   .map((n) => n[0])
-                  .join("")}
+                  .join("")
+                  .slice(0, 2)
+                  .toUpperCase()}
               </AvatarFallback>
             </Avatar>
-            <div>
-              <h1 className="text-foreground atlas-heading">{employee.full_name}</h1>
-              <p className="text-muted-foreground break-all">
-                {employee.role} • {employee.email}
-              </p>
+            <div className="min-w-0">
+              <h1 className="atlas-heading text-foreground">{employee.full_name}</h1>
+              <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-muted-foreground">
+                {employee.role && <Badge variant="secondary" className="capitalize">{employee.role}</Badge>}
+                <span className="break-all">{employee.email}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={handleAssignTask}>
-            <Target className="h-4 w-4 mr-2" />
-            Asignar Tarea
-          </Button>
+        <div className="flex flex-wrap items-center gap-2.5">
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -404,162 +436,228 @@ export default function EmployeeDetailPage() {
               <SelectItem value="quarter">Último trimestre</SelectItem>
             </SelectContent>
           </Select>
+          <Button onClick={handleAssignTask}>
+            <Target className="h-4 w-4 mr-2" />
+            Asignar Tarea
+          </Button>
         </div>
       </div>
 
-      <Workbench title="Rendimiento" summary={
-        stats && (
+      <Workbench
+        title="Rendimiento"
+        mode="metrics"
+        summary={
+          stats && (
             <div className="atlas-metrics">
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Total de Tareas</p>
-                      <p className="text-2xl font-bold text-gray-900">{stats.totalTasks}</p>
-                    </div>
-                    <Target className="h-8 w-8 text-blue-600" />
+                <CardContent className="flex items-center gap-3.5 p-5">
+                  <div className="atlas-symbol">
+                    <Target className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-medium text-muted-foreground">Total de Tareas</h3>
+                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.totalTasks}</p>
+                    {stats.avgCompletionTime > 0 && (
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        Prom. {stats.avgCompletionTime.toFixed(0)} min
+                      </p>
+                    )}
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Completadas</p>
-                      <p className="text-2xl font-bold text-gray-900">{stats.completedTasks}</p>
-                    </div>
-                    <CheckCircle className="h-8 w-8 text-green-600" />
+                <CardContent className="flex items-center gap-3.5 p-5">
+                  <div className="atlas-symbol">
+                    <CheckCircle className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-medium text-muted-foreground">Completadas</h3>
+                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.completedTasks}</p>
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {stats.completionRate.toFixed(0)}% de cumplimiento
+                    </p>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Pendientes</p>
-                      <p className="text-2xl font-bold text-gray-900">{stats.pendingTasks}</p>
-                    </div>
-                    <Timer className="h-8 w-8 text-orange-600" />
+                <CardContent className="flex items-center gap-3.5 p-5">
+                  <div className="atlas-symbol">
+                    <Timer className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-medium text-muted-foreground">Pendientes</h3>
+                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.pendingTasks}</p>
                   </div>
                 </CardContent>
               </Card>
 
               <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Vencidas</p>
-                      <p className="text-2xl font-bold text-gray-900">{stats.overdueTasks}</p>
-                    </div>
-                    <BarChart3 className="h-8 w-8 text-red-600" />
+                <CardContent className="flex items-center gap-3.5 p-5">
+                  <div className="atlas-symbol">
+                    <BarChart3 className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-medium text-muted-foreground">Vencidas</h3>
+                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.overdueTasks}</p>
                   </div>
                 </CardContent>
               </Card>
             </div>
           )
-      }>
-        <Tabs defaultValue="boards" className="space-y-4">
+        }
+      >
+        <Tabs value={statusFilter} onValueChange={setStatusFilter} className="space-y-4">
           <TabsList>
-            <TabsTrigger value="boards">Pizarrones de Tareas ({filteredBoards.length})</TabsTrigger>
+            <TabsTrigger value="all">Todos ({taskBoards.length})</TabsTrigger>
+            <TabsTrigger value="completed">Completados</TabsTrigger>
+            <TabsTrigger value="pending">Pendientes</TabsTrigger>
+            <TabsTrigger value="overdue">Vencidos</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="boards" className="space-y-4">
-            <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-              <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>{(board) => (
-                <Card key={board.id} className="hover:shadow-lg transition-shadow">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <CardTitle className="text-lg">
-                          Tareas del {format(new Date(board.board_date), "dd 'de' MMMM 'de' yyyy", { locale: es })}
-                        </CardTitle>
-                        <CardDescription>{board.title}</CardDescription>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={board.status === "active" ? "default" : "secondary"}>
-                          {board.status === "active" ? "Activo" : "Cerrado"}
-                        </Badge>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => toggleBoardExpansion(board.id)}
-                          className="p-1 h-8 w-8"
-                        >
-                          {expandedBoards.has(board.id) ? (
-                            <ChevronUp className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-3 gap-2 text-sm">
-                      <div className="text-center">
-                        <p className="font-medium text-gray-900">{board.tasks?.length || 0}</p>
-                        <p className="text-gray-600">Total</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="font-medium text-green-600">
-                          {board.tasks?.filter((t) => t.status === "completed").length || 0}
-                        </p>
-                        <p className="text-gray-600">Completadas</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="font-medium text-yellow-600">
-                          {board.tasks?.filter((t) => t.status === "pending").length || 0}
-                        </p>
-                        <p className="text-gray-600">Pendientes</p>
-                      </div>
-                    </div>
+          <TabsContent value={statusFilter} className="mt-0 space-y-4">
+            {filteredBoards.length === 0 ? (
+              <Card>
+                <CardContent className="flex flex-col items-center justify-center py-14 px-6 text-center">
+                  <div className="h-14 w-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                    <Calendar className="h-7 w-7 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-base font-semibold text-foreground">No se encontraron pizarrones</h3>
+                  <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+                    No hay pizarrones que coincidan con el período y filtro seleccionados.
+                  </p>
+                  <Button className="mt-5" onClick={handleAssignTask}>
+                    <Target className="h-4 w-4 mr-2" />
+                    Asignar Tarea
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+                <ProgressiveList key={JSON.stringify([employeeId, dateRange, statusFilter])} rows={filteredBoards}>
+                  {(board) => {
+                    const total = board.tasks?.length || 0
+                    const completed = board.tasks?.filter((t) => t.status === "completed").length || 0
+                    const pending = board.tasks?.filter((t) => t.status === "pending").length || 0
+                    const pct = total > 0 ? Math.round((completed / total) * 100) : 0
+                    const isExpanded = expandedBoards.has(board.id)
 
-                    {expandedBoards.has(board.id) && board.tasks && board.tasks.length > 0 && (
-                      <div className="space-y-2">
-                        <h4 className="text-sm font-medium text-gray-700">Tareas:</h4>
-                        {board.tasks.map((task) => (
-                          <div key={task.id} className="flex items-center justify-between p-2 bg-gray-50 rounded">
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">{task.title}</p>
-                              <div className="flex items-center gap-2 mt-1">
-                                <Badge className={`text-xs ${getStatusColor(task.status)}`}>
-                                  {task.status === "pending"
-                                    ? "Pendiente"
-                                    : task.status === "in_progress"
-                                      ? "En progreso"
-                                      : "Completada"}
-                                </Badge>
-                                {task.priority && (
-                                  <Badge className={`text-xs ${getPriorityColor(task.priority)}`}>
-                                    {task.priority === "urgent"
-                                      ? "Urgente"
-                                      : task.priority === "high"
-                                        ? "Alta"
-                                        : task.priority === "medium"
-                                          ? "Media"
-                                          : "Baja"}
-                                  </Badge>
-                                )}
-                              </div>
+                    return (
+                      <Card key={board.id} className="transition-colors hover:border-primary/40">
+                        <CardHeader className="pb-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <CardTitle className="text-base leading-snug">
+                                {format(new Date(board.board_date), "dd 'de' MMMM 'de' yyyy", { locale: es })}
+                              </CardTitle>
+                              <CardDescription className="truncate mt-0.5">{board.title}</CardDescription>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <Badge variant={board.status === "active" ? "default" : "secondary"}>
+                                {board.status === "active" ? "Activo" : "Cerrado"}
+                              </Badge>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => toggleBoardExpansion(board.id)}
+                                aria-expanded={isExpanded}
+                                aria-label={isExpanded ? "Ocultar tareas" : "Ver tareas"}
+                                className="h-8 w-8"
+                              >
+                                {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                              </Button>
                             </div>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                              <span>Progreso del pizarrón</span>
+                              <span className="font-semibold text-foreground">{pct}%</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                              <div
+                                className="h-full rounded-full bg-primary transition-all duration-300"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
 
-                    {filteredBoards.length === 0 && (
-                      <div className="text-center py-12">
-                        <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                        <h3 className="text-lg font-medium text-gray-900 mb-2">No se encontraron pizarrones</h3>
-                        <p className="text-gray-600">No hay pizarrones para el período seleccionado.</p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}</ProgressiveList>
-            </div>
+                          <div className="grid grid-cols-3 gap-2 text-center">
+                            <div className="rounded-lg bg-muted/50 p-2.5">
+                              <p className="text-base font-bold text-foreground tabular-nums">{total}</p>
+                              <p className="text-[11px] text-muted-foreground">Total</p>
+                            </div>
+                            <div className="rounded-lg bg-emerald-500/10 p-2.5">
+                              <p className="text-base font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                                {completed}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground">Completadas</p>
+                            </div>
+                            <div className="rounded-lg bg-amber-500/10 p-2.5">
+                              <p className="text-base font-bold text-amber-700 dark:text-amber-300 tabular-nums">
+                                {pending}
+                              </p>
+                              <p className="text-[11px] text-muted-foreground">Pendientes</p>
+                            </div>
+                          </div>
+
+                          {isExpanded && board.tasks && board.tasks.length > 0 && (
+                            <div className="space-y-2 pt-2 border-t border-border">
+                              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                Tareas ({board.tasks.length})
+                              </h4>
+                              <div className="space-y-2">
+                                {board.tasks.map((task) => (
+                                  <div
+                                    key={task.id}
+                                    className="rounded-xl border border-border/60 bg-muted/40 p-3 space-y-2"
+                                  >
+                                    <p className="text-sm font-medium text-foreground">{task.title}</p>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <Badge variant="outline" className={`text-xs ${getStatusColor(task.status)}`}>
+                                        {task.status === "pending"
+                                          ? "Pendiente"
+                                          : task.status === "in_progress"
+                                            ? "En progreso"
+                                            : "Completada"}
+                                      </Badge>
+                                      {task.priority && (
+                                        <Badge variant="outline" className={`text-xs ${getPriorityColor(task.priority)}`}>
+                                          {task.priority === "urgent"
+                                            ? "Urgente"
+                                            : task.priority === "high"
+                                              ? "Alta"
+                                              : task.priority === "medium"
+                                                ? "Media"
+                                                : "Baja"}
+                                        </Badge>
+                                      )}
+                                      {task.due_time && (
+                                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                                          <Clock className="h-3 w-3" />
+                                          {task.due_time}
+                                        </span>
+                                      )}
+                                      {task.estimated_time && (
+                                        <span className="text-xs text-muted-foreground tabular-nums">
+                                          Est. {task.estimated_time} min
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    )
+                  }}
+                </ProgressiveList>
+              </div>
+            )}
           </TabsContent>
         </Tabs>
       </Workbench>

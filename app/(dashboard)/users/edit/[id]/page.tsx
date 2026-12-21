@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { ArrowLeft, Camera } from "lucide-react"
+import { ArrowLeft, Camera, Loader2, RefreshCw } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
 import { useAuth } from "@/lib/auth-context"
 import { supabase } from "@/lib/supabase"
 import { UserEditForm } from "@/components/users/user-edit-form"
@@ -171,129 +172,152 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
 
   if (currentUser?.role !== "admin") {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Acceso Denegado</h1>
-        <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Acceso Denegado</h1>
+          <CardDescription>No tienes permisos para acceder a esta página.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button variant="outline" onClick={() => router.push("/dashboard")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver al Inicio
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   if (loading) {
     return (
-      <div className="text-center py-10">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-muted-foreground">Cargando usuario...</p>
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando usuario...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!user) {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Usuario no encontrado</h1>
-        <p className="text-muted-foreground">El usuario que buscas no existe.</p>
-        <Button onClick={() => router.push("/users")} className="mt-4">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Volver a Usuarios
-        </Button>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Usuario no encontrado</h1>
+          <CardDescription>El usuario que buscas no existe.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button onClick={() => router.push("/users")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Usuarios
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <Button
+    <div className="space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <Button
             variant="ghost"
+            size="sm"
             onClick={() => router.push("/users")}
-            className="group pl-0 hover:pl-2 transition-all duration-300 hover:bg-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2 transition-transform group-hover:-translate-x-1" />
-          Volver a Usuarios
+            className="text-muted-foreground hover:text-foreground -ml-2"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Usuarios
+          </Button>
+          <div>
+            <h1 className="atlas-heading text-foreground">Editar Usuario</h1>
+            <p className="text-muted-foreground mt-1 break-all">
+              {user.full_name} · {user.email}
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" size="sm" onClick={fetchCompanies} className="shrink-0">
+          <RefreshCw className="h-4 w-4 mr-2" />
+          Recargar empresas
         </Button>
       </div>
 
-      <div className="flex flex-col gap-2 mb-8">
-          <h1 className="text-foreground atlas-heading">
-            Editar Usuario
-          </h1>
-          <p className="text-muted-foreground">
-            Gestiona la información personal, roles y permisos del usuario.
-          </p>
-      </div>
+      {error && (
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
 
-      <Workbench title="Foto de perfil" mode="record" summary={
-        <Card className="shadow-xl border-border bg-card h-fit">
-              <CardHeader className="pb-4">
-                <CardTitle className="text-lg font-semibold text-foreground">Foto de Perfil</CardTitle>
-                <CardDescription className="text-muted-foreground">Imagen visible para otros usuarios</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center space-y-6 pb-8">
-                <div className="relative group">
-                    <Avatar className="h-40 w-40 ring-4 ring-white dark:ring-slate-900 shadow-lg">
-                    <AvatarImage src={user.avatar_url || ""} className="object-cover" />
-                    <AvatarFallback className="text-4xl bg-muted text-muted-foreground">
-                        {user.full_name
-                        ?.split(" ")
-                        .map((n: string) => n[0])
-                        .join("")
-                        .toUpperCase() || "U"}
-                    </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute inset-0 rounded-full bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer" onClick={() => document.getElementById("avatar-upload")?.click()}>
-                        <Camera className="h-8 w-8 text-white" />
-                    </div>
-                </div>
-
-                <input type="file" id="avatar-upload" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
-
-                <div className="flex flex-col items-center gap-2 w-full px-4">
-                    <Button
-                    variant="outline"
-                    className="w-full border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800 transition-all shadow-sm"
-                    onClick={() => document.getElementById("avatar-upload")?.click()}
-                    disabled={uploading}
-                    >
-                    {uploading ? (
-                        <>
-                        <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-slate-600 border-t-transparent" />
-                        Subiendo...
-                        </>
-                    ) : (
-                        <>
-                        <Camera className="h-4 w-4 mr-2" />
-                        Cambiar Foto
-                        </>
-                    )}
-                    </Button>
-                    <p className="text-xs text-center text-slate-400 dark:text-slate-500 mt-2">
-                        Recomendado: 500x500px. Máx 5MB.<br/>Formatos: JPG, PNG.
-                    </p>
-                </div>
-              </CardContent>
-            </Card>
-      }>
-        <div className="space-y-6">
-            {error && (
-              <Alert variant="destructive" className="bg-red-50/50 dark:bg-red-900/20 border-red-200 dark:border-red-900 text-red-800 dark:text-red-200">
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="flex justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={fetchCompanies}
-                className="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
+      <div className="atlas-editor atlas-editor-profile">
+        <Card className="h-fit">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-base">Perfil y Foto</CardTitle>
+            <CardDescription>Imagen visible para otros usuarios</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center space-y-5 pt-2 pb-6">
+            <div className="relative group">
+              <Avatar className="h-32 w-32 ring-4 ring-background border border-border">
+                <AvatarImage src={user.avatar_url || ""} className="object-cover" />
+                <AvatarFallback className="text-3xl font-semibold bg-accent text-primary">
+                  {user.full_name
+                    ?.split(" ")
+                    .map((n: string) => n[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
+              <button
+                type="button"
+                aria-label="Cambiar foto de perfil"
+                onClick={() => document.getElementById("avatar-upload")?.click()}
+                disabled={uploading}
+                className="absolute inset-0 rounded-full bg-slate-950/45 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
               >
-                <span className="flex items-center gap-1">Recargar datos de empresas</span>
-              </Button>
+                <Camera className="h-7 w-7 text-white" />
+              </button>
             </div>
 
-            <UserEditForm user={user} departments={departments} companies={companies} />
-          </div>
-      </Workbench>
+            <div className="text-center space-y-1.5 min-w-0 w-full">
+              <p className="font-semibold text-foreground truncate">{user.full_name}</p>
+              <div className="flex flex-wrap justify-center gap-1.5">
+                {user.role && <Badge variant="secondary" className="capitalize">{user.role}</Badge>}
+                {user.companies?.code && <Badge variant="outline" className="font-mono">{user.companies.code}</Badge>}
+                {user.departments?.name && <Badge variant="outline">{user.departments.name}</Badge>}
+              </div>
+            </div>
+
+            <input type="file" id="avatar-upload" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+
+            <div className="flex flex-col items-center gap-2 w-full">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => document.getElementById("avatar-upload")?.click()}
+                disabled={uploading}
+              >
+                {uploading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Subiendo...
+                  </>
+                ) : (
+                  <>
+                    <Camera className="h-4 w-4 mr-2" />
+                    Cambiar Foto
+                  </>
+                )}
+              </Button>
+              <p className="text-xs text-center text-muted-foreground">
+                Recomendado: 500×500 px. Máx. 5 MB (JPG, PNG).
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="min-w-0">
+          <UserEditForm user={user} departments={departments} companies={companies} />
+        </div>
+      </div>
     </div>
   )
 }

@@ -254,97 +254,125 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
 
   if (!currentUser) {
     return (
-      <div className="text-center py-10">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-muted-foreground">Cargando...</p>
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!isAdmin(currentUser)) {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Acceso Denegado</h1>
-        <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
-        <p className="text-sm text-muted-foreground mt-2">Tu rol actual: {currentUser.role}</p>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Acceso Denegado</h1>
+          <CardDescription>No tienes permisos para acceder a esta página.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center gap-4 text-center">
+          <p className="text-sm text-muted-foreground">Tu rol actual: {currentUser.role}</p>
+          <Button variant="outline" onClick={() => router.push("/departments")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Departamentos
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   if (loading) {
     return (
-      <div className="text-center py-10">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-muted-foreground">Cargando departamento...</p>
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando departamento...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!department) {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Departamento no encontrado</h1>
-        <p className="text-muted-foreground">El departamento que buscas no existe.</p>
-        <Button onClick={() => router.push("/departments")} className="mt-4">
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Volver a Departamentos
-        </Button>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Departamento no encontrado</h1>
+          <CardDescription>El departamento que buscas no existe.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button onClick={() => router.push("/departments")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Departamentos
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
-  const textColor = isColorDark(colorHex) ? "text-white" : "text-black"
+  const textColor = isColorDark(colorHex) ? "text-white" : "text-slate-900"
 
   return (
-    <div className="space-y-5 max-w-6xl mx-auto">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <Button 
-            variant="ghost" 
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => router.push("/departments")}
-            className="group pl-0 hover:pl-2 transition-all duration-300 hover:bg-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2 transition-transform group-hover:-translate-x-1" />
-          Volver a Departamentos
-        </Button>
-      </div>
-      
-      <div className="flex flex-col gap-2 mb-8">
-          <h1 className="text-foreground atlas-heading">
-            Editar Departamento
-          </h1>
-          <p className="text-muted-foreground">
-            Modifica la información del departamento: <span className="font-semibold text-slate-700 dark:text-slate-300">{department.name}</span>
-          </p>
+            className="text-muted-foreground hover:text-foreground -ml-2"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Departamentos
+          </Button>
+          <div>
+            <h1 className="atlas-heading text-foreground">Editar Departamento</h1>
+            <p className="text-muted-foreground">
+              Modifica la información e identidad visual de <span className="font-semibold text-foreground">{department.name}</span>
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push("/departments")}
+            disabled={saving}
+          >
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Guardando...
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4 mr-2" />
+                Guardar Cambios
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
-      <Card className="shadow-xl border-border bg-card">
-        <CardHeader className="border-b border-slate-100/60 dark:border-slate-800/60 pb-6">
-          <CardTitle className="text-xl font-semibold text-foreground">Información del Departamento</CardTitle>
-          <CardDescription className="text-muted-foreground">Actualiza los detalles y la apariencia visual</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="atlas-tab-editor">
-            <TabsList className="grid w-full grid-cols-2 mb-8 bg-muted p-1 rounded-xl">
-              <TabsTrigger 
-                value="basic"
-                className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all"
-              >
-                Información Básica
-              </TabsTrigger>
-              <TabsTrigger 
-                value="color"
-                className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all"
-              >
-                Color del Departamento
-              </TabsTrigger>
-            </TabsList>
+      <div className="atlas-editor">
+        <Card>
+          <CardHeader>
+            <CardTitle>Información del Departamento</CardTitle>
+            <CardDescription>Actualiza los detalles y la apariencia visual</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-5">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+              <TabsList>
+                <TabsTrigger value="basic">Información Básica</TabsTrigger>
+                <TabsTrigger value="color">Color del Departamento</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="basic" className="mt-0 space-y-6">
-              <div className="space-y-4">
+              <TabsContent value="basic" className="mt-0 space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-slate-700 dark:text-slate-300 font-medium">
-                    Nombre del Departamento *
-                  </Label>
+                  <Label htmlFor="name">Nombre del Departamento *</Label>
                   <Input
                     id="name"
                     value={formData.name}
@@ -352,82 +380,72 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     disabled={saving}
                     required
                     placeholder="Ej. Recursos Humanos"
-                    className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11"
+                    className="h-11"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="description" className="text-slate-700 dark:text-slate-300 font-medium">
-                    Descripción
-                  </Label>
+                  <Label htmlFor="description">Descripción</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                     disabled={saving}
-                    rows={4}
+                    rows={5}
                     placeholder="Descripción breve de las funciones de este departamento..."
-                    className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all resize-none"
+                    className="resize-none"
                   />
                 </div>
-              </div>
-            </TabsContent>
+              </TabsContent>
 
-            <TabsContent value="color" className="mt-0">
-              <div className="space-y-8">
-                {/* Vista previa del color */}
-                <div className="flex flex-col space-y-3">
-                  <Label className="text-slate-700 dark:text-slate-300 font-medium">Vista Previa</Label>
-                  <div
-                    className={`h-32 rounded-xl flex flex-col items-center justify-center shadow-lg transition-colors duration-300 border border-black/5 ${textColor}`}
-                    style={{ backgroundColor: colorHex }}
-                  >
-                    <span className="text-2xl font-bold tracking-tight">{formData.name || "Nombre del Departamento"}</span>
-                    <span className="text-sm opacity-80 mt-1 font-mono uppercase">{colorHex}</span>
-                  </div>
-                </div>
-
-                {/* Selector de color hexadecimal */}
-                <div className="space-y-3">
-                  <Label htmlFor="colorHex" className="text-slate-700 dark:text-slate-300 font-medium">Selector de Color</Label>
-                  <div className="flex gap-3">
-                    <div className="relative flex-1">
-                        <div className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-slate-200 shadow-sm" style={{ backgroundColor: colorHex }}></div>
-                        <Input
+              <TabsContent value="color" className="mt-0 space-y-6">
+                <div className="space-y-2.5">
+                  <Label htmlFor="colorHex">Selector de Color</Label>
+                  <div className="flex items-center gap-3">
+                    <div className="relative flex-1 min-w-0">
+                      <div
+                        className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full border border-border shadow-sm"
+                        style={{ backgroundColor: colorHex }}
+                      />
+                      <Input
                         id="colorHex"
                         type="text"
                         value={colorHex}
                         onChange={(e) => setColorHex(e.target.value)}
-                        className="pl-10 font-mono bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all h-11 uppercase"
+                        className="pl-10 font-mono h-11 uppercase"
                         maxLength={7}
-                        />
+                      />
                     </div>
-                    <div className="relative w-14 h-11 overflow-hidden rounded-xl shadow-sm border border-border cursor-pointer hover:scale-105 transition-transform">
-                        <input
+                    <div className="relative w-12 h-11 shrink-0 overflow-hidden rounded-lg border border-border cursor-pointer">
+                      <input
                         type="color"
                         value={colorHex}
                         onChange={(e) => setColorHex(e.target.value)}
-                        className="absolute -top-2 -left-2 w-20 h-20 p-0 border-0 cursor-pointer"
-                        />
+                        aria-label="Selector de color visual"
+                        className="absolute -top-2 -left-2 w-16 h-16 p-0 border-0 cursor-pointer"
+                      />
                     </div>
-                    <Button 
-                        type="button" 
-                        variant="outline" 
-                        onClick={handleRandomColor} 
-                        title="Generar color aleatorio"
-                        className="h-11 w-11 p-0 rounded-xl border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800"
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={handleRandomColor}
+                      title="Generar color aleatorio"
+                      aria-label="Generar color aleatorio"
+                      className="h-11 w-11 shrink-0"
                     >
-                      <RefreshCw className="h-5 w-5 text-muted-foreground" />
+                      <RefreshCw className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
 
-                {/* Sliders RGB */}
-                <div className="min-w-0 space-y-6 rounded-xl bg-muted border border-slate-100/60 dark:border-slate-800/60">
-                  <div className="space-y-3">
+                <div className="min-w-0 space-y-5 rounded-xl border border-border bg-muted/50 p-5">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="red" className="text-muted-foreground font-medium">Rojo (R)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.r}</span>
+                      <Label htmlFor="red" className="text-muted-foreground">Rojo (R)</Label>
+                      <span className="text-xs font-mono bg-card px-2 py-0.5 rounded-md border border-border text-foreground tabular-nums">
+                        {colorRgb.r}
+                      </span>
                     </div>
                     <Slider
                       id="red"
@@ -440,10 +458,12 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     />
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="green" className="text-muted-foreground font-medium">Verde (G)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.g}</span>
+                      <Label htmlFor="green" className="text-muted-foreground">Verde (G)</Label>
+                      <span className="text-xs font-mono bg-card px-2 py-0.5 rounded-md border border-border text-foreground tabular-nums">
+                        {colorRgb.g}
+                      </span>
                     </div>
                     <Slider
                       id="green"
@@ -456,10 +476,12 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     />
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     <div className="flex justify-between items-center">
-                      <Label htmlFor="blue" className="text-muted-foreground font-medium">Azul (B)</Label>
-                      <span className="text-xs font-mono bg-white dark:bg-slate-950 px-2 py-1 rounded border border-border text-slate-500">{colorRgb.b}</span>
+                      <Label htmlFor="blue" className="text-muted-foreground">Azul (B)</Label>
+                      <span className="text-xs font-mono bg-card px-2 py-0.5 rounded-md border border-border text-foreground tabular-nums">
+                        {colorRgb.b}
+                      </span>
                     </div>
                     <Slider
                       id="blue"
@@ -472,40 +494,61 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
                     />
                   </div>
                 </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
 
-          <div className="flex justify-end gap-4 mt-8 pt-6 border-t border-slate-100/60 dark:border-slate-800/60">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => router.push("/departments")}
-              disabled={saving}
-              className="border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
+        <Card className="lg:sticky lg:top-20">
+          <CardHeader>
+            <CardTitle className="text-base">Vista Previa y Metadatos</CardTitle>
+            <CardDescription>Así se verá el departamento en etiquetas y tableros</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-5 pt-5">
+            <div
+              className={`h-28 rounded-xl flex flex-col items-center justify-center px-4 text-center border border-black/10 transition-colors duration-200 ${textColor}`}
+              style={{ backgroundColor: colorHex }}
             >
-              Cancelar
-            </Button>
-            <Button
-              onClick={handleSubmit}
-              disabled={saving}
-              className="bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black dark:from-white dark:to-slate-200 dark:hover:from-slate-200 dark:hover:to-slate-300 text-white dark:text-slate-900 shadow-lg shadow-slate-500/20"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Guardando...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  Guardar Cambios
-                </>
-              )}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+              <span className="text-lg font-bold tracking-tight line-clamp-2">
+                {formData.name || "Nombre del Departamento"}
+              </span>
+              <span className="text-xs opacity-80 mt-1 font-mono uppercase">{colorHex}</span>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 p-3">
+              <span className="text-xs font-medium text-muted-foreground">Insignia</span>
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border border-black/10 ${textColor}`}
+                style={{ backgroundColor: colorHex }}
+              >
+                {formData.name || "Departamento"}
+              </span>
+            </div>
+
+            {formData.description && (
+              <div className="space-y-1">
+                <p className="text-xs font-medium text-muted-foreground">Resumen</p>
+                <p className="text-sm text-foreground/90 leading-relaxed">{formData.description}</p>
+              </div>
+            )}
+
+            <dl className="space-y-2.5 border-t border-border pt-4 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Creado</dt>
+                <dd className="font-medium text-foreground tabular-nums">
+                  {department.created_at ? new Date(department.created_at).toLocaleDateString("es-PE") : "—"}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-muted-foreground">Última edición</dt>
+                <dd className="font-medium text-foreground tabular-nums">
+                  {department.updated_at ? new Date(department.updated_at).toLocaleDateString("es-PE") : "—"}
+                </dd>
+              </div>
+            </dl>
+          </CardContent>
+        </Card>
+      </div>
+    </form>
   )
 }

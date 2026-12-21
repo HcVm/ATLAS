@@ -62,25 +62,25 @@ const MOVEMENT_TYPES = [
     value: "entrada",
     label: "Entrada",
     icon: ArrowUp,
-    color: "text-green-600",
-    bgColor: "bg-green-50",
-    borderColor: "border-green-200",
+    color: "text-emerald-700 dark:text-emerald-300",
+    bgColor: "bg-emerald-500/10",
+    borderColor: "border-emerald-500/25",
   },
   {
     value: "salida",
     label: "Salida",
     icon: ArrowDown,
-    color: "text-red-600",
-    bgColor: "bg-red-50",
-    borderColor: "border-red-200",
+    color: "text-destructive",
+    bgColor: "bg-destructive/10",
+    borderColor: "border-destructive/25",
   },
   {
     value: "ajuste",
     label: "Ajuste",
     icon: RotateCcw,
-    color: "text-blue-600",
-    bgColor: "bg-blue-50",
-    borderColor: "border-blue-200",
+    color: "text-primary",
+    bgColor: "bg-primary/10",
+    borderColor: "border-primary/25",
   },
 ]
 
@@ -160,29 +160,36 @@ export default function InternalMovementDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando movimiento...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!movement) {
     return (
-      <div className="text-center py-12">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
-          <Package className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <h3 className="text-lg font-semibold text-gray-800">Movimiento no encontrado</h3>
-        <p className="text-muted-foreground mt-1 max-w-sm mx-auto">
-          El movimiento que buscas no existe o no tienes permisos para verlo.
-        </p>
-        <Button asChild className="mt-6 bg-gradient-to-r from-blue-600 to-indigo-600">
-          <Link href="/warehouse/internal/movements">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a Movimientos
-          </Link>
-        </Button>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardContent className="text-center py-12 space-y-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-muted">
+            <Package className="h-7 w-7 text-muted-foreground" />
+          </div>
+          <div>
+            <h1 className="text-lg font-semibold text-foreground">Movimiento no encontrado</h1>
+            <p className="text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
+              El movimiento que buscas no existe o no tienes permisos para verlo.
+            </p>
+          </div>
+          <Button asChild>
+            <Link href="/warehouse/internal/movements">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver a Movimientos
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
@@ -194,288 +201,221 @@ export default function InternalMovementDetailPage() {
       variants={containerVariants}
       initial="hidden"
       animate="visible"
-      className="min-w-0 space-y-6 w-full"
+      className="min-w-0 max-w-6xl mx-auto space-y-6"
     >
-      {/* Header */}
-      <motion.div variants={itemVariants} className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" asChild className="hover:bg-background/80 transition-colors">
+      <motion.div variants={itemVariants} className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <Button variant="ghost" size="sm" asChild className="text-muted-foreground hover:text-foreground -ml-2">
             <Link href="/warehouse/internal/movements">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver
+              Volver a Movimientos
             </Link>
           </Button>
-          <div>
-            <h1 className="tracking-tight text-foreground atlas-heading">
-              Detalle del Movimiento
-            </h1>
-            <p className="text-muted-foreground font-mono text-sm mt-1">ID: {movement.id.slice(-8)}</p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="atlas-heading text-foreground">Detalle del Movimiento</h1>
+            <Badge
+              variant="outline"
+              className={`${movementType?.bgColor} ${movementType?.borderColor} ${movementType?.color} gap-1.5`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {movementType?.label}
+            </Badge>
           </div>
+          <p className="text-xs text-muted-foreground font-mono">
+            ID: #{movement.id.slice(-8)} · {movement.internal_products.name}
+          </p>
         </div>
-        <Badge
-          variant="outline"
-          className={`${movementType?.bgColor} ${movementType?.borderColor} ${movementType?.color} border px-3 py-1 text-sm`}
-        >
-          <Icon className="h-4 w-4 mr-1.5" />
-          {movementType?.label}
-        </Badge>
       </motion.div>
 
-      <Workbench title="Resumen y registro" mode="record" summary={
-        <motion.div variants={itemVariants} className="space-y-6">
-              {/* Product Information */}
-              <Card className="border-none shadow-lg bg-white/80 backdrop-blur-md overflow-hidden">
-                <CardHeader className="bg-gray-50/30 border-b border-gray-100">
-                  <CardTitle className="flex items-center gap-2 text-lg font-bold text-gray-800">
-                    <Package className="h-5 w-5 text-indigo-600" />
-                    Producto Relacionado
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-5 p-6">
-                  <div className="text-center">
-                    <h3 className="font-bold text-gray-900 text-lg">{movement.internal_products.name}</h3>
-                    <p className="text-xs text-muted-foreground font-mono mt-1 bg-gray-100 px-2 py-0.5 rounded-full inline-block">
-                      {movement.internal_products.code}
-                    </p>
-                  </div>
-
-                  <Separator className="bg-gray-100" />
-
-                  <div className="space-y-4">
-                    {movement.internal_products.description && (
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground">Descripción</label>
-                        <p className="text-sm text-gray-700 mt-1 line-clamp-2">{movement.internal_products.description}</p>
-                      </div>
-                    )}
-
-                    {movement.internal_products.internal_product_categories && (
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground">Categoría</label>
-                        <div className="flex items-center gap-2 mt-1">
-                          <div
-                            className="w-2.5 h-2.5 rounded-full ring-2 ring-gray-50"
-                            style={{ backgroundColor: movement.internal_products.internal_product_categories.color }}
-                          />
-                          <span className="text-sm font-medium text-gray-700">
-                            {movement.internal_products.internal_product_categories.name}
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground">Stock Actual</label>
-                        <p className="text-sm font-bold text-gray-800 mt-0.5">
-                          {movement.internal_products.current_stock} {movement.internal_products.unit_of_measure}
-                        </p>
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground">Costo Unitario</label>
-                        <p className="text-sm font-bold text-gray-800 mt-0.5">
-                          S/ {movement.internal_products.cost_price.toFixed(2)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {movement.internal_products.location && (
-                      <div>
-                        <label className="text-xs font-medium text-muted-foreground">Ubicación</label>
-                        <div className="flex items-center gap-1.5 mt-1 text-gray-700">
-                          <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span className="text-sm">{movement.internal_products.location}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    asChild
-                    className="w-full bg-white/50 border-gray-200 hover:bg-gray-50 hover:text-indigo-600 transition-colors"
-                  >
-                    <Link href={`/warehouse/internal/products/${movement.internal_products.id}`}>Ver Producto Completo</Link>
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Movement Summary */}
-              <Card className="border-none shadow-lg bg-white/80 backdrop-blur-md overflow-hidden">
-                <CardHeader className="bg-gray-50/30 border-b border-gray-100">
-                  <CardTitle className="text-lg font-bold text-gray-800">Resumen del Movimiento</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4 p-6">
-                  <div
-                    className={`p-6 rounded-xl ${movementType?.bgColor} ${movementType?.borderColor} border border-dashed`}
-                  >
-                    <div className="text-center">
-                      <div className="inline-flex items-center justify-center p-3 rounded-full bg-white shadow-sm mb-3">
-                        <Icon className={`h-6 w-6 ${movementType?.color}`} />
-                      </div>
-                      <div className={`text-3xl font-black ${movementType?.color} tracking-tight`}>
-                        {movement.movement_type === "salida" ? "-" : "+"}
-                        {movement.quantity}
-                      </div>
-                      <p className="text-sm font-medium text-muted-foreground mt-1">
-                        {movement.internal_products.unit_of_measure}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-3 pt-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Valor unitario:</span>
-                      <span className="font-medium text-gray-700">S/ {movement.cost_price.toFixed(2)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">Cantidad:</span>
-                      <span className="font-medium text-gray-700">
-                        {movement.quantity} {movement.internal_products.unit_of_measure}
-                      </span>
-                    </div>
-                    <Separator className="bg-gray-100" />
-                    <div className="flex justify-between text-base font-bold">
-                      <span className="text-gray-800">Valor total:</span>
-                      <span className="text-indigo-600">S/ {movement.total_amount.toFixed(2)}</span>
-                    </div>
-                  </div>
-
-                  <div className="text-center pt-2">
-                    <span className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-mono">
-                      ID: {movement.id}
-                    </span>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-      }>
-        <motion.div variants={itemVariants} className="space-y-6">
-            {/* Movement Information */}
-            <Card className="border-none shadow-lg bg-white/80 backdrop-blur-md overflow-hidden">
-              <CardHeader className="bg-gray-50/30 border-b border-gray-100">
-                <CardTitle className="flex items-center gap-2 text-lg font-bold text-gray-800">
-                  <Icon className={`h-5 w-5 ${movementType?.color}`} />
-                  Información del Movimiento
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6 p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Tipo de Movimiento
-                    </label>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <Icon className={`h-4 w-4 ${movementType?.color}`} />
-                      <span className="text-sm font-medium text-gray-700">{movementType?.label}</span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Cantidad
-                    </label>
-                    <p className={`text-lg font-bold mt-1 ${movementType?.color}`}>
-                      {movement.movement_type === "salida" ? "-" : "+"}
-                      {movement.quantity} {movement.internal_products.unit_of_measure}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Costo Unitario
-                    </label>
-                    <p className="text-sm font-medium mt-1 text-gray-700">S/ {movement.cost_price.toFixed(2)}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Valor Total
-                    </label>
-                    <p className="text-sm font-bold mt-1 text-gray-800">S/ {movement.total_amount.toFixed(2)}</p>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Fecha del Movimiento
-                    </label>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium text-gray-700">
-                        {format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es })}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Hora de Registro
-                    </label>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm font-medium text-gray-700">
-                        {format(new Date(movement.created_at), "dd/MM/yyyy HH:mm", { locale: es })}
-                      </span>
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Solicitado por
-                    </label>
-                    <div className="flex items-center gap-2 mt-1.5">
-                      <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center">
-                        <User className="h-3 w-3 text-gray-500" />
-                      </div>
-                      <span className="text-sm font-medium text-gray-700">{movement.requested_by}</span>
-                    </div>
-                  </div>
-                  {movement.department_requesting && (
-                    <div>
-                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        Departamento Solicitante
-                      </label>
-                      <div className="flex items-center gap-2 mt-1.5">
-                        <div className="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center">
-                          <Building className="h-3 w-3 text-blue-500" />
-                        </div>
-                        <span className="text-sm font-medium text-gray-700">{movement.department_requesting}</span>
-                      </div>
-                    </div>
-                  )}
-                  {movement.supplier && (
-                    <div>
-                      <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                        Proveedor/Fuente
-                      </label>
-                      <div className="flex items-center gap-2 mt-1.5">
-                        <div className="w-6 h-6 rounded-full bg-purple-50 flex items-center justify-center">
-                          <Package className="h-3 w-3 text-purple-500" />
-                        </div>
-                        <span className="text-sm font-medium text-gray-700">{movement.supplier}</span>
-                      </div>
-                    </div>
-                  )}
+      <div className="atlas-editor">
+        <motion.div variants={itemVariants} className="min-w-0">
+          <Card>
+            <CardHeader>
+              <CardTitle>Trazabilidad y Motivo</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Fecha del Movimiento
+                  </dt>
+                  <dd className="flex items-center gap-2 text-sm font-medium text-foreground tabular-nums">
+                    <Calendar className="h-4 w-4 text-primary shrink-0" />
+                    {format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es })}
+                  </dd>
                 </div>
-
-                <Separator className="bg-gray-100" />
-
-                <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Motivo</label>
-                  <p className="text-sm mt-2 text-gray-700 leading-relaxed bg-gray-50 p-3 rounded-lg border border-gray-100">
-                    {movement.reason}
-                  </p>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Hora de Registro
+                  </dt>
+                  <dd className="flex items-center gap-2 text-sm font-medium text-foreground tabular-nums">
+                    <Calendar className="h-4 w-4 text-muted-foreground shrink-0" />
+                    {format(new Date(movement.created_at), "dd/MM/yyyy HH:mm", { locale: es })}
+                  </dd>
                 </div>
-
-                {movement.notes && (
-                  <div>
-                    <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                      Notas Adicionales
-                    </label>
-                    <div className="mt-2 p-3 bg-yellow-50/50 rounded-lg border border-yellow-100">
-                      <p className="text-sm text-gray-700">{movement.notes}</p>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Solicitado por
+                  </dt>
+                  <dd className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0">
+                      <User className="h-3.5 w-3.5 text-muted-foreground" />
                     </div>
+                    <span>{movement.requested_by}</span>
+                  </dd>
+                </div>
+                {movement.department_requesting && (
+                  <div className="space-y-1">
+                    <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      Departamento Solicitante
+                    </dt>
+                    <dd className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center shrink-0">
+                        <Building className="h-3.5 w-3.5 text-primary" />
+                      </div>
+                      <span>{movement.department_requesting}</span>
+                    </dd>
                   </div>
                 )}
-              </CardContent>
-            </Card>
-          </motion.div>
-      </Workbench>
+                {movement.supplier && (
+                  <div className="space-y-1 sm:col-span-2">
+                    <dt className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                      Proveedor / Fuente
+                    </dt>
+                    <dd className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <div className="w-6 h-6 rounded-full bg-accent flex items-center justify-center shrink-0">
+                        <Package className="h-3.5 w-3.5 text-primary" />
+                      </div>
+                      <span>{movement.supplier}</span>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+
+              <Separator />
+
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Motivo</p>
+                <p className="text-sm text-foreground/90 leading-relaxed bg-muted/50 p-4 rounded-xl border border-border">
+                  {movement.reason}
+                </p>
+              </div>
+
+              {movement.notes && (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Notas Adicionales
+                  </p>
+                  <div className="p-4 bg-amber-500/10 rounded-xl border border-amber-500/20">
+                    <p className="text-sm text-foreground/90 whitespace-pre-line">{movement.notes}</p>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.aside variants={itemVariants} className="space-y-5 lg:sticky lg:top-20">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Resumen Financiero</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className={`p-5 rounded-xl border border-dashed ${movementType?.bgColor} ${movementType?.borderColor} text-center`}>
+                <div className="inline-flex items-center justify-center p-2.5 rounded-full bg-card border border-border mb-2">
+                  <Icon className={`h-5 w-5 ${movementType?.color}`} />
+                </div>
+                <div className={`text-3xl font-bold tracking-tight tabular-nums ${movementType?.color}`}>
+                  {movement.movement_type === "salida" ? "-" : "+"}
+                  {movement.quantity}
+                </div>
+                <p className="text-xs font-medium text-muted-foreground mt-1">
+                  {movement.internal_products.unit_of_measure}
+                </p>
+              </div>
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Costo unitario</span>
+                  <span className="font-mono font-medium text-foreground tabular-nums">
+                    S/ {movement.cost_price.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Cantidad</span>
+                  <span className="font-medium text-foreground tabular-nums">
+                    {movement.quantity} {movement.internal_products.unit_of_measure}
+                  </span>
+                </div>
+                <Separator />
+                <div className="flex justify-between text-base font-bold">
+                  <span className="text-foreground">Valor total</span>
+                  <span className="font-mono text-primary tabular-nums">S/ {movement.total_amount.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] font-mono text-muted-foreground break-all text-center pt-1">
+                {movement.id}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Package className="h-4 w-4 text-primary" />
+                Producto Relacionado
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <h3 className="font-semibold text-foreground">{movement.internal_products.name}</h3>
+                <span className="inline-block mt-1 text-xs text-muted-foreground font-mono bg-muted px-2 py-0.5 rounded-md border border-border">
+                  {movement.internal_products.code}
+                </span>
+              </div>
+
+              {movement.internal_products.internal_product_categories && (
+                <div className="flex items-center gap-2 text-sm text-foreground">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: movement.internal_products.internal_product_categories.color }}
+                  />
+                  <span>{movement.internal_products.internal_product_categories.name}</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+                <div>
+                  <p className="text-muted-foreground">Stock Actual</p>
+                  <p className="font-semibold text-foreground mt-0.5 tabular-nums">
+                    {movement.internal_products.current_stock} {movement.internal_products.unit_of_measure}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Costo Unitario</p>
+                  <p className="font-semibold text-foreground mt-0.5 font-mono tabular-nums">
+                    S/ {movement.internal_products.cost_price.toFixed(2)}
+                  </p>
+                </div>
+              </div>
+
+              {movement.internal_products.location && (
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" />
+                  <span>{movement.internal_products.location}</span>
+                </div>
+              )}
+
+              <Button variant="outline" size="sm" asChild className="w-full">
+                <Link href={`/warehouse/internal/products/${movement.internal_products.id}`}>
+                  Ver Producto Completo
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </motion.aside>
+      </div>
     </motion.div>
   )
 }

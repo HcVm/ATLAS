@@ -184,300 +184,328 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[700px] max-h-[85vh] p-0 gap-0 overflow-hidden border-border bg-card">
-        <DialogHeader className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex items-start gap-4">
-            <div className={`p-3 rounded-xl ${requestType?.bg || "bg-slate-100"} ${requestType?.color}`}>
-              <Icon className="h-6 w-6" />
+      <DialogContent className="atlas-dialog max-w-2xl">
+        <DialogHeader className="atlas-dialog-header">
+          <div className="flex items-start gap-3.5">
+            <div className={`p-2.5 rounded-xl shrink-0 ${requestType?.bg || "bg-muted"} ${requestType?.color}`}>
+              <Icon className="h-5 w-5" />
             </div>
-            <div className="flex-1 space-y-1">
-              <div className="flex items-center justify-between">
-                <DialogTitle className="text-xl font-bold">{requestType?.label || request.request_type}</DialogTitle>
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <DialogTitle className="text-lg sm:text-xl font-bold text-foreground">
+                  {requestType?.label || request.request_type}
+                </DialogTitle>
                 <Badge variant="outline" className={`${status?.color} border px-2.5 py-0.5 rounded-full font-medium`}>
-                  <StatusIcon className="h-3 w-3 mr-1.5" />
+                  <StatusIcon className="h-3 w-3 mr-1" />
                   {status?.label || request.status}
                 </Badge>
               </div>
-              <DialogDescription className="flex items-center gap-2 text-sm">
-                <span>Solicitud #{request.requerimiento_numero || request.id.slice(0, 8)}</span>
-                <span>•</span>
+              <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
+                <span className="font-mono">Solicitud #{request.requerimiento_numero || request.id.slice(0, 8)}</span>
+                <span>·</span>
                 <span>{formatDateTime(request.created_at)}</span>
               </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <ScrollArea className="max-h-[60vh] p-6">
-          <div className="space-y-8">
-            {/* Información del solicitante */}
-            <div className="bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide mb-3">
-                Solicitante
-              </h4>
-              <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-card flex items-center justify-center border border-border">
-                    <User className="h-5 w-5 text-slate-400" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground">
-                      {request.requester_name || request.profiles?.full_name}
-                    </p>
-                    <div className="flex items-center gap-1 text-xs text-slate-500">
-                      <Mail className="h-3 w-3" />
-                      <span>{request.requester_email || "No email"}</span>
-                    </div>
-                  </div>
+        <div className="atlas-dialog-body space-y-6">
+          {/* Información del solicitante */}
+          <div className="bg-muted/40 p-4 rounded-xl border border-border">
+            <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-3">
+              Solicitante
+            </h4>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="h-10 w-10 rounded-full bg-card flex items-center justify-center border border-border shrink-0">
+                  <User className="h-5 w-5 text-muted-foreground" />
                 </div>
-                {request.department_name && (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border">
-                    <Building className="h-4 w-4 text-slate-400" />
-                    <span>{request.department_name}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Detalles de la solicitud */}
-            <div className="space-y-4">
-              <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                Detalles de la Solicitud
-              </h4>
-
-              <div className="space-y-4">
-                <div className="bg-white dark:bg-slate-900/30 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                  <label className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1 block">Razón / Descripción</label>
-                  <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap leading-relaxed">
-                    {request.reason || request.description}
+                <div className="min-w-0">
+                  <p className="font-medium text-foreground truncate">
+                    {request.requester_name || request.profiles?.full_name}
                   </p>
-                </div>
-
-                {/* Fechas específicas según el tipo de solicitud */}
-                {(request.incident_date || request.end_date) && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {request.incident_date && (
-                      <div className="bg-white dark:bg-slate-900/30 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
-                        <label className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1 block">
-                          Fecha {request.request_type.includes("justification") ? "del Incidente" : "de Inicio"}
-                        </label>
-                        <div className="flex items-center gap-2 text-foreground font-medium">
-                          <CalendarIcon className="h-4 w-4 text-slate-400" />
-                          <span>{formatDate(request.incident_date)}</span>
-                          {request.incident_time && (
-                            <span className="text-slate-500 font-normal ml-1">
-                              {request.incident_time}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {request.end_date && (
-                      <div className="bg-white dark:bg-slate-900/30 p-3 rounded-lg border border-slate-100 dark:border-slate-800">
-                        <label className="text-xs font-medium text-slate-500 uppercase tracking-wider mb-1 block">
-                          Fecha de Fin
-                        </label>
-                        <div className="flex items-center gap-2 text-foreground font-medium">
-                          <CalendarIcon className="h-4 w-4 text-slate-400" />
-                          <span>{formatDate(request.end_date)}</span>
-                          {request.end_time && (
-                            <span className="text-slate-500 font-normal ml-1">
-                              {request.end_time}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    )}
+                  <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Mail className="h-3 w-3 shrink-0" />
+                    <span className="truncate">{request.requester_email || "No email"}</span>
                   </div>
-                )}
+                </div>
+              </div>
+              {request.department_name && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border self-start sm:self-auto">
+                  <Building className="h-4 w-4 shrink-0" />
+                  <span>{request.department_name}</span>
+                </div>
+              )}
+            </div>
+          </div>
 
-                {/* Detalles de equipos */}
-                {request.request_type === "equipment_request" && (
-                  <div className="space-y-4 mt-4">
-                    <div className="bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                      <h5 className="font-semibold text-sm mb-3">Información Adicional</h5>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-8 text-sm">
-                        {request.dirigido_a && (
-                          <div>
-                            <span className="text-slate-500 block text-xs">Dirigido a:</span>
-                            <span className="font-medium">{request.dirigido_a}</span>
-                          </div>
-                        )}
-                        {request.area_solicitante && (
-                          <div>
-                            <span className="text-slate-500 block text-xs">Área Solicitante:</span>
-                            <span className="font-medium">{request.area_solicitante}</span>
-                          </div>
-                        )}
-                        {request.fecha_entrega_solicitada && (
-                          <div>
-                            <span className="text-slate-500 block text-xs">Fecha de Entrega:</span>
-                            <span className="font-medium">{formatDate(request.fecha_entrega_solicitada)}</span>
-                          </div>
-                        )}
-                        {request.urgencia && (
-                          <div>
-                            <span className="text-slate-500 block text-xs">Urgencia:</span>
-                            <Badge variant={request.urgencia === 'urgent' || request.urgencia === 'high' ? 'destructive' : 'secondary'} className="mt-1 capitalize">
-                              {request.urgencia}
-                            </Badge>
-                          </div>
+          {/* Detalles de la solicitud */}
+          <div className="space-y-3">
+            <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">
+              Detalles de la Solicitud
+            </h4>
+
+            <div className="space-y-3">
+              <div className="bg-card p-4 rounded-xl border border-border">
+                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                  Razón / Descripción
+                </p>
+                <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+                  {request.reason || request.description}
+                </p>
+              </div>
+
+              {/* Fechas específicas según el tipo de solicitud */}
+              {(request.incident_date || request.end_date) && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {request.incident_date && (
+                    <div className="bg-card p-3.5 rounded-xl border border-border">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                        Fecha {request.request_type.includes("justification") ? "del Incidente" : "de Inicio"}
+                      </p>
+                      <div className="flex items-center gap-2 text-sm text-foreground font-medium">
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span>{formatDate(request.incident_date)}</span>
+                        {request.incident_time && (
+                          <span className="text-muted-foreground font-normal tabular-nums">{request.incident_time}</span>
                         )}
                       </div>
                     </div>
+                  )}
 
-                    {request.items_requeridos && request.items_requeridos.length > 0 && (
-                      <div className="border border-border rounded-xl overflow-hidden">
-                        <div className="bg-muted p-3 border-b border-border flex justify-between items-center">
-                          <span className="font-semibold text-sm">Artículos Requeridos</span>
-                          <Badge variant="secondary">{request.items_requeridos.length}</Badge>
+                  {request.end_date && (
+                    <div className="bg-card p-3.5 rounded-xl border border-border">
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                        Fecha de Fin
+                      </p>
+                      <div className="flex items-center gap-2 text-sm text-foreground font-medium">
+                        <CalendarIcon className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span>{formatDate(request.end_date)}</span>
+                        {request.end_time && (
+                          <span className="text-muted-foreground font-normal tabular-nums">{request.end_time}</span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Detalles de equipos */}
+              {request.request_type === "equipment_request" && (
+                <div className="space-y-3">
+                  <div className="bg-muted/40 p-4 rounded-xl border border-border">
+                    <h5 className="font-semibold text-sm text-foreground mb-3">Información Adicional</h5>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                      {request.dirigido_a && (
+                        <div>
+                          <span className="text-muted-foreground block text-xs">Dirigido a:</span>
+                          <span className="font-medium text-foreground">{request.dirigido_a}</span>
                         </div>
-                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                          {request.items_requeridos.map((item: any, index: number) => (
-                            <div key={index} className="p-3 bg-white dark:bg-slate-950/50 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
-                              <div className="flex justify-between items-start mb-1">
-                                <span className="font-medium text-sm">Item #{index + 1}</span>
-                                <span className="text-xs bg-muted px-2 py-0.5 rounded text-muted-foreground">
-                                  Cant: {item.cantidad}
-                                </span>
-                              </div>
-                              <p className="text-sm text-muted-foreground">{item.especificaciones}</p>
+                      )}
+                      {request.area_solicitante && (
+                        <div>
+                          <span className="text-muted-foreground block text-xs">Área Solicitante:</span>
+                          <span className="font-medium text-foreground">{request.area_solicitante}</span>
+                        </div>
+                      )}
+                      {request.fecha_entrega_solicitada && (
+                        <div>
+                          <span className="text-muted-foreground block text-xs">Fecha de Entrega:</span>
+                          <span className="font-medium text-foreground">
+                            {formatDate(request.fecha_entrega_solicitada)}
+                          </span>
+                        </div>
+                      )}
+                      {request.urgencia && (
+                        <div>
+                          <span className="text-muted-foreground block text-xs">Urgencia:</span>
+                          <Badge
+                            variant={request.urgencia === "urgent" || request.urgencia === "high" ? "destructive" : "secondary"}
+                            className="mt-1 capitalize"
+                          >
+                            {request.urgencia}
+                          </Badge>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {request.items_requeridos && request.items_requeridos.length > 0 && (
+                    <div className="border border-border rounded-xl overflow-hidden">
+                      <div className="bg-muted/50 p-3 border-b border-border flex justify-between items-center">
+                        <span className="font-semibold text-sm text-foreground">Artículos Requeridos</span>
+                        <Badge variant="secondary">{request.items_requeridos.length}</Badge>
+                      </div>
+                      <div className="divide-y divide-border">
+                        {request.items_requeridos.map((item: any, index: number) => (
+                          <div key={index} className="p-3 bg-card">
+                            <div className="flex justify-between items-start gap-2 mb-1">
+                              <span className="font-medium text-sm text-foreground">Item #{index + 1}</span>
+                              <Badge variant="outline" className="text-xs tabular-nums">
+                                Cant: {item.cantidad}
+                              </Badge>
                             </div>
-                          ))}
+                            <p className="text-sm text-muted-foreground">{item.especificaciones}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Archivos adjuntos */}
+          {request.supporting_documents && request.supporting_documents.length > 0 && (
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">
+                  Archivos Adjuntos ({request.supporting_documents.length})
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {request.supporting_documents.map((url: string, index: number) => {
+                    const fileName = getFileNameFromUrl(url)
+                    return (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between gap-2 p-3 bg-card border border-border rounded-xl hover:border-primary/40 transition-colors"
+                      >
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                          <div className="p-2 bg-accent rounded-lg text-primary shrink-0">
+                            <FileText className="h-4 w-4" />
+                          </div>
+                          <span className="text-sm truncate font-medium text-foreground">{fileName}</span>
+                        </div>
+                        <div className="flex gap-1 shrink-0">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => window.open(url, "_blank")}
+                            className="h-8 w-8 text-muted-foreground hover:text-primary"
+                            aria-label={`Abrir ${fileName}`}
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => downloadFile(url, fileName)}
+                            className="h-8 w-8 text-muted-foreground hover:text-primary"
+                            aria-label={`Descargar ${fileName}`}
+                          >
+                            <Download className="h-4 w-4" />
+                          </Button>
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
+                    )
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Comentarios del revisor */}
+          {request.review_comments && (
+            <>
+              <Separator />
+              <div className="space-y-3">
+                <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider">
+                  Comentarios del Revisor
+                </h4>
+                <div
+                  className={`p-4 rounded-xl border ${
+                    request.status === "APROBADA" || request.status === "aprobada"
+                      ? "bg-emerald-500/10 border-emerald-500/25"
+                      : request.status === "DESAPROBADA" || request.status === "desaprobada"
+                        ? "bg-destructive/10 border-destructive/25"
+                        : "bg-muted/40 border-border"
+                  }`}
+                >
+                  <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+                    {request.review_comments}
+                  </p>
+                  {request.reviewed_at && (
+                    <div className="flex items-center gap-1.5 mt-3 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span>
+                        Revisado el {formatDateTime(request.reviewed_at)}
+                        {request.reviewer_name && ` por ${request.reviewer_name}`}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Acciones de aprobación (si están habilitadas) */}
+          {showActions && action && (
+            <div className="space-y-3 pt-4 border-t border-border">
+              <h4 className="font-semibold text-sm text-foreground">
+                {action === "approve" ? "Aprobar Solicitud" : "Rechazar Solicitud"}
+              </h4>
+              <div className="space-y-2">
+                <Label>
+                  Comentarios {action === "reject" && <span className="text-destructive">*</span>}
+                </Label>
+                <Textarea
+                  placeholder={
+                    action === "reject" ? "Indica el motivo del rechazo..." : "Observaciones opcionales..."
+                  }
+                  value={comments}
+                  onChange={(e) => setComments(e.target.value)}
+                  className="resize-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button variant="outline" size="sm" onClick={() => setAction(null)}>
+                  Cancelar
+                </Button>
+                <Button
+                  size="sm"
+                  variant={action === "reject" ? "destructive" : "default"}
+                  onClick={handleAction}
+                  disabled={action === "reject" && !comments.trim()}
+                >
+                  Confirmar {action === "approve" ? "Aprobación" : "Rechazo"}
+                </Button>
               </div>
             </div>
+          )}
+        </div>
 
-            {/* Archivos adjuntos */}
-            {request.supporting_documents && request.supporting_documents.length > 0 && (
-              <>
-                <Separator className="bg-muted" />
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                    Archivos Adjuntos ({request.supporting_documents.length})
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {request.supporting_documents.map((url: string, index: number) => {
-                      const fileName = getFileNameFromUrl(url)
-                      return (
-                        <div key={index} className="flex items-center justify-between p-3 bg-white dark:bg-slate-900/50 border border-border rounded-lg group hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <div className="p-2 bg-muted rounded-lg text-blue-600 dark:text-blue-400">
-                              <FileText className="h-4 w-4" />
-                            </div>
-                            <span className="text-sm truncate font-medium text-slate-700 dark:text-slate-300">{fileName}</span>
-                          </div>
-                          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => window.open(url, "_blank")}
-                              className="h-8 w-8 p-0 text-slate-400 hover:text-blue-600"
-                            >
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => downloadFile(url, fileName)}
-                              className="h-8 w-8 p-0 text-slate-400 hover:text-blue-600"
-                            >
-                              <Download className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Comentarios del revisor */}
-            {request.review_comments && (
-              <>
-                <Separator className="bg-muted" />
-                <div className="space-y-3">
-                  <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                    Comentarios del Revisor
-                  </h4>
-                  <div className={`p-4 rounded-xl border ${
-                    request.status === 'APROBADA' || request.status === 'aprobada' 
-                      ? 'bg-green-50 dark:bg-green-900/10 border-green-100 dark:border-green-900/30' 
-                      : request.status === 'DESAPROBADA' || request.status === 'desaprobada'
-                        ? 'bg-red-50 dark:bg-red-900/10 border-red-100 dark:border-red-900/30'
-                        : 'bg-slate-50 dark:bg-slate-900/30 border-slate-100 dark:border-slate-800'
-                  }`}>
-                    <p className="text-sm whitespace-pre-wrap leading-relaxed">{request.review_comments}</p>
-                    {request.reviewed_at && (
-                      <div className="flex items-center gap-2 mt-3 text-xs text-slate-400">
-                        <Clock className="h-3 w-3" />
-                        <span>
-                          Revisado el {formatDateTime(request.reviewed_at)}
-                          {request.reviewer_name && ` por ${request.reviewer_name}`}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </>
-            )}
-
-            {/* Acciones de aprobación (si están habilitadas) */}
-            {showActions && action && (
-               <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-                 <h4 className="font-semibold text-sm">
-                   {action === "approve" ? "Aprobar Solicitud" : "Rechazar Solicitud"}
-                 </h4>
-                 <div className="space-y-2">
-                   <Label>Comentarios {action === "reject" && <span className="text-red-500">*</span>}</Label>
-                   <Textarea
-                     placeholder={action === "reject" ? "Indica el motivo del rechazo..." : "Observaciones opcionales..."}
-                     value={comments}
-                     onChange={(e) => setComments(e.target.value)}
-                     className="resize-none"
-                   />
-                 </div>
-                 <div className="flex justify-end gap-2">
-                   <Button variant="ghost" onClick={() => setAction(null)}>Cancelar</Button>
-                   <Button 
-                     variant={action === "reject" ? "destructive" : "default"}
-                     onClick={handleAction}
-                     disabled={action === "reject" && !comments.trim()}
-                     className={action === "approve" ? "bg-green-600 hover:bg-green-700 text-white" : ""}
-                   >
-                     Confirmar {action === "approve" ? "Aprobación" : "Rechazo"}
-                   </Button>
-                 </div>
-               </div>
-            )}
-          </div>
-        </ScrollArea>
-
-        {/* Footer con acciones principales */}
-        {showActions && !action && (request.status === "INGRESADA" || request.status === "ingresada" || request.status === "EN_GESTION" || request.status === "en_gestion") && (
-          <DialogFooter className="p-4 border-t border-slate-100 dark:border-slate-800 bg-muted">
-            <Button 
-              variant="outline" 
-              className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/50"
-              onClick={() => setAction("reject")}
-            >
-              <XCircle className="h-4 w-4 mr-2" />
-              Rechazar
+        <DialogFooter className="atlas-dialog-footer flex-row flex-wrap items-center justify-end gap-2 sm:space-x-0">
+          {showActions &&
+          !action &&
+          (request.status === "INGRESADA" ||
+            request.status === "ingresada" ||
+            request.status === "EN_GESTION" ||
+            request.status === "en_gestion") ? (
+            <>
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Cerrar
+              </Button>
+              <Button
+                variant="outline"
+                className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setAction("reject")}
+              >
+                <XCircle className="h-4 w-4 mr-1.5" />
+                Rechazar
+              </Button>
+              <Button onClick={() => setAction("approve")}>
+                <CheckCircle className="h-4 w-4 mr-1.5" />
+                Aprobar
+              </Button>
+            </>
+          ) : (
+            <Button variant="outline" onClick={() => onOpenChange(false)}>
+              Cerrar
             </Button>
-            <Button 
-              className="bg-green-600 hover:bg-green-700 text-white shadow-md shadow-green-500/20"
-              onClick={() => setAction("approve")}
-            >
-              <CheckCircle className="h-4 w-4 mr-2" />
-              Aprobar
-            </Button>
-          </DialogFooter>
-        )}
+          )}
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

@@ -3,7 +3,7 @@
 import { CommercialPagination } from "@/components/commercial-pagination"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, ArrowLeft, X } from "lucide-react"
+import { Users, Search, Filter, MoreHorizontal, Mail, Phone, Calendar as CalendarIcon, MapPin, Building2, User, CreditCard, FileText, Upload, Trash2, ExternalLink, ArrowLeft, Loader2 } from "lucide-react"
 import { useEffect, useState, useRef, use } from "react"
 import { supabase } from "@/lib/supabase"
 import { Input } from "@/components/ui/input"
@@ -322,28 +322,63 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
 
     const getCategoryColor = (value: string) => {
         const colors: Record<string, string> = {
-            cv: "bg-blue-100 text-blue-700",
-            contract: "bg-purple-100 text-purple-700",
-            id: "bg-orange-100 text-orange-700",
-            background_check: "bg-slate-100 text-slate-700",
-            medical: "bg-red-100 text-red-700",
-            loan: "bg-green-100 text-green-700",
-            warning: "bg-yellow-100 text-yellow-700",
-            default: "bg-gray-100 text-gray-700"
+            cv: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
+            contract: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
+            id: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20",
+            background_check: "bg-muted text-foreground border-border",
+            medical: "bg-destructive/10 text-destructive border-destructive/20",
+            loan: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+            warning: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
+            certificate: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
+            default: "bg-muted text-muted-foreground border-border"
         }
         return colors[value] || colors.default
     }
 
-    if (failed) return <div role="alert" className="p-6">No se pudo cargar el expediente.
-        <Button onClick={() => window.location.reload()}>Reintentar</Button></div>
+    if (failed) {
+        return (
+            <Card className="mx-auto max-w-lg">
+                <CardHeader className="text-center">
+                    <h1 className="atlas-heading">Error al cargar expediente</h1>
+                    <CardDescription>No se pudo cargar el expediente del empleado. Verifica tu conexión e inténtalo de nuevo.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-wrap justify-center gap-3">
+                    <Button variant="outline" onClick={() => router.back()}>
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Volver
+                    </Button>
+                    <Button onClick={() => window.location.reload()}>Reintentar</Button>
+                </CardContent>
+            </Card>
+        )
+    }
+
     if (isLoading || loadingFiles) {
-        return <div className="flex h-screen items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-        </div>
+        return (
+            <Card className="mx-auto max-w-md">
+                <CardContent className="flex min-h-[30vh] flex-col items-center justify-center py-12 text-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="mt-4 text-sm text-muted-foreground">Cargando expediente...</p>
+                </CardContent>
+            </Card>
+        )
     }
 
     if (!employee) {
-        return <div className="p-8 text-center">Empleado no encontrado.</div>
+        return (
+            <Card className="mx-auto max-w-lg">
+                <CardHeader className="text-center">
+                    <h1 className="atlas-heading">Empleado no encontrado</h1>
+                    <CardDescription>El perfil solicitado no existe o no tienes permisos para verlo.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex justify-center">
+                    <Button variant="outline" onClick={() => router.back()}>
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Volver
+                    </Button>
+                </CardContent>
+            </Card>
+        )
     }
 
     return (
@@ -353,74 +388,104 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
             animate="visible"
             variants={containerVariants}
         >
-            <motion.div variants={itemVariants} className="flex flex-col gap-4 rounded-2xl bg-accent p-5">
-                <div className="flex items-center gap-4">
-                    <Button variant="ghost" size="icon" onClick={() => router.back()} className="rounded-full hover:bg-muted/80">
-                        <ArrowLeft className="h-5 w-5" />
-                    </Button>
-                    <div>
-                        <h1 className="tracking-tight text-foreground atlas-heading">
-                            Gestión de Documentos
-                        </h1>
-                        <p className="text-muted-foreground flex items-center gap-2 mt-1">
-                            <User className="h-4 w-4" />
-                            {employee.full_name}
-                            <Badge variant="outline" className="ml-2 bg-primary/5 text-primary border-primary/20">
-                                {employee.hr_employee_details?.job_title || employee.role}
-                            </Badge>
+            <motion.aside variants={itemVariants} className="space-y-5">
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => router.back()}
+                    className="w-fit text-muted-foreground hover:text-foreground -ml-2"
+                >
+                    <ArrowLeft className="h-4 w-4 mr-2" />
+                    Volver a Personal
+                </Button>
+
+                <div className="flex items-start gap-3.5">
+                    <Avatar className="h-14 w-14 border-2 border-background shadow-sm shrink-0">
+                        <AvatarImage src={employee.avatar_url || ""} alt={employee.full_name} className="object-cover" />
+                        <AvatarFallback className="bg-primary/15 text-primary font-bold">
+                            {employee.full_name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            Expediente de Personal
                         </p>
+                        <h1 className="atlas-heading text-foreground mt-0.5">{employee.full_name}</h1>
+                        <Badge variant="outline" className="mt-2 bg-card/80 text-primary border-primary/25">
+                            {employee.hr_employee_details?.job_title || employee.role}
+                        </Badge>
                     </div>
                 </div>
 
-                {canManage && <Dialog open={isUploadModalOpen} onOpenChange={(open) => {
-                    if (!open) resetUploadForm()
-                    setIsUploadModalOpen(open)
-                }}>
-                    <DialogTrigger asChild>
-                        <Button className="shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-r from-primary to-primary/90">
-                            <Upload className="h-4 w-4 mr-2" />
-                            Subir Nuevo Documento
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                        <DialogHeader>
-                            <DialogTitle>Subir Documento</DialogTitle>
-                            <DialogDescription>
-                                Añade un nuevo archivo al expediente digital de {employee.full_name}.
-                            </DialogDescription>
-                        </DialogHeader>
+                <dl className="space-y-2.5 border-t border-border/60 pt-4 text-sm">
+                    {employee.departments?.name && (
+                        <div className="flex items-center gap-2.5 text-muted-foreground">
+                            <Building2 className="h-4 w-4 shrink-0 text-primary/70" />
+                            <dd className="truncate text-foreground font-medium">{employee.departments.name}</dd>
+                        </div>
+                    )}
+                    {employee.email && (
+                        <div className="flex items-center gap-2.5 text-muted-foreground">
+                            <Mail className="h-4 w-4 shrink-0 text-primary/70" />
+                            <dd className="truncate text-foreground">{employee.email}</dd>
+                        </div>
+                    )}
+                    <div className="flex items-center gap-2.5 text-muted-foreground">
+                        <FileText className="h-4 w-4 shrink-0 text-primary/70" />
+                        <dd className="text-foreground tabular-nums font-medium">
+                            {total} {total === 1 ? "archivo registrado" : "archivos registrados"}
+                        </dd>
+                    </div>
+                </dl>
 
-                        <div className="grid gap-6 py-4">
-                            {/* File Input Zone */}
-                            <div className="grid gap-2">
-                                <Label htmlFor="file">Archivo</Label>
-                                <div
-                                    className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 hover:bg-muted/50 transition-colors cursor-pointer text-center"
-                                    onClick={() => fileInputRef.current?.click()}
-                                >
-                                    <Input
-                                        id="file"
-                                        type="file"
-                                        ref={fileInputRef}
-                                        onChange={handleFileSelect}
-                                        className="hidden"
-                                    />
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="p-3 bg-primary/10 rounded-full">
-                                            <Upload className="h-6 w-6 text-primary" />
-                                        </div>
-                                        <div className="text-sm font-medium">
-                                            {selectedFile ? selectedFile.name : "Click para seleccionar archivo"}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            {selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "PDF, Word, Excel o Imágenes"}
+                {canManage && (
+                    <Dialog open={isUploadModalOpen} onOpenChange={(open) => {
+                        if (!open) resetUploadForm()
+                        setIsUploadModalOpen(open)
+                    }}>
+                        <DialogTrigger asChild>
+                            <Button className="w-full">
+                                <Upload className="h-4 w-4 mr-2" />
+                                Subir Nuevo Documento
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="atlas-dialog sm:max-w-md">
+                            <DialogHeader className="atlas-dialog-header">
+                                <DialogTitle>Subir Documento</DialogTitle>
+                                <DialogDescription>
+                                    Añade un nuevo archivo al expediente digital de {employee.full_name}.
+                                </DialogDescription>
+                            </DialogHeader>
+
+                            <div className="atlas-dialog-body space-y-5">
+                                <div className="space-y-2">
+                                    <Label htmlFor="file">Archivo</Label>
+                                    <div
+                                        className="border-2 border-dashed border-border rounded-xl p-6 bg-muted/30 hover:bg-muted/60 transition-colors cursor-pointer text-center"
+                                        onClick={() => fileInputRef.current?.click()}
+                                    >
+                                        <Input
+                                            id="file"
+                                            type="file"
+                                            ref={fileInputRef}
+                                            onChange={handleFileSelect}
+                                            className="hidden"
+                                        />
+                                        <div className="flex flex-col items-center gap-2">
+                                            <div className="p-3 bg-primary/10 rounded-full">
+                                                <Upload className="h-5 w-5 text-primary" />
+                                            </div>
+                                            <div className="text-sm font-medium text-foreground break-all">
+                                                {selectedFile ? selectedFile.name : "Clic para seleccionar archivo"}
+                                            </div>
+                                            <div className="text-xs text-muted-foreground">
+                                                {selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "PDF, Word, Excel o Imágenes"}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
-                            <div className="grid gap-4">
-                                <div className="grid gap-2">
+                                <div className="space-y-2">
                                     <Label htmlFor="name">Nombre del Documento</Label>
                                     <Input
                                         id="name"
@@ -431,7 +496,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                     />
                                 </div>
 
-                                <div className="grid gap-2">
+                                <div className="space-y-2">
                                     <Label htmlFor="category">Categoría</Label>
                                     <Select value={documentCategory} onValueChange={setDocumentCategory}>
                                         <SelectTrigger className="h-10">
@@ -447,31 +512,31 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                     </Select>
                                 </div>
                             </div>
-                        </div>
 
-                        <DialogFooter>
-                            <Button variant="ghost" onClick={() => setIsUploadModalOpen(false)}>Cancelar</Button>
-                            <Button onClick={handleUploadSubmit} disabled={isUploading || !selectedFile || !documentName || !documentCategory}>
-                                {isUploading && <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>}
-                                Subir Archivo
-                            </Button>
-                        </DialogFooter>
-                    </DialogContent>
-                </Dialog>}
-            </motion.div>
+                            <DialogFooter className="atlas-dialog-footer gap-2">
+                                <Button variant="outline" onClick={() => setIsUploadModalOpen(false)}>Cancelar</Button>
+                                <Button onClick={handleUploadSubmit} disabled={isUploading || !selectedFile || !documentName || !documentCategory}>
+                                    {isUploading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                                    Subir Archivo
+                                </Button>
+                            </DialogFooter>
+                        </DialogContent>
+                    </Dialog>
+                )}
+            </motion.aside>
 
             <motion.div variants={itemVariants}>
                 <Card className="overflow-hidden">
-                    <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
-                        <div className="flex items-center justify-between">
+                    <CardHeader className="border-b border-border pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <CardTitle className="text-lg font-semibold">Expediente Digital</CardTitle>
                                 <CardDescription>
                                     Gestión y almacenamiento de documentos laborales
                                 </CardDescription>
                             </div>
-                            <Badge variant="secondary" className="px-3 py-1 text-xs">
-                                {total} Archivos
+                            <Badge variant="secondary" className="px-3 py-1 text-xs tabular-nums">
+                                {total} {total === 1 ? "Archivo" : "Archivos"}
                             </Badge>
                         </div>
                     </CardHeader>
@@ -479,111 +544,114 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                         <AnimatePresence mode="wait">
                             {documents.length === 0 ? (
                                 <motion.div
-                                    initial={{ opacity: 0, scale: 0.95 }}
+                                    initial={{ opacity: 0, scale: 0.98 }}
                                     animate={{ opacity: 1, scale: 1 }}
-                                    className="flex flex-col items-center justify-center py-16 text-muted-foreground"
+                                    className="flex flex-col items-center justify-center py-16 px-6 text-center text-muted-foreground"
                                 >
-                                    <div className="h-20 w-20 bg-muted/50 rounded-full flex items-center justify-center mb-4">
-                                        <FileText className="h-10 w-10 opacity-20" />
+                                    <div className="h-16 w-16 bg-muted rounded-2xl flex items-center justify-center mb-4">
+                                        <FileText className="h-8 w-8 opacity-40" />
                                     </div>
-                                    <p className="font-medium">Sin documentos</p>
-                                    <p className="text-sm opacity-70">Sube el primer documento para comenzar</p>
+                                    <p className="font-semibold text-foreground">Sin documentos registrados</p>
+                                    <p className="text-sm mt-1">Sube el primer documento para iniciar el expediente digital.</p>
                                 </motion.div>
                             ) : (
-                                <div className="overflow-hidden">
+                                <div className="atlas-table overflow-x-auto">
                                     <Table>
-                                        <TableHeader className="bg-muted/20">
+                                        <TableHeader>
                                             <TableRow className="hover:bg-transparent">
-                                                <TableHead className="w-[40%] pl-6">Documento</TableHead>
+                                                <TableHead className="w-[42%] pl-6">Documento</TableHead>
                                                 <TableHead>Categoría</TableHead>
                                                 <TableHead>Fecha de Carga</TableHead>
                                                 <TableHead className="text-right pr-6">Acciones</TableHead>
                                             </TableRow>
                                         </TableHeader>
                                         <TableBody>
-                                            {documents.map((doc, index) => (
-                                                <motion.tr
-                                                    key={doc.id}
-                                                    initial={{ opacity: 0, x: -20 }}
-                                                    animate={{ opacity: 1, x: 0 }}
-                                                    transition={{ delay: index * 0.05 }}
-                                                    className="group hover:bg-muted/30 transition-colors border-b last:border-0"
-                                                >
-                                                    <TableCell className="pl-6 py-4">
-                                                        <div className="flex items-center gap-4">
-                                                            <div className={`h-10 w-10 rounded-lg flex items-center justify-center shadow-sm ${getCategoryColor(doc.document_type)} bg-opacity-20`}>
-                                                                <FileText className="h-5 w-5" />
+                                            {documents.map((doc) => (
+                                                <TableRow key={doc.id} className="group">
+                                                    <TableCell className="pl-6">
+                                                        <div className="flex items-center gap-3.5 min-w-0">
+                                                            <div className={`h-10 w-10 shrink-0 rounded-xl border flex items-center justify-center ${getCategoryColor(doc.document_type)}`}>
+                                                                <FileText className="h-4 w-4" />
                                                             </div>
-                                                            <div className="flex flex-col gap-0.5">
-                                                                <span className="font-medium text-sm text-foreground group-hover:text-primary transition-colors">
+                                                            <div className="min-w-0">
+                                                                <p className="font-medium text-sm text-foreground truncate group-hover:text-primary transition-colors">
                                                                     {doc.name}
-                                                                </span>
-                                                                <span className="text-xs text-muted-foreground">
+                                                                </p>
+                                                                <p className="text-xs font-mono text-muted-foreground">
                                                                     {(doc.file_url.split('.').pop() || 'file').toUpperCase()}
-                                                                </span>
+                                                                </p>
                                                             </div>
                                                         </div>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Badge variant="outline" className={`font-normal capitalize border-0 ${getCategoryColor(doc.document_type)}`}>
+                                                        <Badge variant="outline" className={`font-medium ${getCategoryColor(doc.document_type)}`}>
                                                             {getCategoryLabel(doc.document_type)}
                                                         </Badge>
                                                     </TableCell>
-                                                    <TableCell className="text-muted-foreground text-sm">
+                                                    <TableCell className="text-muted-foreground text-sm tabular-nums whitespace-nowrap">
                                                         <div className="flex items-center gap-2">
-                                                            <CalendarIcon className="h-3 w-3" />
+                                                            <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
                                                             {format(new Date(doc.created_at || new Date().toISOString()), "PPP", { locale: es })}
                                                         </div>
                                                     </TableCell>
                                                     <TableCell className="text-right pr-6">
-                                                        <div className="flex justify-end gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                                                        <div className="flex justify-end gap-1">
                                                             <Button
                                                                 variant="ghost"
-                                                                size="sm"
+                                                                size="icon"
                                                                 onClick={() => handleViewDocument(doc.file_url)}
-                                                                className="hover:bg-blue-50 hover:text-blue-600 h-8 w-8 p-0"
+                                                                className="h-8 w-8 text-muted-foreground hover:bg-accent hover:text-primary"
                                                                 title="Ver Documento"
+                                                                aria-label={`Ver ${doc.name}`}
                                                             >
                                                                 <ExternalLink className="h-4 w-4" />
                                                             </Button>
 
-                                                            {canManage && <AlertDialog>
-                                                                <AlertDialogTrigger asChild>
-                                                                    <Button
-                                                                        variant="ghost"
-                                                                        size="sm"
-                                                                        className="hover:bg-red-50 hover:text-red-600 h-8 w-8 p-0"
-                                                                        title="Eliminar"
-                                                                        disabled={!!deletingId}
-                                                                    >
-                                                                        <Trash2 className="h-4 w-4" />
-                                                                    </Button>
-                                                                </AlertDialogTrigger>
-                                                                <AlertDialogContent>
-                                                                    <AlertDialogHeader>
-                                                                        <AlertDialogTitle>¿Está seguro de eliminar?</AlertDialogTitle>
-                                                                        <AlertDialogDescription>
-                                                                            Eliminará permanentemente el archivo "{doc.name}". Esta acción no se puede deshacer.
-                                                                        </AlertDialogDescription>
-                                                                    </AlertDialogHeader>
-                                                                    <AlertDialogFooter>
-                                                                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                                                        <AlertDialogAction className="bg-red-600 hover:bg-red-700" onClick={() => handleDeleteDocument(doc.id, doc.file_url)}>
-                                                                            Eliminar Archivo
-                                                                        </AlertDialogAction>
-                                                                    </AlertDialogFooter>
-                                                                </AlertDialogContent>
-                                                            </AlertDialog>}
+                                                            {canManage && (
+                                                                <AlertDialog>
+                                                                    <AlertDialogTrigger asChild>
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                                            title="Eliminar"
+                                                                            aria-label={`Eliminar ${doc.name}`}
+                                                                            disabled={!!deletingId}
+                                                                        >
+                                                                            <Trash2 className="h-4 w-4" />
+                                                                        </Button>
+                                                                    </AlertDialogTrigger>
+                                                                    <AlertDialogContent>
+                                                                        <AlertDialogHeader>
+                                                                            <AlertDialogTitle>¿Está seguro de eliminar?</AlertDialogTitle>
+                                                                            <AlertDialogDescription>
+                                                                                Eliminará permanentemente el archivo &quot;{doc.name}&quot;. Esta acción no se puede deshacer.
+                                                                            </AlertDialogDescription>
+                                                                        </AlertDialogHeader>
+                                                                        <AlertDialogFooter>
+                                                                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                                                            <AlertDialogAction
+                                                                                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                                                onClick={() => handleDeleteDocument(doc.id, doc.file_url)}
+                                                                            >
+                                                                                Eliminar Archivo
+                                                                            </AlertDialogAction>
+                                                                        </AlertDialogFooter>
+                                                                    </AlertDialogContent>
+                                                                </AlertDialog>
+                                                            )}
                                                         </div>
                                                     </TableCell>
-                                                </motion.tr>
+                                                </TableRow>
                                             ))}
                                         </TableBody>
                                     </Table>
                                 </div>
                             )}
                         </AnimatePresence>
-                        <CommercialPagination page={page} total={total} onChange={setPage} label="archivos" />
+                        <div className="border-t border-border px-6 py-4">
+                            <CommercialPagination page={page} total={total} onChange={setPage} label="archivos" />
+                        </div>
                     </CardContent>
                 </Card>
             </motion.div>

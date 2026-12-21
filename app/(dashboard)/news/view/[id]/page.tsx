@@ -2,10 +2,11 @@
 
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Edit, ArrowLeft, Calendar, User } from "lucide-react"
+import { Edit, ArrowLeft, Calendar, User, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import Image from "next/image"
@@ -46,131 +47,138 @@ export default function ViewNewsPage({ params }: { params: Promise<{ id: string 
 
   if (loading) {
     return (
-      <div className="text-center py-10">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-muted-foreground">Cargando noticia...</p>
-      </div>
+      <Card className="mx-auto max-w-md">
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="mt-4 text-sm text-muted-foreground">Cargando noticia...</p>
+        </CardContent>
+      </Card>
     )
   }
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <div>
+      <Card className="mx-auto max-w-xl">
+        <CardHeader>
           <h1 className="atlas-heading">Ver Noticia</h1>
-          <p className="text-muted-foreground">Detalles de la noticia</p>
-        </div>
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-        <Button variant="outline" asChild>
-          <Link href="/news">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a Noticias
-          </Link>
-        </Button>
-      </div>
+          <CardDescription>No se pudo cargar la publicación</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+          <Button variant="outline" asChild>
+            <Link href="/news">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver a Noticias
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!news) {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Noticia no encontrada</h1>
-        <p className="text-muted-foreground">La noticia que buscas no existe o ha sido eliminada.</p>
-        <Button variant="outline" className="mt-4" asChild>
-          <Link href="/news">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a Noticias
-          </Link>
-        </Button>
-      </div>
+      <Card className="mx-auto max-w-xl">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Noticia no encontrada</h1>
+          <CardDescription>La noticia que buscas no existe o ha sido eliminada.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button variant="outline" asChild>
+            <Link href="/news">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver a Noticias
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <div className="min-w-0 space-y-6 max-w-5xl">
-      {/* Header Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="min-w-0 max-w-4xl mx-auto space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
           variant="ghost"
+          size="sm"
           onClick={() => router.push("/news")}
-          className="group pl-0 hover:pl-2 transition-all duration-300 hover:bg-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+          className="text-muted-foreground hover:text-foreground -ml-2"
         >
-          <ArrowLeft className="h-4 w-4 mr-2 transition-transform group-hover:-translate-x-1" />
+          <ArrowLeft className="h-4 w-4 mr-2" />
           Volver a Noticias
         </Button>
 
-        <div className="flex gap-3">
-          {(user?.role === "admin" || user?.role === "supervisor") && (
-            <Button
-              asChild
-              className="bg-white/50 hover:bg-white border-slate-200/60 text-slate-700 shadow-sm backdrop-blur-sm dark:bg-slate-900/50 dark:hover:bg-slate-900 dark:border-slate-800/60 dark:text-slate-200"
-              variant="outline"
-            >
-              <Link href={`/news/edit/${news.id}`}>
-                <Edit className="h-4 w-4 mr-2" />
-                Editar Noticia
-              </Link>
-            </Button>
-          )}
-        </div>
+        {(user?.role === "admin" || user?.role === "supervisor") && (
+          <Button asChild variant="outline">
+            <Link href={`/news/edit/${news.id}`}>
+              <Edit className="h-4 w-4 mr-2" />
+              Editar Noticia
+            </Link>
+          </Button>
+        )}
       </div>
 
-      <Card className="atlas-story overflow-hidden">
-        {/* Hero Image */}
-        {news.image_url && (
-          <div className="col-span-full relative w-full h-[280px] bg-muted group">
-            <Image
-              src={news.image_url || "/placeholder.svg"}
-              alt={news.title}
-              fill
-              className="object-cover transition-transform duration-700 hover:scale-105"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-60"></div>
-          </div>
-        )}
-
-        <CardHeader className="bg-accent p-5">
-          <div className="flex flex-wrap gap-3 mb-4">
-            <div className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md shadow-sm border border-white/20 flex items-center gap-1.5 ${news.published
-              ? "bg-emerald-500/90 text-white"
-              : "bg-slate-500/90 text-white"
-              }`}>
+      <Card className="overflow-hidden">
+        <CardHeader className="space-y-4 border-b border-border bg-accent/35 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Badge variant={news.published ? "default" : "secondary"}>
               {news.published ? "Publicado" : "Borrador"}
-            </div>
-
-            <div className={`px-3 py-1 rounded-full text-xs font-medium backdrop-blur-md shadow-sm border border-white/20 flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300`}>
+            </Badge>
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
               <Calendar className="h-3.5 w-3.5" />
-              {new Date(news.created_at).toLocaleDateString("es-ES", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-            </div>
+              {new Date(news.created_at).toLocaleDateString("es-ES", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
+            </span>
           </div>
 
-          <CardTitle className="atlas-heading">
-            {news.title}
-          </CardTitle>
+          <h1 className="atlas-heading text-foreground">{news.title}</h1>
 
-          <div className={`flex items-center gap-3 mt-6 text-slate-500 dark:text-slate-400`}>
-            <div className={`h-10 w-10 rounded-full flex items-center justify-center text-lg font-bold shadow-md bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400`}>
-              {news.profiles?.full_name?.charAt(0) || <User className="h-5 w-5" />}
+          <div className="flex items-center gap-3 pt-1">
+            <div className="h-9 w-9 rounded-full flex items-center justify-center text-sm font-bold bg-primary/10 text-primary shrink-0">
+              {news.profiles?.full_name?.charAt(0) || <User className="h-4 w-4" />}
             </div>
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold">Por {news.profiles?.full_name || "Usuario Desconocido"}</span>
-              <span className="text-xs opacity-80">Autor</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate">
+                {news.profiles?.full_name || "Usuario Desconocido"}
+              </p>
+              <p className="text-xs text-muted-foreground">Autor</p>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-5 sm:p-8 space-y-8">
-          <div className="prose prose-lg dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
-            {news.content.split("\n").map((paragraph: string, i: number) => (
-              paragraph.trim() && <p key={i} className="mb-4">{paragraph}</p>
-            ))}
+        {news.image_url && (
+          <div className="relative aspect-[16/9] max-h-[420px] w-full bg-muted border-b border-border overflow-hidden">
+            <Image
+              src={news.image_url || "/placeholder.svg"}
+              alt={news.title}
+              fill
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
+
+        <CardContent className="p-6 sm:p-8 sm:px-10 space-y-8">
+          <div className="max-w-[68ch] space-y-4 text-base text-foreground/90 leading-relaxed">
+            {news.content.split("\n").map((paragraph: string, i: number) =>
+              paragraph.trim() ? <p key={i}>{paragraph}</p> : null
+            )}
           </div>
 
-          <div className="pt-8 mt-8 border-t border-slate-100 dark:border-slate-800 flex justify-center">
-            <p className="text-sm text-slate-400 italic">Fin de la noticia</p>
+          <div className="pt-6 border-t border-border flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">Fin de la noticia</p>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/news">
+                <ArrowLeft className="h-4 w-4 mr-2" />
+                Volver a Noticias
+              </Link>
+            </Button>
           </div>
         </CardContent>
       </Card>

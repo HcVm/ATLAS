@@ -18,6 +18,8 @@ import {
   AlertTriangle,
 } from "lucide-react"
 import { formatDateLong, formatDateTime, getCurrentDateTimeISO } from "@/lib/date-utils"
+import { AtlasLogo } from "@/components/brand/atlas-logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 interface ValidationData {
   quotationNumber: string
@@ -78,242 +80,192 @@ export default function ValidateQuotationPage() {
     return formatDateTime(dateString)
   }
 
+  const shell = (content: React.ReactNode) => (
+    <div className="atlas-public min-h-svh bg-background">
+      <header className="flex items-center justify-between border-b bg-card px-5 py-3 sm:px-10 print:hidden">
+        <AtlasLogo />
+        <ThemeToggle />
+      </header>
+      <main className="atlas-verification py-8 sm:py-10 px-4 sm:px-6">{content}</main>
+    </div>
+  )
+
   if (loading) {
-    return (
-      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="flex items-center justify-center p-8">
-            <div className="flex items-center space-x-3">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-              <span className="text-lg font-medium">Validando cotización...</span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    return shell(
+      <Card className="w-full max-w-md mx-auto">
+        <CardContent className="flex items-center justify-center p-8 gap-3">
+          <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
+          <span className="text-sm font-medium text-foreground">Validando cotización...</span>
+        </CardContent>
+      </Card>
     )
   }
 
   if (error) {
-    return (
-      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-2xl border-red-200">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-              <XCircle className="h-8 w-8 text-red-600" />
-            </div>
-            <CardTitle className="text-red-800">Validación Fallida</CardTitle>
-            <CardDescription className="text-red-600">{error}</CardDescription>
-          </CardHeader>
-          <CardContent className="text-center">
-            <div className="space-y-4">
-              <p className="text-sm text-muted-foreground">La cotización no pudo ser validada. Esto puede deberse a:</p>
-              <ul className="text-sm text-muted-foreground space-y-1 text-left max-w-md mx-auto">
-                <li>• El código QR ha expirado</li>
-                <li>• El hash de validación es inválido</li>
-                <li>• La cotización ha sido desactivada</li>
-                <li>• Error temporal del servidor</li>
-              </ul>
-              <Badge variant="destructive" className="text-xs font-mono">
-                Hash: {hash?.substring(0, 16)}...
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+    return shell(
+      <Card className="w-full max-w-xl mx-auto border-destructive/30">
+        <CardHeader className="items-center text-center">
+          <div className="mb-2 flex h-14 w-14 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+            <XCircle className="h-7 w-7" />
+          </div>
+          <CardTitle className="text-foreground">Validación Fallida</CardTitle>
+          <CardDescription>{error}</CardDescription>
+        </CardHeader>
+        <CardContent className="text-center space-y-4">
+          <p className="text-sm text-muted-foreground">La cotización no pudo ser validada. Esto puede deberse a:</p>
+          <ul className="text-sm text-muted-foreground space-y-1 text-left max-w-sm mx-auto list-disc list-inside">
+            <li>El código QR ha expirado</li>
+            <li>El hash de validación es inválido</li>
+            <li>La cotización ha sido desactivada</li>
+            <li>Error temporal del servidor</li>
+          </ul>
+          <Badge variant="outline" className="font-mono text-xs bg-destructive/10 text-destructive border-destructive/25">
+            Hash: {hash?.substring(0, 16)}...
+          </Badge>
+        </CardContent>
+      </Card>
     )
   }
 
   if (!validation) {
-    return (
-      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="text-center p-8">
-            <XCircle className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <p className="text-lg font-medium text-muted-foreground">No se encontró la validación</p>
-          </CardContent>
-        </Card>
-      </div>
+    return shell(
+      <Card className="w-full max-w-md mx-auto">
+        <CardContent className="text-center p-8 space-y-3">
+          <XCircle className="h-12 w-12 text-muted-foreground mx-auto" />
+          <p className="text-base font-medium text-muted-foreground">No se encontró la validación</p>
+        </CardContent>
+      </Card>
     )
   }
 
-  return (
-    <div className="atlas-verification min-h-svh bg-background p-4">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header de validación exitosa */}
-        <Card className="border-green-200 bg-green-50">
-          <CardHeader className="text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-              <CheckCircle className="h-10 w-10 text-green-600" />
+  return shell(
+    <div className="max-w-4xl mx-auto space-y-6">
+      {/* Surface 1: Certificate Header + Key Quotation Metrics */}
+      <Card className="overflow-hidden">
+        <div className="h-1.5 bg-emerald-500" />
+        <CardHeader className="bg-emerald-500/10 border-b border-border p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <CheckCircle className="h-7 w-7" />
             </div>
-            <CardTitle className="text-2xl text-green-800 flex items-center justify-center gap-2">
-              <Shield className="h-6 w-6" />
-              Cotización Validada Exitosamente
-            </CardTitle>
-            <CardDescription className="text-green-700 text-lg">
-              Esta cotización es auténtica y ha sido verificada oficialmente
-            </CardDescription>
-          </CardHeader>
-        </Card>
-
-        {/* Información principal de la cotización */}
-        <div className="grid gap-6 md:grid-cols-2">
-          {/* Datos de la cotización */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-blue-600" />
-                Información de la Cotización
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-muted-foreground">Número:</span>
-                <Badge variant="outline" className="text-lg font-bold">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="outline" className="bg-card text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1">
+                  <Shield className="h-3 w-3" />
+                  Válido y Auténtico
+                </Badge>
+                <Badge variant="outline" className="font-mono bg-card">
                   {validation.quotationNumber}
                 </Badge>
               </div>
-              <Separator />
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-muted-foreground">Monto Total:</span>
-                <span className="text-2xl font-bold text-green-600">{formatCurrency(validation.totalAmount)}</span>
-              </div>
-              <Separator />
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-muted-foreground">Fecha de Cotización:</span>
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-semibold">{formatDate(validation.quotationDate)}</span>
-                </div>
-              </div>
-              <Separator />
-              <div className="flex justify-between items-center">
-                <span className="font-medium text-muted-foreground">Creado por:</span>
-                <div className="flex items-center gap-2">
-                  <User className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-semibold">{validation.createdBy}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+                Cotización Validada Exitosamente
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Esta cotización fue verificada oficialmente por el sistema ATLAS.
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-6">
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <FileText className="h-3.5 w-3.5 text-primary" />
+                Monto Total
+              </dt>
+              <dd className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-300 tabular-nums">
+                {formatCurrency(validation.totalAmount)}
+              </dd>
+            </div>
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-primary" />
+                Fecha de Cotización
+              </dt>
+              <dd className="text-sm font-semibold text-foreground">{formatDate(validation.quotationDate)}</dd>
+            </div>
+            <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1">
+              <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <User className="h-3.5 w-3.5 text-primary" />
+                Creado por
+              </dt>
+              <dd className="text-sm font-semibold text-foreground">{validation.createdBy}</dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
 
-          {/* Datos del cliente y empresa */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Building className="h-5 w-5 text-purple-600" />
-                Información de Partes
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <h4 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-                  <User className="h-4 w-4" />
-                  Cliente:
-                </h4>
-                <p className="font-medium text-lg">{validation.clientName}</p>
-                <p className="text-sm text-muted-foreground">RUC: {validation.clientRuc}</p>
-              </div>
-              <Separator />
-              <div>
-                <h4 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
-                  <Building className="h-4 w-4" />
-                  Empresa:
-                </h4>
-                <p className="font-medium text-lg">{validation.companyName}</p>
-                <p className="text-sm text-muted-foreground">RUC: {validation.companyRuc}</p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {/* Surface 2: Involved Parties */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Building className="h-5 w-5 text-primary" />
+            Partes Involucradas
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <User className="h-3.5 w-3.5" />
+              Cliente
+            </p>
+            <p className="font-semibold text-base text-foreground">{validation.clientName}</p>
+            <p className="text-sm text-muted-foreground font-mono tabular-nums">RUC: {validation.clientRuc}</p>
+          </div>
+          <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Building className="h-3.5 w-3.5" />
+              Empresa Emisora
+            </p>
+            <p className="font-semibold text-base text-foreground">{validation.companyName}</p>
+            <p className="text-sm text-muted-foreground font-mono tabular-nums">RUC: {validation.companyRuc}</p>
+          </div>
+        </CardContent>
+      </Card>
 
-        {/* Información de seguridad y validación */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-primary" />
-              Información de Seguridad
-            </CardTitle>
-            <CardDescription>Detalles técnicos sobre la validación y autenticidad del documento</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Hash className="h-4 w-4 text-blue-600" />
-                  <span className="font-medium text-gray-700">Hash de Validación:</span>
-                </div>
-                <div className="bg-gray-100 p-3 rounded-lg">
-                  <code className="text-xs font-mono break-all text-foreground">{validation.validationHash}</code>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-green-600" />
-                  <span className="font-medium text-gray-700">Fecha de Creación:</span>
-                </div>
-                <div className="bg-green-100 p-3 rounded-lg">
-                  <p className="text-sm font-semibold text-green-800">{formatDateTimeLocal(validation.createdAt)}</p>
-                </div>
+      {/* Surface 3: Cryptographic Verification & Notice */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Shield className="h-5 w-5 text-primary" />
+            Verificación Criptográfica
+          </CardTitle>
+          <CardDescription>Firma SHA-256 que garantiza la integridad del documento</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-3">
+            <div className="md:col-span-2 space-y-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Hash className="h-3.5 w-3.5 text-primary" />
+                Hash SHA-256
+              </span>
+              <div className="bg-muted/50 border border-border p-3 rounded-xl">
+                <code className="text-xs font-mono break-all text-foreground">{validation.validationHash}</code>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        {/* Características de seguridad */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-green-600" />
-              Características de Seguridad
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <Hash className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">Encriptación</p>
-                <p className="text-xs text-blue-800 font-semibold">SHA-256</p>
-              </div>
-              <div className="text-center p-4 bg-green-50 rounded-lg">
-                <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">Estado</p>
-                <p className="text-xs text-green-800 font-semibold">VÁLIDO</p>
-              </div>
-              <div className="text-center p-4 bg-purple-50 rounded-lg">
-                <Shield className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                <p className="text-sm font-medium text-muted-foreground">Verificación</p>
-                <p className="text-xs text-purple-800 font-semibold">AUTÉNTICO</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Advertencia de seguridad */}
-        <Card className="border-amber-200 bg-amber-50">
-          <CardContent className="p-4">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="h-5 w-5 text-amber-600 mt-0.5" />
-              <div>
-                <h4 className="font-semibold text-amber-800 mb-1">Importante</h4>
-                <p className="text-sm text-amber-700">
-                  Esta validación confirma que la cotización es auténtica y fue generada por el sistema oficial de ATLAS.
-                  El código QR utiliza encriptación SHA-256 para garantizar la integridad del documento.
+            <div className="space-y-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-primary" />
+                Emisión de Hash
+              </span>
+              <div className="bg-emerald-500/10 border border-emerald-500/25 p-3 rounded-xl">
+                <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                  {formatDateTimeLocal(validation.createdAt)}
                 </p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Footer informativo */}
-        <Card className="bg-gray-50">
-          <CardContent className="text-center p-6">
-            <p className="text-sm text-muted-foreground mb-2">Sistema de Validación de Cotizaciones - ATLAS</p>
-            <p className="text-xs text-muted-foreground">Validación realizada el {formatDateTime(getCurrentDateTimeISO())}</p>
-            <p className="text-xs text-muted-foreground mt-1">Todos los derechos reservados © {new Date().getFullYear()}</p>
-          </CardContent>
-        </Card>
-      </div>
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-sm">
+            <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-foreground/90">
+              Esta validación confirma que la cotización fue generada por el sistema oficial de ATLAS. Validación
+              realizada el {formatDateTime(getCurrentDateTimeISO())}.
+            </p>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

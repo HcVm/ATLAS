@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -108,120 +108,113 @@ export function EventFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-card text-foreground border-border">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-lg">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="text-foreground">
             {event?.id ? "Editar Evento" : "Crear Nuevo Evento"}
           </DialogTitle>
-          <p className="text-sm text-muted-foreground">
+          <DialogDescription>
             {event?.id ? "Modifica los detalles de tu evento." : "Añade un nuevo evento a tu calendario."}
-          </p>
+          </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="title" className="text-right text-slate-700 dark:text-slate-300">
-              Título
-            </Label>
+        <div className="atlas-dialog-body space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="title">Título</Label>
             <Input
               id="title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500"
+              placeholder="Título del evento"
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="description" className="text-right text-slate-700 dark:text-slate-300">
-              Descripción
-            </Label>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="description">Descripción</Label>
             <Textarea
               id="description"
               value={description || ""}
               onChange={(e) => setDescription(e.target.value)}
-              className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500"
+              placeholder="Detalles opcionales del evento"
+              rows={3}
             />
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="eventDate" className="text-right text-slate-700 dark:text-slate-300">
-              Fecha
-            </Label>
-            <div className="col-span-3">
-              <DatePickerImproved date={eventDate} setDate={setEventDate} />
+
+          <div className="space-y-1.5">
+            <Label htmlFor="eventDate">Fecha</Label>
+            <DatePickerImproved date={eventDate} setDate={setEventDate} />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="importance">Importancia</Label>
+              <Select value={importance} onValueChange={setImportance}>
+                <SelectTrigger id="importance">
+                  <SelectValue placeholder="Selecciona importancia" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(importanceLabels).map((key) => (
+                    <SelectItem key={key} value={key}>
+                      <span
+                        className={`inline-block h-2.5 w-2.5 rounded-full mr-2 ${importanceColors[key].split(" ")[0]}`}
+                      />
+                      {importanceLabels[key]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="category">Categoría</Label>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger id="category">
+                  <SelectValue placeholder="Selecciona categoría" />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.keys(eventCategoryLabels).map((key) => (
+                    <SelectItem key={key} value={key}>
+                      <span
+                        className={`inline-block h-2.5 w-2.5 rounded-full mr-2 ${eventCategoryColors[key].split(" ")[0]}`}
+                      />
+                      {eventCategoryLabels[key]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="importance" className="text-right text-slate-700 dark:text-slate-300">
-              Importancia
-            </Label>
-            <Select value={importance} onValueChange={setImportance}>
-              <SelectTrigger className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500">
-                <SelectValue placeholder="Selecciona importancia" />
-              </SelectTrigger>
-              <SelectContent className="bg-card border-slate-200 dark:border-slate-600 text-foreground">
-                {Object.keys(importanceLabels).map((key) => (
-                  <SelectItem key={key} value={key} className="hover:bg-slate-100 dark:hover:bg-slate-700">
-                    <span
-                      className={`inline-block h-3 w-3 rounded-full mr-2 ${importanceColors[key].split(" ")[0]}`}
-                    ></span>
-                    {importanceLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="category" className="text-right text-slate-700 dark:text-slate-300">
-              Categoría
-            </Label>
-            <Select value={category} onValueChange={setCategory}>
-              <SelectTrigger className="col-span-3 bg-muted border-slate-200 dark:border-slate-600 text-foreground focus:ring-blue-500">
-                <SelectValue placeholder="Selecciona categoría" />
-              </SelectTrigger>
-              <SelectContent className="bg-card border-slate-200 dark:border-slate-600 text-foreground">
-                {Object.keys(eventCategoryLabels).map((key) => (
-                  <SelectItem key={key} value={key} className="hover:bg-slate-100 dark:hover:bg-slate-700">
-                    <span
-                      className={`inline-block h-3 w-3 rounded-full mr-2 ${eventCategoryColors[key].split(" ")[0]}`}
-                    ></span>
-                    {eventCategoryLabels[key]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="isCompleted" className="text-right text-slate-700 dark:text-slate-300">
-              Completado
-            </Label>
+
+          <label
+            htmlFor="isCompleted"
+            className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3.5 cursor-pointer"
+          >
             <Checkbox
               id="isCompleted"
               checked={isCompleted}
               onCheckedChange={(checked) => setIsCompleted(checked as boolean)}
-              className="col-span-3 border-slate-300 dark:border-slate-600 data-[state=checked]:bg-blue-600 data-[state=checked]:text-white"
             />
-          </div>
+            <div className="space-y-0.5">
+              <p className="text-sm font-medium text-foreground leading-none">Marcar como completado</p>
+              <p className="text-xs text-muted-foreground">Indica si este evento o tarea ya fue finalizado.</p>
+            </div>
+          </label>
         </div>
-        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
-          {event?.id && (
-            <Button
-              variant="destructive"
-              onClick={handleDelete}
-              className="w-full sm:w-auto bg-red-500 hover:bg-red-600 text-white"
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
+        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-between gap-2 sm:space-x-0">
+          {event?.id ? (
+            <Button variant="destructive" onClick={handleDelete} className="w-full sm:w-auto">
+              <Trash2 className="h-4 w-4 mr-1.5" />
               Eliminar
             </Button>
+          ) : (
+            <span className="hidden sm:block" />
           )}
           <div className="flex flex-col-reverse sm:flex-row gap-2 w-full sm:w-auto">
-            <Button
-              variant="outline"
-              onClick={onClose}
-              className="w-full sm:w-auto bg-muted border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
-            >
-              <X className="h-4 w-4 mr-2" />
+            <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
+              <X className="h-4 w-4 mr-1.5" />
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
-              <Save className="h-4 w-4 mr-2" />
+            <Button onClick={handleSubmit} className="w-full sm:w-auto">
+              <Save className="h-4 w-4 mr-1.5" />
               Guardar
             </Button>
           </div>

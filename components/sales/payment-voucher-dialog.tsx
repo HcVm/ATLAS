@@ -232,7 +232,7 @@ export default function PaymentVoucherDialog({
   const getStatusBadge = () => {
     if (!currentVoucher) {
       return (
-        <Badge variant="outline" className="text-gray-500">
+        <Badge variant="outline" className="text-muted-foreground border-border bg-muted/40">
           <FileText className="h-3 w-3 mr-1" />
           Sin comprobante
         </Badge>
@@ -242,7 +242,10 @@ export default function PaymentVoucherDialog({
     switch (currentVoucher.status) {
       case "confirmed":
         return (
-          <Badge variant="default" className="text-green-600 bg-green-50 border-green-200">
+          <Badge
+            variant="outline"
+            className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25"
+          >
             <Check className="h-3 w-3 mr-1" />
             Confirmado
           </Badge>
@@ -261,7 +264,10 @@ export default function PaymentVoucherDialog({
 
         if (confirmations.length > 0) {
           return (
-            <Badge variant="outline" className="text-yellow-600 border-yellow-600">
+            <Badge
+              variant="outline"
+              className="text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/25"
+            >
               <Clock className="h-3 w-3 mr-1" />
               Parcial ({confirmations.join(", ")})
             </Badge>
@@ -269,7 +275,10 @@ export default function PaymentVoucherDialog({
         }
 
         return (
-          <Badge variant="outline" className="text-yellow-600 border-yellow-600">
+          <Badge
+            variant="outline"
+            className="text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/25"
+          >
             <Clock className="h-3 w-3 mr-1" />
             Pendiente
           </Badge>
@@ -309,264 +318,280 @@ export default function PaymentVoucherDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5" />
-            Comprobante de Pago
+      <DialogContent className="atlas-dialog max-w-2xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
+            <FileText className="h-5 w-5 text-primary shrink-0" />
+            <span>Comprobante de Pago</span>
+            {getStatusBadge()}
           </DialogTitle>
           <DialogDescription>
             Gestiona el comprobante de pago para la venta #{sale.sale_number || sale.id.slice(0, 8)}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="atlas-dialog-body space-y-5">
           {/* Sale Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <DollarSign className="h-4 w-4" />
-                Información de la Venta
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground uppercase">Cliente</Label>
-                  <p className="font-medium">{sale.entity_name}</p>
-                </div>
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground uppercase">Monto Total</Label>
-                  <p className="font-bold text-lg">
-                    S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                  </p>
-                </div>
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground uppercase">Fecha de Venta</Label>
-                  <p>{format(new Date(sale.sale_date), "dd/MM/yyyy", { locale: es })}</p>
-                </div>
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground uppercase">Estado</Label>
-                  {getStatusBadge()}
-                </div>
+          <section className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <DollarSign className="h-3.5 w-3.5" />
+              Información de la Venta
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-muted-foreground">Cliente</p>
+                <p className="font-medium text-foreground truncate">{sale.entity_name}</p>
               </div>
-            </CardContent>
-          </Card>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Monto Total</p>
+                <p className="font-bold tabular-nums text-foreground">
+                  S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">Fecha de Venta</p>
+                <p className="font-medium tabular-nums text-foreground">
+                  {format(new Date(sale.sale_date), "dd/MM/yyyy", { locale: es })}
+                </p>
+              </div>
+            </div>
+          </section>
 
           {/* Upload Section */}
           {!currentVoucher && canUpload && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Subir Comprobante</CardTitle>
-                <CardDescription>Sube el comprobante de pago en formato JPG, PNG o PDF (máximo 10MB)</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center">
-                  <Upload className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Arrastra y suelta tu archivo aquí, o haz clic para seleccionar
-                  </p>
-                  <Button onClick={() => fileInputRef.current?.click()} disabled={uploading}>
-                    {uploading ? "Subiendo..." : "Seleccionar Archivo"}
-                  </Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".jpg,.jpeg,.png,.pdf"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                  />
-                </div>
-              </CardContent>
-            </Card>
+            <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Subir Comprobante</h3>
+                <p className="text-xs text-muted-foreground">
+                  Formatos permitidos: JPG, PNG o PDF (máximo 10MB).
+                </p>
+              </div>
+              <div className="border-2 border-dashed border-border rounded-xl bg-muted/30 p-6 text-center">
+                <Upload className="h-10 w-10 mx-auto text-muted-foreground mb-3" />
+                <p className="text-sm text-muted-foreground mb-4">
+                  Arrastra y suelta tu archivo aquí, o haz clic para seleccionar
+                </p>
+                <Button onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                  {uploading ? "Subiendo..." : "Seleccionar Archivo"}
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+              </div>
+            </section>
           )}
 
           {/* Current Voucher */}
           {currentVoucher && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center justify-between">
-                  <span className="flex items-center gap-2">
-                    <FileText className="h-4 w-4" />
-                    Comprobante Actual
-                  </span>
-                  {getStatusBadge()}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground uppercase">Archivo</Label>
-                    <p className="font-medium">{currentVoucher.file_name}</p>
-                  </div>
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground uppercase">Subido por</Label>
-                    <p className="flex items-center gap-1">
-                      <User className="h-3 w-3" />
-                      {currentVoucher.profiles?.full_name || "Usuario"}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground uppercase">Fecha de subida</Label>
-                    <p className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {getFormattedUploadDate(currentVoucher.uploaded_at)}
-                    </p>
-                  </div>
+            <section className="rounded-xl border border-border bg-card p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-primary" />
+                  Comprobante Actual
+                </h3>
+                {getStatusBadge()}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-border bg-muted/30 p-3.5 text-sm">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground">Archivo</p>
+                  <p className="font-medium text-foreground truncate" title={currentVoucher.file_name}>
+                    {currentVoucher.file_name}
+                  </p>
                 </div>
-
-                <div className="flex gap-2">
-                  <Button variant="outline" onClick={handleDownloadVoucher}>
-                    <Download className="h-4 w-4 mr-2" />
-                    Descargar
-                  </Button>
-                  <Button variant="outline" onClick={handleDownloadVoucher}>
-                    <Eye className="h-4 w-4 mr-2" />
-                    Ver
-                  </Button>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-muted-foreground">Subido por</p>
+                  <p className="flex items-center gap-1.5 text-foreground truncate">
+                    <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{currentVoucher.profiles?.full_name || "Usuario"}</span>
+                  </p>
                 </div>
+                <div>
+                  <p className="text-xs font-medium text-muted-foreground">Fecha de subida</p>
+                  <p className="flex items-center gap-1.5 tabular-nums text-foreground">
+                    <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    {getFormattedUploadDate(currentVoucher.uploaded_at)}
+                  </p>
+                </div>
+              </div>
 
-                <Separator />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={handleDownloadVoucher}>
+                  <Download className="h-4 w-4 mr-1.5" />
+                  Descargar
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDownloadVoucher}>
+                  <Eye className="h-4 w-4 mr-1.5" />
+                  Ver
+                </Button>
+              </div>
 
-                {/* Confirmation Status */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Estado de Administración</Label>
-                    <div className="flex items-center gap-2">
-                      {currentVoucher.admin_confirmed ? (
-                        <Badge variant="default" className="text-green-600 bg-green-50">
-                          <Check className="h-3 w-3 mr-1" />
-                          Confirmado
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-yellow-600">
-                          <Clock className="h-3 w-3 mr-1" />
-                          Pendiente
-                        </Badge>
-                      )}
-                    </div>
-                    {getParsedNote("admin_note") && (
-                      <p className="text-sm text-muted-foreground bg-muted p-2 rounded">{getParsedNote("admin_note")}</p>
+              <Separator />
+
+              {/* Confirmation Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Estado de Administración
+                  </Label>
+                  <div>
+                    {currentVoucher.admin_confirmed ? (
+                      <Badge
+                        variant="outline"
+                        className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25"
+                      >
+                        <Check className="h-3 w-3 mr-1" />
+                        Confirmado
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/25"
+                      >
+                        <Clock className="h-3 w-3 mr-1" />
+                        Pendiente
+                      </Badge>
                     )}
                   </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Estado de Contabilidad</Label>
-                    <div className="flex items-center gap-2">
-                      {currentVoucher.accounting_confirmed ? (
-                        <Badge variant="default" className="text-green-600 bg-green-50">
-                          <Check className="h-3 w-3 mr-1" />
-                          Confirmado
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="text-yellow-600">
-                          <Clock className="h-3 w-3 mr-1" />
-                          Pendiente
-                        </Badge>
-                      )}
-                    </div>
-                    {getParsedNote("accounting_note") && (
-                      <p className="text-sm text-muted-foreground bg-muted p-2 rounded">{getParsedNote("accounting_note")}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Admin Confirmation */}
-                {canConfirmAdmin && !currentVoucher.admin_confirmed && currentVoucher.status !== "rejected" && (
-                  <Card className="border-blue-200 bg-blue-50/50">
-                    <CardHeader>
-                      <CardTitle className="text-base text-blue-800">Confirmación de Administración</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div>
-                        <Label htmlFor="admin-notes">Notas (opcional)</Label>
-                        <Textarea
-                          id="admin-notes"
-                          placeholder="Agregar comentarios sobre el comprobante..."
-                          value={adminNotesInput}
-                          onChange={(e) => setAdminNotesInput(e.target.value)}
-                        />
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          onClick={() => handleConfirmation("admin", true)}
-                          disabled={confirmingAdmin || confirmingAccounting}
-                          className="bg-green-600 hover:bg-green-700"
-                        >
-                          <Check className="h-4 w-4 mr-2" />
-                          {confirmingAdmin ? "Confirmando..." : "Confirmar"}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          onClick={() => handleConfirmation("admin", false)}
-                          disabled={confirmingAdmin || confirmingAccounting}
-                        >
-                          <X className="h-4 w-4 mr-2" />
-                          Rechazar
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Accounting Confirmation */}
-                {canConfirmAccounting &&
-                  !currentVoucher.accounting_confirmed &&
-                  currentVoucher.status !== "rejected" && (
-                    <Card className="border-purple-200 bg-purple-50/50">
-                      <CardHeader>
-                        <CardTitle className="text-base text-purple-800">Confirmación de Contabilidad</CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
-                        <div>
-                          <Label htmlFor="accounting-notes">Notas (opcional)</Label>
-                          <Textarea
-                            id="accounting-notes"
-                            placeholder="Agregar comentarios sobre el comprobante..."
-                            value={accountingNotesInput}
-                            onChange={(e) => setAccountingNotesInput(e.target.value)}
-                          />
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            onClick={() => handleConfirmation("accounting", true)}
-                            disabled={confirmingAdmin || confirmingAccounting}
-                            className="bg-green-600 hover:bg-green-700"
-                          >
-                            <Check className="h-4 w-4 mr-2" />
-                            {confirmingAccounting ? "Confirmando..." : "Confirmar"}
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            onClick={() => handleConfirmation("accounting", false)}
-                            disabled={confirmingAdmin || confirmingAccounting}
-                          >
-                            <X className="h-4 w-4 mr-2" />
-                            Rechazar
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
+                  {getParsedNote("admin_note") && (
+                    <p className="text-xs text-foreground bg-card border border-border p-2.5 rounded-lg">
+                      {getParsedNote("admin_note")}
+                    </p>
                   )}
+                </div>
 
-                {/* Rejection Notice */}
-                {currentVoucher.status === "rejected" && (
-                  <Card className="border-red-200 bg-red-50/50">
-                    <CardContent className="pt-6">
-                      <div className="flex items-center gap-2 text-red-800">
-                        <AlertTriangle className="h-4 w-4" />
-                        <span className="font-medium">Comprobante Rechazado</span>
-                      </div>
-                      <p className="text-sm text-red-700 mt-2">
-                        Este comprobante ha sido rechazado. Contacta con el departamento correspondiente para más
-                        información.
-                      </p>
-                    </CardContent>
-                  </Card>
+                <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Estado de Contabilidad
+                  </Label>
+                  <div>
+                    {currentVoucher.accounting_confirmed ? (
+                      <Badge
+                        variant="outline"
+                        className="text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border-emerald-500/25"
+                      >
+                        <Check className="h-3 w-3 mr-1" />
+                        Confirmado
+                      </Badge>
+                    ) : (
+                      <Badge
+                        variant="outline"
+                        className="text-amber-800 dark:text-amber-300 bg-amber-500/10 border-amber-500/25"
+                      >
+                        <Clock className="h-3 w-3 mr-1" />
+                        Pendiente
+                      </Badge>
+                    )}
+                  </div>
+                  {getParsedNote("accounting_note") && (
+                    <p className="text-xs text-foreground bg-card border border-border p-2.5 rounded-lg">
+                      {getParsedNote("accounting_note")}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Admin Confirmation */}
+              {canConfirmAdmin && !currentVoucher.admin_confirmed && currentVoucher.status !== "rejected" && (
+                <div className="rounded-xl border border-blue-500/25 bg-blue-500/10 p-4 space-y-3">
+                  <h4 className="text-sm font-semibold text-blue-800 dark:text-blue-200">
+                    Confirmación de Administración
+                  </h4>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="admin-notes">Notas (opcional)</Label>
+                    <Textarea
+                      id="admin-notes"
+                      placeholder="Agregar comentarios sobre el comprobante..."
+                      value={adminNotesInput}
+                      onChange={(e) => setAdminNotesInput(e.target.value)}
+                      className="bg-background"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      onClick={() => handleConfirmation("admin", true)}
+                      disabled={confirmingAdmin || confirmingAccounting}
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      <Check className="h-4 w-4 mr-1.5" />
+                      {confirmingAdmin ? "Confirmando..." : "Confirmar"}
+                    </Button>
+                    <Button
+                      variant="destructive"
+                      onClick={() => handleConfirmation("admin", false)}
+                      disabled={confirmingAdmin || confirmingAccounting}
+                    >
+                      <X className="h-4 w-4 mr-1.5" />
+                      Rechazar
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Accounting Confirmation */}
+              {canConfirmAccounting &&
+                !currentVoucher.accounting_confirmed &&
+                currentVoucher.status !== "rejected" && (
+                  <div className="rounded-xl border border-primary/25 bg-accent/55 p-4 space-y-3">
+                    <h4 className="text-sm font-semibold text-foreground">
+                      Confirmación de Contabilidad
+                    </h4>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="accounting-notes">Notas (opcional)</Label>
+                      <Textarea
+                        id="accounting-notes"
+                        placeholder="Agregar comentarios sobre el comprobante..."
+                        value={accountingNotesInput}
+                        onChange={(e) => setAccountingNotesInput(e.target.value)}
+                        className="bg-background"
+                      />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        onClick={() => handleConfirmation("accounting", true)}
+                        disabled={confirmingAdmin || confirmingAccounting}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                      >
+                        <Check className="h-4 w-4 mr-1.5" />
+                        {confirmingAccounting ? "Confirmando..." : "Confirmar"}
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        onClick={() => handleConfirmation("accounting", false)}
+                        disabled={confirmingAdmin || confirmingAccounting}
+                      >
+                        <X className="h-4 w-4 mr-1.5" />
+                        Rechazar
+                      </Button>
+                    </div>
+                  </div>
                 )}
-              </CardContent>
-            </Card>
+
+              {/* Rejection Notice */}
+              {currentVoucher.status === "rejected" && (
+                <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4">
+                  <div className="flex items-center gap-2 text-destructive font-medium text-sm">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    <span>Comprobante Rechazado</span>
+                  </div>
+                  <p className="text-sm text-foreground/80 mt-1.5">
+                    Este comprobante ha sido rechazado. Contacta con el departamento correspondiente para más
+                    información.
+                  </p>
+                </div>
+              )}
+            </section>
           )}
+        </div>
+
+        <div className="atlas-dialog-footer flex justify-end">
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

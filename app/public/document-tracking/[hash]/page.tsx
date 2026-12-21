@@ -52,10 +52,10 @@ interface Movement {
 }
 
 const statusBadges: Record<string, { label: string; color: string }> = {
-  pending: { label: "Pendiente", color: "bg-yellow-100 text-yellow-800" },
-  in_progress: { label: "En Proceso", color: "bg-blue-100 text-blue-800" },
-  completed: { label: "Completado", color: "bg-green-100 text-green-800" },
-  cancelled: { label: "Cancelado", color: "bg-red-100 text-red-800" },
+  pending: { label: "Pendiente", color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25" },
+  in_progress: { label: "En Proceso", color: "bg-primary/10 text-primary border-primary/25" },
+  completed: { label: "Completado", color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25" },
+  cancelled: { label: "Cancelado", color: "bg-destructive/10 text-destructive border-destructive/25" },
 }
 
 export default function DocumentTrackingPage() {
@@ -146,14 +146,16 @@ export default function DocumentTrackingPage() {
 
   if (loading) {
     return (
-      <div className="atlas-verification min-h-svh bg-background p-4">
-        <div className="max-w-2xl mx-auto">
+      <div className="atlas-verification py-8 px-4 sm:px-6">
+        <div className="max-w-3xl mx-auto">
           <Card>
-            <CardContent className="pt-6">
-              <div className="space-y-4">
-                <div className="h-8 bg-gray-200 rounded animate-pulse"></div>
-                <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
-                <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+            <CardContent className="p-6 space-y-4">
+              <div className="h-8 w-2/3 bg-muted rounded-lg animate-pulse" />
+              <div className="h-4 w-1/3 bg-muted rounded-lg animate-pulse" />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                <div className="h-14 bg-muted rounded-xl animate-pulse" />
+                <div className="h-14 bg-muted rounded-xl animate-pulse" />
+                <div className="h-14 bg-muted rounded-xl animate-pulse" />
               </div>
             </CardContent>
           </Card>
@@ -164,18 +166,18 @@ export default function DocumentTrackingPage() {
 
   if (error || !document) {
     return (
-      <div className="atlas-verification min-h-svh bg-background p-4">
-        <div className="max-w-2xl mx-auto">
-          <Card className="border-red-200 bg-red-50">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-red-800">
-                <AlertCircle className="h-5 w-5" />
-                {error || "Documento no encontrado"}
-              </CardTitle>
+      <div className="atlas-verification py-12 px-4 sm:px-6">
+        <div className="max-w-lg mx-auto">
+          <Card className="border-destructive/30">
+            <CardHeader className="items-center text-center">
+              <div className="p-3 rounded-2xl bg-destructive/10 text-destructive mb-2">
+                <AlertCircle className="h-6 w-6" />
+              </div>
+              <CardTitle>Documento no encontrado</CardTitle>
+              <CardDescription>
+                {error || "El documento solicitado no existe o no está disponible."}
+              </CardDescription>
             </CardHeader>
-            <CardContent>
-              <p className="text-red-700">{error || "El documento solicitado no existe o no está disponible."}</p>
-            </CardContent>
           </Card>
         </div>
       </div>
@@ -185,71 +187,68 @@ export default function DocumentTrackingPage() {
   const statusBadge = statusBadges[document.status as string] || statusBadges.pending
 
   return (
-    <div className="atlas-verification min-h-svh bg-background p-4">
-      <div className="max-w-4xl mx-auto">
+    <div className="atlas-verification py-8 px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Seguimiento de Documento</h1>
-          <p className="text-muted-foreground">Visualiza el historial de movimientos de tu documento</p>
+        <div className="text-center space-y-1.5">
+          <h1 className="atlas-heading text-foreground">Seguimiento de Documento</h1>
+          <p className="text-muted-foreground">Consulta el estado actual y el historial de movimientos</p>
         </div>
 
         {/* Document Info */}
-        <Card className="mb-6 shadow-sm">
+        <Card>
           <CardHeader>
-            <div className="flex items-start justify-between">
-              <div>
-                <CardTitle className="text-2xl text-foreground">{document.title}</CardTitle>
-                <CardDescription className="text-muted-foreground">No. {document.document_number}</CardDescription>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 space-y-1">
+                <CardTitle className="text-xl sm:text-2xl text-foreground">{document.title}</CardTitle>
+                <CardDescription className="font-mono">No. {document.document_number}</CardDescription>
               </div>
-              <Badge className={statusBadge.color}>{statusBadge.label}</Badge>
+              <Badge variant="outline" className={statusBadge.color}>{statusBadge.label}</Badge>
             </div>
           </CardHeader>
           <Separator />
           <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Created Info */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                  <Clock className="h-4 w-4" />
-                  <span>Fecha de Creación</span>
-                </div>
-                <p className="text-foreground font-medium">
-                  {format(new Date(document.created_at), "dd 'de' MMMM 'de' yyyy 'a las' HH:mm", { locale: es })}
-                </p>
-              </div>
-
-              {/* Creator */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                  <User className="h-4 w-4" />
-                  <span>Creado por</span>
-                </div>
-                <p className="text-foreground font-medium">{document.profiles.full_name}</p>
-              </div>
-
-              {/* Current Location */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-muted-foreground text-sm">
-                  <MapPin className="h-4 w-4" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="rounded-xl border border-primary/20 bg-accent/45 p-4 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold uppercase tracking-wider">
+                  <MapPin className="h-3.5 w-3.5 text-primary" />
                   <span>Ubicación Actual</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div
-                    className="h-3 w-3 rounded-full"
-                    style={{ backgroundColor: document.departments.color || "#888888" }}
-                  ></div>
-                  <p className="text-foreground font-medium">{document.departments.name}</p>
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: document.departments.color || "#3b82f6" }}
+                  />
+                  <p className="text-sm font-semibold text-foreground">{document.departments.name}</p>
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold uppercase tracking-wider">
+                  <Clock className="h-3.5 w-3.5" />
+                  <span>Fecha de Creación</span>
+                </div>
+                <p className="text-sm font-medium text-foreground tabular-nums">
+                  {format(new Date(document.created_at), "dd 'de' MMMM 'de' yyyy, HH:mm", { locale: es })}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-border bg-muted/40 p-4 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-semibold uppercase tracking-wider">
+                  <User className="h-3.5 w-3.5" />
+                  <span>Creado por</span>
+                </div>
+                <p className="text-sm font-medium text-foreground">{document.profiles.full_name}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         {/* Movements Timeline */}
-        <Card className="shadow-sm">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
+              <FileText className="h-5 w-5 text-primary" />
               Historial de Movimientos ({movements.length})
             </CardTitle>
             <CardDescription>Todos los movimientos del documento desde su creación</CardDescription>
@@ -257,46 +256,40 @@ export default function DocumentTrackingPage() {
           <Separator />
           <CardContent className="pt-6">
             {movements.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">No hay movimientos registrados para este documento.</p>
+              <p className="text-sm text-muted-foreground text-center py-8">
+                No hay movimientos registrados para este documento.
+              </p>
             ) : (
               <div className="space-y-6">
                 {movements.map((movement, index) => (
                   <div key={movement.id} className="relative">
-                    {/* Timeline line */}
                     {index < movements.length - 1 && (
-                      <div className="absolute left-5 top-12 h-8 w-0.5 bg-slate-200"></div>
+                      <div className="absolute left-5 top-10 bottom-[-1.5rem] w-px bg-border" />
                     )}
 
-                    {/* Timeline item */}
                     <div className="flex gap-4">
-                      {/* Timeline dot */}
-                      <div className="relative">
+                      <div className="relative shrink-0">
                         <div
-                          className="h-10 w-10 rounded-full border-4 border-white flex items-center justify-center flex-shrink-0"
+                          className="h-10 w-10 rounded-full border-4 border-card flex items-center justify-center shadow-sm"
                           style={{
-                            backgroundColor: movement.to_department?.color || "#888888",
+                            backgroundColor: movement.to_department?.color || "#3b82f6",
                           }}
                         >
-                          <MapPin className="h-5 w-5 text-white" />
+                          <MapPin className="h-4 w-4 text-white" />
                         </div>
                       </div>
 
-                      {/* Movement content */}
-                      <div className="flex-1 pt-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold text-foreground">
-                            {movement.from_department?.name} → {movement.to_department?.name}
-                          </span>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-2">
-                          Por: <span className="font-medium">{movement.profiles.full_name}</span>
+                      <div className="flex-1 min-w-0 pt-1 space-y-1.5">
+                        <p className="font-semibold text-sm sm:text-base text-foreground">
+                          {movement.from_department?.name} → {movement.to_department?.name}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          Por <span className="font-medium text-foreground">{movement.profiles.full_name}</span> ·{" "}
                           {format(new Date(movement.moved_at), "dd MMM yyyy 'a las' HH:mm", { locale: es })}
                         </p>
                         {movement.notes && (
-                          <div className="mt-2 p-3 bg-slate-50 border border-slate-200 rounded text-sm text-slate-700 rounded">
-                            <span className="font-medium">Nota: </span>
+                          <div className="mt-2 p-3 bg-muted/50 border border-border rounded-xl text-sm text-foreground/90 whitespace-pre-line">
+                            <span className="font-semibold">Nota: </span>
                             {movement.notes}
                           </div>
                         )}
@@ -310,24 +303,24 @@ export default function DocumentTrackingPage() {
         </Card>
 
         {/* Footer with Login CTA */}
-        <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-sm font-medium text-blue-900 mb-1">¿Necesitas más información?</p>
-              <p className="text-sm text-blue-700">
-                Inicia sesión para ver información completa del documento, incluyendo archivos adjuntos.
+        <Card className="bg-accent/50 border-border">
+          <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-0.5">
+              <p className="text-sm font-semibold text-foreground">¿Necesitas más información?</p>
+              <p className="text-sm text-muted-foreground">
+                Inicia sesión para consultar los detalles completos y archivos adjuntos del documento.
               </p>
             </div>
             <Button
               onClick={() => {
                 window.location.href = `/auth/login?redirect=/documents/${document.id}`
               }}
-              className="flex-shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground"
+              className="shrink-0"
             >
               Iniciar Sesión
             </Button>
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )

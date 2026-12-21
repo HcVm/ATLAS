@@ -380,58 +380,61 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
       transition={{ duration: 0.5 }}
       className="atlas-application"
     >
-      <aside className="space-y-5 rounded-2xl bg-accent p-5">
-      <div className="flex flex-col gap-4">
-        <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
-          <Link href="/requests/new">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a Tipos de Solicitud
-          </Link>
-        </Button>
-        
-        <div className="flex flex-wrap items-start gap-4">
-          <div className={`p-3 rounded-2xl ${requestType.bg} ${requestType.color} mt-1`}>
-            <Icon className="h-8 w-8" />
-          </div>
-          <div>
-            <h1 className="text-foreground atlas-heading">
-              {requestType.title}
-            </h1>
-            <p className="text-muted-foreground text-lg mt-1">
-              {requestType.description}
-            </p>
+      <aside className="space-y-5 rounded-2xl border border-border bg-accent/55 p-5">
+        <div className="flex flex-col gap-4">
+          <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
+            <Link href="/requests/new">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver a Tipos de Solicitud
+            </Link>
+          </Button>
+
+          <div className="flex items-start gap-3.5">
+            <div className={`p-3 rounded-2xl shrink-0 border border-border/60 ${requestType.bg} ${requestType.color}`}>
+              <Icon className="h-6 w-6" />
+            </div>
+            <div className="min-w-0">
+              <h1 className="atlas-heading text-foreground">{requestType.title}</h1>
+              <p className="text-muted-foreground mt-1">{requestType.description}</p>
+            </div>
           </div>
         </div>
-      </div>
 
-      {timeWarning && (
-        <Alert className="border-orange-200/50 dark:border-orange-800/50 bg-orange-50/50 dark:bg-orange-900/20 text-orange-800 dark:text-orange-200">
-          <Clock className="h-4 w-4" />
-          <AlertDescription>
-            <strong>Importante:</strong> {timeWarning}
-          </AlertDescription>
-        </Alert>
-      )}
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-card/80 p-3.5 text-xs">
+          <div>
+            <dt className="text-muted-foreground">Plazo límite</dt>
+            <dd className="font-semibold text-foreground mt-0.5">{requestType.timeLimit}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Adjuntos</dt>
+            <dd className="font-semibold text-foreground mt-0.5">Máx. 10 MB c/u</dd>
+          </div>
+        </dl>
 
+        {timeWarning && (
+          <Alert className="border-amber-500/30 bg-amber-500/10 text-foreground">
+            <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <AlertDescription>
+              <strong>Importante:</strong> {timeWarning}
+            </AlertDescription>
+          </Alert>
+        )}
       </aside>
-      <Card className="border-border bg-card shadow-lg relative overflow-hidden">
-        <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${requestType.gradient}`} />
-        
+
+      <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle>Formulario de Solicitud</CardTitle>
           <CardDescription>
             Completa los detalles a continuación. Los campos marcados con * son obligatorios.
           </CardDescription>
         </CardHeader>
-        
+
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              
-              {/* Type Specific Fields - BEFORE Reason */}
-              <div className="grid gap-6">
+              <div className="grid gap-5">
                 {resolvedParams.type === "late_justification" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="incident_date"
@@ -439,7 +442,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de la Tardanza</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-card" {...field} />
+                            <Input type="date" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -452,7 +455,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Hora de Llegada</FormLabel>
                           <FormControl>
-                            <Input type="time" className="bg-card" {...field} />
+                            <Input type="time" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -469,7 +472,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                       <FormItem>
                         <FormLabel>Fecha de la Ausencia</FormLabel>
                         <FormControl>
-                          <Input type="date" className="bg-card" {...field} />
+                          <Input type="date" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -486,13 +489,13 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha del Trabajo Extra</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-card" {...field} />
+                            <Input type="date" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="incident_time"
@@ -500,7 +503,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Hora de Inicio</FormLabel>
                             <FormControl>
-                              <Input type="time" className="bg-card" {...field} />
+                              <Input type="time" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -513,7 +516,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                           <FormItem>
                             <FormLabel>Hora de Fin</FormLabel>
                             <FormControl>
-                              <Input type="time" className="bg-card" {...field} />
+                              <Input type="time" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -524,7 +527,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                 )}
 
                 {resolvedParams.type === "permission_request" && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
                       name="incident_date"
@@ -532,7 +535,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de Inicio</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-card" {...field} />
+                            <Input type="date" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -545,7 +548,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         <FormItem>
                           <FormLabel>Fecha de Fin (opcional)</FormLabel>
                           <FormControl>
-                            <Input type="date" className="bg-card" {...field} />
+                            <Input type="date" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -553,102 +556,114 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                     />
                   </div>
                 )}
-                
+
                 {resolvedParams.type === "equipment_request" && (
-                  <div className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="requerimiento_numero"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Requerimiento N°</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Auto-generado" disabled className="bg-muted" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="fecha_entrega_solicitada"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Fecha de Entrega Solicitada</FormLabel>
-                            <FormControl>
-                              <Input type="date" className="bg-card" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <div className="space-y-5">
+                    <div className="space-y-4">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        Datos del Requerimiento
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="requerimiento_numero"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Requerimiento N°</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Auto-generado" disabled className="bg-muted opacity-75" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="fecha_entrega_solicitada"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Fecha de Entrega Solicitada</FormLabel>
+                              <FormControl>
+                                <Input type="date" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="dirigido_a"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Dirigido a</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Nombre del responsable o área" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="area_solicitante"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Área Solicitante</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Área que solicita" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="solicitante_nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Solicitante</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Nombre del solicitante" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="urgencia"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Urgencia</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Selecciona la urgencia" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="low">Baja</SelectItem>
+                                  <SelectItem value="normal">Normal</SelectItem>
+                                  <SelectItem value="high">Alta</SelectItem>
+                                  <SelectItem value="urgent">Urgente</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="dirigido_a"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Dirigido a</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Nombre del responsable o área" className="bg-card" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="area_solicitante"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Área Solicitante</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Área que solicita" className="bg-card" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    <FormField
-                      control={form.control}
-                      name="solicitante_nombre"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Solicitante</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Nombre del solicitante" className="bg-card" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="motivo_requerimiento"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Motivo de Requerimiento</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Describe el motivo del requerimiento"
-                              className="min-h-[80px] resize-none bg-card"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <div className="space-y-3 bg-muted p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center justify-between">
-                        <label className="text-sm font-medium">Ítems Requeridos</label>
+                    <div className="space-y-3 rounded-xl border border-border bg-muted/35 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-foreground">Ítems Requeridos</span>
                         <Button
                           type="button"
                           variant="outline"
@@ -666,28 +681,31 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                         </Button>
                       </div>
 
-                      <div className="overflow-hidden rounded-lg border border-border">
-                        <table className="w-full text-sm">
-                          <thead className="bg-muted">
+                      <div className="atlas-table overflow-x-auto rounded-xl border border-border bg-card">
+                        <table className="w-full min-w-[460px] text-sm">
+                          <thead>
                             <tr>
-                              <th className="p-3 text-left font-medium w-12">#</th>
-                              <th className="p-3 text-left font-medium">Especificaciones / Comentarios</th>
-                              <th className="p-3 text-left font-medium w-24">Cant.</th>
-                              <th className="p-3 text-center font-medium w-12"></th>
+                              <th className="p-3 text-left w-10">#</th>
+                              <th className="p-3 text-left">Especificaciones / Comentarios</th>
+                              <th className="p-3 text-left w-24">Cant.</th>
+                              <th className="p-3 text-center w-12"></th>
                             </tr>
                           </thead>
-                          <tbody className="bg-card">
+                          <tbody>
                             {form.watch("items_requeridos")?.map((item: any, index: number) => (
-                              <tr key={index} className="border-t border-slate-100 dark:border-slate-800">
-                                <td className="p-3 text-center">{index + 1}</td>
+                              <tr key={index} className="border-t border-border align-top">
+                                <td className="p-3 text-center text-muted-foreground tabular-nums pt-4">{index + 1}</td>
                                 <td className="p-3">
                                   <FormField
                                     control={form.control}
                                     name={`items_requeridos.${index}.especificaciones`}
                                     render={({ field }) => (
-                                      <FormControl>
-                                        <Input placeholder="Descripción del ítem" className="h-8" {...field} />
-                                      </FormControl>
+                                      <FormItem className="space-y-1">
+                                        <FormControl>
+                                          <Input placeholder="Descripción del ítem" className="h-9" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
                                     )}
                                   />
                                 </td>
@@ -696,24 +714,28 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                                     control={form.control}
                                     name={`items_requeridos.${index}.cantidad`}
                                     render={({ field }) => (
-                                      <FormControl>
-                                        <Input
-                                          type="number"
-                                          min="1"
-                                          className="h-8"
-                                          {...field}
-                                          onChange={(e) => field.onChange(Number.parseInt(e.target.value) || 1)}
-                                        />
-                                      </FormControl>
+                                      <FormItem className="space-y-1">
+                                        <FormControl>
+                                          <Input
+                                            type="number"
+                                            min="1"
+                                            className="h-9 tabular-nums"
+                                            {...field}
+                                            onChange={(e) => field.onChange(Number.parseInt(e.target.value) || 1)}
+                                          />
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
                                     )}
                                   />
                                 </td>
-                                <td className="p-3">
+                                <td className="p-3 pt-3.5 text-center">
                                   <Button
                                     type="button"
                                     variant="ghost"
-                                    size="sm"
-                                    className="h-8 w-8 p-0 text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                    size="icon"
+                                    aria-label="Eliminar ítem"
+                                    className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                                     onClick={() => {
                                       const items = form.getValues("items_requeridos") ?? []
                                       form.setValue(
@@ -734,23 +756,17 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
 
                     <FormField
                       control={form.control}
-                      name="urgencia"
+                      name="motivo_requerimiento"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Urgencia</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="bg-card">
-                                <SelectValue placeholder="Selecciona la urgencia" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="low">Baja</SelectItem>
-                              <SelectItem value="normal">Normal</SelectItem>
-                              <SelectItem value="high">Alta</SelectItem>
-                              <SelectItem value="urgent">Urgente</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <FormLabel>Motivo de Requerimiento</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Describe el motivo del requerimiento"
+                              className="min-h-[90px] resize-none"
+                              {...field}
+                            />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -768,7 +784,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                     <FormControl>
                       <Textarea
                         placeholder="Describe detalladamente el motivo de tu solicitud..."
-                        className="min-h-[120px] resize-none bg-card text-base"
+                        className="min-h-[120px] resize-none"
                         {...field}
                       />
                     </FormControl>
@@ -777,77 +793,78 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
                 )}
               />
 
-              <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div className="space-y-3 pt-4 border-t border-border">
                 <div>
-                  <FormLabel className="text-base">Archivos Adjuntos</FormLabel>
-                  <CardDescription className="mb-4">
-                    Puedes adjuntar documentos de soporte (PDF, Word, imágenes). Máximo 10MB por archivo.
+                  <FormLabel className="text-sm font-semibold">Documentos de Soporte</FormLabel>
+                  <CardDescription className="mt-0.5">
+                    Puedes adjuntar archivos (PDF, Word, imágenes). Máximo 10 MB por archivo.
                   </CardDescription>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="border-2 border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center bg-muted hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors cursor-pointer" onClick={() => document.getElementById("file-upload")?.click()}>
-                      <div className="p-3 bg-card rounded-full mb-3 shadow-sm">
-                        <Upload className="h-6 w-6 text-blue-500" />
-                      </div>
-                      <p className="text-sm font-medium text-foreground mb-1">
-                        Haz clic para subir archivos
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        PDF, DOCX, JPG, PNG (Max. 10MB)
-                      </p>
-                      <Input
-                        type="file"
-                        multiple
-                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                        id="file-upload"
-                      />
-                    </div>
+                </div>
 
-                    <div className="space-y-3">
-                      {uploadedFiles.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-slate-400 text-sm italic">
-                          No hay archivos seleccionados
-                        </div>
-                      ) : (
-                        uploadedFiles.map((file, index) => (
-                          <div key={index} className="flex items-center justify-between p-3 bg-card border border-slate-100 dark:border-slate-800 rounded-lg shadow-sm">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className="p-2 bg-muted rounded-lg">
-                                <FileText className="h-4 w-4 text-slate-500" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="text-sm font-medium truncate">{file.name}</p>
-                                <p className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</p>
-                              </div>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeFile(index)}
-                              className="text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        ))
-                      )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div
+                    className="border-2 border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center bg-muted/40 hover:bg-accent/50 transition-colors cursor-pointer text-center"
+                    onClick={() => document.getElementById("file-upload")?.click()}
+                  >
+                    <div className="p-2.5 bg-card border border-border rounded-xl mb-2.5">
+                      <Upload className="h-5 w-5 text-primary" />
                     </div>
+                    <p className="text-sm font-medium text-foreground">Haz clic para subir archivos</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">PDF, DOCX, JPG, PNG (máx. 10 MB)</p>
+                    <Input
+                      type="file"
+                      multiple
+                      accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      id="file-upload"
+                    />
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {uploadedFiles.length === 0 ? (
+                      <div className="min-h-[116px] h-full rounded-xl border border-dashed border-border bg-muted/20 flex items-center justify-center p-4 text-muted-foreground text-sm">
+                        No hay archivos seleccionados
+                      </div>
+                    ) : (
+                      uploadedFiles.map((file, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between gap-2 p-3 bg-card border border-border rounded-xl"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="p-2 bg-muted rounded-lg shrink-0">
+                              <FileText className="h-4 w-4 text-muted-foreground" />
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-foreground truncate">{file.name}</p>
+                              <p className="text-xs text-muted-foreground tabular-nums">
+                                {(file.size / 1024 / 1024).toFixed(2)} MB
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label={`Quitar ${file.name}`}
+                            onClick={() => removeFile(index)}
+                            className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 pt-6">
-                <Button variant="outline" asChild className="px-6">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-5 border-t border-border">
+                <Button variant="outline" asChild>
                   <Link href="/requests/new">Cancelar</Link>
                 </Button>
-                <Button 
-                  type="submit" 
-                  disabled={loading}
-                  className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 px-8"
-                >
+                <Button type="submit" disabled={loading}>
                   {loading ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />

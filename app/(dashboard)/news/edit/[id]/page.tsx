@@ -11,7 +11,8 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Switch } from "@/components/ui/switch"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { FileUp, Save, ImageIcon, Trash2, Loader2 } from "lucide-react"
+import { Badge } from "@/components/ui/badge"
+import { ArrowLeft, FileUp, Save, ImageIcon, Trash2, Loader2 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { v4 as uuidv4 } from "uuid"
@@ -23,6 +24,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
   const { user } = useAuth()
   const router = useRouter()
   const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
   const [unavailable, setUnavailable] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [error, setError] = useState("")
@@ -132,7 +134,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
+    setSaving(true)
     setError("")
     setSuccess("")
 
@@ -187,16 +189,24 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
     } catch (error: any) {
       setError(error.message)
     } finally {
-      setLoading(false)
+      setSaving(false)
     }
   }
 
   if (user?.role !== "admin" && user?.role !== "supervisor") {
     return (
-      <div className="text-center py-10">
-        <h1 className="atlas-heading">Acceso Denegado</h1>
-        <p className="text-muted-foreground">No tienes permisos para acceder a esta página.</p>
-      </div>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Acceso Denegado</h1>
+          <CardDescription>No tienes permisos para acceder a esta página.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <Button variant="outline" onClick={() => router.push("/news")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Noticias
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
@@ -208,198 +218,228 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
           <CardDescription>No se pudo abrir la noticia. Comprueba tu conexión y el acceso al borrador.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button onClick={() => router.push("/news")}>Volver a Noticias</Button>
+          <Button onClick={() => router.push("/news")}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Noticias
+          </Button>
         </CardContent>
       </Card>
     )
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="atlas-heading">Editar Noticia</h1>
-        <p className="text-muted-foreground">Actualiza los detalles de la noticia</p>
+    <div className="space-y-6 max-w-6xl mx-auto">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push("/news")}
+            className="text-muted-foreground hover:text-foreground -ml-2"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a Noticias
+          </Button>
+          <div>
+            <h1 className="atlas-heading">Editar Noticia</h1>
+            <p className="text-muted-foreground">Actualiza el contenido, la portada y la visibilidad de la publicación</p>
+          </div>
+        </div>
+        {!loading && (
+          <Badge variant={formData.published ? "default" : "secondary"}>
+            {formData.published ? "Publicado" : "Borrador"}
+          </Badge>
+        )}
       </div>
 
       {loading ? (
-        <div className="text-center py-10">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">Cargando noticia...</p>
-        </div>
+        <Card className="mx-auto max-w-md">
+          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="mt-4 text-sm text-muted-foreground">Cargando noticia...</p>
+          </CardContent>
+        </Card>
       ) : (
-        <div className="atlas-editor atlas-preview">
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle>Información de la Noticia</CardTitle>
-                <CardDescription>Actualiza los detalles de la noticia</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  {error && (
-                    <Alert variant="destructive">
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
+        <div className="atlas-editor">
+          <Card>
+            <CardHeader>
+              <CardTitle>Información de la Noticia</CardTitle>
+              <CardDescription>Edita el titular, el cuerpo y la imagen de portada</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                {error && (
+                  <Alert variant="destructive">
+                    <AlertDescription>{error}</AlertDescription>
+                  </Alert>
+                )}
 
-                  {success && (
-                    <Alert>
-                      <AlertDescription>{success}</AlertDescription>
-                    </Alert>
-                  )}
+                {success && (
+                  <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200">
+                    <AlertDescription>{success}</AlertDescription>
+                  </Alert>
+                )}
 
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="title">Título de la Noticia</Label>
-                      <Input
-                        id="title"
-                        value={formData.title}
-                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                        required
-                        disabled={loading}
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <Label htmlFor="title">Título de la Noticia</Label>
+                  <Input
+                    id="title"
+                    value={formData.title}
+                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                    required
+                    disabled={saving}
+                    className="h-11"
+                  />
+                </div>
 
-                    <div>
-                      <Label htmlFor="content">Contenido</Label>
-                      <Textarea
-                        id="content"
-                        value={formData.content}
-                        onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                        disabled={loading}
-                        rows={8}
-                        required
-                      />
-                    </div>
+                <div className="space-y-2">
+                  <Label htmlFor="content">Contenido</Label>
+                  <Textarea
+                    id="content"
+                    value={formData.content}
+                    onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                    disabled={saving}
+                    rows={9}
+                    required
+                    className="min-h-[220px]"
+                  />
+                </div>
 
-                    <div>
-                      <Label htmlFor="image">Imagen</Label>
-                      <div className="mt-1 flex items-center">
-                        <label
-                          htmlFor="image-upload"
-                          className="cursor-pointer rounded-md font-medium text-primary hover:text-primary/80 flex items-center"
-                        >
-                          <FileUp className="h-4 w-4 mr-2" />
-                          <span>{processing ? "Procesando..." : "Cambiar imagen"}</span>
-                          <input
-                            id="image-upload"
-                            name="image-upload"
-                            type="file"
-                            accept="image/*"
-                            className="sr-only"
-                            onChange={handleImageChange}
-                            disabled={loading || processing}
-                          />
-                        </label>
-                        {imagePreview && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="ml-4 text-red-500"
-                            onClick={handleRemoveImage}
-                            disabled={processing}
-                          >
-                            <Trash2 className="h-4 w-4 mr-1" />
-                            Eliminar
-                          </Button>
-                        )}
-                      </div>
-                      {compressionInfo && (
-                        <div className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-lg p-3 mt-2">
-                          <div className="flex items-center gap-2 text-green-800 dark:text-green-200">
-                            <span className="text-sm font-medium">Imagen Optimizada</span>
-                          </div>
-                          <div className="text-xs text-green-700 dark:text-green-300 mt-1 space-y-1">
-                            <p>Tamaño original: {formatFileSize(compressionInfo.originalSize)}</p>
-                            <p>Tamaño optimizado: {formatFileSize(compressionInfo.compressedSize)}</p>
-                            <p>Ahorro: {compressionInfo.ratio}% menos espacio</p>
-                          </div>
-                        </div>
-                      )}
-                      {processing && (
-                        <div className="flex items-center mt-2 text-sm text-muted-foreground">
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                          Optimizando imagen...
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <Switch
-                        id="published"
-                        checked={formData.published}
-                        onCheckedChange={(checked) => setFormData({ ...formData, published: checked })}
-                        disabled={loading}
-                      />
-                      <Label htmlFor="published">Publicado</Label>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <Button type="submit" disabled={loading || processing}>
-                      {loading ? (
-                        "Guardando..."
-                      ) : processing ? (
-                        "Procesando..."
-                      ) : (
-                        <>
-                          <Save className="h-4 w-4 mr-2" />
-                          Guardar Cambios
-                        </>
-                      )}
+                <div className="space-y-2.5">
+                  <Label htmlFor="image-upload">Imagen de Portada</Label>
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 p-4">
+                    <Button type="button" variant="outline" size="sm" asChild disabled={saving || processing}>
+                      <label htmlFor="image-upload" className="cursor-pointer">
+                        <FileUp className="h-4 w-4 mr-2" />
+                        {processing ? "Procesando..." : imagePreview ? "Cambiar imagen" : "Subir imagen"}
+                        <input
+                          id="image-upload"
+                          name="image-upload"
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={handleImageChange}
+                          disabled={saving || processing}
+                        />
+                      </label>
                     </Button>
+                    {imagePreview && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                        onClick={handleRemoveImage}
+                        disabled={processing || saving}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1.5" />
+                        Quitar imagen
+                      </Button>
+                    )}
+                    <span className="text-xs text-muted-foreground">Se optimiza automáticamente en WebP.</span>
                   </div>
-                </form>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Vista Previa</CardTitle>
-                <CardDescription>Así se verá la noticia</CardDescription>
-              </CardHeader>
-              <CardContent className="flex flex-col items-center">
-                <div className="w-full rounded-lg overflow-hidden">
-                  {imagePreview ? (
-                    <div className="relative h-48 w-full bg-muted rounded-lg overflow-hidden">
-                      <Image
-                        src={imagePreview || "/placeholder.svg"}
-                        alt="Vista previa"
-                        fill
-                        className="object-contain"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                      />
-                    </div>
-                  ) : (
-                    <div className="h-48 bg-muted flex items-center justify-center rounded-lg">
-                      <ImageIcon className="h-12 w-12 text-muted-foreground" />
+                  {compressionInfo && (
+                    <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-200 space-y-1">
+                      <p className="font-semibold">Imagen optimizada</p>
+                      <p>
+                        {formatFileSize(compressionInfo.originalSize)} → {formatFileSize(compressionInfo.compressedSize)} ({compressionInfo.ratio}% de ahorro)
+                      </p>
                     </div>
                   )}
-                  <div className="p-4">
-                    <h3 className="text-lg font-semibold mb-2">{formData.title || "Título de la noticia"}</h3>
-                    <p className="text-muted-foreground text-sm line-clamp-3">
-                      {formData.content || "Contenido de la noticia..."}
-                    </p>
-                    <div className="flex items-center justify-between mt-4">
-                      <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString("es-ES")}</p>
-                      <div
-                        className={`px-2 py-1 text-xs rounded-full ${
-                          formData.published
-                            ? "bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200"
-                            : "bg-muted text-muted-foreground"
-                        }`}
-                      >
-                        {formData.published ? "Publicado" : "Borrador"}
-                      </div>
+                  {processing && (
+                    <div className="flex items-center text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      Optimizando imagen...
                     </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/40 p-4">
+                  <div className="space-y-0.5">
+                    <Label htmlFor="published" className="text-sm font-semibold">Publicar noticia</Label>
+                    <p className="text-xs text-muted-foreground">
+                      {formData.published
+                        ? "Visible para todo el equipo en el tablero y noticias."
+                        : "Guardada como borrador; visible solo para editores."}
+                    </p>
+                  </div>
+                  <Switch
+                    id="published"
+                    checked={formData.published}
+                    onCheckedChange={(checked) => setFormData({ ...formData, published: checked })}
+                    disabled={saving}
+                  />
+                </div>
+
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 border-t border-border pt-5">
+                  <Button type="button" variant="outline" onClick={() => router.push("/news")} disabled={saving}>
+                    Cancelar
+                  </Button>
+                  <Button type="submit" disabled={saving || processing}>
+                    {saving ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Guardando...
+                      </>
+                    ) : processing ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        Procesando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="h-4 w-4 mr-2" />
+                        Guardar Cambios
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card className="lg:sticky lg:top-20">
+            <CardHeader>
+              <CardTitle className="text-base">Vista Previa</CardTitle>
+              <CardDescription>Así se presentará la noticia al equipo</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="w-full overflow-hidden rounded-xl border border-border bg-background">
+                {imagePreview ? (
+                  <div className="relative aspect-[16/9] w-full bg-muted overflow-hidden">
+                    <Image
+                      src={imagePreview || "/placeholder.svg"}
+                      alt="Vista previa"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 40vw"
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-[16/9] bg-muted flex items-center justify-center">
+                    <ImageIcon className="h-10 w-10 text-muted-foreground" />
+                  </div>
+                )}
+                <div className="p-4 space-y-2.5">
+                  <h3 className="text-base font-semibold leading-snug text-foreground">
+                    {formData.title || "Título de la noticia"}
+                  </h3>
+                  <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">
+                    {formData.content || "Contenido de la noticia..."}
+                  </p>
+                  <div className="flex items-center justify-between pt-2 border-t border-border">
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {new Date().toLocaleDateString("es-ES")}
+                    </p>
+                    <Badge variant={formData.published ? "default" : "secondary"}>
+                      {formData.published ? "Publicado" : "Borrador"}
+                    </Badge>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

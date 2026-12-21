@@ -224,164 +224,187 @@ const DeliveryDetailsDialog = memo(
 
     return (
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto rounded-2xl bg-card border-border shadow-2xl">
-          <DialogHeader>
-            <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-              <DialogTitle>Detalles Completos de Entrega</DialogTitle>
-              {onOpenDossier && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onOpenDossier(delivery.sale_id)}
-                  className="gap-1.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
-                >
-                  <FileText className="h-3.5 w-3.5" />
-                  Ver Expediente
-                </Button>
-              )}
-            </div>
+        <DialogContent className="atlas-dialog max-w-2xl">
+          <DialogHeader className="atlas-dialog-header">
+            <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
+              <span>Detalles de Entrega</span>
+              <Badge variant="outline" className="font-mono text-xs">
+                #{delivery.sales.sale_number || "N/A"}
+              </Badge>
+              <Badge
+                variant="outline"
+                className={
+                  delivery.delivery_status === "signed_guide"
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                    : delivery.delivery_status === "cancelled"
+                      ? "bg-destructive/10 text-destructive border-destructive/25"
+                      : "bg-muted text-muted-foreground border-border"
+                }
+              >
+                {getDeliveryStatusLabel(delivery.delivery_status)}
+              </Badge>
+            </DialogTitle>
+            <DialogDescription>
+              {delivery.sales.entity_name} · RUC {delivery.sales.entity_ruc}
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-6">
-            <div className="space-y-3">
-              <h3 className="font-semibold text-lg">Información de la Venta</h3>
-              <div className="grid grid-cols-2 gap-4">
+
+          <div className="atlas-dialog-body space-y-5">
+            {/* Información de la Venta */}
+            <section className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Información de la Venta
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-sm text-muted-foreground">Número de Venta</p>
-                  <p className="font-medium">#{delivery.sales.sale_number || "N/A"}</p>
+                  <p className="text-xs text-muted-foreground">Cliente</p>
+                  <p className="font-medium text-foreground">{delivery.sales.entity_name}</p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Fecha de Venta</p>
-                  <p className="font-medium">
+                  <p className="text-xs text-muted-foreground">RUC</p>
+                  <p className="font-mono font-medium text-foreground">{delivery.sales.entity_ruc}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Fecha de Venta</p>
+                  <p className="font-medium tabular-nums text-foreground">
                     {format(parseDate(delivery.sales.sale_date), "dd/MM/yyyy", { locale: es })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Cliente</p>
-                  <p className="font-medium">{delivery.sales.entity_name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">RUC</p>
-                  <p className="font-medium">{delivery.sales.entity_ruc}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Total</p>
-                  <p className="font-medium">
+                  <p className="text-xs text-muted-foreground">Total</p>
+                  <p className="font-semibold tabular-nums text-foreground">
                     S/ {delivery.sales.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">Estado de Venta</p>
-                  <Badge variant="outline">{delivery.sales.sale_status}</Badge>
-                </div>
-              </div>
-              {delivery.sales.ocam && (
-                <div>
-                  <p className="text-sm text-muted-foreground">OCAM</p>
-                  <Badge variant="outline" className="bg-orange-50 border-orange-200 text-orange-700">
-                    {delivery.sales.ocam}
+                  <p className="text-xs text-muted-foreground">Estado de Venta</p>
+                  <Badge variant="outline" className="bg-card mt-0.5">
+                    {delivery.sales.sale_status}
                   </Badge>
                 </div>
-              )}
-              {delivery.sales.warehouse_manager && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Encargado de Almacén</p>
-                  <Badge variant="outline" className="bg-blue-50 border-blue-200 text-blue-700">
-                    {delivery.sales.warehouse_manager}
-                  </Badge>
-                </div>
-              )}
-            </div>
-
-            {delivery.sales.final_destination && (
-              <div className="space-y-2">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  Dirección de Entrega
-                </h3>
-                <p className="text-sm bg-muted p-3 rounded-lg">{delivery.sales.final_destination}</p>
-              </div>
-            )}
-
-            {(delivery.sales.delivery_start_date || delivery.sales.delivery_end_date) && (
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  Plazo de Entrega
-                </h3>
-                <div className="grid grid-cols-2 gap-4">
-                  {delivery.sales.delivery_start_date && (
-                    <div>
-                      <p className="text-sm text-muted-foreground">Fecha de Inicio</p>
-                      <p className="font-medium text-blue-600">
-                        {format(parseDate(delivery.sales.delivery_start_date), "dd/MM/yyyy", { locale: es })}
-                      </p>
-                    </div>
-                  )}
-                  {delivery.sales.delivery_end_date && (
-                    <div>
-                      <p className="text-sm text-muted-foreground">Fecha de Fin</p>
-                      <p className="font-medium text-blue-600">
-                        {format(parseDate(delivery.sales.delivery_end_date), "dd/MM/yyyy", { locale: es })}
-                      </p>
-                    </div>
-                  )}
-                </div>
-                {delivery.sales.delivery_start_date && delivery.sales.delivery_end_date && (
-                  <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg">
-                    <p className="text-sm text-blue-700">
-                      <strong>Plazo:</strong>{" "}
-                      {format(parseDate(delivery.sales.delivery_start_date), "dd/MM/yyyy", { locale: es })} -{" "}
-                      {format(parseDate(delivery.sales.delivery_end_date), "dd/MM/yyyy", { locale: es })}
-                    </p>
+                {(delivery.sales.ocam || delivery.sales.warehouse_manager) && (
+                  <div className="flex flex-wrap items-start gap-2 pt-1">
+                    {delivery.sales.ocam && (
+                      <Badge
+                        variant="outline"
+                        className="bg-amber-500/10 border-amber-500/25 text-amber-800 dark:text-amber-300 font-mono text-xs"
+                      >
+                        OCAM: {delivery.sales.ocam}
+                      </Badge>
+                    )}
+                    {delivery.sales.warehouse_manager && (
+                      <Badge
+                        variant="outline"
+                        className="bg-blue-500/10 border-blue-500/25 text-blue-700 dark:text-blue-300 text-xs"
+                      >
+                        Almacén: {delivery.sales.warehouse_manager}
+                      </Badge>
+                    )}
                   </div>
                 )}
               </div>
+            </section>
+
+            {/* Dirección y Plazo */}
+            {(delivery.sales.final_destination || delivery.sales.delivery_start_date || delivery.sales.delivery_end_date) && (
+              <section className="rounded-xl border border-border bg-card p-4 space-y-3">
+                {delivery.sales.final_destination && (
+                  <div className="space-y-1">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5" />
+                      Dirección de Entrega
+                    </h3>
+                    <p className="text-sm text-foreground">{delivery.sales.final_destination}</p>
+                  </div>
+                )}
+
+                {(delivery.sales.delivery_start_date || delivery.sales.delivery_end_date) && (
+                  <div
+                    className={
+                      delivery.sales.final_destination ? "pt-3 border-t border-border space-y-2" : "space-y-2"
+                    }
+                  >
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Plazo de Entrega
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                      {delivery.sales.delivery_start_date && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Fecha de Inicio</p>
+                          <p className="font-medium tabular-nums text-primary">
+                            {format(parseDate(delivery.sales.delivery_start_date), "dd/MM/yyyy", { locale: es })}
+                          </p>
+                        </div>
+                      )}
+                      {delivery.sales.delivery_end_date && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Fecha de Fin</p>
+                          <p className="font-medium tabular-nums text-primary">
+                            {format(parseDate(delivery.sales.delivery_end_date), "dd/MM/yyyy", { locale: es })}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </section>
             )}
 
-            <div className="space-y-3">
-              <h3 className="font-semibold text-lg flex items-center gap-2">
-                <Package2 className="h-4 w-4" />
+            {/* Productos */}
+            <section className="space-y-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                <Package2 className="h-3.5 w-3.5" />
                 Productos ({delivery.sales.sale_items?.length || 0})
               </h3>
               <div className="space-y-2">
                 {delivery.sales.sale_items?.map((item, index) => (
-                  <div key={index} className="flex justify-between items-center p-3 bg-muted rounded-lg">
-                    <div className="flex-1">
-                      <p className="font-medium">{item.product_name}</p>
+                  <div
+                    key={index}
+                    className="flex flex-wrap justify-between items-start gap-2 p-3.5 bg-muted/35 border border-border rounded-xl"
+                  >
+                    <div className="flex-1 min-w-0 space-y-0.5">
+                      <p className="font-medium text-sm text-foreground">{item.product_name}</p>
                       {item.product_code && (
-                        <p className="text-sm text-muted-foreground">
-                          Código: <span className="font-mono bg-background px-1 rounded">{item.product_code}</span>
+                        <p className="text-xs text-muted-foreground">
+                          Código: <span className="font-mono bg-card border border-border px-1.5 py-0.5 rounded">{item.product_code}</span>
                         </p>
                       )}
                       {item.product_brand && (
-                        <p className="text-sm text-muted-foreground">Marca: {item.product_brand}</p>
+                        <p className="text-xs text-muted-foreground">Marca: {item.product_brand}</p>
                       )}
                       {item.product_description && (
-                        <p className="text-sm text-muted-foreground">{item.product_description}</p>
+                        <p className="text-xs text-muted-foreground">{item.product_description}</p>
                       )}
                     </div>
-                    <div className="text-right">
-                      <p className="font-semibold">Cantidad: {item.quantity}</p>
-                    </div>
+                    <Badge variant="outline" className="bg-card tabular-nums shrink-0">
+                      Cant: {item.quantity}
+                    </Badge>
                   </div>
-                )) || <p className="text-muted-foreground text-center py-4">No hay productos registrados</p>}
+                )) || (
+                  <p className="text-sm text-muted-foreground text-center py-6 rounded-xl border border-dashed border-border">
+                    No hay productos registrados
+                  </p>
+                )}
               </div>
-            </div>
+            </section>
 
-            <div className="space-y-3">
-              <h3 className="font-semibold text-lg">Información de Entrega</h3>
-              <div className="grid grid-cols-2 gap-4">
+            {/* Información de Entrega */}
+            <section className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Información de Entrega
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-sm text-muted-foreground">Estado</p>
+                  <p className="text-xs text-muted-foreground">Estado</p>
                   <Badge
-                    variant="secondary"
+                    variant="outline"
                     className={
                       delivery.delivery_status === "signed_guide"
-                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200"
+                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 mt-0.5"
                         : delivery.delivery_status === "cancelled"
-                          ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200" // Added cancelled badge color
-                          : ""
+                          ? "bg-destructive/10 text-destructive border-destructive/25 mt-0.5"
+                          : "bg-card mt-0.5"
                     }
                   >
                     {getDeliveryStatusLabel(delivery.delivery_status)}
@@ -389,68 +412,82 @@ const DeliveryDetailsDialog = memo(
                 </div>
                 {delivery.tracking_number && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Tracking</p>
-                    <p className="font-mono text-sm">{delivery.tracking_number}</p>
+                    <p className="text-xs text-muted-foreground">Tracking</p>
+                    <p className="font-mono text-sm text-foreground">{delivery.tracking_number}</p>
                   </div>
                 )}
                 {delivery.actual_delivery_date && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Fecha de Entrega</p>
-                    <p className="font-medium text-green-600">
+                    <p className="text-xs text-muted-foreground">Fecha de Entrega</p>
+                    <p className="font-medium tabular-nums text-emerald-700 dark:text-emerald-400">
                       {format(parseDate(delivery.actual_delivery_date), "dd/MM/yyyy", { locale: es })}
                     </p>
                   </div>
                 )}
                 {delivery.assigned_user?.full_name && (
                   <div>
-                    <p className="text-sm text-muted-foreground">Asignado a</p>
-                    <p className="font-medium">{delivery.assigned_user.full_name}</p>
+                    <p className="text-xs text-muted-foreground">Asignado a</p>
+                    <p className="font-medium text-foreground">{delivery.assigned_user.full_name}</p>
                   </div>
                 )}
               </div>
               {delivery.notes && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Notas</p>
-                  <p className="text-sm bg-muted p-3 rounded-lg">{delivery.notes}</p>
+                <div className="pt-2 border-t border-border">
+                  <p className="text-xs text-muted-foreground mb-1">Notas</p>
+                  <p className="text-sm text-foreground bg-card border border-border p-3 rounded-lg">
+                    {delivery.notes}
+                  </p>
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* === HISTORIAL DE ESTADOS === */}
+            {/* Historial de Estados */}
             {delivery.delivery_status_history && delivery.delivery_status_history.length > 0 && (
-              <div className="space-y-3">
-                <h3 className="font-semibold text-lg flex items-center gap-2">
-                  <History className="h-4 w-4" />
+              <section className="space-y-2.5">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <History className="h-3.5 w-3.5" />
                   Historial de Estados
                 </h3>
-                <div className="relative border-l-2 border-muted-foreground/20 ml-3">
-                  {delivery.delivery_status_history
+                <div className="relative border-l-2 border-border ml-2.5 space-y-3">
+                  {[...delivery.delivery_status_history]
                     .sort((a, b) => new Date(a.changed_at).getTime() - new Date(b.changed_at).getTime())
-                    .map((entry, index) => (
-                      <div key={entry.id} className="mb-4 ml-6 relative">
+                    .map((entry) => (
+                      <div key={entry.id} className="ml-5 relative">
                         <div
-                          className={`absolute -left-7 top-1 w-3 h-3 rounded-full ${statusToColor(entry.new_status)}`}
+                          className={`absolute -left-[27px] top-1 w-3 h-3 rounded-full ring-4 ring-card ${statusToColor(entry.new_status)}`}
                         />
                         <div className="flex flex-col">
-                          <p className="text-sm font-medium">
+                          <p className="text-sm font-medium text-foreground">
                             {entry.previous_status ? (
                               <>
                                 {statusToLabel(entry.previous_status)} →{" "}
-                                <span className="font-bold">{statusToLabel(entry.new_status)}</span>
+                                <span className="font-semibold">{statusToLabel(entry.new_status)}</span>
                               </>
                             ) : (
-                              <span className="font-bold">Inicio: {statusToLabel(entry.new_status)}</span>
+                              <span className="font-semibold">Inicio: {statusToLabel(entry.new_status)}</span>
                             )}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs tabular-nums text-muted-foreground">
                             {format(parseDate(entry.changed_at), "dd/MM/yyyy HH:mm", { locale: es })}
-                            {entry.changed_by_user?.full_name && ` • ${entry.changed_by_user.full_name}`}
+                            {entry.changed_by_user?.full_name && ` · ${entry.changed_by_user.full_name}`}
                           </p>
                         </div>
                       </div>
                     ))}
                 </div>
-              </div>
+              </section>
+            )}
+          </div>
+
+          <div className="atlas-dialog-footer flex flex-wrap items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={onClose}>
+              Cerrar
+            </Button>
+            {onOpenDossier && (
+              <Button type="button" size="sm" onClick={() => onOpenDossier(delivery.sale_id)} className="gap-1.5">
+                <FileText className="h-3.5 w-3.5" />
+                Ver Expediente
+              </Button>
             )}
           </div>
         </DialogContent>
@@ -1305,74 +1342,98 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
           />
 
           <Dialog open={!!selectedDelivery} onOpenChange={(open) => !open && setSelectedDelivery(null)}>
-            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto rounded-2xl">
-              <DialogHeader>
+            <DialogContent className="atlas-dialog sm:max-w-xl">
+              <DialogHeader className="atlas-dialog-header">
                 <DialogTitle>{canEditDeliveryStatus ? "Editar Entrega" : "Consultar entrega"}</DialogTitle>
-                <DialogDescription>{canEditDeliveryStatus ? "Los adjuntos se guardan al subirlos." : "Consulta los datos y descarga los adjuntos."}</DialogDescription>
+                <DialogDescription>
+                  {canEditDeliveryStatus
+                    ? "Los adjuntos se guardan al subirlos."
+                    : "Consulta los datos y descarga los adjuntos."}
+                </DialogDescription>
               </DialogHeader>
               {selectedDelivery && (
-                <div className="grid gap-4 py-4">
-                  <div className="grid gap-2">
-                    <Label htmlFor="tracking">Número de Tracking</Label>
-                    <Input
-                      id="tracking"
-                      readOnly={!canEditDeliveryStatus}
-                      value={editingDelivery.tracking_number || ""}
-                      onChange={(e) => setEditingDelivery({ ...editingDelivery, tracking_number: e.target.value })}
-                      placeholder="Ej: 123456789"
-                    />
+                <div className="atlas-dialog-body space-y-5">
+                  <div className="space-y-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Datos de Envío
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="tracking">Número de Tracking</Label>
+                        <Input
+                          id="tracking"
+                          readOnly={!canEditDeliveryStatus}
+                          value={editingDelivery.tracking_number || ""}
+                          onChange={(e) => setEditingDelivery({ ...editingDelivery, tracking_number: e.target.value })}
+                          placeholder="Ej: 123456789"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="assigned">Asignado a</Label>
+                        <Input
+                          id="assigned"
+                          readOnly={!canEditDeliveryStatus}
+                          value={editingDelivery.assigned_to || ""}
+                          onChange={(e) => setEditingDelivery({ ...editingDelivery, assigned_to: e.target.value })}
+                          placeholder="ID del perfil del repartidor"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="notes">Notas</Label>
+                      <Textarea
+                        id="notes"
+                        readOnly={!canEditDeliveryStatus}
+                        value={editingDelivery.notes || ""}
+                        onChange={(e) => setEditingDelivery({ ...editingDelivery, notes: e.target.value })}
+                        placeholder="Notas adicionales..."
+                        rows={3}
+                      />
+                    </div>
                   </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="assigned">Asignado a</Label>
-                    <Input
-                      id="assigned"
-                      readOnly={!canEditDeliveryStatus}
-                      value={editingDelivery.assigned_to || ""}
-                      onChange={(e) => setEditingDelivery({ ...editingDelivery, assigned_to: e.target.value })}
-                      placeholder="ID del perfil del repartidor"
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="notes">Notas</Label>
-                    <Textarea
-                      id="notes"
-                      readOnly={!canEditDeliveryStatus}
-                      value={editingDelivery.notes || ""}
-                      onChange={(e) => setEditingDelivery({ ...editingDelivery, notes: e.target.value })}
-                      placeholder="Notas adicionales..."
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Documentos</Label>
-                    <DeliveryDocumentsLink
-                      deliveryId={selectedDelivery.id}
-                      linkedDocuments={selectedDelivery.delivery_documents || []}
-                      onDocumentsChange={(docs: any) => {
-                        setSelectedDelivery((prev) => prev?.id === selectedDelivery.id ? ({ ...prev, delivery_documents: docs }) : prev)
-                      }}
-                      companyId={selectedDelivery.sales.company_id}
-                    canEdit={canEditDeliveryStatus}
-                    />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label>Adjuntos</Label>
-                    <DeliveryAttachments
-                      key={selectedDelivery.id}
-                      deliveryId={selectedDelivery.id}
-                      attachments={selectedDelivery.delivery_attachments || []}
-                      onAttachmentsChange={(atts: any) => {
-                        setSelectedDelivery((prev) => prev?.id === selectedDelivery.id ? ({ ...prev, delivery_attachments: atts }) : prev)
-                      }}
-                      canEdit={canEditDeliveryStatus}
-                    />
+
+                  <div className="space-y-4 pt-3 border-t border-border">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Documentos y Adjuntos
+                    </h4>
+                    <div className="space-y-2">
+                      <Label>Documentos</Label>
+                      <DeliveryDocumentsLink
+                        deliveryId={selectedDelivery.id}
+                        linkedDocuments={selectedDelivery.delivery_documents || []}
+                        onDocumentsChange={(docs: any) => {
+                          setSelectedDelivery((prev) =>
+                            prev?.id === selectedDelivery.id ? { ...prev, delivery_documents: docs } : prev,
+                          )
+                        }}
+                        companyId={selectedDelivery.sales.company_id}
+                        canEdit={canEditDeliveryStatus}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Adjuntos</Label>
+                      <DeliveryAttachments
+                        key={selectedDelivery.id}
+                        deliveryId={selectedDelivery.id}
+                        attachments={selectedDelivery.delivery_attachments || []}
+                        onAttachmentsChange={(atts: any) => {
+                          setSelectedDelivery((prev) =>
+                            prev?.id === selectedDelivery.id ? { ...prev, delivery_attachments: atts } : prev,
+                          )
+                        }}
+                        canEdit={canEditDeliveryStatus}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
-              <DialogFooter>
+              <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
                 <Button variant="outline" onClick={() => setSelectedDelivery(null)}>
                   Cancelar
                 </Button>
-                <Button disabled={!canEditDeliveryStatus} onClick={handleUpdateDelivery}>Guardar Cambios</Button>
+                <Button disabled={!canEditDeliveryStatus} onClick={handleUpdateDelivery}>
+                  Guardar Cambios
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>

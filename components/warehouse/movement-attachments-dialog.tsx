@@ -3,7 +3,7 @@
 import type React from "react"
 
 import { useState, useEffect } from "react"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -290,13 +290,13 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
   const getMovementTypeColor = (type: string) => {
     switch (type) {
       case "entrada":
-        return "bg-green-100 text-green-800"
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
       case "salida":
-        return "bg-red-100 text-red-800"
+        return "bg-destructive/10 text-destructive border-destructive/25"
       case "ajuste":
-        return "bg-blue-100 text-blue-800"
+        return "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25"
       default:
-        return "bg-gray-100 text-gray-800"
+        return "bg-muted text-muted-foreground border-border"
     }
   }
 
@@ -310,189 +310,151 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Paperclip className="h-5 w-5" />
-            Gestionar Archivos Adjuntos
+      <DialogContent className="atlas-dialog max-w-4xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
+            <Paperclip className="h-5 w-5 text-primary shrink-0" />
+            <span>Gestionar Archivos Adjuntos</span>
+            <Badge variant="outline" className={getMovementTypeColor(movementInfo.movement_type)}>
+              {movementInfo.movement_type.charAt(0).toUpperCase() + movementInfo.movement_type.slice(1)}
+            </Badge>
           </DialogTitle>
+          <DialogDescription>
+            Consulta, reemplaza o agrega facturas y documentos de sustento para este movimiento.
+          </DialogDescription>
         </DialogHeader>
 
-        <Card className="bg-muted/50">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              Información Completa del Movimiento
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-              <div className="space-y-3">
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground">TIPO DE MOVIMIENTO</Label>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Badge className={getMovementTypeColor(movementInfo.movement_type)}>
-                      {movementInfo.movement_type.charAt(0).toUpperCase() + movementInfo.movement_type.slice(1)}
-                    </Badge>
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground">PRODUCTO</Label>
-                  <div className="mt-1">
-                    <div className="font-medium">{movementInfo.products?.name || "Producto eliminado"}</div>
-                    <div className="text-muted-foreground">Código: {movementInfo.products?.code || "N/A"}</div>
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground">CANTIDAD</Label>
-                  <div className="mt-1 font-medium">
-                    {movementInfo.movement_type === "entrada"
-                      ? "+"
-                      : movementInfo.movement_type === "salida"
-                        ? "-"
-                        : "±"}
-                    {movementInfo.quantity} {movementInfo.products?.unit_of_measure || "unidades"}
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground">FECHA DEL MOVIMIENTO</Label>
-                  <div className="flex items-center gap-2 mt-1">
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                    <span>{formatDate(movementInfo.movement_date)}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <Label className="text-xs font-medium text-muted-foreground">CREADO POR</Label>
-                  <div className="flex items-center gap-2 mt-1">
-                    <User className="h-4 w-4 text-muted-foreground" />
-                    <span>{movementInfo.profiles?.full_name || "Usuario eliminado"}</span>
-                  </div>
-                </div>
+        <div className="atlas-dialog-body space-y-6">
+          {/* Compact Movement Summary */}
+          <section className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+              <div className="sm:col-span-2 min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Producto</p>
+                <p className="font-semibold text-foreground truncate">
+                  {movementInfo.products?.name || "Producto eliminado"}
+                </p>
+                <p className="text-xs font-mono text-muted-foreground">
+                  Código: {movementInfo.products?.code || "N/A"}
+                </p>
               </div>
-
-              <div className="space-y-3">
-                {movementInfo.movement_type === "salida" && (movementInfo.sale_price || movementInfo.total_amount) && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">INFORMACIÓN DE VENTA</Label>
-                    <div className="mt-1 space-y-1">
-                      {movementInfo.sale_price && (
-                        <div>
-                          Precio unitario:{" "}
-                          <span className="font-medium">{formatCurrency(movementInfo.sale_price)}</span>
-                        </div>
-                      )}
-                      {movementInfo.total_amount && (
-                        <div>
-                          Total:{" "}
-                          <span className="font-medium text-green-600">
-                            {formatCurrency(movementInfo.total_amount)}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {movementInfo.purchase_order_number && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">ORDEN DE COMPRA</Label>
-                    <div className="mt-1 font-medium">{movementInfo.purchase_order_number}</div>
-                  </div>
-                )}
-
-                {movementInfo.destination_entity_name && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">CLIENTE/ENTIDAD DESTINO</Label>
-                    <div className="mt-1">
-                      <div className="font-medium">{movementInfo.destination_entity_name}</div>
-                      {movementInfo.destination_address && (
-                        <div className="text-muted-foreground text-xs mt-1">
-                          <strong>Dirección:</strong> {movementInfo.destination_address}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {movementInfo.peru_departments?.name && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">DEPARTAMENTO DESTINO</Label>
-                    <div className="mt-1 font-medium">{movementInfo.peru_departments.name}</div>
-                  </div>
-                )}
-
-                {movementInfo.supplier && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">PROVEEDOR</Label>
-                    <div className="mt-1 font-medium">{movementInfo.supplier}</div>
-                  </div>
-                )}
-
-                {movementInfo.reason && (
-                  <div>
-                    <Label className="text-xs font-medium text-muted-foreground">MOTIVO</Label>
-                    <div className="mt-1">{movementInfo.reason}</div>
-                  </div>
-                )}
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Cantidad</p>
+                <p className="font-semibold tabular-nums text-foreground">
+                  {movementInfo.movement_type === "entrada"
+                    ? "+"
+                    : movementInfo.movement_type === "salida"
+                      ? "-"
+                      : "±"}
+                  {movementInfo.quantity} {movementInfo.products?.unit_of_measure || "unidades"}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Fecha</p>
+                <p className="flex items-center gap-1.5 text-foreground tabular-nums">
+                  <Calendar className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <span>{formatDate(movementInfo.movement_date)}</span>
+                </p>
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-border text-xs">
+              <div>
+                <span className="text-muted-foreground">Creado por: </span>
+                <span className="font-medium text-foreground">
+                  {movementInfo.profiles?.full_name || "Usuario eliminado"}
+                </span>
+              </div>
+              {movementInfo.movement_type === "salida" && (movementInfo.sale_price || movementInfo.total_amount) && (
+                <div>
+                  <span className="text-muted-foreground">Total venta: </span>
+                  <span className="font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
+                    {formatCurrency(movementInfo.total_amount || movementInfo.sale_price)}
+                  </span>
+                </div>
+              )}
+              {movementInfo.purchase_order_number && (
+                <div>
+                  <span className="text-muted-foreground">O/C: </span>
+                  <span className="font-mono font-medium text-foreground">{movementInfo.purchase_order_number}</span>
+                </div>
+              )}
+              {movementInfo.destination_entity_name && (
+                <div className="sm:col-span-2">
+                  <span className="text-muted-foreground">Destino: </span>
+                  <span className="font-medium text-foreground">{movementInfo.destination_entity_name}</span>
+                  {movementInfo.peru_departments?.name ? ` (${movementInfo.peru_departments.name})` : ""}
+                  {movementInfo.destination_address ? ` · ${movementInfo.destination_address}` : ""}
+                </div>
+              )}
+              {movementInfo.supplier && (
+                <div>
+                  <span className="text-muted-foreground">Proveedor: </span>
+                  <span className="font-medium text-foreground">{movementInfo.supplier}</span>
+                </div>
+              )}
+              {movementInfo.reason && (
+                <div className="sm:col-span-2">
+                  <span className="text-muted-foreground">Motivo: </span>
+                  <span className="text-foreground">{movementInfo.reason}</span>
+                </div>
+              )}
+            </div>
+
             {movementInfo.notes && (
-              <div className="mt-4 pt-4 border-t">
-                <Label className="text-xs font-medium text-muted-foreground">NOTAS ADICIONALES</Label>
-                <div className="mt-1 p-3 bg-background rounded-md border text-sm">{movementInfo.notes}</div>
+              <div className="pt-2.5 border-t border-border">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground mb-1">
+                  Notas Adicionales
+                </p>
+                <p className="text-xs text-foreground bg-card rounded-lg border border-border p-2.5">
+                  {movementInfo.notes}
+                </p>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </section>
 
-        <div className="space-y-6">
-          <div>
-            <h3 className="text-lg font-medium mb-4">
-              Facturas ({attachments.filter((a) => a.attachment_type === "factura").length})
-            </h3>
-            {loading ? (
-              <div className="text-center py-8 text-muted-foreground">Cargando archivos...</div>
-            ) : attachments.filter((a) => a.attachment_type === "factura").length > 0 ? (
-              <div className="space-y-3">
-                {attachments
-                  .filter((a) => a.attachment_type === "factura")
-                  .map((attachment) => (
-                    <Card key={attachment.id} className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <Paperclip className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Facturas */}
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <FileText className="h-4 w-4 text-primary" />
+                Facturas ({attachments.filter((a) => a.attachment_type === "factura").length})
+              </h3>
+              {loading ? (
+                <div className="text-center py-6 text-sm text-muted-foreground">Cargando archivos...</div>
+              ) : attachments.filter((a) => a.attachment_type === "factura").length > 0 ? (
+                <div className="space-y-2.5">
+                  {attachments
+                    .filter((a) => a.attachment_type === "factura")
+                    .map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="rounded-xl border border-border bg-card p-3.5 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                          <Paperclip className="h-4 w-4 text-muted-foreground shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{attachment.file_name}</p>
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              <span>{attachment.file_type}</span>
+                            <p className="text-sm font-medium text-foreground truncate">{attachment.file_name}</p>
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
                               <span>{formatFileSize(attachment.file_size ?? 0)}</span>
-                              <div className="flex items-center gap-1">
-                                <User className="h-3 w-3" />
-                                <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                <span>{attachment.created_at ? formatDate(attachment.created_at) : "-"}</span>
-                              </div>
+                              <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
+                              <span className="tabular-nums">
+                                {attachment.created_at ? formatDate(attachment.created_at) : "-"}
+                              </span>
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             onClick={() => window.open(attachment.file_url, "_blank")}
                             title="Descargar archivo"
                           >
                             <Download className="h-4 w-4" />
                           </Button>
                           <Label htmlFor={`replace-invoice-${attachment.id}`} className="cursor-pointer">
-                            <Button variant="outline" size="sm" asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
                               <span title="Reemplazar archivo">
                                 <Upload className="h-4 w-4" />
                               </span>
@@ -521,23 +483,23 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                           />
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="outline" size="sm" title="Eliminar archivo">
-                                <Trash2 className="h-4 w-4 text-red-600" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" title="Eliminar archivo">
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>¿Eliminar factura?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Esta acción no se puede deshacer. La factura "{attachment.file_name}" será eliminada
-                                  permanentemente.
+                                  Esta acción no se puede deshacer. La factura &quot;{attachment.file_name}&quot; será
+                                  eliminada permanentemente.
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteAttachment(attachment.id, attachment.file_url)}
-                                  className="bg-red-600 hover:bg-red-700"
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                 >
                                   Eliminar
                                 </AlertDialogAction>
@@ -546,56 +508,57 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                           </AlertDialog>
                         </div>
                       </div>
-                    </Card>
-                  ))}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">No hay facturas para este movimiento</div>
-            )}
-          </div>
+                    ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
+                  No hay facturas para este movimiento
+                </div>
+              )}
+            </section>
 
-          <div>
-            <h3 className="text-lg font-medium mb-4">
-              Adjuntos ({attachments.filter((a) => a.attachment_type === "adjunto").length})
-            </h3>
-            {loading ? (
-              <div className="text-center py-8 text-muted-foreground">Cargando archivos...</div>
-            ) : attachments.filter((a) => a.attachment_type === "adjunto").length > 0 ? (
-              <div className="space-y-3">
-                {attachments
-                  .filter((a) => a.attachment_type === "adjunto")
-                  .map((attachment) => (
-                    <Card key={attachment.id} className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3 flex-1 min-w-0">
-                          <Paperclip className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+            {/* Adjuntos */}
+            <section className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Paperclip className="h-4 w-4 text-muted-foreground" />
+                Adjuntos ({attachments.filter((a) => a.attachment_type === "adjunto").length})
+              </h3>
+              {loading ? (
+                <div className="text-center py-6 text-sm text-muted-foreground">Cargando archivos...</div>
+              ) : attachments.filter((a) => a.attachment_type === "adjunto").length > 0 ? (
+                <div className="space-y-2.5">
+                  {attachments
+                    .filter((a) => a.attachment_type === "adjunto")
+                    .map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="rounded-xl border border-border bg-card p-3.5 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                          <Paperclip className="h-4 w-4 text-muted-foreground shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium truncate">{attachment.file_name}</p>
-                            <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                              <span>{attachment.file_type}</span>
+                            <p className="text-sm font-medium text-foreground truncate">{attachment.file_name}</p>
+                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
                               <span>{formatFileSize(attachment.file_size ?? 0)}</span>
-                              <div className="flex items-center gap-1">
-                                <User className="h-3 w-3" />
-                                <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                <span>{attachment.created_at ? formatDate(attachment.created_at) : "-"}</span>
-                              </div>
+                              <span>{attachment.profiles?.full_name || "Usuario eliminado"}</span>
+                              <span className="tabular-nums">
+                                {attachment.created_at ? formatDate(attachment.created_at) : "-"}
+                              </span>
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="flex items-center gap-1 shrink-0">
                           <Button
-                            variant="outline"
-                            size="sm"
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8"
                             onClick={() => window.open(attachment.file_url, "_blank")}
                             title="Descargar archivo"
                           >
                             <Download className="h-4 w-4" />
                           </Button>
                           <Label htmlFor={`replace-attachment-${attachment.id}`} className="cursor-pointer">
-                            <Button variant="outline" size="sm" asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
                               <span title="Reemplazar archivo">
                                 <Upload className="h-4 w-4" />
                               </span>
@@ -624,23 +587,23 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                           />
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
-                              <Button variant="outline" size="sm" title="Eliminar archivo">
-                                <Trash2 className="h-4 w-4 text-red-600" />
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" title="Eliminar archivo">
+                                <Trash2 className="h-4 w-4" />
                               </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                               <AlertDialogHeader>
                                 <AlertDialogTitle>¿Eliminar adjunto?</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                  Esta acción no se puede deshacer. El adjunto "{attachment.file_name}" será eliminado
-                                  permanentemente.
+                                  Esta acción no se puede deshacer. El adjunto &quot;{attachment.file_name}&quot; será
+                                  eliminado permanentemente.
                                 </AlertDialogDescription>
                               </AlertDialogHeader>
                               <AlertDialogFooter>
                                 <AlertDialogCancel>Cancelar</AlertDialogCancel>
                                 <AlertDialogAction
                                   onClick={() => deleteAttachment(attachment.id, attachment.file_url)}
-                                  className="bg-red-600 hover:bg-red-700"
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                 >
                                   Eliminar
                                 </AlertDialogAction>
@@ -649,30 +612,30 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                           </AlertDialog>
                         </div>
                       </div>
-                    </Card>
-                  ))}
-              </div>
-            ) : (
-              <div className="text-center py-8 text-muted-foreground">No hay adjuntos para este movimiento</div>
-            )}
+                    ))}
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-border py-6 text-center text-xs text-muted-foreground">
+                  No hay adjuntos para este movimiento
+                </div>
+              )}
+            </section>
           </div>
 
-          <div className="border-t pt-6">
-            <h3 className="text-lg font-medium mb-4 flex items-center gap-2">
-              <Plus className="h-5 w-5" />
+          {/* Agregar Nuevos Archivos */}
+          <section className="border-t border-border pt-5 space-y-4">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Plus className="h-4 w-4 text-primary" />
               Agregar Nuevos Archivos
             </h3>
 
-            <div className="space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="new-invoices" className="cursor-pointer">
-                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-muted-foreground/50 transition-colors">
-                    <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                <Label htmlFor="new-invoices" className="cursor-pointer block">
+                  <div className="border-2 border-dashed border-border bg-muted/30 rounded-xl p-5 text-center hover:border-primary/40 hover:bg-muted/50 transition-colors">
+                    <Upload className="h-7 w-7 mx-auto text-muted-foreground mb-2" />
                     <p className="text-sm font-medium text-foreground">Subir Factura(s)</p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Haz clic para seleccionar o arrastra y suelta aquí
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (máx. 10MB cada uno)</p>
+                    <p className="text-xs text-muted-foreground mt-1">PDF, JPG, PNG (máx. 10MB c/u)</p>
                   </div>
                 </Label>
                 <Input
@@ -686,15 +649,12 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
               </div>
 
               <div>
-                <Label htmlFor="new-attachments" className="cursor-pointer">
-                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-6 text-center hover:border-muted-foreground/50 transition-colors">
-                    <Upload className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
+                <Label htmlFor="new-attachments" className="cursor-pointer block">
+                  <div className="border-2 border-dashed border-border bg-muted/30 rounded-xl p-5 text-center hover:border-primary/40 hover:bg-muted/50 transition-colors">
+                    <Upload className="h-7 w-7 mx-auto text-muted-foreground mb-2" />
                     <p className="text-sm font-medium text-foreground">Subir Adjuntos</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Haz clic para seleccionar o arrastra y suelta aquí
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      PDF, DOC, DOCX, XLS, XLSX, JPG, PNG (máx. 10MB cada uno)
+                      PDF, DOC, XLS, JPG, PNG (máx. 10MB c/u)
                     </p>
                   </div>
                 </Label>
@@ -707,51 +667,53 @@ export function MovementAttachmentsDialog({ open, onClose, movementId, movementI
                   onChange={(e) => handleFileSelect(e, "adjunto")}
                 />
               </div>
+            </div>
 
-              {newFiles.length > 0 && (
-                <div className="space-y-2">
-                  <Label>Archivos seleccionados ({newFiles.length}):</Label>
-                  <div className="space-y-2 max-h-40 overflow-y-auto border rounded-md p-2">
-                    {newFiles.map(({ file, type }, index) => (
-                      <div key={index} className="flex items-center justify-between p-2 bg-muted rounded-md">
-                        <div className="flex items-center gap-2 flex-1 min-w-0">
-                          <Paperclip className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm truncate font-medium">{file.name}</p>
-                            <div className="flex items-center gap-2">
-                              <Badge variant={type === "factura" ? "default" : "secondary"} className="text-xs">
-                                {type === "factura" ? "Factura" : "Adjunto"}
-                              </Badge>
-                              <p className="text-xs text-muted-foreground">
-                                {file.type} • {formatFileSize(file.size)}
-                              </p>
-                            </div>
+            {newFiles.length > 0 && (
+              <div className="space-y-2">
+                <Label className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Archivos seleccionados ({newFiles.length})
+                </Label>
+                <div className="space-y-2 max-h-44 overflow-y-auto border border-border rounded-xl p-2 bg-muted/20">
+                  {newFiles.map(({ file, type }, index) => (
+                    <div key={index} className="flex items-center justify-between gap-2 p-2.5 bg-card border border-border rounded-lg">
+                      <div className="flex items-center gap-2 flex-1 min-w-0">
+                        <Paperclip className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm truncate font-medium text-foreground">{file.name}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <Badge variant={type === "factura" ? "default" : "secondary"} className="text-[11px]">
+                              {type === "factura" ? "Factura" : "Adjunto"}
+                            </Badge>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {formatFileSize(file.size)}
+                            </p>
                           </div>
                         </div>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeNewFile(index)}
-                          className="flex-shrink-0 h-8 w-8 p-0"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
                       </div>
-                    ))}
-                  </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => removeNewFile(index)}
+                        className="shrink-0 h-8 w-8"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
+            )}
+          </section>
         </div>
 
-        <div className="flex justify-between pt-6 border-t">
-          <Button variant="outline" onClick={onClose}>
+        <div className="atlas-dialog-footer flex flex-wrap items-center justify-between gap-2">
+          <Button variant="outline" size="sm" onClick={onClose}>
             Cerrar
           </Button>
           {newFiles.length > 0 && (
-            <Button onClick={uploadNewFiles} disabled={uploading}>
+            <Button size="sm" onClick={uploadNewFiles} disabled={uploading}>
               {uploading ? "Subiendo..." : `Subir ${newFiles.length} archivo(s)`}
             </Button>
           )}

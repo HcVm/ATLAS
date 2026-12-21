@@ -111,10 +111,10 @@ const DepartmentBadge = ({ department, isDestination = false }: { department: an
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border shadow-sm",
+        "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border",
         isDestination
-          ? "bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/20 dark:text-indigo-300 dark:border-indigo-800"
-          : "bg-slate-50 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+          ? "bg-primary/10 text-primary border-primary/20"
+          : "bg-muted text-foreground border-border"
       )}
     >
       {department.name}
@@ -432,21 +432,23 @@ export default function DocumentDetailsPage() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-7xl mx-auto space-y-8">
+      <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-center gap-4">
           <Skeleton className="h-10 w-10 rounded-xl" />
           <div className="space-y-2">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-7 w-64" />
+            <Skeleton className="h-4 w-40" />
           </div>
         </div>
         <div className="atlas-editor">
-          <div className="lg:col-span-2 space-y-6">
-            <Skeleton className="h-64 rounded-2xl" />
-            <Skeleton className="h-96 rounded-2xl" />
-          </div>
           <div className="space-y-6">
-            <Skeleton className="h-80 rounded-2xl" />
+            <Skeleton className="h-48 rounded-2xl" />
+            <Skeleton className="h-56 rounded-2xl" />
+            <Skeleton className="h-64 rounded-2xl" />
+          </div>
+          <div className="space-y-5">
+            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
           </div>
         </div>
       </div>
@@ -455,19 +457,19 @@ export default function DocumentDetailsPage() {
 
   if (error || !document) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center p-6">
-        <Card className="max-w-md w-full bg-card">
+      <div className="min-h-[60vh] flex items-center justify-center">
+        <Card className="max-w-md w-full">
           <CardContent className="p-8 text-center space-y-4">
-            <div className="w-16 h-16 bg-red-50 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FileText className="h-8 w-8 text-red-500" />
+            <div className="w-14 h-14 bg-destructive/10 text-destructive rounded-2xl flex items-center justify-center mx-auto">
+              <FileText className="h-7 w-7" />
             </div>
-            <h3 className="text-xl font-bold text-foreground">{error || "Documento no encontrado"}</h3>
-            <p className="text-muted-foreground">
+            <h1 className="text-xl font-bold text-foreground">{error || "Documento no encontrado"}</h1>
+            <p className="text-sm text-muted-foreground">
               {error === "No tienes permisos para ver este documento"
                 ? "Este documento pertenece a un área restringida para tu usuario."
                 : "El documento que buscas no existe o ha sido eliminado."}
             </p>
-            <Button asChild className="w-full mt-6 rounded-xl bg-primary hover:bg-primary/90">
+            <Button asChild className="w-full mt-2">
               <Link href="/documents">Volver a Documentos</Link>
             </Button>
           </CardContent>
@@ -481,60 +483,94 @@ export default function DocumentDetailsPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 w-full space-y-5"
+      className="min-w-0 max-w-6xl mx-auto space-y-6"
     >
-      {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-4">
-          <Button variant="outline" size="icon" asChild className="rounded-xl mt-1 bg-card border-border shadow-sm hover:translate-x-[-2px] transition-transform">
+      {/* Unified Header */}
+      <motion.div variants={itemVariants} className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-3.5 min-w-0 flex-1">
+          <Button variant="outline" size="icon" asChild className="shrink-0 mt-0.5" aria-label="Volver a documentos">
             <Link href="/documents">
-              <ArrowLeft className="h-5 w-5 text-muted-foreground" />
+              <ArrowLeft className="h-4 w-4" />
             </Link>
           </Button>
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-foreground atlas-heading">
-                {document.title}
-              </h1>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="atlas-heading text-foreground">{document.title}</h1>
               {getStatusBadge(document.status)}
             </div>
-            <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground font-mono">
-              <span className="bg-muted px-2 py-0.5 rounded-md border border-border">
+            <div className="flex flex-wrap items-center gap-2 mt-2 text-xs text-muted-foreground">
+              <span className="font-mono bg-muted px-2 py-0.5 rounded-md border border-border text-foreground">
                 #{document.document_number}
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
+              <span className="inline-flex items-center gap-1">
                 <Calendar className="h-3.5 w-3.5" />
                 {format(new Date(document.created_at), "PPP", { locale: es })}
               </span>
+              {document.departments?.name && (
+                <span className="inline-flex items-center gap-1">
+                  <Building className="h-3.5 w-3.5" />
+                  {document.departments.name}
+                </span>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {/* Mobile Actions Dropdown */}
           <div className="sm:hidden">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon"><MoreVertical className="h-4 w-4" /></Button>
+                <Button variant="outline" size="icon" aria-label="Más acciones">
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                {canEdit() && <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}>Editar</DropdownMenuItem>}
-                {canMove() && <DropdownMenuItem onClick={() => setMovementDialogOpen(true)}>Mover</DropdownMenuItem>}
-                {canChangeStatus() && <DropdownMenuItem onClick={() => setStatusDialogOpen(true)}>Cambiar Estado</DropdownMenuItem>}
+                {canMove() && (
+                  <DropdownMenuItem onClick={() => setMovementDialogOpen(true)}>
+                    <MoveRight className="h-4 w-4 mr-2" /> Mover
+                  </DropdownMenuItem>
+                )}
+                {canChangeStatus() && (
+                  <DropdownMenuItem onClick={() => setStatusDialogOpen(true)}>
+                    <CheckCircle className="h-4 w-4 mr-2" /> Cambiar Estado
+                  </DropdownMenuItem>
+                )}
+                {canEdit() && (
+                  <DropdownMenuItem onClick={() => router.push(`/documents/edit/${document.id}`)}>
+                    <Edit className="h-4 w-4 mr-2" /> Editar
+                  </DropdownMenuItem>
+                )}
+                {user?.role === "admin" && (
+                  <DropdownMenuItem onClick={() => { fetchDownloadStats(); setDownloadStatsOpen(true) }}>
+                    <BarChart3 className="h-4 w-4 mr-2" /> Estadísticas
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
 
           {/* Desktop Actions */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex flex-wrap items-center gap-2">
+            {user?.role === "admin" && (
+              <Button variant="outline" onClick={() => { fetchDownloadStats(); setDownloadStatsOpen(true) }}>
+                <BarChart3 className="h-4 w-4 mr-2" /> Estadísticas
+              </Button>
+            )}
+            {canEdit() && (
+              <Button variant="outline" asChild>
+                <Link href={`/documents/edit/${document.id}`}>
+                  <Edit className="h-4 w-4 mr-2" /> Editar
+                </Link>
+              </Button>
+            )}
             {canChangeStatus() && (
-              <Button variant="outline" onClick={() => setStatusDialogOpen(true)} className="rounded-xl border-border">
+              <Button variant="outline" onClick={() => setStatusDialogOpen(true)}>
                 Cambiar Estado
               </Button>
             )}
             {canMove() && (
-              <Button onClick={() => setMovementDialogOpen(true)} className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
+              <Button onClick={() => setMovementDialogOpen(true)}>
                 <MoveRight className="h-4 w-4 mr-2" /> Mover
               </Button>
             )}
@@ -542,14 +578,17 @@ export default function DocumentDetailsPage() {
         </div>
       </motion.div>
 
-      {/* Alerts */}
+      {/* Read-only Alert */}
       <AnimatePresence>
         {!canEdit() && !canMove() && user?.role !== "admin" && (
-          <motion.div variants={itemVariants} className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-4 flex gap-3">
-            <ShieldCheck className="h-5 w-5 text-amber-600 dark:text-amber-400 mt-0.5" />
+          <motion.div
+            variants={itemVariants}
+            className="bg-amber-500/10 border border-amber-500/25 rounded-xl p-4 flex gap-3"
+          >
+            <ShieldCheck className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-amber-900 dark:text-amber-100">Modo Solo Lectura</h4>
-              <p className="text-sm text-amber-800 dark:text-amber-200">
+              <h4 className="font-semibold text-foreground text-sm">Modo Solo Lectura</h4>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 Este documento no se encuentra en tu departamento actual. Tienes acceso de lectura pero no puedes editarlo ni moverlo.
               </p>
             </div>
@@ -557,304 +596,324 @@ export default function DocumentDetailsPage() {
         )}
       </AnimatePresence>
 
-      <Workbench title="Acciones y acceso" mode="record" summary={
+      {/* Costa 2-column Editor Layout (Primary Left, Utilities Right) */}
+      <div className="atlas-editor">
         <motion.div variants={itemVariants} className="space-y-6">
-              {/* Actions Card */}
-              <Card className="bg-card rounded-2xl">
-                <CardHeader>
-                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Acciones Rápidas</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {canEdit() ? (
-                    <Button variant="outline" className="w-full justify-start h-11 rounded-xl" asChild>
-                      <Link href={`/documents/edit/${document.id}`}>
-                        <Edit className="h-4 w-4 mr-2" /> Editar Documento
-                      </Link>
-                    </Button>
-                  ) : (
-                    <Button variant="outline" className="w-full justify-start h-11 rounded-xl opacity-50 cursor-not-allowed">
-                      <Edit className="h-4 w-4 mr-2" /> Editar (No permitido)
-                    </Button>
-                  )}
-
-                  {user?.role === "admin" && (
-                    <Button variant="outline" className="w-full justify-start h-11 rounded-xl" onClick={() => { fetchDownloadStats(); setDownloadStatsOpen(true); }}>
-                      <BarChart3 className="h-4 w-4 mr-2" /> Estadísticas
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* QR Code */}
-              <Card className="bg-card rounded-2xl">
-                <CardHeader>
-                  <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Acceso Público</CardTitle>
-                </CardHeader>
-                <CardContent className="flex flex-col items-center justify-center p-6 pt-0">
-                  {document.qr_code ? (
-                    <div className="bg-white p-2 rounded-xl shadow-sm border border-slate-100">
-                      <img src={document.qr_code} alt="QR Code" className="w-32 h-32 object-contain" />
-                    </div>
-                  ) : (
-                    <div className="w-32 h-32 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 text-xs">
-                      Sin QR
-                    </div>
-                  )}
-                  <p className="text-xs text-center text-slate-500 mt-4 max-w-[200px]">
-                    Escanea este código para acceder a la versión pública del documento.
-                  </p>
-                </CardContent>
-              </Card>
-
-              {/* Stickers Generator */}
-              {document.profiles?.full_name && (
-                <Card className="bg-card rounded-2xl">
-                  <CardHeader>
-                    <CardTitle className="text-sm font-bold uppercase tracking-wider text-slate-500">Etiquetas</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <DocumentStickerGenerator
-                      documentId={document.id}
-                      documentNumber={document.document_number}
-                      createdAt={document.created_at}
-                      creatorName={document.profiles.full_name}
-                      trackingHash={document.tracking_hash || ""}
-                      companyName={document.companies?.name}
-                      departmentName={document.creator_department?.name}
-                    />
-                  </CardContent>
-                </Card>
-              )}
-            </motion.div>
-      }>
-        <motion.div variants={itemVariants} className="space-y-8">
-
-            {/* Main File Card */}
-            {document.file_url && (
-              <Card className="bg-card rounded-2xl overflow-hidden group">
-                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <div className="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg text-blue-600">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    Archivo Principal
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4 p-4 rounded-xl bg-muted border border-slate-100 dark:border-slate-700 group-hover:border-blue-200 dark:group-hover:border-blue-800 transition-colors">
-                    <div className="h-12 w-12 rounded-lg bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-red-500">
-                      <FileText className="h-7 w-7" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-medium text-foreground truncate">{document.file_name || "Documento Adjunto"}</p>
-                      <p className="text-sm text-slate-500">Subido por {document.profiles?.full_name}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => viewFile(document.file_url)} className="text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20">
-                        <Eye className="h-5 w-5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => downloadFile(document.file_url)} disabled={downloadLoading} className="text-slate-500 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20">
-                        {downloadLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Attachments List Card */}
-            {attachments.length > 0 && (
-              <Card className="bg-card rounded-2xl overflow-hidden">
-                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <div className="p-2 bg-accent rounded-lg text-indigo-600">
-                      <Paperclip className="h-5 w-5" />
-                    </div>
-                    Archivos Adjuntos ({attachments.length})
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {attachments.map((att) => (
-                      <div key={att.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted border border-slate-100 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800 transition-all group">
-                        <div className="h-10 w-10 rounded-lg bg-white dark:bg-slate-700 shadow-sm flex items-center justify-center text-slate-500">
-                          <FileText className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-sm text-foreground truncate" title={att.file_name}>
-                            {att.file_name}
-                          </p>
-                          <p className="text-xs text-slate-500">
-                            {(att.file_size / 1024 / 1024).toFixed(2)} MB
-                          </p>
-                        </div>
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
-                            onClick={() => viewFile(att.file_url)}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            disabled={downloadLoading}
-                            className="h-8 w-8 text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
-                            onClick={() => downloadFile(att.file_url, att.file_name)}
-                          >
-                            <Download className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Details Card */}
-            <Card className="bg-card rounded-2xl">
-              <CardHeader>
-                <CardTitle>Detalles del Documento</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
-                  <div>
-                    <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Departamento Actual</Label>
-                    <div className="mt-1 flex items-center gap-2">
-                      <Building className="h-4 w-4 text-slate-400" />
-                      <span className="font-medium text-foreground">{document.departments?.name || "Sin asignar"}</span>
-                    </div>
-                  </div>
-                  <div>
-                    <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Creado Por</Label>
-                    <div className="mt-1 flex items-center gap-2">
-                      <User className="h-4 w-4 text-slate-400" />
-                      <span className="font-medium text-foreground">{document.profiles?.full_name}</span>
-                    </div>
-                  </div>
-                  {document.creator_company && (
-                    <div>
-                      <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Empresa Origen</Label>
-                      <div className="mt-1 font-medium text-foreground">
-                        {document.creator_company.name}
-                      </div>
-                    </div>
-                  )}
-                  {document.description && (
-                    <div className="md:col-span-2">
-                      <Label className="text-slate-500 text-xs uppercase tracking-wider font-semibold">Descripción</Label>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
-                        {document.description}
-                      </p>
-                    </div>
-                  )}
+          {/* Details Card (Top) */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Detalles del Documento</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Departamento Actual
+                  </dt>
+                  <dd className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <Building className="h-4 w-4 text-primary shrink-0" />
+                    <span className="truncate">{document.departments?.name || "Sin asignar"}</span>
+                  </dd>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Creado Por
+                  </dt>
+                  <dd className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <User className="h-4 w-4 text-primary shrink-0" />
+                    <span className="truncate">{document.profiles?.full_name || "—"}</span>
+                  </dd>
+                </div>
+                <div className="space-y-1">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Empresa Origen
+                  </dt>
+                  <dd className="text-sm font-medium text-foreground truncate">
+                    {document.creator_company?.name || document.companies?.name || "—"}
+                  </dd>
+                </div>
+              </dl>
 
-            {/* Timeline */}
-            <Card className="bg-card rounded-2xl">
+              {document.description && (
+                <div className="space-y-1.5 pt-2 border-t border-border">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    Descripción
+                  </Label>
+                  <p className="text-sm leading-relaxed text-foreground/90 bg-muted/50 border border-border rounded-xl p-3.5">
+                    {document.description}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Unified Files Card */}
+          {(document.file_url || attachments.length > 0) && (
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <History className="h-5 w-5 text-indigo-500" />
-                  Historial de Movimientos
+                  <FileText className="h-5 w-5 text-primary" />
+                  Archivos del Documento
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="relative pl-4 border-l-2 border-slate-100 dark:border-slate-800 space-y-8 ml-2">
-                  {movements.map((movement, index) => (
-                    <div key={movement.id} className="relative">
-                      <div className={cn(
-                        "absolute -left-[21px] top-1 h-3 w-3 rounded-full border-2 border-white dark:border-slate-900",
-                        index === 0 ? "bg-indigo-500 ring-4 ring-indigo-100 dark:ring-indigo-900/30" : "bg-slate-300 dark:bg-slate-600"
-                      )} />
+              <CardContent className="space-y-5">
+                {document.file_url && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      Archivo Principal
+                    </p>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 p-4 rounded-xl bg-accent/45 border border-primary/20">
+                      <div className="h-11 w-11 shrink-0 rounded-xl bg-card border border-border flex items-center justify-center text-primary">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-semibold text-sm text-foreground truncate">
+                          {document.file_name || "Documento Principal"}
+                        </p>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Subido por {document.profiles?.full_name || "Sistema"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <Button variant="outline" size="sm" onClick={() => viewFile(document.file_url)}>
+                          <Eye className="h-4 w-4 mr-1.5" /> Ver
+                        </Button>
+                        <Button variant="default" size="sm" onClick={() => downloadFile(document.file_url)} disabled={downloadLoading}>
+                          {downloadLoading ? (
+                            <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                          ) : (
+                            <Download className="h-4 w-4 mr-1.5" />
+                          )}
+                          Descargar
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                )}
 
-                      <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-700">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <DepartmentBadge department={movement.from_departments} />
-                            <MoveRight className="h-4 w-4 text-slate-400" />
-                            <DepartmentBadge department={movement.to_departments} isDestination />
+                {attachments.length > 0 && (
+                  <div className="space-y-2.5 pt-2 border-t border-border">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <Paperclip className="h-3.5 w-3.5" />
+                      Archivos Adjuntos ({attachments.length})
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      {attachments.map((att) => (
+                        <div
+                          key={att.id}
+                          className="flex items-center gap-3 p-3 rounded-xl bg-muted/40 border border-border hover:border-primary/40 transition-colors"
+                        >
+                          <div className="h-9 w-9 shrink-0 rounded-lg bg-card border border-border flex items-center justify-center text-muted-foreground">
+                            <FileText className="h-4 w-4" />
                           </div>
-                          <span className="text-xs text-slate-500 whitespace-nowrap">
-                            {format(new Date(movement.created_at), "dd MMM yyyy, HH:mm", { locale: es })}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
-                          <User className="h-3 w-3" />
-                          <span>{movement.profiles?.full_name || "Sistema"}</span>
-                        </div>
-
-                        {movement.notes && (
-                          <div className="text-sm bg-card p-2 rounded-lg border border-slate-100 dark:border-slate-800 text-muted-foreground italic">
-                            "{movement.notes}"
-                          </div>
-                        )}
-
-                        {attachments.filter(att => att.movement_id === movement.id).length > 0 && (
-                          <div className="mt-3 space-y-2">
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                              <Paperclip className="h-3 w-3" /> Adjuntos
+                          <div className="flex-1 min-w-0">
+                            <p className="font-medium text-sm text-foreground truncate" title={att.file_name}>
+                              {att.file_name}
                             </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              {attachments
-                                .filter(att => att.movement_id === movement.id)
-                                .map(att => (
-                                  <div key={att.id} className="flex items-center gap-2 p-2 bg-card rounded-lg border border-slate-100 dark:border-slate-800 group hover:border-indigo-200 dark:hover:border-indigo-800 transition-colors">
-                                    <div className="p-1.5 bg-muted rounded text-slate-500">
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                              {(att.file_size / 1024 / 1024).toFixed(2)} MB
+                            </p>
+                          </div>
+                          <div className="flex gap-1 shrink-0">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-accent"
+                              onClick={() => viewFile(att.file_url)}
+                              aria-label={`Ver ${att.file_name}`}
+                              title="Ver archivo"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              disabled={downloadLoading}
+                              className="h-8 w-8 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10"
+                              onClick={() => downloadFile(att.file_url, att.file_name)}
+                              aria-label={`Descargar ${att.file_name}`}
+                              title="Descargar archivo"
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Timeline */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <History className="h-5 w-5 text-primary" />
+                Historial de Movimientos
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {movements.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-border bg-muted/30 p-8 text-center">
+                  <History className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
+                  <p className="text-sm font-medium text-foreground">Sin movimientos registrados</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Cuando el documento sea derivado a otro departamento aparecerá aquí.
+                  </p>
+                </div>
+              ) : (
+                <div className="relative pl-5 border-l border-border space-y-6 ml-2">
+                  {movements.map((movement, index) => {
+                    const movAttachments = attachments.filter((att) => att.movement_id === movement.id)
+                    return (
+                      <div key={movement.id} className="relative">
+                        <div
+                          className={cn(
+                            "absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-card",
+                            index === 0 ? "bg-primary ring-4 ring-primary/15" : "bg-muted-foreground/40"
+                          )}
+                        />
+
+                        <div className="bg-muted/40 rounded-xl p-4 border border-border space-y-2.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <DepartmentBadge department={movement.from_departments} />
+                              <MoveRight className="h-4 w-4 text-muted-foreground" />
+                              <DepartmentBadge department={movement.to_departments} isDestination />
+                            </div>
+                            <span className="text-xs text-muted-foreground whitespace-nowrap tabular-nums">
+                              {format(new Date(movement.created_at), "dd MMM yyyy, HH:mm", { locale: es })}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <User className="h-3.5 w-3.5" />
+                            <span>{movement.profiles?.full_name || "Sistema"}</span>
+                          </div>
+
+                          {movement.notes && (
+                            <div className="text-sm bg-card p-3 rounded-lg border border-border text-foreground/90 whitespace-pre-line">
+                              {movement.notes}
+                            </div>
+                          )}
+
+                          {movAttachments.length > 0 && (
+                            <div className="pt-1 space-y-2">
+                              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
+                                <Paperclip className="h-3 w-3" /> Adjuntos
+                              </p>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {movAttachments.map((att) => (
+                                  <div
+                                    key={att.id}
+                                    className="flex items-center gap-2 p-2 bg-card rounded-lg border border-border hover:border-primary/40 transition-colors"
+                                  >
+                                    <div className="p-1.5 bg-muted rounded text-muted-foreground shrink-0">
                                       <FileText className="h-3.5 w-3.5" />
                                     </div>
                                     <div className="flex-1 min-w-0">
-                                      <p className="text-xs font-medium text-slate-700 dark:text-slate-300 truncate" title={att.file_name}>
+                                      <p className="text-xs font-medium text-foreground truncate" title={att.file_name}>
                                         {att.file_name}
                                       </p>
-                                      <p className="text-[10px] text-slate-400">
+                                      <p className="text-[11px] text-muted-foreground tabular-nums">
                                         {(att.file_size / 1024 / 1024).toFixed(2)} MB
                                       </p>
                                     </div>
-                                    <div className="flex">
-                                      <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20" onClick={() => viewFile(att.file_url)}>
+                                    <div className="flex shrink-0">
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-7 w-7 text-muted-foreground hover:text-primary hover:bg-accent"
+                                        onClick={() => viewFile(att.file_url)}
+                                        aria-label={`Ver ${att.file_name}`}
+                                      >
                                         <Eye className="h-3.5 w-3.5" />
                                       </Button>
-                                      <Button variant="ghost" size="icon" className="h-7 w-7 rounded-full text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20" onClick={() => downloadFile(att.file_url, att.file_name)}>
+                                      <Button
+                                        variant="ghost"
+                                        size="icon"
+                                        className="h-7 w-7 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-500/10"
+                                        onClick={() => downloadFile(att.file_url, att.file_name)}
+                                        aria-label={`Descargar ${att.file_name}`}
+                                      >
                                         <Download className="h-3.5 w-3.5" />
                                       </Button>
                                     </div>
                                   </div>
-                                ))
-                              }
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
+              )}
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Right Sticky Utilities Rail */}
+        <motion.aside variants={itemVariants} className="space-y-5 lg:sticky lg:top-20">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Acceso Público (QR)</CardTitle>
+              <CardDescription>Escanea para consultar la ficha pública del documento.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center pt-0">
+              {document.qr_code ? (
+                <div className="bg-white p-2.5 rounded-xl border border-border shadow-sm">
+                  <img src={document.qr_code} alt="QR Code" className="w-36 h-36 object-contain" />
+                </div>
+              ) : (
+                <div className="w-36 h-36 bg-muted border border-border rounded-xl flex items-center justify-center text-muted-foreground text-xs">
+                  Sin QR generado
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {document.profiles?.full_name && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">Etiquetas</CardTitle>
+                <CardDescription>Genera rótulos imprimibles para archivo físico.</CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <DocumentStickerGenerator
+                  documentId={document.id}
+                  documentNumber={document.document_number}
+                  createdAt={document.created_at}
+                  creatorName={document.profiles.full_name}
+                  trackingHash={document.tracking_hash || ""}
+                  companyName={document.companies?.name}
+                  departmentName={document.creator_department?.name}
+                />
               </CardContent>
             </Card>
-          </motion.div>
-      </Workbench>
+          )}
+        </motion.aside>
+      </div>
 
       {/* Dialogs */}
       <Dialog open={statusDialogOpen} onOpenChange={setStatusDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl p-6">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Cambiar Estado</DialogTitle>
+        <DialogContent className="atlas-dialog sm:max-w-md">
+          <DialogHeader className="atlas-dialog-header">
+            <DialogTitle>Cambiar Estado</DialogTitle>
             <DialogDescription>Actualiza el estado de seguimiento de este documento.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-6 pt-4">
+          <div className="atlas-dialog-body space-y-5">
             <div className="space-y-2">
-              <Label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Nuevo Estado</Label>
+              <Label>Nuevo Estado</Label>
               <Select value={newStatus} onValueChange={setNewStatus}>
-                <SelectTrigger className="h-12 rounded-xl bg-muted border-border">
+                <SelectTrigger className="h-11">
                   <SelectValue placeholder="Seleccionar..." />
                 </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  {statusOptions.map(opt => (
+                <SelectContent>
+                  {statusOptions.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       <div className="flex items-center gap-2">
                         <opt.icon className="h-4 w-4" />
@@ -866,84 +925,86 @@ export default function DocumentDetailsPage() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-semibold text-slate-700 dark:text-slate-300">Notas (Opcional)</Label>
+              <Label>Notas (Opcional)</Label>
               <Textarea
                 value={statusNotes}
-                onChange={e => setStatusNotes(e.target.value)}
+                onChange={(e) => setStatusNotes(e.target.value)}
                 placeholder="Justificación o detalles adicionales..."
-                className="rounded-xl resize-none bg-muted border-border min-h-[100px]"
+                className="resize-none min-h-[100px]"
               />
             </div>
-            <div className="flex gap-3 pt-2">
-              <Button variant="ghost" onClick={() => setStatusDialogOpen(false)} className="flex-1 rounded-xl">Cancelar</Button>
-              <Button onClick={handleStatusChange} disabled={statusLoading || !newStatus} className="flex-1 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10">
-                {statusLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Actualizando...
-                  </>
-                ) : "Confirmar Cambio"}
-              </Button>
-            </div>
+          </div>
+          <div className="atlas-dialog-footer flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+            <Button variant="outline" onClick={() => setStatusDialogOpen(false)}>Cancelar</Button>
+            <Button onClick={handleStatusChange} disabled={statusLoading || !newStatus}>
+              {statusLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Actualizando...
+                </>
+              ) : (
+                "Confirmar Cambio"
+              )}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
 
       <Dialog open={movementDialogOpen} onOpenChange={setMovementDialogOpen}>
-        <DialogContent className="max-w-2xl rounded-2xl p-6">
-          <DialogHeader className="mb-4">
-            <DialogTitle className="text-xl font-bold flex items-center gap-2">
-              <MoveRight className="h-5 w-5 text-indigo-500" />
+        <DialogContent className="atlas-dialog max-w-2xl">
+          <DialogHeader className="atlas-dialog-header">
+            <DialogTitle className="flex items-center gap-2">
+              <MoveRight className="h-5 w-5 text-primary" />
               Mover Documento
             </DialogTitle>
             <DialogDescription>Transfiere este documento a otro departamento.</DialogDescription>
           </DialogHeader>
-          <MovementForm
-            documentId={document.id}
-            currentDepartmentId={document.current_department_id || document.departments?.id}
-            onComplete={() => {
-              setMovementDialogOpen(false)
-              fetchDocument()
-              fetchMovements()
-            }}
-          />
+          <div className="atlas-dialog-body">
+            <MovementForm
+              documentId={document.id}
+              currentDepartmentId={document.current_department_id || document.departments?.id}
+              onComplete={() => {
+                setMovementDialogOpen(false)
+                fetchDocument()
+                fetchMovements()
+              }}
+            />
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* File Viewer Dialog */}
       <Dialog open={viewerOpen} onOpenChange={setViewerOpen}>
-        <DialogContent className="max-w-5xl h-[80vh] rounded-2xl p-0 overflow-hidden">
-          <DialogHeader className="sr-only">
+        <DialogContent className="atlas-dialog max-w-5xl h-[85dvh]">
+          <DialogHeader className="atlas-dialog-header">
             <DialogTitle>Vista Previa de Archivo</DialogTitle>
-            <DialogDescription>Visor de documentos para archivos adjuntos y principales</DialogDescription>
+            <DialogDescription>Visor de documentos para archivos adjuntos y principales.</DialogDescription>
           </DialogHeader>
-          <div className="h-full w-full bg-muted flex flex-col">
-            <div className="p-4 border-b bg-card flex justify-between items-center">
-              <h3 className="font-semibold">Vista Previa</h3>
-              <Button variant="ghost" size="sm" onClick={() => setViewerOpen(false)}>Cerrar</Button>
-            </div>
-            <div className="flex-1 p-4 overflow-hidden">
-              {viewerUrl && <iframe src={viewerUrl} className="w-full h-full rounded-lg border bg-white" title="Preview" />}
-            </div>
+          <div className="flex-1 min-h-0 bg-muted/40 p-4">
+            {viewerUrl && <iframe src={viewerUrl} className="w-full h-full rounded-xl border border-border bg-white" title="Preview" />}
           </div>
         </DialogContent>
       </Dialog>
 
       {/* Download Stats Dialog */}
       <Dialog open={downloadStatsOpen} onOpenChange={setDownloadStatsOpen}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto rounded-2xl">
-          <DialogHeader>
+        <DialogContent className="atlas-dialog max-w-3xl">
+          <DialogHeader className="atlas-dialog-header">
             <DialogTitle>Estadísticas de Descarga</DialogTitle>
-            <DialogDescription>Historial de accesos y descargas de este documento</DialogDescription>
+            <DialogDescription>Historial de accesos y descargas de este documento.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-4 pt-4">
+          <div className="atlas-dialog-body">
             {statsLoading ? (
-              <div className="p-8 flex justify-center"><Loader2 className="h-8 w-8 animate-spin text-indigo-500" /></div>
+              <div className="p-8 flex justify-center">
+                <Loader2 className="h-7 w-7 animate-spin text-primary" />
+              </div>
             ) : downloadStats.length === 0 ? (
-              <div className="p-8 text-center text-slate-500 bg-muted rounded-xl">No hay descargas registradas</div>
+              <div className="p-8 text-center text-sm text-muted-foreground bg-muted/40 border border-dashed border-border rounded-xl">
+                No hay descargas registradas
+              </div>
             ) : (
-              <div className="rounded-xl border border-slate-100 dark:border-slate-800 overflow-hidden">
+              <div className="atlas-table overflow-x-auto rounded-xl border border-border">
                 <Table>
-                  <TableHeader className="bg-muted">
+                  <TableHeader>
                     <TableRow>
                       <TableHead>Usuario</TableHead>
                       <TableHead>Fecha</TableHead>
@@ -951,17 +1012,24 @@ export default function DocumentDetailsPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {downloadStats.map(stat => (
+                    {downloadStats.map((stat) => (
                       <TableRow key={stat.id}>
                         <TableCell className="font-medium">{stat.profiles?.full_name || "Anónimo"}</TableCell>
-                        <TableCell>{format(new Date(stat.created_at), "dd MMM yyyy, HH:mm", { locale: es })}</TableCell>
-                        <TableCell><Badge variant="outline">{stat.download_type || "Archivo Principal"}</Badge></TableCell>
+                        <TableCell className="tabular-nums text-muted-foreground">
+                          {format(new Date(stat.created_at), "dd MMM yyyy, HH:mm", { locale: es })}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline">{stat.download_type || "Archivo Principal"}</Badge>
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
               </div>
             )}
+          </div>
+          <div className="atlas-dialog-footer flex justify-end">
+            <Button variant="outline" onClick={() => setDownloadStatsOpen(false)}>Cerrar</Button>
           </div>
         </DialogContent>
       </Dialog>

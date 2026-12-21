@@ -124,63 +124,65 @@ export function InternalCategoryCreatorDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger || defaultTrigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-md">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="flex items-center gap-2">
-            <Tag className="h-5 w-5" />
+            <Tag className="h-5 w-5 text-primary shrink-0" />
             Crear Nueva Categoría
           </DialogTitle>
           <DialogDescription>Crea una nueva categoría para organizar tus productos internos.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="category-name">Nombre de la categoría *</Label>
-            <Input
-              id="category-name"
-              value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="Ej: Tecnología, Mobiliario, Herramientas..."
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="category-description">Descripción (opcional)</Label>
-            <Textarea
-              id="category-description"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              placeholder="Breve descripción de la categoría..."
-              rows={2}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label>Color de la categoría</Label>
-            <div className="flex items-center gap-2">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="atlas-dialog-body space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="category-name">Nombre de la categoría *</Label>
               <Input
-                type="color"
-                value={formData.color}
-                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
-                className="w-12 h-8 p-1 border rounded"
+                id="category-name"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="Ej: Tecnología, Mobiliario, Herramientas..."
+                required
               />
-              <div className="flex flex-wrap gap-1">
-                {PRESET_COLORS.map((color) => (
-                  <button
-                    key={color}
-                    type="button"
-                    className="w-6 h-6 rounded border-2 border-gray-200 hover:border-gray-400 transition-colors"
-                    style={{ backgroundColor: color }}
-                    onClick={() => setFormData({ ...formData, color })}
-                    title={color}
-                  />
-                ))}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="category-description">Descripción (opcional)</Label>
+              <Textarea
+                id="category-description"
+                value={formData.description}
+                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                placeholder="Breve descripción de la categoría..."
+                rows={2}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Color de la categoría</Label>
+              <div className="flex items-center gap-2.5">
+                <Input
+                  type="color"
+                  value={formData.color}
+                  onChange={(e) => setFormData({ ...formData, color: e.target.value })}
+                  className="w-12 h-9 p-1 cursor-pointer"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      className="w-6 h-6 rounded-md border border-border hover:scale-105 transition-transform"
+                      style={{ backgroundColor: color }}
+                      onClick={() => setFormData({ ...formData, color })}
+                      title={color}
+                    />
+                  ))}
+                </div>
               </div>
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancelar
             </Button>

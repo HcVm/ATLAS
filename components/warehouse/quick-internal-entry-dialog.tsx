@@ -104,53 +104,61 @@ export function QuickInternalEntryDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Registrar Entrada - Uso Interno</DialogTitle>
+      <DialogContent className="atlas-dialog sm:max-w-md">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle>Registrar Entrada · Uso Interno</DialogTitle>
           <DialogDescription>
-            Ingresa la cantidad y el costo para <strong>{product?.name}</strong>.
+            Ingresa la cantidad y el costo para <strong className="text-foreground">{product?.name}</strong>.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
-          <div className="grid gap-2">
-            <Label htmlFor="quantity">Cantidad</Label>
-            <Input
-              id="quantity"
-              type="number"
-              min="1"
-              step="1"
-              value={quantity}
-              onChange={(e) => setQuantity(Number.parseInt(e.target.value) || 0)}
-              required
-            />
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="atlas-dialog-body space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="quantity">Cantidad</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number.parseInt(e.target.value) || 0)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="costPrice">Costo Unitario (S/)</Label>
+                <Input
+                  id="costPrice"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={costPrice}
+                  onChange={(e) => setCostPrice(Number.parseFloat(e.target.value) || 0)}
+                  required
+                />
+              </div>
+            </div>
+            <div className="rounded-xl border border-border bg-muted/40 p-3.5 text-xs text-muted-foreground space-y-1.5">
+              <div className="flex justify-between gap-2">
+                <span>Motivo</span>
+                <span className="font-medium text-foreground">Ingreso a Almacén</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span>Solicitado por</span>
+                <span className="font-medium text-foreground">Franco Quintos</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span>Departamento</span>
+                <span className="font-medium text-foreground">Almacén</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span>Fecha</span>
+                <span className="font-medium tabular-nums text-foreground">{format(new Date(), "dd/MM/yyyy")}</span>
+              </div>
+            </div>
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="costPrice">Costo Unitario (S/)</Label>
-            <Input
-              id="costPrice"
-              type="number"
-              min="0"
-              step="0.01"
-              value={costPrice}
-              onChange={(e) => setCostPrice(Number.parseFloat(e.target.value) || 0)}
-              required
-            />
-          </div>
-          <div className="pt-2 text-xs text-muted-foreground space-y-1">
-            <p>
-              <strong>Motivo:</strong> Ingreso a Almacén
-            </p>
-            <p>
-              <strong>Solicitado Por:</strong> Franco Quintos
-            </p>
-            <p>
-              <strong>Departamento:</strong> Almacén
-            </p>
-            <p>
-              <strong>Fecha:</strong> {format(new Date(), "dd/MM/yyyy")}
-            </p>
-          </div>
-          <DialogFooter>
+          <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
               Cancelar
             </Button>

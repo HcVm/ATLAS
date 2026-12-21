@@ -143,35 +143,35 @@ export function ClientFollowUpDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden flex flex-col bg-card border-border shadow-2xl p-0">
-        <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800 bg-muted backdrop-blur-sm">
-          <DialogTitle className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
-            <MessageSquare className="h-5 w-5 text-indigo-500" />
-            Seguimiento - {clientName}
+      <DialogContent className="atlas-dialog max-w-3xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+            <MessageSquare className="h-5 w-5 text-primary shrink-0" />
+            <span className="truncate">Seguimiento · {clientName}</span>
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
-            Registra y visualiza el historial de seguimiento del cliente
+          <DialogDescription>
+            Registra y visualiza el historial de seguimiento del cliente.
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-0 flex-1 min-h-0 overflow-hidden">
+        <div className="grid grid-cols-1 lg:grid-cols-2 flex-1 min-h-0 overflow-hidden">
           {/* Formulario de nuevo seguimiento */}
-          <div className="flex flex-col border-r border-slate-100 dark:border-slate-800 bg-card">
-            <h3 className="font-semibold text-foreground mb-4 px-6 pt-6 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-indigo-500" />
+          <div className="flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-border bg-card">
+            <h3 className="text-sm font-semibold text-foreground px-6 pt-5 pb-3 flex items-center gap-2 shrink-0">
+              <span className="w-2 h-2 rounded-full bg-primary" />
               Nuevo Seguimiento
             </h3>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-6 pb-6 flex-1 overflow-y-auto">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 px-6 pb-6 flex-1 min-h-0 overflow-y-auto">
                 <FormField
                   control={form.control}
                   name="status"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Estado *</FormLabel>
+                      <FormLabel>Estado *</FormLabel>
                       <Select value={field.value} onValueChange={field.onChange}>
                         <FormControl>
-                          <SelectTrigger className="bg-card border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg">
+                          <SelectTrigger>
                             <SelectValue placeholder="Selecciona un estado" />
                           </SelectTrigger>
                         </FormControl>
@@ -193,27 +193,23 @@ export function ClientFollowUpDialog({
                   name="notes"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Notas *</FormLabel>
+                      <FormLabel>Notas *</FormLabel>
                       <FormControl>
                         <Textarea
                           placeholder="Describe el resultado del contacto, observaciones, etc..."
-                          className="bg-card border-border resize-none min-h-[120px] focus:ring-2 focus:ring-ring/20 rounded-lg"
+                          className="resize-none min-h-[140px]"
                           {...field}
                         />
                       </FormControl>
                       <FormMessage />
-                      <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 text-right">
+                      <p className="text-xs tabular-nums text-muted-foreground text-right">
                         {field.value.length}/1000
                       </p>
                     </FormItem>
                   )}
                 />
 
-                <Button 
-                  type="submit" 
-                  disabled={form.formState.isSubmitting} 
-                  className="w-full bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:hover:bg-slate-200 dark:text-slate-900 rounded-lg shadow-lg shadow-slate-900/10 transition-all hover:scale-[1.02]"
-                >
+                <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
                   {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Registrar Seguimiento
                 </Button>
@@ -222,34 +218,34 @@ export function ClientFollowUpDialog({
           </div>
 
           {/* Historial de seguimientos */}
-          <div className="flex flex-col bg-muted">
-            <h3 className="font-semibold text-foreground mb-4 px-6 pt-6 flex items-center gap-2">
+          <div className="flex flex-col min-h-0 bg-muted/35">
+            <h3 className="text-sm font-semibold text-foreground px-6 pt-5 pb-3 flex items-center gap-2 shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Historial
+              Historial ({followUps.length})
             </h3>
             {loadingHistory ? (
-              <div className="flex items-center justify-center py-8 flex-1">
-                <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+              <div className="flex items-center justify-center py-12 flex-1">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
               </div>
             ) : followUps.length === 0 ? (
               <div className="text-center py-12 px-6 text-muted-foreground flex-1 flex flex-col items-center justify-center">
-                <MessageSquare className="h-12 w-12 text-slate-200 dark:text-slate-700 mb-3" />
-                <p className="font-medium">No hay historial</p>
-                <p className="text-xs mt-1 max-w-[200px]">Los seguimientos registrados aparecerán aquí</p>
+                <MessageSquare className="h-10 w-10 text-muted-foreground/40 mb-3" />
+                <p className="text-sm font-medium text-foreground">No hay historial</p>
+                <p className="text-xs mt-1 max-w-[220px]">Los seguimientos registrados aparecerán aquí.</p>
               </div>
             ) : (
-              <ScrollArea className="flex-1">
-                <div className="space-y-4 px-6 pb-6">
+              <ScrollArea className="flex-1 min-h-0">
+                <div className="space-y-3 px-6 pb-6">
                   {followUps.map((followUp) => (
                     <div
                       key={followUp.id}
-                      className="border border-border rounded-xl p-4 space-y-3 bg-card shadow-sm hover:shadow-md transition-all"
+                      className="border border-border rounded-xl p-3.5 space-y-2.5 bg-card"
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <Badge variant={getStatusVariant(followUp.status)} className="rounded-md capitalize shadow-none">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Badge variant={getStatusVariant(followUp.status)} className="capitalize">
                           {getStatusLabel(followUp.status)}
                         </Badge>
-                        <span className="text-[10px] font-medium text-slate-400 dark:text-slate-500 bg-muted px-2 py-1 rounded-full">
+                        <span className="text-[11px] tabular-nums text-muted-foreground">
                           {followUp.created_at
                             ? new Date(followUp.created_at).toLocaleDateString("es-ES", {
                                 day: "2-digit",
@@ -261,7 +257,7 @@ export function ClientFollowUpDialog({
                         </span>
                       </div>
                       {followUp.notes && (
-                        <p className="text-sm text-muted-foreground leading-relaxed pl-1 border-l-2 border-slate-100 dark:border-slate-700">
+                        <p className="text-sm text-foreground leading-relaxed pl-2.5 border-l-2 border-border">
                           {followUp.notes}
                         </p>
                       )}

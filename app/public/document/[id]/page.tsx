@@ -6,7 +6,7 @@ import type { ReactElement } from "react"
 import { useState, useEffect, useRef, use } from "react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
-import { Download, FileText, Eye, X, Shield, CheckCircle, AlertTriangle, Clock, Lock } from "lucide-react"
+import { Download, FileText, Eye, X, Shield, CheckCircle, AlertTriangle, Clock, Lock, Calendar, User } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -31,10 +31,26 @@ const supabasePublic = createClient(supabaseUrl, supabaseAnonKey)
 
 // Status options
 const statusOptions = [
-  { value: "pending", label: "Pendiente", color: "bg-yellow-50 text-yellow-700 border-yellow-200" },
-  { value: "in_progress", label: "En Progreso", color: "bg-blue-50 text-blue-700 border-blue-200" },
-  { value: "completed", label: "Completado", color: "bg-green-50 text-green-700 border-green-200" },
-  { value: "cancelled", label: "Cancelado", color: "bg-red-50 text-red-700 border-red-200" },
+  {
+    value: "pending",
+    label: "Pendiente",
+    color: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25",
+  },
+  {
+    value: "in_progress",
+    label: "En Progreso",
+    color: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25",
+  },
+  {
+    value: "completed",
+    label: "Completado",
+    color: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+  },
+  {
+    value: "cancelled",
+    label: "Cancelado",
+    color: "bg-destructive/10 text-destructive border-destructive/25",
+  },
 ]
 
 // Tema dinámico obtenido desde la empresa emisora en base de datos
@@ -657,307 +673,327 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
 
   if (loading) {
     return (
-      <div className="container mx-auto p-4 max-w-3xl">
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-8 w-3/4 mb-2" />
-            <Skeleton className="h-4 w-1/2" />
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-3/4" />
-          </CardContent>
-        </Card>
+      <div className="atlas-verification py-8 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto">
+          <Card className="overflow-hidden">
+            <div className="h-1.5 bg-muted" />
+            <CardHeader className="space-y-2 border-b border-border">
+              <Skeleton className="h-8 w-3/4" />
+              <Skeleton className="h-4 w-1/3" />
+            </CardHeader>
+            <CardContent className="space-y-4 pt-6">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     )
   }
 
   if (error || !documentData) {
     return (
-      <div className="container mx-auto p-4 max-w-3xl">
-        <Card className="border-destructive">
-          <CardHeader>
-            <CardTitle className="text-destructive flex items-center">
-              <FileText className="mr-2" /> Documento no disponible
-            </CardTitle>
-            <CardDescription>No se pudo cargar el documento solicitado</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>{error || "Documento no encontrado o no disponible públicamente"}</p>
-            <p className="text-sm text-muted-foreground mt-2">
-              Verifique que el enlace sea correcto y que el documento esté disponible para acceso público.
-            </p>
-          </CardContent>
-        </Card>
+      <div className="atlas-verification py-12 px-4 sm:px-6">
+        <div className="max-w-lg mx-auto">
+          <Card className="border-destructive/30">
+            <CardHeader className="text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <FileText className="h-6 w-6" />
+              </div>
+              <CardTitle className="text-destructive">Documento no disponible</CardTitle>
+              <CardDescription>No se pudo cargar el documento solicitado</CardDescription>
+            </CardHeader>
+            <CardContent className="text-center space-y-2">
+              <p className="text-sm font-medium text-foreground">
+                {error || "Documento no encontrado o no disponible públicamente"}
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Verifique que el enlace sea correcto y que el documento esté disponible para acceso público.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     )
   }
 
   return (
-    <div className="container mx-auto p-4 max-w-3xl">
-      <Card
-        className="shadow-lg mb-8"
-        style={brandTheme ? { backgroundColor: brandTheme.bg, borderColor: brandTheme.light } : {}}
-      >
-        <CardHeader
-          className="pb-4"
-          style={
-            brandTheme
-              ? {
-                  backgroundColor: brandTheme.primary,
-                  color: "white",
-                  borderTopLeftRadius: "0.5rem",
-                  borderTopRightRadius: "0.5rem",
-                }
-              : {}
-          }
-        >
-          <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3">
-            <div className="flex items-center gap-4">
-              {brandTheme?.logo && (
-                <div className="flex-shrink-0">
-                  <img
-                    src={brandTheme.logo}
-                    alt={`${brandTheme.name} logo`}
-                    className="h-12 w-auto object-contain bg-white rounded p-1"
-                  />
-                </div>
-              )}
-              <div>
-                <CardTitle className="text-2xl font-bold text-white">{documentData.title}</CardTitle>
-                <CardDescription className="text-base mt-1 text-gray-200">
-                  {documentData.document_number && (
-                    <span className="font-medium">No. {documentData.document_number}</span>
-                  )}
-                </CardDescription>
-              </div>
-            </div>
-            {documentData.is_certified && (
-              <Badge
-                variant="outline"
-                className="bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900 dark:text-amber-200 dark:border-amber-700 flex items-center gap-1 px-3 py-1.5 self-start sm:self-auto"
-                style={
-                  brandTheme
-                    ? {
-                        backgroundColor: brandTheme.accent + "20",
-                        color: brandTheme.primary,
-                        borderColor: brandTheme.accent,
-                      }
-                    : {}
-                }
-              >
-                <Shield className="h-4 w-4 text-white" />
-                <span className="text-white">Documento Certificado</span>
-              </Badge>
-            )}
-          </div>
-        </CardHeader>
-
-        <CardContent className="space-y-6 pt-6">
-          {/* Certificación */}
-          {documentData.is_certified && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold flex items-center">
-                  <Shield className="mr-2 h-5 w-5 text-amber-600" />
-                  Información de Certificación
-                </h3>
-                {isDocumentExpired() ? (
-                  <Badge variant="destructive" className="flex items-center gap-1">
-                    <AlertTriangle className="h-3 w-3" />
-                    <span>Certificado Expirado</span>
-                  </Badge>
-                ) : (
-                  <Badge
-                    variant="outline"
-                    className="bg-green-100 text-green-800 border-green-300 dark:bg-green-900 dark:text-green-200 dark:border-green-700"
-                  >
-                    <CheckCircle className="mr-1 h-3 w-3" />
-                    <span>Certificado Válido</span>
-                  </Badge>
+    <div className="atlas-verification py-8 px-4 sm:px-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <Card className="overflow-hidden">
+          <div className="h-1.5 w-full" style={{ backgroundColor: brandTheme?.primary || "hsl(var(--primary))" }} />
+          <CardHeader className="bg-card border-b border-border pb-5">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+              <div className="flex items-start gap-4 min-w-0">
+                {brandTheme?.logo && (
+                  <div className="flex-shrink-0 rounded-xl border border-border bg-white p-1.5">
+                    <img
+                      src={brandTheme.logo}
+                      alt={`${brandTheme.name} logo`}
+                      className="h-11 w-auto object-contain"
+                    />
+                  </div>
                 )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/50 p-4 rounded-lg border border-amber-200 dark:border-amber-800">
-                <div>
-                  <p className="text-sm text-muted-foreground">Tipo de Certificación</p>
-                  <p className="font-medium break-words">{documentData.certification_type || "Certificado General"}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Número de Certificado</p>
-                  <p className="font-medium break-words">{documentData.certificate_number || "No especificado"}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">📅 Fecha de Emisión</p>
-                  <p className="font-medium">
-                    {documentData.issued_date
-                      ? format(new Date(documentData.issued_date), "dd 'de' MMMM 'de' yyyy", { locale: es })
-                      : "No especificada"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">📅 Fecha de Expiración</p>
-                  <p className="font-medium">
-                    {documentData.expiry_date
-                      ? format(new Date(documentData.expiry_date), "dd 'de' MMMM 'de' yyyy", { locale: es })
-                      : "No especificada"}
-                  </p>
-                </div>
-                <div className="col-span-1 sm:col-span-2">
-                  <p className="text-sm text-muted-foreground">👤 Emitido por</p>
-                  <p className="font-medium break-words">
-                    {documentData.issued_by || "LUIS ARELLANO"}{" "}
-                    {documentData.issuer_role && `(${documentData.issuer_role})`}
-                  </p>
+                <div className="min-w-0 space-y-1">
+                  {brandTheme?.name && (
+                    <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      {brandTheme.name}
+                    </p>
+                  )}
+                  <CardTitle className="text-2xl font-bold text-foreground break-words">
+                    {documentData.title}
+                  </CardTitle>
+                  {documentData.document_number && (
+                    <CardDescription className="font-mono text-sm">
+                      No. {documentData.document_number}
+                    </CardDescription>
+                  )}
                 </div>
               </div>
-            </div>
-          )}
-
-          <Separator />
-
-          {/* Información del documento */}
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Información del Documento</h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground">Estado</p>
-                <div className="mt-1">{getStatusBadge(documentData.status)}</div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Departamento Actual</p>
-                <div className="flex items-center mt-1">
-                  <div
-                    className="w-3 h-3 rounded-full mr-2"
-                    style={{ backgroundColor: documentData.departments?.color || "#888888" }}
-                  ></div>
-                  <p className="font-medium">{documentData.departments?.name || "No asignado"}</p>
-                </div>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Fecha de Creación</p>
-                <p className="font-medium">{formatDate(documentData.created_at)}</p>
-              </div>
-              {documentData.profiles && (
-                <div>
-                  <p className="text-sm text-muted-foreground">Creado por</p>
-                  <p className="font-medium">{documentData.profiles.full_name}</p>
-                </div>
-              )}
-              {documentData.description && (
-                <div className="col-span-1 sm:col-span-2">
-                  <p className="text-sm text-muted-foreground">Descripción</p>
-                  <p className="mt-1 whitespace-pre-line">{documentData.description}</p>
-                </div>
+              {documentData.is_certified && (
+                <Badge
+                  variant="outline"
+                  className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 flex items-center gap-1.5 px-3 py-1.5 self-start shrink-0"
+                >
+                  <Shield className="h-4 w-4" />
+                  <span>Documento Certificado</span>
+                </Badge>
               )}
             </div>
-          </div>
+          </CardHeader>
 
-          {/* Documento Principal */}
-          <Separator />
-          <div>
-            <h3 className="text-lg font-semibold mb-4 flex items-center">
-              <FileText className="mr-2 h-5 w-5" />
-              Documento Principal
-            </h3>
-            <Card className="p-4 bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-slate-700 dark:text-slate-200 break-words">{documentData.title}</div>
-                  <div className="text-sm text-muted-foreground dark:text-slate-400">
-                    Documento certificado • {format(new Date(documentData.created_at), "dd/MM/yyyy", { locale: es })}
+          <CardContent className="space-y-6 pt-6">
+            {/* Certificación */}
+            {documentData.is_certified && (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-semibold flex items-center gap-2 text-foreground">
+                    <Shield className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                    Información de Certificación
+                  </h3>
+                  {isDocumentExpired() ? (
+                    <Badge variant="destructive" className="flex items-center gap-1">
+                      <AlertTriangle className="h-3 w-3" />
+                      <span>Certificado Expirado</span>
+                    </Badge>
+                  ) : (
+                    <Badge
+                      variant="outline"
+                      className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                    >
+                      <CheckCircle className="mr-1 h-3 w-3" />
+                      <span>Certificado Válido</span>
+                    </Badge>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted/40 p-4 rounded-xl border border-amber-500/25">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Tipo de Certificación
+                    </p>
+                    <p className="font-medium text-foreground mt-0.5 break-words">
+                      {documentData.certification_type || "Certificado General"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Número de Certificado
+                    </p>
+                    <p className="font-mono font-medium text-foreground mt-0.5 break-words">
+                      {documentData.certificate_number || "No especificado"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Fecha de Emisión
+                    </p>
+                    <p className="font-medium text-foreground mt-0.5">
+                      {documentData.issued_date
+                        ? format(new Date(documentData.issued_date), "dd 'de' MMMM 'de' yyyy", { locale: es })
+                        : "No especificada"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" />
+                      Fecha de Expiración
+                    </p>
+                    <p className="font-medium text-foreground mt-0.5">
+                      {documentData.expiry_date
+                        ? format(new Date(documentData.expiry_date), "dd 'de' MMMM 'de' yyyy", { locale: es })
+                        : "No especificada"}
+                    </p>
+                  </div>
+                  <div className="col-span-1 sm:col-span-2">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground flex items-center gap-1.5">
+                      <User className="h-3.5 w-3.5" />
+                      Emitido por
+                    </p>
+                    <p className="font-medium text-foreground mt-0.5 break-words">
+                      {documentData.issued_by || "LUIS ARELLANO"}{" "}
+                      {documentData.issuer_role && `(${documentData.issuer_role})`}
+                    </p>
                   </div>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                  {documentData.file_url && (
-                    <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => viewFile(documentData.file_url)}
-                        className="w-full sm:w-auto"
-                      >
-                        <Eye className="mr-1 h-4 w-4" />
-                        Ver
-                      </Button>
-                      <Button
-                        size="sm"
-                        onClick={() => setDownloadFormOpen(true)}
-                        disabled={downloadLoading}
-                        className="bg-primary hover:bg-primary/90 w-full sm:w-auto"
-                      >
-                        <Download className="mr-1 h-4 w-4" />
-                        {downloadLoading ? "Procesando..." : "Descargar"}
-                      </Button>
-                    </>
-                  )}
+              </div>
+            )}
+
+            {documentData.is_certified && <Separator />}
+
+            {/* Información del documento */}
+            <div>
+              <h3 className="text-base font-semibold mb-4 text-foreground">Información del Documento</h3>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Estado</p>
+                  <div className="mt-1.5">{getStatusBadge(documentData.status)}</div>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Departamento Actual
+                  </p>
+                  <div className="flex items-center mt-1.5 gap-2">
+                    <div
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: documentData.departments?.color || "#888888" }}
+                    />
+                    <p className="font-medium text-foreground">{documentData.departments?.name || "No asignado"}</p>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                    Fecha de Creación
+                  </p>
+                  <p className="font-medium text-foreground mt-1">{formatDate(documentData.created_at)}</p>
+                </div>
+                {documentData.profiles && (
+                  <div className="rounded-xl border border-border bg-muted/30 p-3.5">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Creado por</p>
+                    <p className="font-medium text-foreground mt-1">{documentData.profiles.full_name}</p>
+                  </div>
+                )}
+                {documentData.description && (
+                  <div className="col-span-1 sm:col-span-2 rounded-xl border border-border bg-muted/30 p-3.5">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Descripción</p>
+                    <p className="mt-1.5 text-sm text-foreground whitespace-pre-line">{documentData.description}</p>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Documento Principal */}
+            <Separator />
+            <div>
+              <h3 className="text-base font-semibold mb-3 flex items-center gap-2 text-foreground">
+                <FileText className="h-4 w-4 text-primary" />
+                Documento Principal
+              </h3>
+              <div className="rounded-xl border border-primary/20 bg-accent/45 p-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-foreground break-words">{documentData.title}</div>
+                    <div className="text-sm text-muted-foreground mt-0.5">
+                      Documento certificado ·{" "}
+                      {format(new Date(documentData.created_at), "dd/MM/yyyy", { locale: es })}
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto shrink-0">
+                    {documentData.file_url && (
+                      <>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => viewFile(documentData.file_url)}
+                          className="w-full sm:w-auto"
+                        >
+                          <Eye className="mr-1.5 h-4 w-4" />
+                          Ver
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => setDownloadFormOpen(true)}
+                          disabled={downloadLoading}
+                          className="w-full sm:w-auto"
+                        >
+                          <Download className="mr-1.5 h-4 w-4" />
+                          {downloadLoading ? "Procesando..." : "Descargar"}
+                        </Button>
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
-            </Card>
-          </div>
+            </div>
 
-          {/* Archivos Adjuntos */}
-          {attachments.length > 0 && (
-            <>
-              <Separator />
-              <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <FileText className="mr-2 h-5 w-5" />
-                  Archivos Adjuntos
-                </h3>
-                <div className="space-y-3">
-                  {attachments.map((attachment) => (
-                    <Card key={attachment.id} className="p-4">
-                      <div className="flex items-center justify-between">
+            {/* Archivos Adjuntos */}
+            {attachments.length > 0 && (
+              <>
+                <Separator />
+                <div>
+                  <h3 className="text-base font-semibold mb-3 flex items-center gap-2 text-foreground">
+                    <FileText className="h-4 w-4 text-muted-foreground" />
+                    Archivos Adjuntos ({attachments.length})
+                  </h3>
+                  <div className="space-y-2.5">
+                    {attachments.map((attachment) => (
+                      <div
+                        key={attachment.id}
+                        className="rounded-xl border border-border bg-card p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                      >
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-slate-700 dark:text-slate-200 truncate">
-                            {attachment.file_name}
-                          </div>
-                          <div className="text-sm text-muted-foreground dark:text-slate-400">
-                            {formatDate(attachment.created_at)} •{" "}
-                            {attachment.file_size && (
-                              <span> • {(attachment.file_size / 1024 / 1024).toFixed(1)} MB</span>
-                            )}
+                          <div className="font-medium text-foreground truncate">{attachment.file_name}</div>
+                          <div className="text-xs text-muted-foreground mt-0.5">
+                            {formatDate(attachment.created_at)}
+                            {attachment.file_size
+                              ? ` · ${(attachment.file_size / 1024 / 1024).toFixed(1)} MB`
+                              : ""}
                           </div>
                         </div>
                         <Button
                           variant="outline"
                           size="sm"
+                          className="w-full sm:w-auto shrink-0"
                           onClick={() => {
                             // Crear un formulario temporal para la descarga del adjunto
                             const attachmentForm = document.createElement("div")
                             attachmentForm.innerHTML = `
-                              <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-                                <div class="bg-white dark:bg-slate-800 p-6 rounded-lg max-w-md w-full mx-4">
-                                  <h3 class="text-lg font-semibold mb-4">Descargar Archivo Adjunto</h3>
-                                  <p class="text-sm text-muted-foreground mb-4">
-                                    Para descargar "${attachment.file_name}", necesitamos algunos datos:
-                                  </p>
-                                  <form id="attachment-form" class="space-y-4">
-                                    <div>
-                                      <label class="block text-sm font-medium mb-1">Nombre completo *</label>
-                                      <input type="text" name="name" required class="w-full p-2 border rounded" />
+                              <div class="fixed inset-0 bg-slate-950/45 backdrop-blur-[3px] flex items-center justify-center z-50 p-4">
+                                <div class="bg-card text-foreground border border-border rounded-2xl shadow-2xl max-w-md w-full overflow-hidden">
+                                  <div class="px-6 py-4 border-b border-border">
+                                    <h3 class="text-lg font-semibold">Descargar Archivo Adjunto</h3>
+                                    <p class="text-sm text-muted-foreground mt-1 break-words">
+                                      Para descargar "${attachment.file_name}", necesitamos algunos datos:
+                                    </p>
+                                  </div>
+                                  <form id="attachment-form">
+                                    <div class="px-6 py-4 space-y-3.5">
+                                      <div>
+                                        <label class="block text-sm font-medium mb-1">Nombre completo *</label>
+                                        <input type="text" name="name" required class="w-full px-3 py-2 text-sm bg-background text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
+                                      </div>
+                                      <div>
+                                        <label class="block text-sm font-medium mb-1">Organización</label>
+                                        <input type="text" name="organization" class="w-full px-3 py-2 text-sm bg-background text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
+                                      </div>
+                                      <div>
+                                        <label class="block text-sm font-medium mb-1">Contacto (email/teléfono)</label>
+                                        <input type="text" name="contact" class="w-full px-3 py-2 text-sm bg-background text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring" />
+                                      </div>
+                                      <div>
+                                        <label class="block text-sm font-medium mb-1">Propósito de descarga</label>
+                                        <textarea name="purpose" rows="2" class="w-full px-3 py-2 text-sm bg-background text-foreground border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-ring"></textarea>
+                                      </div>
                                     </div>
-                                    <div>
-                                      <label class="block text-sm font-medium mb-1">Organización</label>
-                                      <input type="text" name="organization" class="w-full p-2 border rounded" />
-                                    </div>
-                                    <div>
-                                      <label class="block text-sm font-medium mb-1">Contacto (email/teléfono)</label>
-                                      <input type="text" name="contact" class="w-full p-2 border rounded" />
-                                    </div>
-                                    <div>
-                                      <label class="block text-sm font-medium mb-1">Propósito de descarga</label>
-                                      <textarea name="purpose" rows="2" class="w-full p-2 border rounded"></textarea>
-                                    </div>
-                                    <div class="flex gap-2 pt-4">
-                                      <button type="submit" class="flex-1 bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
-                                        Descargar
-                                      </button>
-                                      <button type="button" onclick="this.closest('.fixed').remove()" class="px-4 py-2 border rounded hover:bg-gray-50">
+                                    <div class="px-6 py-3.5 border-t border-border bg-muted/40 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                                      <button type="button" onclick="this.closest('.fixed').remove()" class="px-4 py-2 text-sm font-medium border border-input bg-background text-foreground rounded-lg hover:bg-muted">
                                         Cancelar
+                                      </button>
+                                      <button type="submit" class="px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">
+                                        Descargar
                                       </button>
                                     </div>
                                   </form>
@@ -989,30 +1025,27 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
                           }}
                           disabled={downloadLoading}
                         >
-                          <Download className="h-4 w-4 mr-1" />
+                          <Download className="h-4 w-4 mr-1.5" />
                           {downloadLoading ? "Descargando..." : "Descargar"}
                         </Button>
                       </div>
-                    </Card>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </CardContent>
+              </>
+            )}
+          </CardContent>
 
-        <CardFooter className="flex flex-col space-y-4">
-          <Separator />
-
-          {whatsappUrl && (
-              <div className="w-full text-center py-4">
-                <div className="flex flex-col items-center gap-3">
+          <CardFooter className="flex flex-col space-y-4 bg-muted/25 border-t border-border pt-5">
+            {whatsappUrl && (
+              <div className="w-full text-center pb-2">
+                <div className="flex flex-col items-center gap-2.5">
                   <p className="text-sm text-muted-foreground">¿Tienes alguna duda?</p>
                   <a
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors duration-200 text-sm font-medium"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors duration-200 text-sm font-medium"
                   >
                     <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893A11.821 11.821 0 0020.885 3.488" />
@@ -1023,102 +1056,102 @@ export default function PublicDocumentPage({ params }: { params: Promise<{ id: s
               </div>
             )}
 
-          <div className="w-full text-center text-xs text-muted-foreground mt-4 pt-4 border-t">
-            <p>Este documento está disponible para acceso público y puede ser verificado por su autenticidad.</p>
-            <p className="mt-1 flex items-center justify-center">
-              <Clock className="h-3 w-3 mr-1" />
-              Accedido: {formatDate(new Date().toISOString())}
-            </p>
-          </div>
-        </CardFooter>
-      </Card>
+            <div className="w-full text-center text-xs text-muted-foreground space-y-1">
+              <p>Este documento está disponible para acceso público y puede ser verificado por su autenticidad.</p>
+              <p className="flex items-center justify-center gap-1">
+                <Clock className="h-3 w-3" />
+                Accedido: {formatDate(new Date().toISOString())}
+              </p>
+            </div>
+          </CardFooter>
+        </Card>
 
-      {/* Formulario de descarga anónima */}
-      <AnonymousDownloadForm
-        isOpen={downloadFormOpen}
-        onClose={() => setDownloadFormOpen(false)}
-        onSubmit={handleAnonymousDownload}
-        documentTitle={documentData.title}
-        loading={downloadLoading}
-      />
+        {/* Formulario de descarga anónima */}
+        <AnonymousDownloadForm
+          isOpen={downloadFormOpen}
+          onClose={() => setDownloadFormOpen(false)}
+          onSubmit={handleAnonymousDownload}
+          documentTitle={documentData.title}
+          loading={downloadLoading}
+        />
 
-      {/* Visor de archivos con protección selectiva */}
-      <Dialog open={viewerOpen} onOpenChange={closeViewer}>
-        <DialogContent className="max-w-4xl w-[90vw] max-h-[90vh] h-[90vh] p-0 flex flex-col">
-          <DialogHeader className="px-6 pt-6 pb-2">
-            <DialogTitle className="flex items-center">
-              <Lock className="h-4 w-4 mr-2 text-amber-600" />
-              Vista previa protegida: {documentData.title}
-            </DialogTitle>
-            <DialogDescription>
-              Esta es una vista previa de solo lectura. Para descargar el documento con marca de agua, utilice el botón
-              "Descargar Documento".
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex-1 overflow-hidden relative">
-            {viewerUrl && (
-              <div className="relative w-full h-[calc(100%-2rem)]">
-                {/* Iframe con el PDF - permitir scroll pero bloquear selección */}
-                <iframe
-                  ref={iframeRef}
-                  src={viewerUrl}
-                  className="w-full h-full border rounded select-none"
-                  title="Vista previa del documento"
-                  style={{
-                    userSelect: "none",
-                    WebkitUserSelect: "none",
-                    MozUserSelect: "none",
-                    msUserSelect: "none",
-                  }}
-                />
+        {/* Visor de archivos con protección selectiva */}
+        <Dialog open={viewerOpen} onOpenChange={closeViewer}>
+          <DialogContent className="atlas-dialog max-w-4xl w-[92vw] h-[90dvh]">
+            <DialogHeader className="atlas-dialog-header">
+              <DialogTitle className="flex items-center gap-2 text-base">
+                <Lock className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <span className="truncate">Vista previa protegida: {documentData.title}</span>
+              </DialogTitle>
+              <DialogDescription>
+                Esta es una vista previa de solo lectura. Para descargar el documento con marca de agua, utilice el
+                botón &quot;Descargar&quot;.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="flex-1 min-h-0 relative bg-muted/30 p-3">
+              {viewerUrl && (
+                <div className="relative w-full h-full">
+                  {/* Iframe con el PDF - permitir scroll pero bloquear selección */}
+                  <iframe
+                    ref={iframeRef}
+                    src={viewerUrl}
+                    className="w-full h-full border border-border rounded-lg bg-background select-none"
+                    title="Vista previa del documento"
+                    style={{
+                      userSelect: "none",
+                      WebkitUserSelect: "none",
+                      MozUserSelect: "none",
+                      msUserSelect: "none",
+                    }}
+                  />
 
-                {/* Capa de protección selectiva que solo bloquea clic derecho */}
-                <div
-                  ref={overlayRef}
-                  className="absolute inset-0 z-20"
-                  onContextMenu={handleOverlayContextMenu}
-                  onMouseDown={handleOverlayInteraction}
-                  style={{
-                    background: "transparent",
-                    pointerEvents: "none", // Permitir que los eventos pasen al iframe
-                    userSelect: "none",
-                    WebkitUserSelect: "none",
-                    MozUserSelect: "none",
-                    msUserSelect: "none",
-                  }}
-                />
+                  {/* Capa de protección selectiva que solo bloquea clic derecho */}
+                  <div
+                    ref={overlayRef}
+                    className="absolute inset-0 z-20"
+                    onContextMenu={handleOverlayContextMenu}
+                    onMouseDown={handleOverlayInteraction}
+                    style={{
+                      background: "transparent",
+                      pointerEvents: "none",
+                      userSelect: "none",
+                      WebkitUserSelect: "none",
+                      MozUserSelect: "none",
+                      msUserSelect: "none",
+                    }}
+                  />
 
-                {/* Marca de agua superpuesta */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
-                  <div className="text-gray-300 text-4xl md:text-6xl font-bold transform rotate-[-45deg] opacity-20 select-none">
-                    VISTA PREVIA
+                  {/* Marca de agua superpuesta */}
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                    <div className="text-foreground/10 text-4xl md:text-6xl font-bold transform rotate-[-45deg] select-none">
+                      VISTA PREVIA
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
-
+              )}
+            </div>
             {/* Aviso de seguridad fijo en la parte inferior */}
-            <div className="absolute bottom-0 left-0 right-0 bg-amber-50 border-t border-amber-200 p-3 text-center text-sm text-amber-800 z-30">
+            <div className="shrink-0 bg-amber-500/10 border-t border-amber-500/20 px-4 py-2.5 text-center text-xs sm:text-sm text-amber-800 dark:text-amber-200">
               <div className="flex items-center justify-center gap-2">
                 <Lock className="h-4 w-4 flex-shrink-0" />
                 <span className="font-medium">
-                  Para descargar este documento con marca de agua y seguimiento, utilice el botón "Descargar Documento"
+                  Para descargar este documento con marca de agua y seguimiento, utilice el botón &quot;Descargar&quot;
                 </span>
               </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
 
-      {/* CSS adicional para bloquear interacciones específicas */}
-      <style jsx>{`
-        iframe {
-          -webkit-user-select: none;
-          -moz-user-select: none;
-          -ms-user-select: none;
-          user-select: none;
-        }
-      `}</style>
+        {/* CSS adicional para bloquear interacciones específicas */}
+        <style jsx>{`
+          iframe {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+          }
+        `}</style>
+      </div>
     </div>
   )
 }

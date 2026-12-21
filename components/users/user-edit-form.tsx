@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { supabase } from "@/lib/supabase"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Loader2 } from "lucide-react"
 
 const userEditSchema = z.object({
   full_name: z.string().min(1, "El nombre es requerido"),
@@ -179,8 +180,8 @@ export function UserEditForm({
   }
 
   return (
-    <Card className="shadow-xl border-border bg-card">
-      <CardHeader className="border-b border-slate-100/60 dark:border-slate-800/60 pb-6">
+    <Card className="border-border bg-card">
+      <CardHeader>
         <CardTitle className="text-xl font-semibold text-foreground">Información del Usuario</CardTitle>
         <CardDescription className="text-muted-foreground">
           Actualiza los datos personales, contacto y asignaciones de empresa.
@@ -195,13 +196,9 @@ export function UserEditForm({
                 name="full_name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Nombre completo</FormLabel>
+                    <FormLabel className="text-foreground font-medium">Nombre completo</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Nombre completo"
-                        {...field}
-                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
-                      />
+                      <Input placeholder="Nombre completo" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -213,13 +210,9 @@ export function UserEditForm({
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Email</FormLabel>
+                    <FormLabel className="text-foreground font-medium">Email</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="email@ejemplo.com"
-                        {...field}
-                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
-                      />
+                      <Input placeholder="email@ejemplo.com" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -231,13 +224,9 @@ export function UserEditForm({
                 name="phone"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Teléfono</FormLabel>
+                    <FormLabel className="text-foreground font-medium">Teléfono</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="Teléfono"
-                        {...field}
-                        className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all"
-                      />
+                      <Input placeholder="Teléfono" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -249,10 +238,10 @@ export function UserEditForm({
                 name="role"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Rol del sistema</FormLabel>
+                    <FormLabel className="text-foreground font-medium">Rol del sistema</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                        <SelectTrigger>
                           <SelectValue placeholder="Seleccionar rol" />
                         </SelectTrigger>
                       </FormControl>
@@ -267,9 +256,9 @@ export function UserEditForm({
                 )}
               />
 
-              <div className="col-span-1 md:col-span-2 border-t border-slate-100/60 dark:border-slate-800/60 pt-6 mt-2">
-                 <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-                    <span className="w-1 h-4 bg-blue-500 rounded-full"></span>
+              <div className="col-span-1 md:col-span-2 border-t border-border pt-6 mt-2">
+                 <h3 className="text-sm font-semibold text-foreground mb-4 flex items-center gap-2">
+                    <span className="w-1 h-4 bg-primary rounded-full"></span>
                     Asignación Organizacional
                  </h3>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -278,10 +267,10 @@ export function UserEditForm({
                         name="company_id"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Empresa</FormLabel>
+                            <FormLabel className="text-foreground font-medium">Empresa</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                                <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                                <SelectTrigger>
                                 <SelectValue placeholder="Seleccionar empresa" />
                                 </SelectTrigger>
                             </FormControl>
@@ -304,15 +293,15 @@ export function UserEditForm({
                         name="department_id"
                         render={({ field }) => (
                         <FormItem>
-                            <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">
+                            <FormLabel className="text-foreground font-medium">
                             Departamento
                             {selectedCompanyId && selectedCompanyId !== "none" && (
-                                <span className="text-xs font-normal text-slate-400 dark:text-slate-500 ml-2">(Filtrado por empresa)</span>
+                                <span className="text-xs font-normal text-muted-foreground ml-2">(Filtrado por empresa)</span>
                             )}
                             </FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                                <SelectTrigger className="bg-card border-border focus:ring-2 focus:ring-slate-500/20 focus:border-slate-400 dark:focus:border-slate-600 transition-all">
+                                <SelectTrigger>
                                 <SelectValue placeholder="Seleccionar departamento" />
                                 </SelectTrigger>
                             </FormControl>
@@ -333,27 +322,24 @@ export function UserEditForm({
               </div>
             </div>
 
-            <div className="flex justify-end space-x-4 pt-4 border-t border-slate-100/60 dark:border-slate-800/60">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-5 border-t border-border">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => router.back()}
                 disabled={isLoading}
-                className="border-slate-200/60 bg-white/50 hover:bg-slate-50 dark:border-slate-800/60 dark:bg-slate-900/50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black dark:from-white dark:to-slate-200 dark:hover:from-slate-200 dark:hover:to-slate-300 text-white dark:text-slate-900 shadow-lg shadow-slate-500/20"
-              >
+              <Button type="submit" disabled={isLoading}>
                 {isLoading ? (
-                    <>
-                        <div className="h-4 w-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                        Guardando...
-                    </>
-                ) : "Guardar cambios"}
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Guardando...
+                  </>
+                ) : (
+                  "Guardar cambios"
+                )}
               </Button>
             </div>
           </form>

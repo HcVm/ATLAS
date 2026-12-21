@@ -344,512 +344,516 @@ export default function EditProductPage() {
 
   if (loading) {
     return (
-      <div className="min-w-0 space-y-5">
-         <div className="flex items-center gap-4 mb-8">
-            <div className="h-10 w-10 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
-            <div className="space-y-2">
-               <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-               <div className="h-4 w-24 bg-slate-200 dark:bg-slate-800 rounded animate-pulse" />
-            </div>
-         </div>
+      <div className="min-w-0 max-w-6xl mx-auto space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="h-10 w-10 rounded-xl bg-muted animate-pulse" />
+          <div className="space-y-2">
+            <div className="h-7 w-56 bg-muted rounded-lg animate-pulse" />
+            <div className="h-4 w-36 bg-muted rounded-lg animate-pulse" />
+          </div>
+        </div>
+        <div className="atlas-editor">
+          <div className="space-y-6">
+            <div className="h-72 bg-muted rounded-2xl animate-pulse" />
+            <div className="h-40 bg-muted rounded-2xl animate-pulse" />
+            <div className="h-52 bg-muted rounded-2xl animate-pulse" />
+          </div>
+          <div className="space-y-5">
+            <div className="h-60 bg-muted rounded-2xl animate-pulse" />
+            <div className="h-64 bg-muted rounded-2xl animate-pulse" />
+          </div>
+        </div>
       </div>
     )
   }
 
   if (error || !product) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-4rem)] p-4">
-        <Card className="w-full max-w-md text-center p-8 bg-card">
-          <CardHeader>
-             <div className="mx-auto p-4 bg-muted rounded-full mb-4">
-                <Package className="h-10 w-10 text-slate-500" />
-             </div>
-             <CardTitle className="text-2xl font-bold text-foreground">Producto no encontrado</CardTitle>
-          </CardHeader>
-          <CardContent>
-             <p className="text-muted-foreground mb-6">
-                {error || "No se pudo cargar la información del producto."}
-             </p>
-             <Button asChild>
-                <Link href="/warehouse/products">
-                   <ArrowLeft className="h-4 w-4 mr-2" />
-                   Volver al catálogo
-                </Link>
-             </Button>
-          </CardContent>
-        </Card>
-      </div>
+      <Card className="mx-auto max-w-md text-center">
+        <CardHeader className="items-center">
+          <div className="p-3.5 bg-muted rounded-2xl mb-2">
+            <Package className="h-7 w-7 text-muted-foreground" />
+          </div>
+          <CardTitle>Producto no encontrado</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <p className="text-sm text-muted-foreground">
+            {error || "No se pudo cargar la información del producto."}
+          </p>
+          <Button asChild>
+            <Link href="/warehouse/products">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Volver al catálogo
+            </Link>
+          </Button>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 space-y-5"
+      className="min-w-0 max-w-6xl mx-auto space-y-6"
     >
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Button 
-             variant="ghost" 
-             size="icon" 
-             asChild 
-             className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <Link href={`/warehouse/products/${params.id}`}>
-              <ArrowLeft className="h-5 w-5 text-slate-500" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-               <Edit className="h-8 w-8 text-indigo-500" />
-               Editar Producto
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {product.name}
-            </p>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <motion.div variants={itemVariants} className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              asChild
+              aria-label="Volver al detalle del producto"
+              className="shrink-0 mt-0.5"
+            >
+              <Link href={`/warehouse/products/${params.id}`}>
+                <ArrowLeft className="h-4 w-4" />
+              </Link>
+            </Button>
+            <div className="min-w-0">
+              <h1 className="atlas-heading text-foreground">Editar Producto</h1>
+              <p className="text-muted-foreground mt-1 truncate">{product.name}</p>
+            </div>
           </div>
-        </div>
-        <Button 
-          onClick={handleSubmit} 
-          disabled={saving}
-          className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
-        >
-          {saving ? (
-             <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Guardando...
-             </>
-          ) : (
-             <>
-                <Save className="mr-2 h-4 w-4" />
-                Guardar Cambios
-             </>
-          )}
-        </Button>
-      </motion.div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Button type="button" variant="outline" asChild disabled={saving}>
+              <Link href={`/warehouse/products/${params.id}`}>Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Guardando...
+                </>
+              ) : (
+                <>
+                  <Save className="mr-2 h-4 w-4" />
+                  Guardar Cambios
+                </>
+              )}
+            </Button>
+          </div>
+        </motion.div>
 
-      <form onSubmit={handleSubmit}>
-        <div className="atlas-editor atlas-preview">
-          <div className="lg:col-span-2 space-y-6">
-            
+        <div className="atlas-editor">
+          <div className="space-y-6 min-w-0">
             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
-                       <Package className="h-5 w-5" />
-                     </div>
-                     Información Básica
-                   </CardTitle>
-                   <CardDescription>Datos principales del producto</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="space-y-2">
-                     <Label htmlFor="name" className="text-muted-foreground">Nombre *</Label>
-                     <Input
-                       id="name"
-                       value={formData.name}
-                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                       placeholder="Nombre del producto"
-                       required
-                       className="rounded-xl border-border bg-muted"
-                     />
-                   </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Package className="h-5 w-5 text-primary" />
+                    Información Básica
+                  </CardTitle>
+                  <CardDescription>Datos principales, identificación y documentación</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Nombre *</Label>
+                    <Input
+                      id="name"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      placeholder="Nombre del producto"
+                      required
+                    />
+                  </div>
 
-                   <div className="space-y-2">
-                     <Label htmlFor="description" className="text-muted-foreground">Descripción</Label>
-                     <Textarea
-                       id="description"
-                       value={formData.description}
-                       onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                       placeholder="Descripción del producto"
-                       rows={3}
-                       className="rounded-xl border-border bg-muted resize-none"
-                     />
-                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Descripción</Label>
+                    <Textarea
+                      id="description"
+                      value={formData.description}
+                      onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                      placeholder="Descripción del producto"
+                      rows={3}
+                      className="resize-none"
+                    />
+                  </div>
 
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="code" className="text-muted-foreground">Código *</Label>
-                       <Input
-                         id="code"
-                         value={formData.code}
-                         onChange={(e) => setFormData({ ...formData, code: e.target.value })}
-                         placeholder="Código del producto"
-                         required
-                         className="rounded-xl border-border bg-muted font-mono"
-                       />
-                     </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="code">Código *</Label>
+                      <Input
+                        id="code"
+                        value={formData.code}
+                        onChange={(e) => setFormData({ ...formData, code: e.target.value })}
+                        placeholder="Código del producto"
+                        required
+                        className="font-mono"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="barcode">Código de barras</Label>
+                      <Input
+                        id="barcode"
+                        value={formData.barcode}
+                        onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
+                        placeholder="Código de barras"
+                        className="font-mono"
+                      />
+                    </div>
+                  </div>
 
-                     <div className="space-y-2">
-                       <Label htmlFor="barcode" className="text-muted-foreground">Código de barras</Label>
-                       <Input
-                         id="barcode"
-                         value={formData.barcode}
-                         onChange={(e) => setFormData({ ...formData, barcode: e.target.value })}
-                         placeholder="Código de barras"
-                         className="rounded-xl border-border bg-muted font-mono"
-                       />
-                     </div>
-                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="modelo">Modelo</Label>
+                      <Input
+                        id="modelo"
+                        value={formData.modelo}
+                        onChange={(e) => setFormData({ ...formData, modelo: e.target.value })}
+                        placeholder="Modelo del producto"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="unit_of_measure">Unidad de medida</Label>
+                      <Select
+                        value={formData.unit_of_measure}
+                        onValueChange={(value) => setFormData({ ...formData, unit_of_measure: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="unidad">Unidad</SelectItem>
+                          <SelectItem value="kg">Kilogramo</SelectItem>
+                          <SelectItem value="g">Gramo</SelectItem>
+                          <SelectItem value="l">Litro</SelectItem>
+                          <SelectItem value="ml">Mililitro</SelectItem>
+                          <SelectItem value="m">Metro</SelectItem>
+                          <SelectItem value="cm">Centímetro</SelectItem>
+                          <SelectItem value="caja">Caja</SelectItem>
+                          <SelectItem value="paquete">Paquete</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="modelo" className="flex items-center gap-2 text-muted-foreground">
-                         <FileText className="h-3 w-3" />
-                         Modelo
-                       </Label>
-                       <Input
-                         id="modelo"
-                         value={formData.modelo}
-                         onChange={(e) => setFormData({ ...formData, modelo: e.target.value })}
-                         placeholder="Modelo del producto"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="location">Ubicación en almacén</Label>
+                    <Input
+                      id="location"
+                      value={formData.location}
+                      onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                      placeholder="Ubicación en almacén"
+                    />
+                  </div>
 
-                     <div className="space-y-2">
-                       <Label htmlFor="ficha_tecnica" className="flex items-center gap-2 text-muted-foreground">
-                         <FileText className="h-3 w-3" />
-                         Ficha Técnica (URL)
-                       </Label>
-                       <Input
-                         id="ficha_tecnica"
-                         type="url"
-                         value={formData.ficha_tecnica}
-                         onChange={(e) => setFormData({ ...formData, ficha_tecnica: e.target.value })}
-                         placeholder="https://ejemplo.com/ficha-tecnica.pdf"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-
-                   <div className="space-y-2">
-                     <Label htmlFor="manual" className="flex items-center gap-2 text-muted-foreground">
-                       <FileText className="h-3 w-3" />
-                       Manual del Producto (URL)
-                     </Label>
-                     <Input
-                       id="manual"
-                       type="url"
-                       value={formData.manual}
-                       onChange={(e) => setFormData({ ...formData, manual: e.target.value })}
-                       placeholder="https://ejemplo.com/manual-producto.pdf"
-                       className="rounded-xl border-border bg-muted"
-                     />
-                   </div>
-
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="unit_of_measure" className="text-muted-foreground">Unidad de medida</Label>
-                       <Select
-                         value={formData.unit_of_measure}
-                         onValueChange={(value) => setFormData({ ...formData, unit_of_measure: value })}
-                       >
-                         <SelectTrigger className="rounded-xl border-border bg-muted">
-                           <SelectValue />
-                         </SelectTrigger>
-                         <SelectContent>
-                           <SelectItem value="unidad">Unidad</SelectItem>
-                           <SelectItem value="kg">Kilogramo</SelectItem>
-                           <SelectItem value="g">Gramo</SelectItem>
-                           <SelectItem value="l">Litro</SelectItem>
-                           <SelectItem value="ml">Mililitro</SelectItem>
-                           <SelectItem value="m">Metro</SelectItem>
-                           <SelectItem value="cm">Centímetro</SelectItem>
-                           <SelectItem value="caja">Caja</SelectItem>
-                           <SelectItem value="paquete">Paquete</SelectItem>
-                         </SelectContent>
-                       </Select>
-                     </div>
-
-                     <div className="space-y-2">
-                       <Label htmlFor="location" className="text-muted-foreground">Ubicación</Label>
-                       <Input
-                         id="location"
-                         value={formData.location}
-                         onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                         placeholder="Ubicación en almacén"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                 </CardContent>
-               </Card>
+                  <div className="pt-3 border-t border-border space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                      <FileText className="h-3.5 w-3.5" />
+                      Documentación (enlaces externos)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="ficha_tecnica">Ficha Técnica (URL)</Label>
+                        <Input
+                          id="ficha_tecnica"
+                          type="url"
+                          value={formData.ficha_tecnica}
+                          onChange={(e) => setFormData({ ...formData, ficha_tecnica: e.target.value })}
+                          placeholder="https://ejemplo.com/ficha-tecnica.pdf"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="manual">Manual del Producto (URL)</Label>
+                        <Input
+                          id="manual"
+                          type="url"
+                          value={formData.manual}
+                          onChange={(e) => setFormData({ ...formData, manual: e.target.value })}
+                          placeholder="https://ejemplo.com/manual-producto.pdf"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
 
             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-muted rounded-lg text-muted-foreground">
-                       <Box className="h-5 w-5" />
-                     </div>
-                     Dimensiones
-                   </CardTitle>
-                   <CardDescription>Especificaciones de tamaño (opcional)</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid grid-cols-3 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="total_height" className="text-muted-foreground">Alto (cm)</Label>
-                       <Input
-                         id="total_height"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={formData.total_height}
-                         onChange={(e) => setFormData({ ...formData, total_height: Number.parseFloat(e.target.value) || 0 })}
-                         placeholder="Altura"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="total_width" className="text-muted-foreground">Ancho (cm)</Label>
-                       <Input
-                         id="total_width"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={formData.total_width}
-                         onChange={(e) => setFormData({ ...formData, total_width: Number.parseFloat(e.target.value) || 0 })}
-                         placeholder="Ancho"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="depth" className="text-muted-foreground">Profundidad (cm)</Label>
-                       <Input
-                         id="depth"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={formData.depth}
-                         onChange={(e) => setFormData({ ...formData, depth: Number.parseFloat(e.target.value) || 0 })}
-                         placeholder="Profundidad"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                 </CardContent>
-               </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Box className="h-5 w-5 text-primary" />
+                    Dimensiones
+                  </CardTitle>
+                  <CardDescription>Especificaciones de tamaño (opcional)</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="total_height">Alto (cm)</Label>
+                      <Input
+                        id="total_height"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={formData.total_height}
+                        onChange={(e) => setFormData({ ...formData, total_height: Number.parseFloat(e.target.value) || 0 })}
+                        placeholder="Altura"
+                        className="tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="total_width">Ancho (cm)</Label>
+                      <Input
+                        id="total_width"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={formData.total_width}
+                        onChange={(e) => setFormData({ ...formData, total_width: Number.parseFloat(e.target.value) || 0 })}
+                        placeholder="Ancho"
+                        className="tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="depth">Profundidad (cm)</Label>
+                      <Input
+                        id="depth"
+                        type="number"
+                        min="0"
+                        step="0.1"
+                        value={formData.depth}
+                        onChange={(e) => setFormData({ ...formData, depth: Number.parseFloat(e.target.value) || 0 })}
+                        placeholder="Profundidad"
+                        className="tabular-nums"
+                      />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
 
             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
-                       <DollarSign className="h-5 w-5" />
-                     </div>
-                     Stock y Precios
-                   </CardTitle>
-                   <CardDescription>Información de inventario y precios</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="current_stock" className="text-muted-foreground">Stock actual</Label>
-                       <Input
-                         disabled
-                         id="current_stock"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={formData.current_stock}
-                         onChange={(e) =>
-                           setFormData({ ...formData, current_stock: Number.parseFloat(e.target.value) || 0 })
-                         }
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-primary" />
+                    Stock y Precios
+                  </CardTitle>
+                  <CardDescription>Información de inventario y precios</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="current_stock">Stock actual</Label>
+                      <Input
+                        disabled
+                        id="current_stock"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={formData.current_stock}
+                        onChange={(e) =>
+                          setFormData({ ...formData, current_stock: Number.parseFloat(e.target.value) || 0 })
+                        }
+                        className="bg-muted opacity-75 tabular-nums"
+                      />
+                      <p className="text-xs text-muted-foreground">Se actualiza automáticamente por movimientos.</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="minimum_stock">Stock mínimo</Label>
+                      <Input
+                        id="minimum_stock"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={formData.minimum_stock}
+                        onChange={(e) =>
+                          setFormData({ ...formData, minimum_stock: Number.parseFloat(e.target.value) || 0 })
+                        }
+                        className="tabular-nums"
+                      />
+                    </div>
+                  </div>
 
-                     <div className="space-y-2">
-                       <Label htmlFor="minimum_stock" className="text-muted-foreground">Stock mínimo</Label>
-                       <Input
-                         id="minimum_stock"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={formData.minimum_stock}
-                         onChange={(e) =>
-                           setFormData({ ...formData, minimum_stock: Number.parseFloat(e.target.value) || 0 })
-                         }
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="cost_price">Precio de costo</Label>
+                      <Input
+                        id="cost_price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={formData.cost_price}
+                        onChange={(e) => setFormData({ ...formData, cost_price: Number.parseFloat(e.target.value) || 0 })}
+                        className="font-mono tabular-nums"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="sale_price">Precio de venta</Label>
+                      <Input
+                        id="sale_price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={formData.sale_price}
+                        onChange={(e) => setFormData({ ...formData, sale_price: Number.parseFloat(e.target.value) || 0 })}
+                        className="font-mono tabular-nums"
+                      />
+                    </div>
+                  </div>
 
-                   <div className="grid grid-cols-2 gap-4">
-                     <div className="space-y-2">
-                       <Label htmlFor="cost_price" className="text-muted-foreground">Precio de costo</Label>
-                       <Input
-                         id="cost_price"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={formData.cost_price}
-                         onChange={(e) => setFormData({ ...formData, cost_price: Number.parseFloat(e.target.value) || 0 })}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-
-                     <div className="space-y-2">
-                       <Label htmlFor="sale_price" className="text-muted-foreground">Precio de venta</Label>
-                       <Input
-                         id="sale_price"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={formData.sale_price}
-                         onChange={(e) => setFormData({ ...formData, sale_price: Number.parseFloat(e.target.value) || 0 })}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-
-                   {formData.cost_price > 0 && formData.sale_price > 0 && (
-                     <div className="p-3 bg-accent rounded-lg border border-indigo-100 dark:border-indigo-800 flex justify-between items-center">
-                       <span className="text-sm text-primary">Margen estimado:</span>
-                       <span className="font-bold text-primary">
-                         {(((formData.sale_price - formData.cost_price) / formData.cost_price) * 100).toFixed(1)}%
-                       </span>
-                     </div>
-                   )}
-                 </CardContent>
-               </Card>
+                  {formData.cost_price > 0 && formData.sale_price > 0 && (
+                    <div className="p-3.5 bg-accent/60 rounded-xl border border-primary/20 flex justify-between items-center">
+                      <span className="text-sm font-medium text-foreground">Margen estimado</span>
+                      <span className="font-bold font-mono text-primary tabular-nums">
+                        {(((formData.sale_price - formData.cost_price) / formData.cost_price) * 100).toFixed(1)}%
+                      </span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </motion.div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-1">
+              <Button type="button" variant="outline" asChild disabled={saving}>
+                <Link href={`/warehouse/products/${params.id}`}>Cancelar</Link>
+              </Button>
+              <Button type="submit" disabled={saving}>
+                {saving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Guardando...
+                  </>
+                ) : (
+                  <>
+                    <Save className="mr-2 h-4 w-4" />
+                    Guardar Cambios
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
 
-          <div className="space-y-6">
+          <aside className="space-y-5 lg:sticky lg:top-20">
             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
-                       <ImageIcon className="h-5 w-5" />
-                     </div>
-                     Imagen
-                   </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6">
-                   <ProductImageUpload
-                     currentImageUrl={formData.image_url}
-                     onImageChange={(imageUrl) => setFormData({ ...formData, image_url: imageUrl || "" })}
-                     productCode={formData.code}
-                   />
-                 </CardContent>
-               </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <ImageIcon className="h-4 w-4 text-primary" />
+                    Imagen
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ProductImageUpload
+                    currentImageUrl={formData.image_url}
+                    onImageChange={(imageUrl) => setFormData({ ...formData, image_url: imageUrl || "" })}
+                    productCode={formData.code}
+                  />
+                </CardContent>
+              </Card>
             </motion.div>
 
             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-pink-50 dark:bg-pink-900/20 rounded-lg text-pink-600 dark:text-pink-400">
-                       <Tag className="h-5 w-5" />
-                     </div>
-                     Categorización
-                   </CardTitle>
-                   <CardDescription>Marca y categoría</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="space-y-2">
-                     <Label htmlFor="brand_id" className="text-muted-foreground">Marca</Label>
-                     <div className="space-y-2">
-                       <Select
-                         value={formData.brand_id}
-                         onValueChange={(value) => setFormData({ ...formData, brand_id: value === "none" ? "" : value })}
-                       >
-                         <SelectTrigger className="rounded-xl border-border bg-muted">
-                           <SelectValue placeholder="Seleccionar marca" />
-                         </SelectTrigger>
-                         <SelectContent>
-                           <SelectItem value="none">Sin marca</SelectItem>
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Tag className="h-4 w-4 text-primary" />
+                    Categorización
+                  </CardTitle>
+                  <CardDescription>Marca, categoría y estado</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="brand_id">Marca</Label>
+                    <div className="space-y-2">
+                      <Select
+                        value={formData.brand_id}
+                        onValueChange={(value) => setFormData({ ...formData, brand_id: value === "none" ? "" : value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar marca" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Sin marca</SelectItem>
 
-                           {brands.filter((brand) => !brand.isExternal).length > 0 && (
-                             <>
-                               <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-                                 Marcas de la empresa
-                               </div>
-                               {brands
-                                 .filter((brand) => !brand.isExternal)
-                                 .map((brand) => (
-                                   <SelectItem key={brand.id} value={brand.id}>
-                                     <div className="flex items-center gap-2">
-                                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
-                                       {brand.name}
-                                     </div>
-                                   </SelectItem>
-                                 ))}
-                             </>
-                           )}
+                          {brands.filter((brand) => !brand.isExternal).length > 0 && (
+                            <>
+                              <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
+                                Marcas de la empresa
+                              </div>
+                              {brands
+                                .filter((brand) => !brand.isExternal)
+                                .map((brand) => (
+                                  <SelectItem key={brand.id} value={brand.id}>
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
+                                      {brand.name}
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                            </>
+                          )}
 
-                           {brands.filter((brand) => brand.isExternal).length > 0 && (
-                             <>
-                               <div className="px-2 py-1.5 text-sm text-muted-foreground border-t mt-1 pt-2">
-                                 Marcas externas
-                               </div>
-                               {brands
-                                 .filter((brand) => brand.isExternal)
-                                 .map((brand) => (
-                                   <SelectItem key={brand.id} value={brand.id}>
-                                     <div className="flex items-center gap-2">
-                                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
-                                       {brand.name}
-                                       <span className="text-xs text-muted-foreground ml-auto">Externa</span>
-                                     </div>
-                                   </SelectItem>
-                                 ))}
-                             </>
-                           )}
+                          {brands.filter((brand) => brand.isExternal).length > 0 && (
+                            <>
+                              <div className="px-2 py-1.5 text-sm text-muted-foreground border-t mt-1 pt-2">
+                                Marcas externas
+                              </div>
+                              {brands
+                                .filter((brand) => brand.isExternal)
+                                .map((brand) => (
+                                  <SelectItem key={brand.id} value={brand.id}>
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
+                                      {brand.name}
+                                      <span className="text-xs text-muted-foreground ml-auto">Externa</span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                            </>
+                          )}
 
-                           {brands.length === 0 && (
-                             <div className="px-2 py-1.5 text-sm text-muted-foreground">No hay marcas disponibles</div>
-                           )}
-                         </SelectContent>
-                       </Select>
+                          {brands.length === 0 && (
+                            <div className="px-2 py-1.5 text-sm text-muted-foreground">No hay marcas disponibles</div>
+                          )}
+                        </SelectContent>
+                      </Select>
 
-                       <BrandCreatorDialog onBrandCreated={handleBrandCreated} />
-                     </div>
-                   </div>
+                      <BrandCreatorDialog onBrandCreated={handleBrandCreated} />
+                    </div>
+                  </div>
 
-                   <div className="space-y-2">
-                     <Label htmlFor="category_id" className="text-muted-foreground">Categoría</Label>
-                     <Select
-                       value={formData.category_id}
-                       onValueChange={(value) => setFormData({ ...formData, category_id: value === "none" ? "" : value })}
-                     >
-                       <SelectTrigger className="rounded-xl border-border bg-muted">
-                         <SelectValue placeholder="Seleccionar categoría" />
-                       </SelectTrigger>
-                       <SelectContent>
-                         <SelectItem value="none">Sin categoría</SelectItem>
-                         {categories.map((category) => (
-                           <SelectItem key={category.id} value={category.id}>
-                             {category.name}
-                           </SelectItem>
-                         ))}
-                       </SelectContent>
-                     </Select>
-                   </div>
-                   
-                   <div className="pt-2 flex items-center justify-between space-x-2 border-t border-slate-100 dark:border-slate-800 mt-4">
-                     <div className="space-y-1">
-                        <Label htmlFor="is_active" className="text-slate-700 dark:text-slate-300">Producto activo</Label>
-                     </div>
-                     <Switch
-                       id="is_active"
-                       checked={formData.is_active}
-                       onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
-                     />
-                   </div>
-                 </CardContent>
-               </Card>
+                  <div className="space-y-2">
+                    <Label htmlFor="category_id">Categoría</Label>
+                    <Select
+                      value={formData.category_id}
+                      onValueChange={(value) => setFormData({ ...formData, category_id: value === "none" ? "" : value })}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccionar categoría" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Sin categoría</SelectItem>
+                        {categories.map((category) => (
+                          <SelectItem key={category.id} value={category.id}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5 mt-2">
+                    <div className="space-y-0.5">
+                      <Label htmlFor="is_active" className="text-sm font-semibold">Producto activo</Label>
+                      <p className="text-xs text-muted-foreground">Visible para ventas y cotizaciones.</p>
+                    </div>
+                    <Switch
+                      id="is_active"
+                      checked={formData.is_active}
+                      onCheckedChange={(checked) => setFormData({ ...formData, is_active: checked })}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
             </motion.div>
-          </div>
+          </aside>
         </div>
       </form>
     </motion.div>

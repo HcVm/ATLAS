@@ -1,6 +1,6 @@
 "use client"
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { format } from "date-fns"
@@ -50,53 +50,46 @@ export function EventDetailsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[425px] bg-card text-foreground border-border">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-md">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="text-foreground">Detalles del Evento</DialogTitle>
-          <p className="text-sm text-muted-foreground">Información detallada de tu evento.</p>
+          <DialogDescription>Información detallada de tu evento.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-right font-medium text-slate-700 dark:text-slate-300">Título</span>
-            <span className="col-span-2 text-foreground">{event.title}</span>
+        <div className="atlas-dialog-body space-y-4">
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold text-foreground">{event.title}</h3>
+            {event.description && (
+              <p className="text-sm text-muted-foreground whitespace-pre-line">{event.description}</p>
+            )}
           </div>
-          {event.description && (
-            <div className="grid grid-cols-3 items-start gap-4">
-              <span className="text-right font-medium text-slate-700 dark:text-slate-300">Descripción</span>
-              <span className="col-span-2 text-foreground">{event.description}</span>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 bg-muted/40 border border-border rounded-xl p-4">
+            <div className="sm:col-span-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Fecha</p>
+              <p className="text-sm font-medium text-foreground mt-0.5 capitalize">
+                {format(eventDate, "PPP", { locale: es })}
+              </p>
             </div>
-          )}
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-right font-medium text-slate-700 dark:text-slate-300">Fecha</span>
-            <span className="col-span-2 text-foreground">
-              {format(eventDate, "PPP", { locale: es })}
-            </span>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-right font-medium text-slate-700 dark:text-slate-300">Importancia</span>
-            <div className="col-span-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">Importancia</p>
               <Badge variant="outline" className={`px-2 py-0.5 rounded-md ${importanceColorClass}`}>
                 {importanceLabel}
               </Badge>
             </div>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-right font-medium text-slate-700 dark:text-slate-300">Categoría</span>
-            <div className="col-span-2">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">Categoría</p>
               <Badge variant="outline" className={`px-2 py-0.5 rounded-md ${categoryColorClass}`}>
                 {categoryLabel}
               </Badge>
             </div>
-          </div>
-          <div className="grid grid-cols-3 items-center gap-4">
-            <span className="text-right font-medium text-slate-700 dark:text-slate-300">Estado</span>
-            <div className="col-span-2">
+            <div className="sm:col-span-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-1">Estado</p>
               <Badge
                 variant="outline"
                 className={`px-2 py-0.5 rounded-md ${
                   event.is_completed
-                    ? "bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-600"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600"
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                    : "bg-muted text-muted-foreground border-border"
                 }`}
               >
                 {event.is_completed ? "Completado" : "Pendiente"}
@@ -104,17 +97,13 @@ export function EventDetailsDialog({
             </div>
           </div>
         </div>
-        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-between gap-2">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            className="w-full sm:w-auto bg-muted border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-slate-800 dark:hover:text-slate-200"
-          >
-            <X className="h-4 w-4 mr-2" />
+        <DialogFooter className="atlas-dialog-footer flex-row flex-wrap items-center justify-between gap-2 sm:space-x-0">
+          <Button variant="outline" onClick={onClose} className="w-full sm:w-auto">
+            <X className="h-4 w-4 mr-1.5" />
             Cerrar
           </Button>
-          <Button onClick={() => onEdit(event)} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
-            <Edit className="h-4 w-4 mr-2" />
+          <Button onClick={() => onEdit(event)} className="w-full sm:w-auto">
+            <Edit className="h-4 w-4 mr-1.5" />
             Editar
           </Button>
         </DialogFooter>

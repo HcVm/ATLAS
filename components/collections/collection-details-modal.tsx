@@ -217,202 +217,256 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
   const getStatusColor = (status: string) => {
     switch (status) {
       case "pendiente":
-        return "bg-gray-100 text-gray-800 border-gray-300"
+        return "bg-muted text-muted-foreground border-border"
       case "verde":
-        return "bg-green-100 text-green-800 border-green-300"
+        return "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
       case "amarillo":
-        return "bg-yellow-100 text-yellow-800 border-yellow-300"
+        return "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25"
       case "rojo":
-        return "bg-red-100 text-red-800 border-red-300"
+        return "bg-destructive/10 text-destructive border-destructive/25"
       case "pagado":
-        return "bg-blue-100 text-blue-800 border-blue-300"
+        return "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/25"
       default:
-        return "bg-gray-100 text-gray-800 border-gray-300"
+        return "bg-muted text-muted-foreground border-border"
     }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Detalles de Cobranza</DialogTitle>
+      <DialogContent className="atlas-dialog max-w-4xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
+            <span>Detalles de Cobranza</span>
+            <Badge variant="outline" className={getStatusColor(collection.collection_status)}>
+              {collection.collection_status.toUpperCase()} ({collection.days_in_current_status} días)
+            </Badge>
+          </DialogTitle>
           <DialogDescription>
-            Venta #{collection.sales?.sale_number} - {collection.sales?.entity_name}
+            Venta #{collection.sales?.sale_number} · {collection.sales?.entity_name}
           </DialogDescription>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="informacion">Información</TabsTrigger>
-            <TabsTrigger value="seguimiento">Seguimiento</TabsTrigger>
-            <TabsTrigger value="documentos">Documentos</TabsTrigger>
-            <TabsTrigger value="archivos">Archivos</TabsTrigger>
-          </TabsList>
-          {failedTab === tab && <div role="alert">No se pudieron cargar los datos.
-            <Button onClick={() => setRevision(n => n + 1)}>Reintentar</Button></div>}
+        <Tabs value={tab} onValueChange={setTab} className="flex-1 min-h-0 flex flex-col">
+          <div className="shrink-0 border-b border-border bg-card px-4 sm:px-6 py-2.5">
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="informacion">Información</TabsTrigger>
+              <TabsTrigger value="seguimiento">Seguimiento</TabsTrigger>
+              <TabsTrigger value="documentos">Documentos</TabsTrigger>
+              <TabsTrigger value="archivos">Archivos</TabsTrigger>
+            </TabsList>
+          </div>
 
-          <TabsContent value="informacion" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Datos Generales</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Cliente</p>
-                    <p className="text-lg font-semibold">{collection.sales?.entity_name}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">RUC</p>
-                    <p className="text-lg font-semibold">{collection.sales?.entity_ruc}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Monto</p>
-                    <p className="text-lg font-semibold">
-                      S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Fecha de Venta</p>
-                    <p className="text-lg font-semibold">
-                      {collection.sales?.created_at ? format(new Date(collection.sales.created_at), "dd/MM/yyyy", { locale: es }) : 'N/A'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Estado de Cobranza</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground mb-2">Semáforo de Estado</p>
-                  <Badge className={`text-base py-2 px-3 ${getStatusColor(collection.collection_status)}`}>
-                    {collection.collection_status.toUpperCase()} ({collection.days_in_current_status} días)
-                  </Badge>
-                </div>
-
-                {!readOnly && (
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium text-muted-foreground">Cambiar Estado</p>
-                    <div className="flex gap-2 flex-wrap">
-                      {["pendiente", "verde", "amarillo", "rojo", "pagado"].map((status) => (
-                        <Button
-                          key={status}
-                          variant={newStatus === status ? "default" : "outline"}
-                          size="sm"
-                          onClick={() => handleStatusUpdate(status)}
-                          className={newStatus === status ? getStatusColor(status) : ""}
-                        >
-                          {status === "pendiente" ? "A ESPERA" : status.toUpperCase()}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <p className="text-sm font-medium text-muted-foreground">Estado de Venta</p>
-                  <Badge variant="outline" className="mt-1">
-                    {(currentSaleStatus || collection.sales?.sale_status || "").toUpperCase()}
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          <TabsContent value="seguimiento" className="space-y-4">
-            {!readOnly && (
-              <div className="flex justify-end mb-4">
-                <Button onClick={() => setShowNoteForm(true)} size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Agregar Nota
+          <div className="atlas-dialog-body space-y-4">
+            {failedTab === tab && (
+              <div
+                role="alert"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-sm text-destructive"
+              >
+                <span>No se pudieron cargar los datos.</span>
+                <Button variant="outline" size="sm" onClick={() => setRevision((n) => n + 1)}>
+                  Reintentar
                 </Button>
               </div>
             )}
 
-            {showNoteForm && (
-              <CollectionNoteForm
-                collectionId={collection.id}
-                saleId={collection.sale_id}
-                onSuccess={() => {
-                  setShowNoteForm(false)
-                  setLoadedNotes(false)
-                }}
-                onCancel={() => setShowNoteForm(false)}
-              />
-            )}
-
-            {failedTab === tab ? null : loadingNotes || !loadedNotes ? (
-              <div className="text-center py-4">Cargando...</div>
-            ) : notes.length === 0 ? (
+            <TabsContent value="informacion" className="mt-0 space-y-4">
               <Card>
-                <CardContent className="p-6 text-center">
-                  <Clock className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
-                  <p className="text-muted-foreground">No hay notas de seguimiento</p>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Datos Generales</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Cliente</p>
+                      <p className="text-base font-semibold text-foreground mt-0.5">{collection.sales?.entity_name}</p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">RUC</p>
+                      <p className="text-base font-mono font-semibold text-foreground mt-0.5">
+                        {collection.sales?.entity_ruc}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Monto</p>
+                      <p className="text-base font-semibold tabular-nums text-foreground mt-0.5">
+                        S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Fecha de Venta
+                      </p>
+                      <p className="text-base font-semibold tabular-nums text-foreground mt-0.5">
+                        {collection.sales?.created_at
+                          ? format(new Date(collection.sales.created_at), "dd/MM/yyyy", { locale: es })
+                          : "N/A"}
+                      </p>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
-            ) : (
-              <ScrollArea className="h-96 space-y-3 p-4 border rounded-lg">
-                {notes.map((note) => (
-                  <Card key={note.id} className="mb-3">
-                    <CardHeader className="pb-2">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <CardTitle className="text-base">{note.action_taken}</CardTitle>
-                          <CardDescription>
-                            {note.created_at ? format(new Date(note.created_at), "dd/MM/yyyy HH:mm", { locale: es }) : "Sin fecha"}
-                          </CardDescription>
-                        </div>
-                        <Badge variant="secondary">{note.collection_sale_status}</Badge>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      <div>
-                        <p className="font-medium">Atendido por: {note.attended_by}</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-muted-foreground">Se indicó:</p>
-                        <p className="text-sm">{note.instructions_given}</p>
-                      </div>
-                      <div>
-                        <p className="font-medium text-muted-foreground">Próximos pasos:</p>
-                        <p className="text-sm">{note.next_steps}</p>
-                      </div>
-                      {note.notes && (
-                        <div>
-                          <p className="font-medium text-muted-foreground">Observaciones:</p>
-                          <p className="text-sm">{note.notes}</p>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                ))}
-              </ScrollArea>
-            )}
-          </TabsContent>
 
-          <TabsContent value="documentos">
-            {linkedDocuments ? <DeliveryDocumentsLink
-              deliveryId={collection.delivery_id}
-              linkedDocuments={linkedDocuments}
-              onDocumentsChange={setLinkedDocuments}
-              canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
-              companyId={collection.sales?.company_id}
-            /> : failedTab !== tab && <p>Cargando documentos…</p>}
-          </TabsContent>
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-base">Estado de Cobranza</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
+                        Semáforo de Estado
+                      </p>
+                      <Badge variant="outline" className={`text-sm py-1.5 px-3 ${getStatusColor(collection.collection_status)}`}>
+                        {collection.collection_status.toUpperCase()} ({collection.days_in_current_status} días)
+                      </Badge>
+                    </div>
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
+                        Estado de Venta
+                      </p>
+                      <Badge variant="outline" className="text-sm py-1.5 px-3">
+                        {(currentSaleStatus || collection.sales?.sale_status || "").toUpperCase()}
+                      </Badge>
+                    </div>
+                  </div>
 
-          <TabsContent value="archivos">
-            {attachments ? <DeliveryAttachments
-              deliveryId={collection.delivery_id}
-              attachments={attachments}
-              onAttachmentsChange={setAttachments}
-              canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
-            /> : failedTab !== tab && <p>Cargando archivos…</p>}
-          </TabsContent>
+                  {!readOnly && (
+                    <div className="space-y-2 pt-2 border-t border-border">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Cambiar Estado
+                      </p>
+                      <div className="flex gap-2 flex-wrap">
+                        {["pendiente", "verde", "amarillo", "rojo", "pagado"].map((status) => (
+                          <Button
+                            key={status}
+                            variant={newStatus === status ? "default" : "outline"}
+                            size="sm"
+                            onClick={() => handleStatusUpdate(status)}
+                            className={newStatus === status ? getStatusColor(status) : ""}
+                          >
+                            {status === "pendiente" ? "A ESPERA" : status.toUpperCase()}
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="seguimiento" className="mt-0 space-y-4">
+              {!readOnly && (
+                <div className="flex justify-end">
+                  <Button onClick={() => setShowNoteForm(true)} size="sm">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Agregar Nota
+                  </Button>
+                </div>
+              )}
+
+              {showNoteForm && (
+                <CollectionNoteForm
+                  collectionId={collection.id}
+                  saleId={collection.sale_id}
+                  onSuccess={() => {
+                    setShowNoteForm(false)
+                    setLoadedNotes(false)
+                  }}
+                  onCancel={() => setShowNoteForm(false)}
+                />
+              )}
+
+              {failedTab === tab ? null : loadingNotes || !loadedNotes ? (
+                <div className="text-center py-8 text-sm text-muted-foreground">Cargando...</div>
+              ) : notes.length === 0 ? (
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <Clock className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                    <p className="text-sm text-muted-foreground">No hay notas de seguimiento</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="space-y-3">
+                  {notes.map((note) => (
+                    <Card key={note.id}>
+                      <CardHeader className="pb-2">
+                        <div className="flex flex-wrap justify-between items-start gap-2">
+                          <div>
+                            <CardTitle className="text-base">{note.action_taken}</CardTitle>
+                            <CardDescription className="tabular-nums">
+                              {note.created_at
+                                ? format(new Date(note.created_at), "dd/MM/yyyy HH:mm", { locale: es })
+                                : "Sin fecha"}
+                            </CardDescription>
+                          </div>
+                          <Badge variant="outline">{note.collection_sale_status}</Badge>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-2 text-sm">
+                        <p className="font-medium text-foreground">Atendido por: {note.attended_by}</p>
+                        <div>
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Se indicó:</p>
+                          <p className="text-sm text-foreground">{note.instructions_given}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                            Próximos pasos:
+                          </p>
+                          <p className="text-sm text-foreground">{note.next_steps}</p>
+                        </div>
+                        {note.notes && (
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                              Observaciones:
+                            </p>
+                            <p className="text-sm text-foreground">{note.notes}</p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="documentos" className="mt-0">
+              {linkedDocuments ? (
+                <DeliveryDocumentsLink
+                  deliveryId={collection.delivery_id}
+                  linkedDocuments={linkedDocuments}
+                  onDocumentsChange={setLinkedDocuments}
+                  canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
+                  companyId={collection.sales?.company_id}
+                />
+              ) : (
+                failedTab !== tab && (
+                  <p className="py-8 text-center text-sm text-muted-foreground">Cargando documentos…</p>
+                )
+              )}
+            </TabsContent>
+
+            <TabsContent value="archivos" className="mt-0">
+              {attachments ? (
+                <DeliveryAttachments
+                  deliveryId={collection.delivery_id}
+                  attachments={attachments}
+                  onAttachmentsChange={setAttachments}
+                  canEdit={!readOnly && (user?.role === "admin" || user?.role === "supervisor")}
+                />
+              ) : (
+                failedTab !== tab && (
+                  <p className="py-8 text-center text-sm text-muted-foreground">Cargando archivos…</p>
+                )
+              )}
+            </TabsContent>
+          </div>
         </Tabs>
+
+        <div className="atlas-dialog-footer flex justify-end">
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   )

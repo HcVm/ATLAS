@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
 import {
   Dialog,
   DialogContent,
@@ -126,15 +128,15 @@ export function SeriesFilterModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-xl">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle>Filtrar Series</DialogTitle>
           <DialogDescription>
-            Total de series disponibles: <span className="font-bold">{totalSeries}</span>
+            Total de series disponibles: <span className="font-semibold tabular-nums text-foreground">{totalSeries}</span>
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="atlas-dialog-body space-y-4">
           <Tabs value={filterMode} onValueChange={handleFilterModeChange} className="w-full">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="all">Todas</TabsTrigger>
@@ -142,107 +144,115 @@ export function SeriesFilterModal({
               <TabsTrigger value="specific">Específicas</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="all" className="space-y-4">
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
-                <AlertCircle className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <TabsContent value="all" className="mt-4">
+              <div className="bg-accent/55 border border-primary/20 rounded-xl p-4 flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-medium text-blue-900">Generar todas las series</p>
-                  <p className="text-sm text-blue-700 mt-1">Se generarán {totalSeries} etiquetas</p>
+                  <p className="font-medium text-sm text-foreground">Generar todas las series</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Se generarán <span className="tabular-nums font-medium">{totalSeries}</span> etiquetas.
+                  </p>
                 </div>
               </div>
             </TabsContent>
 
-            <TabsContent value="range" className="space-y-4">
-              <div className="space-y-3">
-                <div>
-                  <label className="text-sm font-medium">Serie de inicio (ej: 0001 o ARMHCAL-047-251113-1-1)</label>
-                  <Input
-                    placeholder="0001"
-                    value={startSeries}
-                    onChange={(e) => handleStartSeriesChange(e.target.value)}
-                    className="mt-1 font-mono text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Serie final (ej: 0100 o ARMHCAL-047-251113-1-100)</label>
-                  <Input
-                    placeholder="0100"
-                    value={endSeries}
-                    onChange={(e) => handleEndSeriesChange(e.target.value)}
-                    className="mt-1 font-mono text-sm"
-                  />
-                </div>
-                {startSeries && endSeries && selectedCount > 0 && (
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                    <p className="text-sm font-medium text-green-900">Se generarán {selectedCount} etiquetas</p>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="specific" className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Series específicas (separadas por comas)</label>
-                <p className="text-xs text-muted-foreground mb-2">
-                  Ej: 0001, 0050, ARMHCAL-047-251113-1-100, ARMHCAL-047-251113-1-6210
-                </p>
-                <textarea
-                  placeholder="0001, 0050, 0100, 6210"
-                  value={specificSeriesInput}
-                  onChange={(e) => handleSpecificSeriesChange(e.target.value)}
-                  className="w-full h-24 px-3 py-2 border border-input rounded-md bg-background text-xs font-mono"
+            <TabsContent value="range" className="mt-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="series-start">Serie de inicio (ej: 0001 o ARMHCAL-047-251113-1-1)</Label>
+                <Input
+                  id="series-start"
+                  placeholder="0001"
+                  value={startSeries}
+                  onChange={(e) => handleStartSeriesChange(e.target.value)}
+                  className="font-mono text-sm"
                 />
-                {specificSeriesInput.trim().length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-xs font-medium">Series encontradas: {previewMatches.length}</p>
-                      {previewMatches.length > 0 && (
-                        <Badge variant="secondary" className="text-xs">
-                          {previewMatches.length} coincidencias
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="max-h-32 overflow-y-auto bg-muted/50 rounded-md p-2 space-y-1">
-                      {previewMatches.length > 0 ? (
-                        previewMatches.slice(0, 10).map((match, idx) => (
-                          <div key={idx} className="text-xs font-mono bg-background rounded px-2 py-1 truncate">
-                            {match}
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-xs text-muted-foreground p-2">
-                          No se encontraron coincidencias. Revisa el formato de entrada.
-                        </p>
-                      )}
-                      {previewMatches.length > 10 && (
-                        <p className="text-xs text-muted-foreground p-2">... y {previewMatches.length - 10} más</p>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="series-end">Serie final (ej: 0100 o ARMHCAL-047-251113-1-100)</Label>
+                <Input
+                  id="series-end"
+                  placeholder="0100"
+                  value={endSeries}
+                  onChange={(e) => handleEndSeriesChange(e.target.value)}
+                  className="font-mono text-sm"
+                />
+              </div>
+              {startSeries && endSeries && selectedCount > 0 && (
+                <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3">
+                  <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
+                    Se generarán {selectedCount} etiquetas
+                  </p>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="specific" className="mt-4 space-y-2">
+              <Label htmlFor="specific-series">Series específicas (separadas por comas)</Label>
+              <p className="text-xs text-muted-foreground">
+                Ej: 0001, 0050, ARMHCAL-047-251113-1-100, ARMHCAL-047-251113-1-6210
+              </p>
+              <Textarea
+                id="specific-series"
+                placeholder="0001, 0050, 0100, 6210"
+                value={specificSeriesInput}
+                onChange={(e) => handleSpecificSeriesChange(e.target.value)}
+                rows={4}
+                className="text-xs font-mono"
+              />
+              {specificSeriesInput.trim().length > 0 && (
+                <div className="pt-2 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-foreground tabular-nums">
+                      Series encontradas: {previewMatches.length}
+                    </p>
+                    {previewMatches.length > 0 && (
+                      <Badge variant="secondary" className="text-xs tabular-nums">
+                        {previewMatches.length} coincidencias
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="max-h-32 overflow-y-auto bg-muted/40 border border-border rounded-xl p-2 space-y-1">
+                    {previewMatches.length > 0 ? (
+                      previewMatches.slice(0, 10).map((match, idx) => (
+                        <div key={idx} className="text-xs font-mono bg-card border border-border rounded-lg px-2 py-1 truncate">
+                          {match}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-xs text-muted-foreground p-2">
+                        No se encontraron coincidencias. Revisa el formato de entrada.
+                      </p>
+                    )}
+                    {previewMatches.length > 10 && (
+                      <p className="text-xs text-muted-foreground p-1.5 tabular-nums">
+                        ... y {previewMatches.length - 10} más
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </TabsContent>
           </Tabs>
 
-          <div className="bg-muted rounded-lg p-3 flex items-center justify-between">
+          <div className="bg-muted/40 border border-border rounded-xl p-4 flex items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-medium">Etiquetas a generar</p>
-              <p className="text-2xl font-bold text-primary">{selectedCount}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Etiquetas a generar</p>
+              <p className="text-2xl font-bold tabular-nums text-primary">{selectedCount}</p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">de {totalSeries} disponibles</p>
-            </div>
+            <p className="text-xs text-muted-foreground tabular-nums">de {totalSeries} disponibles</p>
           </div>
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="outline" onClick={handleClear}>
-            Limpiar
-          </Button>
-          <Button variant="outline" onClick={handleSelectAll}>
-            Todas
-          </Button>
-          <Button onClick={handleApplyFilter} disabled={selectedCount === 0}>
+        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-between gap-2 sm:space-x-0">
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={handleClear}>
+              Limpiar
+            </Button>
+            <Button variant="outline" size="sm" onClick={handleSelectAll}>
+              Todas
+            </Button>
+          </div>
+          <Button size="sm" onClick={handleApplyFilter} disabled={selectedCount === 0}>
             {selectedCount === 0 ? "Selecciona series" : `Aplicar Filtro (${selectedCount})`}
           </Button>
         </DialogFooter>

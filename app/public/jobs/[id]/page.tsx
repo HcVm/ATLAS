@@ -185,14 +185,13 @@ export default function JobDetailPage() {
 
     if (loading) {
         return (
-            <div className="max-w-4xl mx-auto px-6 py-12 space-y-8">
-                <Skeleton className="h-8 w-24" />
-                <Skeleton className="h-12 w-3/4" />
-                <div className="grid md:grid-cols-3 gap-8">
-                    <div className="md:col-span-2 space-y-4">
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-2/3" />
+            <div className="atlas-verification py-10 px-4 sm:px-6">
+                <div className="max-w-6xl mx-auto space-y-6">
+                    <Skeleton className="h-6 w-32" />
+                    <Skeleton className="h-36 w-full rounded-2xl" />
+                    <div className="grid lg:grid-cols-12 gap-8">
+                        <Skeleton className="lg:col-span-7 h-96 rounded-2xl" />
+                        <Skeleton className="lg:col-span-5 h-96 rounded-2xl" />
                     </div>
                 </div>
             </div>
@@ -201,32 +200,42 @@ export default function JobDetailPage() {
 
     if (!job) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-                <h2 className="text-2xl font-bold text-foreground">Vacante no encontrada</h2>
-                <Button asChild variant="outline">
-                    <Link href="/public/jobs">Volver al listado</Link>
-                </Button>
+            <div className="atlas-verification py-12 px-4 sm:px-6">
+                <Card className="max-w-md mx-auto text-center">
+                    <CardHeader>
+                        <CardTitle>Vacante no encontrada</CardTitle>
+                        <CardDescription>La posición solicitada no está disponible o ya fue cerrada.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button asChild variant="outline">
+                            <Link href="/public/jobs">
+                                <ArrowLeft className="h-4 w-4 mr-2" />
+                                Volver al listado
+                            </Link>
+                        </Button>
+                    </CardContent>
+                </Card>
             </div>
         )
     }
 
     if (success) {
         return (
-            <div className="min-h-svh bg-background flex items-center justify-center p-6">
-                <Card className="max-w-lg w-full text-center p-8 border-none shadow-xl">
-                    <div className="flex justify-center mb-6">
-                        <div className="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center shadow-inner">
-                            <CheckCircle2 className="h-12 w-12 text-green-600" />
+            <div className="atlas-verification py-12 px-4 sm:px-6">
+                <Card className="max-w-lg mx-auto text-center p-6 sm:p-8">
+                    <div className="flex justify-center mb-5">
+                        <div className="h-20 w-20 bg-emerald-500/10 border border-emerald-500/20 rounded-full flex items-center justify-center">
+                            <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
                         </div>
                     </div>
-                    <CardTitle className="text-3xl font-bold mb-2 text-foreground">¡Aplicación Enviada!</CardTitle>
-                    <CardDescription className="text-lg text-muted-foreground">
-                        Gracias por postular al puesto de <strong>{job.title}</strong>.
+                    <CardTitle className="text-2xl sm:text-3xl font-bold mb-2 text-foreground">¡Aplicación Enviada!</CardTitle>
+                    <CardDescription className="text-base text-muted-foreground">
+                        Gracias por postular al puesto de <strong className="text-foreground">{job.title}</strong>.
                     </CardDescription>
-                    <p className="text-muted-foreground mt-4 mb-8">
+                    <p className="text-sm text-muted-foreground mt-4 mb-6">
                         Hemos recibido tu CV y pretensiones salariales. Nuestro equipo de Talento revisará tu perfil y te contactaremos prontamente.
                     </p>
-                    <Button asChild size="lg" className="w-full bg-primary hover:bg-primary/90">
+                    <Button asChild size="lg" className="w-full">
                         <Link href="/public/jobs">Ver más vacantes</Link>
                     </Button>
                 </Card>
@@ -234,348 +243,296 @@ export default function JobDetailPage() {
         )
     }
 
-
-
-    // ... imports remain the same
-
-    // ... (skipping down to Header render)
-
     return (
-        <div className="min-h-svh bg-background font-sans">
-            {/* Hero Section */}
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
+        <div className="atlas-verification pb-12">
+            {/* Costa Public Hero */}
+            <motion.section
+                initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="bg-slate-900 text-white relative overflow-hidden pb-12 pt-6"
+                transition={{ duration: 0.35 }}
+                className="border-b border-border bg-accent/45"
             >
-                <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-10"></div>
-                <motion.div
-                    animate={{
-                        scale: [1, 1.1, 1],
-                        rotate: [0, 5, -5, 0],
-                    }}
-                    transition={{
-                        duration: 20,
-                        repeat: Infinity,
-                        repeatType: "reverse"
-                    }}
-                    className="absolute top-0 right-0 w-[600px] h-[600px] bg-indigo-600/20 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3"
-                />
-
-                <div className="max-w-7xl mx-auto px-6 relative z-10">
-                    <div className="mb-8">
-                        <Link href="/public/jobs" className="inline-flex items-center text-slate-300 hover:text-white transition-colors text-sm font-medium group">
-                            <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+                    <Button variant="ghost" size="sm" asChild className="-ml-2 text-muted-foreground hover:text-foreground">
+                        <Link href="/public/jobs">
+                            <ArrowLeft className="h-4 w-4 mr-2" />
                             Volver a vacantes
                         </Link>
-                    </div>
+                    </Button>
 
-                    <div className="flex flex-col md:flex-row md:items-start gap-8">
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ delay: 0.2, duration: 0.4 }}
-                        >
-                            <Avatar className="h-24 w-24 border-4 border-white/10 shadow-xl rounded-2xl bg-card">
-                                <AvatarImage src={job.companies?.logo_url || ''} alt={job.companies?.name} className="object-contain p-2" />
-                                <AvatarFallback className="bg-accent text-indigo-700 text-2xl font-bold rounded-2xl">
-                                    {job.companies?.name ? job.companies.name.substring(0, 2).toUpperCase() : <Building2 className="h-10 w-10" />}
-                                </AvatarFallback>
-                            </Avatar>
-                        </motion.div>
+                    <div className="flex flex-col md:flex-row md:items-start gap-5 sm:gap-6">
+                        <Avatar className="h-20 w-20 border border-border rounded-2xl bg-card shrink-0">
+                            <AvatarImage src={job.companies?.logo_url || ''} alt={job.companies?.name} className="object-contain p-2" />
+                            <AvatarFallback className="bg-primary/10 text-primary text-xl font-bold rounded-2xl">
+                                {job.companies?.name ? job.companies.name.substring(0, 2).toUpperCase() : <Building2 className="h-8 w-8" />}
+                            </AvatarFallback>
+                        </Avatar>
 
-                        <div className="space-y-4 flex-1">
-                            <motion.div
-                                initial={{ opacity: 0, x: -20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.3, duration: 0.5 }}
-                            >
-                                <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-2 text-white">
+                        <div className="space-y-3 flex-1 min-w-0">
+                            <div>
+                                <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
                                     {job.title}
                                 </h1>
-                                <p className="text-xl text-indigo-200 font-medium">{job.companies?.name}</p>
-                            </motion.div>
+                                <p className="text-base sm:text-lg text-primary font-semibold mt-1">{job.companies?.name}</p>
+                            </div>
 
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.4, duration: 0.5 }}
-                                className="flex flex-wrap gap-3"
-                            >
-                                <Badge variant="secondary" className="bg-white/10 text-white hover:bg-white/20 border-white/10 backdrop-blur-md px-3 py-1.5 text-sm h-auto">
+                            <div className="flex flex-wrap gap-2">
+                                <Badge variant="secondary" className="px-3 py-1 text-xs font-medium">
                                     {job.departments?.name || 'General'}
                                 </Badge>
-                                <Badge variant="outline" className="border-indigo-200/30 text-indigo-100 px-3 py-1.5 text-sm h-auto gap-2">
-                                    <Clock className="h-4 w-4" /> {job.type}
+                                <Badge variant="outline" className="bg-card px-3 py-1 text-xs gap-1.5">
+                                    <Clock className="h-3.5 w-3.5 text-muted-foreground" /> {job.type}
                                 </Badge>
-                                <Badge variant="outline" className="border-indigo-200/30 text-indigo-100 px-3 py-1.5 text-sm h-auto gap-2">
-                                    <MapPin className="h-4 w-4" /> {job.location}
+                                <Badge variant="outline" className="bg-card px-3 py-1 text-xs gap-1.5">
+                                    <MapPin className="h-3.5 w-3.5 text-muted-foreground" /> {job.location}
                                 </Badge>
                                 {job.salary_min && (
-                                    <Badge variant="outline" className="border-green-400/30 text-green-300 px-3 py-1.5 text-sm h-auto gap-2 bg-green-900/10">
-                                        <DollarSign className="h-4 w-4" /> S/. {job.salary_min} - {job.salary_max}
+                                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25 px-3 py-1 text-xs gap-1.5 tabular-nums">
+                                        <DollarSign className="h-3.5 w-3.5" /> S/ {job.salary_min} - {job.salary_max}
                                     </Badge>
                                 )}
-                            </motion.div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </motion.div>
+            </motion.section>
 
-            <div className="max-w-7xl mx-auto px-6 py-12 -mt-8 relative z-20">
-                <div className="grid lg:grid-cols-12 gap-10">
-
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                     {/* Left: Job Description */}
-                    <div className="lg:col-span-7 xl:col-span-8 space-y-8">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.5, duration: 0.5 }}
-                            className="bg-card p-10 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100"
-                        >
-                            <h2 className="flex items-center gap-3 text-2xl font-bold text-foreground mb-8 pb-4 border-b border-slate-100">
-                                <div className="p-2 bg-accent text-primary rounded-lg">
-                                    <Briefcase className="h-6 w-6" />
+                    <div className="lg:col-span-7 xl:col-span-8 space-y-6">
+                        <Card>
+                            <CardHeader className="border-b border-border">
+                                <CardTitle className="flex items-center gap-2.5 text-xl">
+                                    <span className="p-2 rounded-xl bg-accent text-primary shrink-0">
+                                        <Briefcase className="h-5 w-5" />
+                                    </span>
+                                    Descripción del Puesto
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="p-5 sm:p-8">
+                                <div className="prose prose-slate dark:prose-invert max-w-none text-foreground/90 leading-relaxed whitespace-pre-wrap break-words">
+                                    {job.description}
                                 </div>
-                                Descripción del Puesto
-                            </h2>
+                            </CardContent>
+                        </Card>
 
-                            <div className="prose prose-slate prose-lg max-w-none text-muted-foreground leading-relaxed whitespace-pre-wrap break-words w-full overflow-hidden">
-                                {job.description}
-                            </div>
-                        </motion.div>
-
-                        {/* Additional Info / Footer for Job */}
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ delay: 0.7, duration: 0.5 }}
-                            className="border-t border-slate-200 pt-8 mt-8 pl-2"
-                        >
-                            <div className="flex flex-col sm:flex-row gap-4 justify-between items-center text-muted-foreground text-sm">
+                        <Card className="bg-muted/35">
+                            <CardContent className="p-5 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center text-sm text-muted-foreground">
                                 <span>¿Conoces a alguien ideal para este puesto?</span>
-                                <Button variant="outline" size="sm" className="rounded-full bg-card text-muted-foreground border-slate-200 hover:border-indigo-200 hover:text-primary hover:bg-accent" onClick={() => {
-                                    navigator.clipboard.writeText(window.location.href)
-                                    toast({ title: "Enlace copiado", description: "El enlace ha sido copiado al portapapeles." })
-                                }}>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                        navigator.clipboard.writeText(window.location.href)
+                                        toast({ title: "Enlace copiado", description: "El enlace ha sido copiado al portapapeles." })
+                                    }}
+                                >
                                     Copiar Enlace para Compartir
                                 </Button>
-                            </div>
-                        </motion.div>
+                            </CardContent>
+                        </Card>
                     </div>
 
                     {/* Right: Application Form */}
-                    <div className="lg:col-span-5 xl:col-span-4">
-                        <div className="sticky top-24">
-                            <motion.div
-                                initial={{ opacity: 0, x: 20 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: 0.6, duration: 0.5 }}
-                            >
-                                <Card className="shadow-2xl border-0 ring-1 ring-slate-200 overflow-hidden rounded-3xl">
-                                    <div className="bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-900 p-8 text-white relative overflow-hidden group">
-                                        <motion.div
-                                            animate={{ rotate: 360 }}
-                                            transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-                                            className="absolute -top-20 -right-20 w-60 h-60 bg-white/5 rounded-full blur-3xl opacity-50 pointer-events-none"
+                    <div className="lg:col-span-5 xl:col-span-4 lg:sticky lg:top-8">
+                        <Card className="overflow-hidden">
+                            <CardHeader className="border-b border-border bg-accent/40 p-5 sm:p-6">
+                                <CardTitle className="text-xl">Aplica Ahora</CardTitle>
+                                <CardDescription>
+                                    Completa el formulario para iniciar tu proceso de selección.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-5 sm:p-6">
+                                <Form {...form}>
+                                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <FormField
+                                                control={form.control}
+                                                name="first_name"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Nombre</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Tu nombre" {...field} className="h-10" />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                            <FormField
+                                                control={form.control}
+                                                name="last_name"
+                                                render={({ field }) => (
+                                                    <FormItem>
+                                                        <FormLabel>Apellido</FormLabel>
+                                                        <FormControl>
+                                                            <Input placeholder="Tu apellido" {...field} className="h-10" />
+                                                        </FormControl>
+                                                        <FormMessage />
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        </div>
+
+                                        <FormField
+                                            control={form.control}
+                                            name="email"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Email</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="ejemplo@correo.com" {...field} className="h-10" />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
                                         />
-                                        <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-                                        <h3 className="font-bold text-2xl mb-2 relative z-10 font-display flex items-center gap-2">
-                                            Aplica Ahora
-                                            <motion.span
-                                                animate={{ x: [0, 5, 0] }}
-                                                transition={{ duration: 1.5, repeat: Infinity }}
-                                                className="inline-block"
-                                            >
-                                                →
-                                            </motion.span>
-                                        </h3>
-                                        <p className="text-indigo-100/90 text-sm relative z-10 leading-relaxed">
-                                            Completa el formulario para iniciar tu proceso de selección.
-                                        </p>
-                                    </div>
-                                    <CardContent className="p-8 bg-card">
-                                        <Form {...form}>
-                                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                                                <div className="grid grid-cols-2 gap-4">
-                                                    <FormField
-                                                        control={form.control}
-                                                        name="first_name"
-                                                        render={({ field }) => (
-                                                            <FormItem>
-                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Nombre</FormLabel>
-                                                                <FormControl>
-                                                                    <Input placeholder="Tu nombre" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                                </FormControl>
-                                                                <FormMessage />
-                                                            </FormItem>
-                                                        )}
-                                                    />
-                                                    <FormField
-                                                        control={form.control}
-                                                        name="last_name"
-                                                        render={({ field }) => (
-                                                            <FormItem>
-                                                                <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Apellido</FormLabel>
-                                                                <FormControl>
-                                                                    <Input placeholder="Tu apellido" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                                </FormControl>
-                                                                <FormMessage />
-                                                            </FormItem>
-                                                        )}
-                                                    />
-                                                </div>
 
-                                                <FormField
-                                                    control={form.control}
-                                                    name="email"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Email</FormLabel>
-                                                            <FormControl>
-                                                                <Input placeholder="ejemplo@correo.com" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
+                                        <FormField
+                                            control={form.control}
+                                            name="phone"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Teléfono</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="+51 999 999 999" {...field} className="h-10" />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
 
-                                                <FormField
-                                                    control={form.control}
-                                                    name="phone"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Teléfono</FormLabel>
-                                                            <FormControl>
-                                                                <Input placeholder="+51 999 999 999" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
+                                        <FormField
+                                            control={form.control}
+                                            name="salary_expectation"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Pretensión Salarial (S/)</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="Ej. 3500" {...field} className="h-10 tabular-nums" />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
 
-                                                <FormField
-                                                    control={form.control}
-                                                    name="salary_expectation"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Pretensión Salarial (S/.)</FormLabel>
-                                                            <FormControl>
-                                                                <Input placeholder="Ej. 3500" {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-
-                                                <div className="space-y-4 pt-2">
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="cv-upload" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">CV (Obligatorio)</Label>
-                                                        <div className={`
-                                                        border-2 border-dashed rounded-xl p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer relative group h-[140px]
-                                                        ${resumeFile ? 'border-emerald-300 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300'}
-                                                    `}>
-                                                            <Input
-                                                                id="cv-upload"
-                                                                type="file"
-                                                                accept=".pdf,.doc,.docx"
-                                                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                                                onChange={handleFileChange}
-                                                            />
-                                                            <div className={`h-12 w-12 rounded-full flex items-center justify-center mb-3 transition-transform group-hover:scale-110 ${resumeFile ? 'bg-emerald-100 text-emerald-600' : 'bg-indigo-50 text-indigo-600'}`}>
-                                                                {resumeFile ? <CheckCircle2 className="h-6 w-6" /> : <UploadCloud className="h-6 w-6" />}
-                                                            </div>
-                                                            {resumeFile ? (
-                                                                <div className="text-sm font-medium text-emerald-700 flex flex-col items-center gap-1">
-                                                                    <span className="truncate max-w-[180px] text-xs font-semibold">{resumeFile.name}</span>
-                                                                    <span className="text-[10px] text-emerald-600">Click para cambiar</span>
-                                                                </div>
-                                                            ) : (
-                                                                <>
-                                                                    <span className="text-sm font-semibold text-slate-700">Sube tu CV aquí</span>
-                                                                    <span className="text-xs text-slate-400 mt-1">PDF o Word (4 MB en total con el certificado)</span>
-                                                                </>
-                                                            )}
-                                                        </div>
-                                                    </div>
-
-                                                    {/* CertiJoven moved to collapsible or refined styling to save space? Kept standard for now but refined look */}
-                                                    <div className="space-y-2">
-                                                        <Label htmlFor="certi-upload" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">Certificado (Opcional)</Label>
-                                                        <div className={`
-                                                        border-2 border-dashed rounded-xl p-4 flex items-center gap-4 transition-all cursor-pointer relative group bg-slate-50/50 hover:bg-slate-100 hover:border-slate-300
-                                                        ${certiFile ? 'border-orange-300 bg-orange-50/50' : 'border-slate-200'}
-                                                    `}>
-                                                            <Input
-                                                                id="certi-upload"
-                                                                type="file"
-                                                                accept=".pdf,.doc,.docx,.jpg,.png"
-                                                                className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
-                                                                onChange={handleCertiFileChange}
-                                                            />
-                                                            <div className={`h-10 w-10 shrink-0 rounded-full flex items-center justify-center ${certiFile ? 'bg-orange-100 text-orange-600' : 'bg-slate-200 text-slate-500'}`}>
-                                                                <FileText className="h-5 w-5" />
-                                                            </div>
-                                                            <div className="flex-1 min-w-0 text-left">
-                                                                {certiFile ? (
-                                                                    <div className="text-sm font-medium text-orange-800 truncate">{certiFile.name}</div>
-                                                                ) : (
-                                                                    <>
-                                                                        <div className="text-sm font-medium text-slate-700">CertiJoven/Adulto</div>
-                                                                        <div className="text-xs text-slate-400">Opcional</div>
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                            {!certiFile && <UploadCloud className="h-4 w-4 text-slate-400 mr-2" />}
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <FormField
-                                                    control={form.control}
-                                                    name="linkedin_url"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">LinkedIn (Opcional)</FormLabel>
-                                                            <FormControl>
-                                                                <Input placeholder="https://linkedin.com/in/..." {...field} className="bg-slate-50 border-slate-200 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50/50 transition-all rounded-xl h-11" />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-
-                                                <Button
-                                                    type="submit"
-                                                    className="w-full bg-slate-900 hover:bg-indigo-600 transition-all duration-300 h-12 text-base font-semibold shadow-lg hover:shadow-indigo-500/25 rounded-xl"
-                                                    disabled={submitting}
+                                        <div className="space-y-4 pt-1">
+                                            <div className="space-y-2">
+                                                <Label htmlFor="cv-upload">CV (Obligatorio)</Label>
+                                                <div
+                                                    className={`border-2 border-dashed rounded-xl p-5 flex flex-col items-center justify-center text-center transition-colors cursor-pointer relative min-h-[126px] ${
+                                                        resumeFile
+                                                            ? "border-emerald-500/40 bg-emerald-500/10"
+                                                            : "border-border bg-muted/40 hover:bg-muted/70"
+                                                    }`}
                                                 >
-                                                    {submitting ? (
-                                                        <>
-                                                            <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                                            Procesando...
-                                                        </>
+                                                    <Input
+                                                        id="cv-upload"
+                                                        type="file"
+                                                        accept=".pdf,.doc,.docx"
+                                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                                                        onChange={handleFileChange}
+                                                    />
+                                                    <div
+                                                        className={`h-11 w-11 rounded-full flex items-center justify-center mb-2.5 ${
+                                                            resumeFile
+                                                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                                                : "bg-accent text-primary"
+                                                        }`}
+                                                    >
+                                                        {resumeFile ? <CheckCircle2 className="h-5 w-5" /> : <UploadCloud className="h-5 w-5" />}
+                                                    </div>
+                                                    {resumeFile ? (
+                                                        <div className="text-sm font-medium text-foreground flex flex-col items-center gap-0.5">
+                                                            <span className="truncate max-w-[210px] text-xs font-semibold">{resumeFile.name}</span>
+                                                            <span className="text-xs text-muted-foreground">Clic para cambiar</span>
+                                                        </div>
                                                     ) : (
-                                                        "Enviar Postulación"
+                                                        <>
+                                                            <span className="text-sm font-semibold text-foreground">Sube tu CV aquí</span>
+                                                            <span className="text-xs text-muted-foreground mt-0.5">PDF o Word (máx. 4 MB total)</span>
+                                                        </>
                                                     )}
-                                                </Button>
+                                                </div>
+                                            </div>
 
-                                                <p className="text-[10px] text-center text-slate-400 leading-tight px-4">
-                                                    Al enviar este formulario aceptas nuestra política de privacidad y el tratamiento de tus datos personales para procesos de selección.
-                                                </p>
-                                            </form>
-                                        </Form>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        </div>
+                                            <div className="space-y-2">
+                                                <Label htmlFor="certi-upload">Certificado (Opcional)</Label>
+                                                <div
+                                                    className={`border-2 border-dashed rounded-xl p-3.5 flex items-center gap-3 transition-colors cursor-pointer relative ${
+                                                        certiFile
+                                                            ? "border-amber-500/40 bg-amber-500/10"
+                                                            : "border-border bg-muted/40 hover:bg-muted/70"
+                                                    }`}
+                                                >
+                                                    <Input
+                                                        id="certi-upload"
+                                                        type="file"
+                                                        accept=".pdf,.doc,.docx,.jpg,.png"
+                                                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                                                        onChange={handleCertiFileChange}
+                                                    />
+                                                    <div
+                                                        className={`h-9 w-9 shrink-0 rounded-full flex items-center justify-center ${
+                                                            certiFile
+                                                                ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                                                                : "bg-card border border-border text-muted-foreground"
+                                                        }`}
+                                                    >
+                                                        <FileText className="h-4 w-4" />
+                                                    </div>
+                                                    <div className="flex-1 min-w-0 text-left">
+                                                        {certiFile ? (
+                                                            <div className="text-sm font-medium text-foreground truncate">{certiFile.name}</div>
+                                                        ) : (
+                                                            <>
+                                                                <div className="text-sm font-medium text-foreground">CertiJoven / Adulto</div>
+                                                                <div className="text-xs text-muted-foreground">Opcional</div>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                    {!certiFile && <UploadCloud className="h-4 w-4 text-muted-foreground shrink-0" />}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <FormField
+                                            control={form.control}
+                                            name="linkedin_url"
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>LinkedIn (Opcional)</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="https://linkedin.com/in/..." {...field} className="h-10" />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+
+                                        <Button type="submit" className="w-full h-11 font-semibold" disabled={submitting}>
+                                            {submitting ? (
+                                                <>
+                                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                                    Procesando...
+                                                </>
+                                            ) : (
+                                                "Enviar Postulación"
+                                            )}
+                                        </Button>
+
+                                        <p className="text-xs text-center text-muted-foreground leading-relaxed px-2">
+                                            Al enviar este formulario aceptas nuestra política de privacidad y el tratamiento de tus datos personales para procesos de selección.
+                                        </p>
+                                    </form>
+                                </Form>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     )
 }
-
-// Simple Placeholder for Motion Div to avoid importing framer-motion if not needed or reuse simple div
 

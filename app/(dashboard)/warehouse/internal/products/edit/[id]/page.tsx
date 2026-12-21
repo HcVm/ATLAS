@@ -356,14 +356,23 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
 
   if (loading) {
     return (
-      <div className="min-w-0 w-full">
-        <div className="flex items-center gap-4 mb-6">
-          <div className="h-8 w-8 bg-muted animate-pulse rounded" />
-          <div className="h-8 w-48 bg-muted animate-pulse rounded" />
+      <div className="min-w-0 max-w-6xl mx-auto space-y-6">
+        <div className="flex items-center gap-4">
+          <div className="h-9 w-9 bg-muted animate-pulse rounded-xl" />
+          <div className="space-y-2">
+            <div className="h-7 w-56 bg-muted animate-pulse rounded-lg" />
+            <div className="h-4 w-36 bg-muted animate-pulse rounded-lg" />
+          </div>
         </div>
-        <div className="space-y-6">
-          <div className="h-32 bg-muted animate-pulse rounded" />
-          <div className="h-96 bg-muted animate-pulse rounded" />
+        <div className="atlas-editor">
+          <div className="space-y-6">
+            <div className="h-80 bg-muted animate-pulse rounded-2xl" />
+            <div className="h-44 bg-muted animate-pulse rounded-2xl" />
+          </div>
+          <div className="space-y-5">
+            <div className="h-44 bg-muted animate-pulse rounded-2xl" />
+            <div className="h-44 bg-muted animate-pulse rounded-2xl" />
+          </div>
         </div>
       </div>
     )
@@ -371,279 +380,287 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
 
   if (!product) {
     return (
-      <div className="min-w-0 w-full">
-        <div className="text-center">
-          <h1 className="mb-4 atlas-heading">Producto no encontrado</h1>
+      <Card className="mx-auto max-w-lg">
+        <CardHeader className="text-center">
+          <h1 className="atlas-heading">Producto no encontrado</h1>
+          <CardDescription>No se pudo cargar el producto interno solicitado.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
           <Button onClick={() => router.push("/warehouse/internal/products")}>
             <ArrowLeft className="mr-2 h-4 w-4" />
             Volver a productos
           </Button>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     )
   }
 
   return (
-    <div className="min-w-0 w-full space-y-6">
+    <div className="min-w-0 max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" onClick={() => router.push("/warehouse/internal/products")}>
-            <ArrowLeft className="h-4 w-4" />
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push("/warehouse/internal/products")}
+            className="text-muted-foreground hover:text-foreground -ml-2"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Volver a productos
           </Button>
           <div>
-            <h1 className="atlas-heading">Editar Producto Interno</h1>
-            <p className="text-muted-foreground">Modificar información del producto</p>
+            <h1 className="atlas-heading text-foreground">Editar Producto Interno</h1>
+            <p className="text-muted-foreground mt-1">{product.name}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           {getStockStatus()}
-          <Button variant="destructive" size="sm" onClick={() => setShowDeleteDialog(true)}>
-            <Trash2 className="h-4 w-4 mr-2" />
-            Eliminar
-          </Button>
+          <Badge variant={formData.is_active ? "outline" : "secondary"}>
+            {formData.is_active ? "Activo" : "Inactivo"}
+          </Badge>
         </div>
       </div>
 
-      {/* Product Info Card */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Package className="h-5 w-5" />
-              <div>
-                <CardTitle>{product.name}</CardTitle>
-                <CardDescription>
-                  Creado el {product.created_at ? new Date(product.created_at).toLocaleDateString("es-PE") : "-"}
-                  {movementCount > 0 && (
-                    <span className="ml-2 inline-flex items-center gap-1">
-                      <Activity className="h-3 w-3" />
-                      {movementCount} movimiento(s)
-                    </span>
-                  )}
-                </CardDescription>
-              </div>
-            </div>
-            <Badge variant={product.is_active ? "default" : "secondary"}>
-              {product.is_active ? "Activo" : "Inactivo"}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent>{/* Additional content can be added here if needed */}</CardContent>
-      </Card>
-
       {/* Edit Form */}
-      <form onSubmit={handleSubmit} className="atlas-pricing">
-        <Card>
-          <CardHeader>
-            <CardTitle>Información Básica</CardTitle>
-            <CardDescription>Datos principales del producto</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>Tipo de Producto</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  type="button"
-                  variant={formData.is_serialized ? "default" : "outline"}
-                  className="flex flex-col items-center gap-1 h-auto py-3"
-                  onClick={() => setFormData((prev) => ({ ...prev, is_serialized: true }))}
-                >
-                  <ListChecks className="h-5 w-5" />
-                  <div className="text-xs font-bold">Activo Fijo</div>
-                  <div className="text-[10px] opacity-80">Serializado (Equipos)</div>
-                </Button>
-                <Button
-                  type="button"
-                  variant={!formData.is_serialized ? "default" : "outline"}
-                  className="flex flex-col items-center gap-1 h-auto py-3"
-                  onClick={() => setFormData((prev) => ({ ...prev, is_serialized: false }))}
-                >
-                  <Boxes className="h-5 w-5" />
-                  <div className="text-xs font-bold">Consumible</div>
-                  <div className="text-[10px] opacity-80">A Granel (Pernos, etc)</div>
-                </Button>
-              </div>
-            </div>
+      <form onSubmit={handleSubmit} className="atlas-editor">
+        <div className="space-y-6 min-w-0">
+          <Card>
+            <CardHeader>
+              <CardTitle>Información Básica</CardTitle>
+              <CardDescription>Datos principales del producto</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="name">Nombre del Producto *</Label>
+                  <Input
+                    id="name"
+                    value={formData.name}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                    placeholder="Nombre del producto"
+                    required
+                  />
+                </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="category_id">Categoría *</Label>
+                  <Select
+                    value={formData.category_id}
+                    onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value }))}
+                    open={categorySelectOpen}
+                    onOpenChange={setCategorySelectOpen}
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccionar categoría" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={category.id.toString()}>
+                          {category.name}
+                        </SelectItem>
+                      ))}
+                      {companyId && (
+                        <div className="p-1">
+                          <InternalCategoryCreatorDialog
+                            companyId={companyId}
+                            onCategoryCreated={handleCategoryCreated}
+                          />
+                        </div>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="unit_of_measure">Unidad de Medida *</Label>
+                  <Select
+                    value={formData.unit_of_measure}
+                    onValueChange={(value) => setFormData((prev) => ({ ...prev, unit_of_measure: value }))}
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccionar unidad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {["unidad", "caja", "litro", "kilogramo", "metro", "galon", "paquete"].map((unit) => (
+                        <SelectItem key={unit} value={unit}>
+                          {unit.charAt(0).toUpperCase() + unit.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2 sm:col-span-2">
+                  <Label htmlFor="location">Ubicación</Label>
+                  <Input
+                    id="location"
+                    value={formData.location}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
+                    placeholder="Ubicación en almacén"
+                  />
+                </div>
+              </div>
+
               <div className="space-y-2">
-                <Label htmlFor="name">Nombre del Producto *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  placeholder="Nombre del producto"
-                  required
+                <Label htmlFor="description">Descripción</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                  placeholder="Descripción del producto"
+                  rows={3}
                 />
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="space-y-2">
-                <Label htmlFor="category_id">Categoría *</Label>
-                <Select
-                  value={formData.category_id}
-                  onValueChange={(value) => setFormData((prev) => ({ ...prev, category_id: value }))}
-                  open={categorySelectOpen}
-                  onOpenChange={setCategorySelectOpen}
-                  required
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        {category.name}
-                      </SelectItem>
-                    ))}
-                    {companyId && (
-                      <div className="p-1">
-                        <InternalCategoryCreatorDialog
-                          companyId={companyId}
-                          onCategoryCreated={handleCategoryCreated}
-                        />
-                      </div>
-                    )}
-                  </SelectContent>
-                </Select>
+          <Card>
+            <CardHeader>
+              <CardTitle>Precios y Stock</CardTitle>
+              <CardDescription>Información financiera y de inventario</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="cost_price">Precio de Costo</Label>
+                  <Input
+                    id="cost_price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={formData.cost_price}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, cost_price: e.target.value }))}
+                    placeholder="0.00"
+                    className="font-mono tabular-nums"
+                  />
+                </div>
+
+                {!formData.is_serialized && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="minimum_stock">Stock Mínimo *</Label>
+                      <Input
+                        id="minimum_stock"
+                        type="number"
+                        min="0"
+                        value={formData.minimum_stock}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, minimum_stock: e.target.value }))}
+                        placeholder="0"
+                        required
+                        className="tabular-nums"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="current_stock">Stock Actual *</Label>
+                      <Input
+                        id="current_stock"
+                        type="number"
+                        min="0"
+                        value={formData.current_stock}
+                        onChange={(e) => setFormData((prev) => ({ ...prev, current_stock: e.target.value }))}
+                        placeholder="0"
+                        required
+                        className="tabular-nums"
+                      />
+                    </div>
+                  </>
+                )}
               </div>
+            </CardContent>
+          </Card>
 
-              <div className="space-y-2">
-                <Label htmlFor="unit_of_measure">Unidad de Medida *</Label>
-                <Select
-                  value={formData.unit_of_measure}
-                  onValueChange={(value) => setFormData((prev) => ({ ...prev, unit_of_measure: value }))}
-                  required
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar unidad" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {["unidad", "caja", "litro", "kilogramo", "metro", "galon", "paquete"].map((unit) => (
-                      <SelectItem key={unit} value={unit}>
-                        {unit.charAt(0).toUpperCase() + unit.slice(1)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="location">Ubicación</Label>
-                <Input
-                  id="location"
-                  value={formData.location}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, location: e.target.value }))}
-                  placeholder="Ubicación en almacén"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="description">Descripción</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder="Descripción del producto"
-                rows={3}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Precios y Stock</CardTitle>
-            <CardDescription>Información financiera y de inventario</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="cost_price">Precio de Costo</Label>
-                <Input
-                  id="cost_price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={formData.cost_price}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, cost_price: e.target.value }))}
-                  placeholder="0.00"
-                />
-              </div>
-
-              {!formData.is_serialized && (
-                <>
-                  <div className="space-y-2">
-                    <Label htmlFor="minimum_stock">Stock Mínimo *</Label>
-                    <Input
-                      id="minimum_stock"
-                      type="number"
-                      min="0"
-                      value={formData.minimum_stock}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, minimum_stock: e.target.value }))}
-                      placeholder="0"
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="current_stock">Stock Actual *</Label>
-                    <Input
-                      id="current_stock"
-                      type="number"
-                      min="0"
-                      value={formData.current_stock}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, current_stock: e.target.value }))}
-                      placeholder="0"
-                      required
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Configuración Avanzada</CardTitle>
-            <CardDescription>Opciones de serialización y estado del producto.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="is_serialized"
-                checked={formData.is_serialized}
-                onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_serialized: checked }))}
-                disabled // Disable editing this property after creation
-              />
-              <Label htmlFor="is_serialized">Producto Serializado</Label>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              El estado de serialización no se puede cambiar después de la creación.
-            </p>
-
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="is_active"
-                checked={formData.is_active}
-                onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_active: checked }))}
-              />
-              <Label htmlFor="is_active">Producto activo</Label>
-            </div>
-          </CardContent>
-        </Card>
-
-        <div className="flex justify-end space-x-2">
-          <Button type="button" variant="outline" onClick={() => router.push("/warehouse/internal/products")}>
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={saving}>
-            <Save className="h-4 w-4 mr-2" />
-            {saving ? "Guardando..." : "Guardar Cambios"}
-          </Button>
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+            <Button type="button" variant="outline" onClick={() => router.push("/warehouse/internal/products")}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={saving}>
+              <Save className="h-4 w-4 mr-2" />
+              {saving ? "Guardando..." : "Guardar Cambios"}
+            </Button>
+          </div>
         </div>
+
+        <aside className="space-y-5 lg:sticky lg:top-20">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <Package className="h-4 w-4 text-primary" />
+                Resumen del Producto
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
+                <div className="p-2 rounded-lg bg-accent text-primary shrink-0">
+                  {formData.is_serialized ? <ListChecks className="h-4 w-4" /> : <Boxes className="h-4 w-4" />}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {formData.is_serialized ? "Activo Fijo (Serializado)" : "Consumible (A granel)"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    El modo de serialización no se puede modificar después de la creación.
+                  </p>
+                </div>
+              </div>
+
+              <dl className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">Fecha de creación</dt>
+                  <dd className="font-medium text-foreground tabular-nums">
+                    {product.created_at ? new Date(product.created_at).toLocaleDateString("es-PE") : "—"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-muted-foreground">Movimientos</dt>
+                  <dd className="inline-flex items-center gap-1 font-medium text-foreground tabular-nums">
+                    <Activity className="h-3.5 w-3.5 text-primary" />
+                    {movementCount}
+                  </dd>
+                </div>
+              </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Estado y Zona de Peligro</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3.5">
+                <div className="space-y-0.5">
+                  <Label htmlFor="is_active" className="text-sm font-semibold">Producto activo</Label>
+                  <p className="text-xs text-muted-foreground">Disponible para movimientos e inventario.</p>
+                </div>
+                <Switch
+                  id="is_active"
+                  checked={formData.is_active}
+                  onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, is_active: checked }))}
+                />
+              </div>
+
+              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3.5 space-y-2.5">
+                <p className="text-xs font-semibold text-destructive">Zona de peligro</p>
+                <p className="text-xs text-muted-foreground">
+                  Eliminar este producto retirará su ficha y, si se confirma en cascada, sus registros vinculados.
+                </p>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  className="w-full"
+                  onClick={() => setShowDeleteDialog(true)}
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Eliminar producto
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </aside>
       </form>
 
       {/* Delete Dialog */}
@@ -654,43 +671,40 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
               <AlertTriangle className="h-5 w-5 text-destructive" />
               Confirmar Eliminación
             </AlertDialogTitle>
-            <AlertDialogDescription>
+            <AlertDialogDescription asChild>
               {deleteError?.type === "PRODUCT_HAS_MOVEMENTS" ? (
-                <div className="space-y-3">
+                <div className="space-y-3 text-sm text-muted-foreground">
                   <p className="text-destructive font-medium">{deleteError.message}</p>
-                  <div className="bg-muted p-3 rounded-md">
-                    <p className="text-sm">
-                      <strong>Opciones disponibles:</strong>
-                    </p>
-                    <ul className="text-sm mt-2 space-y-1">
+                  <div className="bg-muted p-3 rounded-lg border border-border">
+                    <p className="text-foreground font-semibold">Opciones disponibles:</p>
+                    <ul className="mt-1.5 space-y-1">
+                      <li>• <strong>Cancelar:</strong> No eliminar nada</li>
                       <li>
-                        • <strong>Cancelar:</strong> No eliminar nada
-                      </li>
-                      <li>
-                        • <strong>Eliminar todo:</strong> Eliminar el producto y TODOS sus {deleteError.movementCount}{" "}
+                        • <strong>Eliminar todo:</strong> Eliminar el producto y sus {deleteError.movementCount}{" "}
                         movimiento(s)
                       </li>
                     </ul>
                   </div>
-                  <p className="text-sm text-muted-foreground">
-                    ⚠️ Esta acción no se puede deshacer. Se eliminarán todos los archivos adjuntos y registros de
-                    movimientos.
+                  <p className="flex items-start gap-2 text-xs text-destructive">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>
+                      Esta acción no se puede deshacer. Se eliminarán todos los archivos adjuntos y registros de
+                      movimientos.
+                    </span>
                   </p>
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <p>¿Estás seguro de que deseas eliminar el producto "{product?.name}"?</p>
+                <div className="space-y-2 text-sm text-muted-foreground">
+                  <p>¿Estás seguro de que deseas eliminar el producto &quot;{product?.name}&quot;?</p>
                   {product?.is_serialized && (
-                    <p className="text-sm text-destructive font-medium">
+                    <p className="text-destructive font-medium">
                       Esto eliminará también todas las unidades serializadas asociadas a este producto.
                     </p>
                   )}
                   {movementCount > 0 && (
-                    <p className="text-sm text-muted-foreground">
-                      Este producto tiene {movementCount} movimiento(s) asociado(s).
-                    </p>
+                    <p>Este producto tiene {movementCount} movimiento(s) asociado(s).</p>
                   )}
-                  <p className="text-sm text-destructive">Esta acción no se puede deshacer.</p>
+                  <p className="text-destructive">Esta acción no se puede deshacer.</p>
                 </div>
               )}
             </AlertDialogDescription>
@@ -708,7 +722,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
               <AlertDialogAction
                 onClick={() => handleDelete(true)}
                 disabled={deleting}
-                className="bg-destructive hover:bg-destructive/90"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {deleting ? "Eliminando..." : "Eliminar Todo"}
               </AlertDialogAction>
@@ -716,7 +730,7 @@ export default function EditInternalProductPage({ params }: { params: Promise<{ 
               <AlertDialogAction
                 onClick={() => handleDelete(false)}
                 disabled={deleting}
-                className="bg-destructive hover:bg-destructive/90"
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {deleting ? "Eliminando..." : "Eliminar"}
               </AlertDialogAction>

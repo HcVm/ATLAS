@@ -23,7 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "@/hooks/use-toast"
-import { Calendar, Target, User } from "lucide-react"
+import { Calendar, Loader2, Target, User } from "lucide-react"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
 
@@ -245,200 +245,201 @@ export function TaskAssignmentModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog max-w-xl">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5" />
+            <Target className="h-5 w-5 text-primary shrink-0" />
             Asignar Nueva Tarea
           </DialogTitle>
-          <DialogDescription>Crea y asigna una nueva tarea a un empleado de tu equipo</DialogDescription>
+          <DialogDescription>Crea y asigna una nueva tarea a un empleado de tu equipo.</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Employee Selection */}
-          <div className="space-y-2">
-            <Label htmlFor="employee">Empleado *</Label>
-            <Select
-              value={formData.employeeId}
-              onValueChange={(value) => setFormData({ ...formData, employeeId: value, boardId: "" })}
-              disabled={!!selectedEmployeeId}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Seleccionar empleado" />
-              </SelectTrigger>
-              <SelectContent>
-                {employees.map((employee) => (
-                  <SelectItem key={employee.id} value={employee.id}>
-                    <div className="flex items-center space-x-2">
-                      <Avatar className="h-6 w-6">
-                        <AvatarImage src={employee.avatar_url || "/placeholder.svg"} />
-                        <AvatarFallback className="text-xs">
-                          {employee.full_name
-                            .split(" ")
-                            .map((n) => n[0])
-                            .join("")}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <span className="font-medium">{employee.full_name}</span>
-                        <span className="text-sm text-gray-500 ml-2">
-                          ({employee.department_id || "Sin departamento"})
-                        </span>
-                      </div>
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="atlas-dialog-body space-y-5">
+            {/* Destinatario y Tablero */}
+            <div className="space-y-4">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Destinatario y Tablero
+              </h4>
+              <div className="space-y-1.5">
+                <Label htmlFor="employee">Empleado *</Label>
+                <Select
+                  value={formData.employeeId}
+                  onValueChange={(value) => setFormData({ ...formData, employeeId: value, boardId: "" })}
+                  disabled={!!selectedEmployeeId}
+                >
+                  <SelectTrigger id="employee">
+                    <SelectValue placeholder={loading ? "Cargando empleados..." : "Seleccionar empleado"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {employees.map((employee) => (
+                      <SelectItem key={employee.id} value={employee.id}>
+                        <div className="flex items-center gap-2">
+                          <Avatar className="h-6 w-6">
+                            <AvatarImage src={employee.avatar_url || "/placeholder.svg"} />
+                            <AvatarFallback className="text-[10px]">
+                              {employee.full_name
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-medium">{employee.full_name}</span>
+                            <span className="text-xs text-muted-foreground">{employee.email}</span>
+                          </div>
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
 
-            {selectedEmployee && (
-              <div className="flex items-center space-x-2 p-2 bg-blue-50 rounded-lg">
-                <User className="h-4 w-4 text-blue-600" />
-                <span className="text-sm text-blue-800">
-                  Asignando a: <strong>{selectedEmployee.full_name}</strong> ({selectedEmployee.email})
-                </span>
+                {selectedEmployee && (
+                  <div className="flex items-center gap-2 px-3 py-2 bg-accent/55 border border-primary/20 rounded-xl text-xs">
+                    <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <span className="text-foreground truncate">
+                      Asignando a: <strong>{selectedEmployee.full_name}</strong> ({selectedEmployee.email})
+                    </span>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
 
-          {/* Board Selection */}
-          {formData.employeeId && (
-            <div className="space-y-2">
-              <Label htmlFor="board">Pizarrón de Tareas</Label>
-              <Select
-                value={formData.boardId}
-                onValueChange={(value) => setFormData({ ...formData, boardId: value })}
-                disabled={!!selectedBoardId}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar pizarrón o crear uno nuevo" />
-                </SelectTrigger>
-                <SelectContent>
-                  {taskBoards.map((board) => (
-                    <SelectItem key={board.id} value={board.id}>
-                      <div className="flex items-center justify-between w-full">
-                        <span>{board.title}</span>
-                        <Badge variant="outline" className="ml-2">
-                          {format(new Date(board.board_date), "dd/MM", { locale: es })}
-                        </Badge>
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              {formData.employeeId && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="board">Pizarrón de Tareas</Label>
+                  <Select
+                    value={formData.boardId}
+                    onValueChange={(value) => setFormData({ ...formData, boardId: value })}
+                    disabled={!!selectedBoardId}
+                  >
+                    <SelectTrigger id="board">
+                      <SelectValue placeholder="Seleccionar pizarrón o crear uno nuevo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {taskBoards.map((board) => (
+                        <SelectItem key={board.id} value={board.id}>
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span>{board.title}</span>
+                            <Badge variant="outline" className="text-[11px] tabular-nums">
+                              {format(new Date(board.board_date), "dd/MM", { locale: es })}
+                            </Badge>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
 
-              {selectedBoard && (
-                <div className="flex items-center space-x-2 p-2 bg-green-50 rounded-lg">
-                  <Calendar className="h-4 w-4 text-green-600" />
-                  <span className="text-sm text-green-800">
-                    Pizarrón: <strong>{selectedBoard.title}</strong>
-                  </span>
+                  {selectedBoard ? (
+                    <div className="flex items-center gap-2 px-3 py-2 bg-emerald-500/10 border border-emerald-500/25 rounded-xl text-xs text-emerald-800 dark:text-emerald-200">
+                      <Calendar className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        Pizarrón: <strong>{selectedBoard.title}</strong>
+                      </span>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Si no seleccionas un pizarrón, se creará uno nuevo para la fecha especificada.
+                    </p>
+                  )}
                 </div>
               )}
-
-              {!formData.boardId && (
-                <p className="text-sm text-gray-600">
-                  Si no seleccionas un pizarrón, se creará uno nuevo para la fecha especificada.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Task Details */}
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <Label htmlFor="title">Título de la Tarea *</Label>
-              <Input
-                id="title"
-                value={formData.title}
-                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                placeholder="Ej: Revisar documentos del cliente X"
-                required
-              />
             </div>
 
-            <div>
-              <Label htmlFor="description">Descripción</Label>
-              <Textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                placeholder="Detalles adicionales sobre la tarea..."
-                rows={3}
-              />
-            </div>
-          </div>
+            {/* Detalle y Plazo */}
+            <div className="space-y-4 pt-3 border-t border-border">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Detalle y Plazo
+              </h4>
+              <div className="space-y-1.5">
+                <Label htmlFor="title">Título de la Tarea *</Label>
+                <Input
+                  id="title"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  placeholder="Ej: Revisar documentos del cliente X"
+                  required
+                />
+              </div>
 
-          {/* Task Properties */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="priority">Prioridad</Label>
-              <Select
-                value={formData.priority}
-                onValueChange={(value: any) => setFormData({ ...formData, priority: value })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="low">Baja</SelectItem>
-                  <SelectItem value="medium">Media</SelectItem>
-                  <SelectItem value="high">Alta</SelectItem>
-                  <SelectItem value="urgent">Urgente</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="description">Descripción</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Detalles adicionales sobre la tarea..."
+                  rows={3}
+                />
+              </div>
 
-            <div>
-              <Label htmlFor="estimatedTime">Tiempo Estimado (min)</Label>
-              <Input
-                id="estimatedTime"
-                type="number"
-                value={formData.estimatedTime}
-                onChange={(e) => setFormData({ ...formData, estimatedTime: e.target.value })}
-                placeholder="60"
-                min="1"
-              />
-            </div>
-          </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <Label htmlFor="priority">Prioridad</Label>
+                  <Select
+                    value={formData.priority}
+                    onValueChange={(value: any) => setFormData({ ...formData, priority: value })}
+                  >
+                    <SelectTrigger id="priority">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Baja</SelectItem>
+                      <SelectItem value="medium">Media</SelectItem>
+                      <SelectItem value="high">Alta</SelectItem>
+                      <SelectItem value="urgent">Urgente</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-          {/* Due Date and Time */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="dueDate">Fecha Límite</Label>
-              <Input
-                id="dueDate"
-                type="date"
-                value={formData.dueDate}
-                onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
-                min={format(new Date(), "yyyy-MM-dd")}
-              />
-            </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="estimatedTime">Tiempo Estimado (min)</Label>
+                  <Input
+                    id="estimatedTime"
+                    type="number"
+                    value={formData.estimatedTime}
+                    onChange={(e) => setFormData({ ...formData, estimatedTime: e.target.value })}
+                    placeholder="60"
+                    min="1"
+                  />
+                </div>
 
-            <div>
-              <Label htmlFor="dueTime">Hora Límite</Label>
-              <Input
-                id="dueTime"
-                type="time"
-                value={formData.dueTime}
-                onChange={(e) => setFormData({ ...formData, dueTime: e.target.value })}
-              />
+                <div className="space-y-1.5">
+                  <Label htmlFor="dueDate">Fecha Límite</Label>
+                  <Input
+                    id="dueDate"
+                    type="date"
+                    value={formData.dueDate}
+                    onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
+                    min={format(new Date(), "yyyy-MM-dd")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="dueTime">Hora Límite</Label>
+                  <Input
+                    id="dueTime"
+                    type="time"
+                    value={formData.dueTime}
+                    onChange={(e) => setFormData({ ...formData, dueTime: e.target.value })}
+                  />
+                </div>
+              </div>
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancelar
             </Button>
             <Button type="submit" disabled={!formData.employeeId || !formData.title.trim() || submitting}>
               {submitting ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
                   Asignando...
                 </>
               ) : (
                 <>
-                  <Target className="h-4 w-4 mr-2" />
+                  <Target className="h-4 w-4 mr-1.5" />
                   Asignar Tarea
                 </>
               )}

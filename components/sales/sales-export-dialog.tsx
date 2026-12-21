@@ -8,6 +8,7 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -125,30 +126,30 @@ export default function SalesExportDialog({ companyId, companyName, sellerId, on
           Exportar
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-lg">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle>Exportar Ventas</DialogTitle>
-          <DialogDescription>Exporta las ventas en formato Excel o CSV por rango de fechas</DialogDescription>
+          <DialogDescription>Exporta las ventas en formato Excel o CSV por rango de fechas.</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="atlas-dialog-body space-y-4">
           {/* Formato de exportación */}
-          <div>
+          <div className="space-y-1.5">
             <Label htmlFor="export_format">Formato de Exportación</Label>
             <Select value={exportFormat} onValueChange={(value: "excel" | "csv") => setExportFormat(value)}>
-              <SelectTrigger>
+              <SelectTrigger id="export_format">
                 <SelectValue placeholder="Seleccionar formato" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="excel">
                   <div className="flex items-center gap-2">
-                    <FileSpreadsheet className="h-4 w-4 text-green-600" />
+                    <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                     Excel (.xlsx)
                   </div>
                 </SelectItem>
                 <SelectItem value="csv">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-blue-600" />
+                    <FileText className="h-4 w-4 text-primary" />
                     CSV (.csv)
                   </div>
                 </SelectItem>
@@ -157,12 +158,12 @@ export default function SalesExportDialog({ companyId, companyName, sellerId, on
           </div>
 
           {/* Rango de fechas */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
               <Label>Fecha Desde</Label>
               <DatePickerImproved date={dateFrom} setDate={setDateFrom} placeholder="Fecha inicio" />
             </div>
-            <div>
+            <div className="space-y-1.5">
               <Label>Fecha Hasta</Label>
               <DatePickerImproved date={dateTo} setDate={setDateTo} placeholder="Fecha fin" />
             </div>
@@ -170,26 +171,24 @@ export default function SalesExportDialog({ companyId, companyName, sellerId, on
 
           {/* Información del rango */}
           {dateFrom && dateTo && (
-            <div className="p-3 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-700">
-                <strong>Rango seleccionado:</strong>
-                <br />
-                Desde: {format(dateFrom, "dd/MM/yyyy", { locale: es })}
-                <br />
-                Hasta: {format(dateTo, "dd/MM/yyyy", { locale: es })}
+            <div className="rounded-xl bg-accent/60 border border-primary/20 p-3.5 text-sm text-foreground">
+              <p className="font-semibold text-primary mb-1">Rango seleccionado</p>
+              <p className="tabular-nums text-xs text-muted-foreground">
+                Desde <span className="font-medium text-foreground">{format(dateFrom, "dd/MM/yyyy", { locale: es })}</span>{" "}
+                hasta <span className="font-medium text-foreground">{format(dateTo, "dd/MM/yyyy", { locale: es })}</span>
               </p>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end space-x-2 mt-6">
+        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
           <Button variant="outline" onClick={() => setOpen(false)}>
             Cancelar
           </Button>
           <Button onClick={handleExport} disabled={loading || !dateFrom || !dateTo}>
             {loading ? "Exportando..." : "Exportar"}
           </Button>
-        </div>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

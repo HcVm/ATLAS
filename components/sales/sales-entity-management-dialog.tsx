@@ -116,152 +116,147 @@ export function SalesEntityManagementDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-7xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border shadow-2xl p-0">
-        <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-             <div>
-                <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent flex items-center gap-2">
-                   <Building2 className="h-6 w-6 text-indigo-500" />
-                   Gestionar Entidades de Venta
-                </DialogTitle>
-                <DialogDescription className="text-slate-500 mt-1">
-                   Administra tu directorio de clientes y entidades
-                </DialogDescription>
-             </div>
-             {/* Note: In a real app we might want an 'Add New' button here, but the EntitySelector handles creation too */}
-          </div>
+      <DialogContent className="atlas-dialog max-w-5xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="text-lg sm:text-xl font-bold text-foreground flex items-center gap-2">
+            <Building2 className="h-5 w-5 text-primary shrink-0" />
+            Gestionar Entidades de Venta
+          </DialogTitle>
+          <DialogDescription>Administra tu directorio de clientes y entidades.</DialogDescription>
         </DialogHeader>
 
-        <div className="p-6 space-y-6">
-           {/* Search Bar */}
-           <div className="relative group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-              <Input
-                placeholder="Buscar por nombre, RUC, dirección, email..."
-                value={entitySearchTerm}
-                onChange={(e) => setEntitySearchTerm(e.target.value)}
-                className="pl-10 h-11 rounded-xl border-border focus:ring-2 focus:ring-ring/20 bg-muted"
-              />
-           </div>
+        {/* Sticky Search Bar */}
+        <div className="shrink-0 border-b border-border bg-card px-4 sm:px-6 py-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre, RUC, dirección, email..."
+              value={entitySearchTerm}
+              onChange={(e) => setEntitySearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+        </div>
 
-           {/* Content Area */}
-           {loading ? (
-             <div className="space-y-4">
-                {[...Array(5)].map((_, i) => (
-                   <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-slate-100 dark:border-slate-800">
-                      <Skeleton className="h-10 w-10 rounded-full" />
-                      <div className="space-y-2 flex-1">
-                         <Skeleton className="h-4 w-1/3" />
-                         <Skeleton className="h-3 w-1/4" />
-                      </div>
-                   </div>
-                ))}
-             </div>
-           ) : filteredSalesEntities.length === 0 ? (
-             <Card className="border-none shadow-none bg-muted rounded-xl py-12 text-center">
-                <CardContent className="flex flex-col items-center gap-4">
-                   <div className="p-4 bg-muted rounded-full">
-                      <Building2 className="h-8 w-8 text-slate-400" />
-                   </div>
-                   <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
-                      {entitySearchTerm ? "No se encontraron coincidencias" : "No hay entidades registradas"}
-                   </h3>
-                   <p className="text-slate-500 max-w-xs mx-auto">
-                      {entitySearchTerm 
-                         ? "Intenta con otros términos de búsqueda" 
-                         : "Las entidades se crean automáticamente al registrar nuevas ventas o cotizaciones"}
-                   </p>
-                </CardContent>
-             </Card>
-           ) : (
-             <div className="rounded-xl border border-border overflow-hidden shadow-sm">
-               <Table>
-                 <TableHeader className="bg-muted">
-                   <TableRow>
-                     <TableHead className="pl-6 font-semibold text-slate-700 dark:text-slate-200">Entidad / Razón Social</TableHead>
-                     <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Identificación</TableHead>
-                     <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Contacto</TableHead>
-                     <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Ubicación</TableHead>
-                     <TableHead className="text-right pr-6 font-semibold text-slate-700 dark:text-slate-200">Acciones</TableHead>
-                   </TableRow>
-                 </TableHeader>
-                 <TableBody>
-                   <AnimatePresence>
-                      {filteredSalesEntities.map((entity, index) => (
-                        <motion.tr
-                          key={entity.id}
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.05 }}
-                          className="group hover:bg-slate-50/80 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 last:border-0"
+        <div className="atlas-dialog-body">
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4 p-4 rounded-xl border border-border">
+                  <Skeleton className="h-10 w-10 rounded-full" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-4 w-1/3" />
+                    <Skeleton className="h-3 w-1/4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredSalesEntities.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-muted/30 py-12 px-4 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+                <Building2 className="h-6 w-6 text-muted-foreground" />
+              </div>
+              <h3 className="text-base font-semibold text-foreground">
+                {entitySearchTerm ? "No se encontraron coincidencias" : "No hay entidades registradas"}
+              </h3>
+              <p className="text-sm text-muted-foreground max-w-xs mx-auto mt-1">
+                {entitySearchTerm
+                  ? "Intenta con otros términos de búsqueda."
+                  : "Las entidades se crean automáticamente al registrar nuevas ventas o cotizaciones."}
+              </p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border overflow-x-auto atlas-table">
+              <Table>
+                <TableHeader className="bg-muted/50">
+                  <TableRow>
+                    <TableHead className="pl-4 font-semibold">Entidad / Razón Social</TableHead>
+                    <TableHead className="font-semibold">Identificación</TableHead>
+                    <TableHead className="font-semibold">Contacto</TableHead>
+                    <TableHead className="font-semibold">Ubicación</TableHead>
+                    <TableHead className="text-right pr-4 font-semibold">Acciones</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredSalesEntities.map((entity) => (
+                    <TableRow key={entity.id}>
+                      <TableCell className="pl-4 py-3.5">
+                        <div className="flex flex-col">
+                          <span className="font-semibold text-foreground">{entity.name}</span>
+                          <div className="flex flex-wrap items-center gap-2 mt-1">
+                            <Badge variant={getClientTypeBadgeVariant(entity.client_type)} className="text-[11px]">
+                              {getClientTypeLabel(entity.client_type)}
+                            </Badge>
+                            {entity.executing_unit && (
+                              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                <Briefcase className="h-3 w-3" /> {entity.executing_unit}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-3.5">
+                        <div className="flex items-center gap-1.5">
+                          <Hash className="h-3.5 w-3.5 text-muted-foreground" />
+                          <span className="font-mono text-sm text-foreground">{entity.ruc}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-3.5">
+                        <div className="space-y-1">
+                          {entity.contact_person && (
+                            <div className="flex items-center gap-1.5 text-sm text-foreground">
+                              <User className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                              <span>{entity.contact_person}</span>
+                            </div>
+                          )}
+                          {entity.email && (
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              <Mail className="h-3.5 w-3.5 shrink-0" />
+                              <span>{entity.email}</span>
+                            </div>
+                          )}
+                          {!entity.contact_person && !entity.email && (
+                            <span className="text-xs text-muted-foreground italic">No registrado</span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-3.5">
+                        {entity.fiscal_address ? (
+                          <div className="flex items-start gap-1.5 max-w-[220px]">
+                            <MapPin className="h-3.5 w-3.5 text-muted-foreground mt-0.5 shrink-0" />
+                            <span className="text-xs text-muted-foreground line-clamp-2">{entity.fiscal_address}</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground italic">No registrada</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-right pr-4 py-3.5">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleEditSalesEntity(entity)}
+                          disabled={!canEdit}
+                          className="h-8 w-8"
+                          aria-label={`Editar ${entity.name}`}
                         >
-                          <TableCell className="pl-6 py-4">
-                             <div className="flex flex-col">
-                                <span className="font-semibold text-foreground">{entity.name}</span>
-                                <div className="flex items-center gap-2 mt-1">
-                                   <Badge variant={getClientTypeBadgeVariant(entity.client_type)} className="text-[10px] px-1.5 h-5 font-normal">
-                                      {getClientTypeLabel(entity.client_type)}
-                                   </Badge>
-                                   {entity.executing_unit && (
-                                      <span className="text-xs text-slate-500 flex items-center gap-1">
-                                         <Briefcase className="h-3 w-3" /> {entity.executing_unit}
-                                      </span>
-                                   )}
-                                </div>
-                             </div>
-                          </TableCell>
-                          <TableCell className="py-4">
-                             <div className="flex items-center gap-2">
-                                <Hash className="h-4 w-4 text-slate-400" />
-                                <span className="font-mono text-sm text-muted-foreground">{entity.ruc}</span>
-                             </div>
-                          </TableCell>
-                          <TableCell className="py-4">
-                             <div className="space-y-1">
-                                {entity.contact_person && (
-                                   <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                                      <User className="h-3.5 w-3.5 text-slate-400" />
-                                      {entity.contact_person}
-                                   </div>
-                                )}
-                                {entity.email && (
-                                   <div className="flex items-center gap-2 text-xs text-slate-500">
-                                      <Mail className="h-3.5 w-3.5 text-slate-400" />
-                                      {entity.email}
-                                   </div>
-                                )}
-                                {!entity.contact_person && !entity.email && <span className="text-xs text-slate-400 italic">No registrado</span>}
-                             </div>
-                          </TableCell>
-                          <TableCell className="py-4">
-                             {entity.fiscal_address ? (
-                                <div className="flex items-start gap-2 max-w-[200px]">
-                                   <MapPin className="h-3.5 w-3.5 text-slate-400 mt-0.5 shrink-0" />
-                                   <span className="text-sm text-muted-foreground line-clamp-2">{entity.fiscal_address}</span>
-                                </div>
-                             ) : (
-                                <span className="text-xs text-slate-400 italic">No registrada</span>
-                             )}
-                          </TableCell>
-                          <TableCell className="text-right pr-6 py-4">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditSalesEntity(entity)}
-                              disabled={!canEdit}
-                              className="h-8 w-8 p-0 rounded-full hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-400 transition-colors"
-                            >
-                              <Edit className="h-4 w-4" />
-                              <span className="sr-only">Editar</span>
-                            </Button>
-                          </TableCell>
-                        </motion.tr>
-                      ))}
-                   </AnimatePresence>
-                 </TableBody>
-               </Table>
-             </div>
-           )}
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </div>
+
+        <div className="atlas-dialog-footer flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {filteredSalesEntities.length} de {salesEntities.length} entidades
+          </span>
+          <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
+            Cerrar
+          </Button>
         </div>
 
         {/* Nested EditSalesEntityDialog */}

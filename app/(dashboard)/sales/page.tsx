@@ -1038,210 +1038,265 @@ export default function SalesPage() {
 
       {/* Status Dialog */}
       <Dialog open={showStatusDialog} onOpenChange={setShowStatusDialog}>
-        <DialogContent className="max-w-md rounded-2xl">
-          <DialogHeader>
+        <DialogContent className="atlas-dialog max-w-md">
+          <DialogHeader className="atlas-dialog-header">
             <DialogTitle>Cambiar Estado</DialogTitle>
-            <DialogDescription>Selecciona el nuevo estado para la venta</DialogDescription>
+            <DialogDescription>Selecciona el nuevo estado para la venta.</DialogDescription>
           </DialogHeader>
           {statusSale && (
-            <div className="space-y-4 pt-4">
-              <div className="grid gap-2">
-                {["comprometido", "devengado", "girado", "firmado", "rechazada"].map((status) => (
-                  <Button
-                    key={status}
-                    variant="outline"
-                    onClick={() => handleStatusUpdate(status)}
-                    className={cn("justify-start h-12 rounded-xl", status === "rechazada" && "text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200")}
-                  >
-                    {renderStatusBadge(status)}
-                    <span className="ml-2 capitalize">{status}</span>
-                  </Button>
-                ))}
-              </div>
+            <div className="atlas-dialog-body space-y-2">
+              {["comprometido", "devengado", "girado", "firmado", "rechazada"].map((status) => (
+                <Button
+                  key={status}
+                  variant="outline"
+                  onClick={() => handleStatusUpdate(status)}
+                  className={cn(
+                    "w-full justify-start h-11 rounded-xl",
+                    status === "rechazada" &&
+                      "border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive",
+                  )}
+                >
+                  {renderStatusBadge(status)}
+                  <span className="ml-2 capitalize">{status}</span>
+                </Button>
+              ))}
             </div>
           )}
+          <div className="atlas-dialog-footer flex justify-end">
+            <Button variant="outline" size="sm" onClick={() => setShowStatusDialog(false)}>
+              Cancelar
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Multi Product Edit Dialog */}
       <Dialog open={showMultiEditDialog} onOpenChange={setShowMultiEditDialog}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto rounded-2xl">
-          <DialogHeader>
+        <DialogContent className="atlas-dialog max-w-6xl">
+          <DialogHeader className="atlas-dialog-header">
             <DialogTitle>Editar Venta Multi-Producto</DialogTitle>
+            <DialogDescription>Actualiza los productos y condiciones de la venta.</DialogDescription>
           </DialogHeader>
-          {editingMultiSale && (
-            <MultiProductSaleEditForm sale={editingMultiSale} onSuccess={() => { setShowMultiEditDialog(false); if (companyToUse?.id) { refresh() } }} onCancel={() => setShowMultiEditDialog(false)} />
-          )}
+          <div className="atlas-dialog-body">
+            {editingMultiSale && (
+              <MultiProductSaleEditForm
+                sale={editingMultiSale}
+                onSuccess={() => {
+                  setShowMultiEditDialog(false)
+                  if (companyToUse?.id) {
+                    refresh()
+                  }
+                }}
+                onCancel={() => setShowMultiEditDialog(false)}
+              />
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
       {/* Details Dialog */}
       <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border p-0">
-          <DialogHeader className="p-6 pb-2">
-            <DialogTitle className="text-2xl font-bold text-foreground">
-              Detalles de la Venta
-            </DialogTitle>
-          </DialogHeader>
-          {selectedSale && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="min-w-0 space-y-6 pt-2"
-            >
-              {/* Header Summary */}
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-2xl bg-muted border border-slate-100 dark:border-slate-800 backdrop-blur-sm">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-3xl font-bold text-foreground">
-                      #{selectedSale.sale_number || "S/N"}
-                    </h3>
-                    {renderStatusBadge(selectedSale.sale_status)}
-                  </div>
-                  <p className="text-slate-500 flex items-center gap-2">
-                    <Calendar className="h-4 w-4" />
-                    {format(new Date(selectedSale.sale_date), "PPP", { locale: es })}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">Monto Total</p>
-                  <p className="text-4xl font-extrabold text-primary">
-                    S/ {selectedSale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                  </p>
-                  <div className="mt-2 flex justify-end">
-                    {renderVoucherStatus(selectedSale.payment_vouchers || [])}
-                  </div>
-                </div>
-              </div>
-
-              {/* Details Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Client Card */}
-                <Card className="border-border shadow-sm bg-card">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                      <Users className="h-4 w-4 text-indigo-500" /> Información del Cliente
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div>
-                      <Label className="text-xs text-slate-400 uppercase">Razón Social</Label>
-                      <p className="font-medium text-foreground">{selectedSale.entity_name}</p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-xs text-slate-400 uppercase">RUC</Label>
-                        <p className="font-medium text-slate-700 dark:text-slate-300 font-mono">{selectedSale.entity_ruc}</p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-slate-400 uppercase">Cotización</Label>
-                        <p className="font-medium text-slate-700 dark:text-slate-300 font-mono">{selectedSale.quotation_code}</p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                {/* Logistics Card */}
-                <Card className="border-border shadow-sm bg-card">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                      <Package className="h-4 w-4 text-emerald-500" /> Detalles Logísticos
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label className="text-xs text-slate-400 uppercase">Fecha Entrega</Label>
-                        <p className="font-medium text-slate-700 dark:text-slate-300">
-                          {selectedSale.delivery_end_date ? format(new Date(selectedSale.delivery_end_date), "dd/MM/yyyy") : "---"}
-                        </p>
-                      </div>
-                      <div>
-                        <Label className="text-xs text-slate-400 uppercase">Encargado</Label>
-                        <p className="font-medium text-slate-700 dark:text-slate-300">
-                          {selectedSale.warehouse_manager || "---"}
-                        </p>
-                      </div>
-                    </div>
-                    <div>
-                      <Label className="text-xs text-slate-400 uppercase">Destino Final</Label>
-                      <p className="font-medium text-slate-700 dark:text-slate-300">
-                        {selectedSale.final_destination || "No especificado"}
-                      </p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Products Table */}
-              <Card className="border-border shadow-sm bg-card overflow-hidden">
-                <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-                  <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                    <List className="h-4 w-4 text-blue-500" /> Productos Incluidos
-                  </CardTitle>
-                </CardHeader>
-                <div className="p-0 overflow-x-auto">
-                  <Table>
-                    <TableHeader className="bg-muted">
-                      <TableRow>
-                        <TableHead className="w-[100px]">Código</TableHead>
-                        <TableHead>Descripción</TableHead>
-                        <TableHead className="text-right">Cantidad</TableHead>
-                        <TableHead className="text-right">Precio Unit.</TableHead>
-                        <TableHead className="text-right">Total</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {loadingDetails ? (
-                        [...Array(3)].map((_, i) => (
-                          <TableRow key={i}>
-                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                            <TableCell><Skeleton className="h-4 w-48" /></TableCell>
-                            <TableCell><Skeleton className="h-4 w-8 ml-auto" /></TableCell>
-                            <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
-                            <TableCell><Skeleton className="h-4 w-20 ml-auto" /></TableCell>
-                          </TableRow>
-                        ))
-                      ) : selectedSaleItems.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={5} className="text-center py-8 text-slate-500">
-                            No hay items registrados
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        selectedSaleItems.map((item) => (
-                          <TableRow key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50">
-                            <TableCell className="font-mono text-xs text-slate-500">{item.product_code}</TableCell>
-                            <TableCell>
-                              <div className="font-medium text-slate-700 dark:text-slate-200">{item.product_name}</div>
-                              {item.product_description && (
-                                <div className="text-xs text-slate-500 truncate max-w-[300px]">{item.product_description}</div>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right font-medium">{item.quantity}</TableCell>
-                            <TableCell className="text-right text-slate-500">
-                              S/ {item.unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                            </TableCell>
-                            <TableCell className="text-right font-bold text-slate-700 dark:text-slate-200">
-                              S/ {item.total_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </Card>
-
-              {/* Footer Notes if any */}
-              {selectedSale.observations && (
-                <div className="p-4 rounded-xl bg-amber-50/50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-800/50 text-sm text-amber-800 dark:text-amber-200">
-                  <span className="font-semibold mr-2">Observaciones:</span>
-                  {selectedSale.observations}
-                </div>
+        <DialogContent className="atlas-dialog max-w-4xl">
+          <DialogHeader className="atlas-dialog-header">
+            <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl font-bold text-foreground">
+              <span>Detalles de la Venta</span>
+              {selectedSale && (
+                <Badge variant="outline" className="font-mono text-xs">
+                  #{selectedSale.sale_number || "S/N"}
+                </Badge>
               )}
-            </motion.div>
-          )}
+              {selectedSale && renderStatusBadge(selectedSale.sale_status)}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedSale
+                ? `Registrada el ${format(new Date(selectedSale.sale_date), "PPP", { locale: es })}`
+                : "Información consolidada de la venta."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="atlas-dialog-body space-y-5">
+            {selectedSale && (
+              <>
+                {/* Header Summary */}
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 sm:p-5 rounded-xl bg-muted/40 border border-border">
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                      Cliente / Entidad
+                    </p>
+                    <h3 className="text-lg font-bold text-foreground break-words">
+                      {selectedSale.entity_name}
+                    </h3>
+                    <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                      <Calendar className="h-3.5 w-3.5" />
+                      {format(new Date(selectedSale.sale_date), "PPP", { locale: es })}
+                    </p>
+                  </div>
+                  <div className="sm:text-right shrink-0">
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Monto Total</p>
+                    <p className="text-2xl sm:text-3xl font-bold tabular-nums text-primary">
+                      S/ {selectedSale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                    <div className="mt-1.5 flex sm:justify-end">
+                      {renderVoucherStatus(selectedSale.payment_vouchers || [])}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Details Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Client Card */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                        <Users className="h-4 w-4 text-primary" /> Información del Cliente
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 text-sm">
+                      <div>
+                        <Label className="text-xs text-muted-foreground uppercase">Razón Social</Label>
+                        <p className="font-medium text-foreground mt-0.5">{selectedSale.entity_name}</p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs text-muted-foreground uppercase">RUC</Label>
+                          <p className="font-medium text-foreground font-mono mt-0.5">{selectedSale.entity_ruc}</p>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground uppercase">Cotización</Label>
+                          <p className="font-medium text-foreground font-mono mt-0.5">
+                            {selectedSale.quotation_code || "---"}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Logistics Card */}
+                  <Card>
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                        <Package className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Detalles Logísticos
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3 text-sm">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <Label className="text-xs text-muted-foreground uppercase">Fecha Entrega</Label>
+                          <p className="font-medium tabular-nums text-foreground mt-0.5">
+                            {selectedSale.delivery_end_date
+                              ? format(new Date(selectedSale.delivery_end_date), "dd/MM/yyyy")
+                              : "---"}
+                          </p>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground uppercase">Encargado</Label>
+                          <p className="font-medium text-foreground mt-0.5">
+                            {selectedSale.warehouse_manager || "---"}
+                          </p>
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground uppercase">Destino Final</Label>
+                        <p className="font-medium text-foreground mt-0.5">
+                          {selectedSale.final_destination || "No especificado"}
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Products Table */}
+                <Card className="overflow-hidden">
+                  <CardHeader className="pb-3 border-b border-border">
+                    <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                      <List className="h-4 w-4 text-primary" /> Productos Incluidos ({selectedSaleItems.length})
+                    </CardTitle>
+                  </CardHeader>
+                  <div className="overflow-x-auto atlas-table">
+                    <Table>
+                      <TableHeader className="bg-muted/50">
+                        <TableRow>
+                          <TableHead className="w-[100px]">Código</TableHead>
+                          <TableHead>Descripción</TableHead>
+                          <TableHead className="text-right">Cantidad</TableHead>
+                          <TableHead className="text-right">Precio Unit.</TableHead>
+                          <TableHead className="text-right">Total</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {loadingDetails ? (
+                          [...Array(3)].map((_, i) => (
+                            <TableRow key={i}>
+                              <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-48" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-8 ml-auto" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-16 ml-auto" /></TableCell>
+                              <TableCell><Skeleton className="h-4 w-20 ml-auto" /></TableCell>
+                            </TableRow>
+                          ))
+                        ) : selectedSaleItems.length === 0 ? (
+                          <TableRow>
+                            <TableCell colSpan={5} className="text-center py-8 text-sm text-muted-foreground">
+                              No hay items registrados
+                            </TableCell>
+                          </TableRow>
+                        ) : (
+                          selectedSaleItems.map((item) => (
+                            <TableRow key={item.id}>
+                              <TableCell className="font-mono text-xs text-muted-foreground">
+                                {item.product_code}
+                              </TableCell>
+                              <TableCell>
+                                <div className="font-medium text-foreground">{item.product_name}</div>
+                                {item.product_description && (
+                                  <div className="text-xs text-muted-foreground truncate max-w-[300px]">
+                                    {item.product_description}
+                                  </div>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums font-medium">{item.quantity}</TableCell>
+                              <TableCell className="text-right tabular-nums text-muted-foreground">
+                                S/ {item.unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                              </TableCell>
+                              <TableCell className="text-right tabular-nums font-semibold text-foreground">
+                                S/ {item.total_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </Card>
+
+                {/* Footer Notes if any */}
+                {selectedSale.observations && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-sm text-foreground">
+                    <span className="font-semibold text-amber-800 dark:text-amber-300 mr-2">Observaciones:</span>
+                    {selectedSale.observations}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="atlas-dialog-footer flex flex-wrap items-center justify-end gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowDetailsDialog(false)}>
+              Cerrar
+            </Button>
+            {selectedSale && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setShowDetailsDialog(false)
+                  setDossierSaleId(selectedSale.id)
+                  setDossierOpen(true)
+                }}
+              >
+                Ver Expediente
+              </Button>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
 
@@ -1269,9 +1324,26 @@ export default function SalesPage() {
       <DateSelectorDialog open={cciDateDialog.open} onOpenChange={(open) => setCciDateDialog({ open, sale: null, isGenerating: false })} onConfirm={(date) => cciDateDialog.sale && handleGenerateCCILetter(cciDateDialog.sale, date)} title="Generar CCI" description="Fecha de emisión" isGenerating={cciDateDialog.isGenerating} />
 
       <Dialog open={showLotsDialog} onOpenChange={setShowLotsDialog}>
-        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Lotes y Series</DialogTitle></DialogHeader>
-          {lotsSale && <LotSerialManager saleId={lotsSale.id} onStatusChange={() => { if (companyToUse?.id) refresh() }} />}
+        <DialogContent className="atlas-dialog max-w-6xl">
+          <DialogHeader className="atlas-dialog-header">
+            <DialogTitle>Lotes y Series</DialogTitle>
+            <DialogDescription>Gestiona los lotes y números de serie asignados a esta venta.</DialogDescription>
+          </DialogHeader>
+          <div className="atlas-dialog-body">
+            {lotsSale && (
+              <LotSerialManager
+                saleId={lotsSale.id}
+                onStatusChange={() => {
+                  if (companyToUse?.id) refresh()
+                }}
+              />
+            )}
+          </div>
+          <div className="atlas-dialog-footer flex justify-end">
+            <Button variant="outline" size="sm" onClick={() => setShowLotsDialog(false)}>
+              Cerrar
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

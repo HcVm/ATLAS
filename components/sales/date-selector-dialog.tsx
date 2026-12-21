@@ -91,98 +91,112 @@ export function DateSelectorDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
-        <DialogHeader>
+      <DialogContent className="atlas-dialog sm:max-w-lg">
+        <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-blue-600" />
+            <FileText className="h-5 w-5 text-primary shrink-0" />
             {title}
           </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <Label htmlFor="document-date" className="text-right">
-              Fecha del documento
-            </Label>
-            <div className="col-span-3 relative">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+        <div className="atlas-dialog-body space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="document-date">Fecha del documento</Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input id="document-date" type="date" value={selectedDate} onChange={handleDateChange} className="pl-10" />
             </div>
           </div>
 
           {showLinkedWarrantyInput && (
-            <div className="grid grid-cols-4 items-start gap-4">
-              <Label htmlFor="linked-warranty" className="text-right font-semibold text-red-600 pt-2">
+            <div className="space-y-2">
+              <Label htmlFor="linked-warranty" className="font-semibold text-destructive">
                 N° Garantía Original *
               </Label>
-              <div className="col-span-3 space-y-2">
-                <div className="flex gap-2">
-                  <Input
-                    id="linked-warranty"
-                    value={linkedNumber}
-                    onChange={(e) => {
-                      setLinkedNumber(e.target.value)
-                      setValidationStatus('idle')
-                      setValidationMessage("")
-                    }}
-                    placeholder="Ej: GAR-EMP-2026-001"
-                    className={`flex-1 ${validationStatus === 'valid' ? 'border-green-500 bg-green-50 text-green-900 font-medium' : validationStatus === 'invalid' ? 'border-red-500 bg-red-50' : ''} ${initialLinkedWarranty ? 'cursor-not-allowed focus-visible:ring-0' : ''}`}
-                    readOnly={!!initialLinkedWarranty}
-                  />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    onClick={validateLinkedWarranty}
-                    disabled={!linkedNumber.trim() || validationStatus === 'loading' || !!initialLinkedWarranty}
-                    title={initialLinkedWarranty ? "Garantía ya vinculada" : "Validar Garantía"}
-                    className={initialLinkedWarranty ? "border-green-500 bg-green-50 disabled:opacity-100" : ""}
-                  >
-                    {validationStatus === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : initialLinkedWarranty ? <Check className="h-4 w-4 text-green-600" /> : <Search className="h-4 w-4" />}
-                  </Button>
-                </div>
-
-                {/* Feedback Message */}
-                {validationStatus !== 'idle' && (
-                  <div className={`text-xs p-2 rounded flex items-start gap-2 ${validationStatus === 'valid' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                    }`}>
-                    {validationStatus === 'valid' ? <Check className="h-4 w-4 mt-0.5 shrink-0" /> : <X className="h-4 w-4 mt-0.5 shrink-0" />}
-                    <span>{validationMessage}</span>
-                  </div>
-                )}
-
-                {validationStatus === 'idle' && (
-                  <p className="text-[10px] text-muted-foreground">
-                    Debe validar la garantía original antes de continuar.
-                  </p>
-                )}
+              <div className="flex gap-2">
+                <Input
+                  id="linked-warranty"
+                  value={linkedNumber}
+                  onChange={(e) => {
+                    setLinkedNumber(e.target.value)
+                    setValidationStatus('idle')
+                    setValidationMessage("")
+                  }}
+                  placeholder="Ej: GAR-EMP-2026-001"
+                  className={`flex-1 font-mono ${
+                    validationStatus === 'valid'
+                      ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200 font-medium'
+                      : validationStatus === 'invalid'
+                        ? 'border-destructive/50 bg-destructive/10'
+                        : ''
+                  } ${initialLinkedWarranty ? 'cursor-not-allowed focus-visible:ring-0' : ''}`}
+                  readOnly={!!initialLinkedWarranty}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={validateLinkedWarranty}
+                  disabled={!linkedNumber.trim() || validationStatus === 'loading' || !!initialLinkedWarranty}
+                  title={initialLinkedWarranty ? "Garantía ya vinculada" : "Validar Garantía"}
+                  className={initialLinkedWarranty ? "border-emerald-500/50 bg-emerald-500/10 disabled:opacity-100" : ""}
+                >
+                  {validationStatus === 'loading' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : initialLinkedWarranty ? (
+                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  ) : (
+                    <Search className="h-4 w-4" />
+                  )}
+                </Button>
               </div>
+
+              {validationStatus !== 'idle' && (
+                <div
+                  className={`text-xs p-2.5 rounded-lg border flex items-start gap-2 ${
+                    validationStatus === 'valid'
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-800 dark:text-emerald-200'
+                      : 'bg-destructive/10 border-destructive/25 text-destructive'
+                  }`}
+                >
+                  {validationStatus === 'valid' ? (
+                    <Check className="h-4 w-4 mt-0.5 shrink-0" />
+                  ) : (
+                    <X className="h-4 w-4 mt-0.5 shrink-0" />
+                  )}
+                  <span>{validationMessage}</span>
+                </div>
+              )}
+
+              {validationStatus === 'idle' && (
+                <p className="text-xs text-muted-foreground">
+                  Debe validar la garantía original antes de continuar.
+                </p>
+              )}
             </div>
           )}
 
-          <div className="text-sm text-muted-foreground bg-blue-50 p-3 rounded-md border-l-4 border-blue-200">
-            <p className="font-medium text-blue-800 mb-1">Información:</p>
-            <p className="text-blue-700">
+          <div className="text-xs text-muted-foreground bg-accent/55 border border-primary/20 p-3.5 rounded-xl space-y-1">
+            <p className="font-semibold text-primary">Información</p>
+            <p className="text-foreground/80">
               Esta fecha aparecerá en el documento PDF generado. Puedes seleccionar cualquier fecha según tus necesidades.
             </p>
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:space-x-0">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isGenerating}>
             Cancelar
           </Button>
           <Button
             type="button"
             onClick={handleConfirm}
-            // Disable if validating linked warranty AND it's not valid, UNLESS it's already permanently linked (initialLinkedWarranty)
             disabled={isGenerating || (showLinkedWarrantyInput && !initialLinkedWarranty && validationStatus !== 'valid')}
-            className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isGenerating ? (
               <>
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
                 Generando...
               </>
             ) : (

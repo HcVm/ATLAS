@@ -13,7 +13,7 @@ interface ExportButtonsProps {
   variant?: "default" | "outline" | "ghost" | "secondary" | "destructive" | "link"
 }
 
-export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFullString }: ExportButtonsProps) {
+export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFullString, variant = "outline" }: ExportButtonsProps) {
   const [isExporting, setIsExporting] = useState(false)
 
   const fetchAllFilteredData = async () => {
@@ -108,23 +108,21 @@ export function ExportButtons({ data, acuerdoMarco, searchParams, acuerdoMarcoFu
   }
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       <Button 
-        variant="outline" 
+        variant={variant}
         size="sm" 
         onClick={handleExportCSV} 
         disabled={isExporting}
-        className="text-white border-white/20 bg-white/10 hover:bg-white/20 hover:text-white"
       >
         <Download className="h-4 w-4 mr-2" />
         {isExporting ? "Exportando..." : "Exportar CSV"}
       </Button>
       <Button 
-        variant="outline" 
+        variant={variant}
         size="sm" 
         onClick={handleExportExcel} 
         disabled={isExporting}
-        className="text-white border-white/20 bg-white/10 hover:bg-white/20 hover:text-white"
       >
         <Download className="h-4 w-4 mr-2" />
         {isExporting ? "Exportando..." : "Exportar Excel"}

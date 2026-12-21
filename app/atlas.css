@@ -368,3 +368,36 @@ body :where(button, a, input, textarea, select) { letter-spacing: inherit; }
   .atlas-terms-title > * { max-width: 100%; }
   .atlas-terms-title h1 { font-size: 1.8rem; }
 }
+
+/* Dialog shells and record detail surfaces */
+.atlas-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  max-height: 90dvh;
+}
+.atlas-dialog-header {
+  padding: 1.15rem 3rem 1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  flex-shrink: 0;
+}
+.atlas-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+}
+.atlas-dialog-footer {
+  padding: .9rem 1.5rem;
+  border-top: 1px solid var(--line);
+  background: hsl(var(--muted) / .42);
+  flex-shrink: 0;
+}
+@media (max-width: 640px) {
+  .atlas-dialog-header { padding: 1rem 2.75rem .9rem 1rem; }
+  .atlas-dialog-body { padding: 1rem; }
+  .atlas-dialog-footer { padding: .85rem 1rem; }
+}

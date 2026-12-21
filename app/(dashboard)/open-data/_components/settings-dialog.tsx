@@ -162,75 +162,79 @@ export function SettingsDialog({ initialConfig }: SettingsDialogProps) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="outline" size="icon" className="h-10 w-10 ml-2 border-slate-200 dark:border-slate-800 bg-white/50 backdrop-blur-sm shadow-sm hover:bg-slate-100 dark:hover:bg-slate-800">
-                    <Settings className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+                <Button variant="outline" size="icon" className="h-10 w-10">
+                    <Settings className="h-4 w-4" />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[700px] h-[85vh] flex flex-col p-0 gap-0 overflow-hidden bg-white dark:bg-slate-950">
-                <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <DialogContent className="atlas-dialog sm:max-w-3xl">
+                <DialogHeader className="atlas-dialog-header">
                     <DialogTitle className="flex items-center gap-2">
-                        <Settings className="h-5 w-5 text-slate-500" />
+                        <Settings className="h-5 w-5 text-primary shrink-0" />
                         Configuración de Datos Abiertos
                     </DialogTitle>
                     <DialogDescription>
-                        Administre catálogos, vigencia y parámetros del sistema
+                        Administre catálogos, vigencia y parámetros del sistema.
                     </DialogDescription>
                 </DialogHeader>
 
-                <Tabs defaultValue="catalogs" className="flex-1 flex flex-col overflow-hidden">
-                    <div className="px-6 py-2 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800">
+                <Tabs defaultValue="catalogs" className="flex-1 min-h-0 flex flex-col">
+                    <div className="shrink-0 px-4 sm:px-6 py-2.5 bg-card border-b border-border">
                         <TabsList className="grid w-full grid-cols-2 max-w-[400px]">
                             <TabsTrigger value="catalogs">Catálogos Electrónicos</TabsTrigger>
                             <TabsTrigger value="general">Configuración General</TabsTrigger>
                         </TabsList>
                     </div>
 
-                    <TabsContent value="catalogs" className="flex-1 flex flex-col p-0 m-0 overflow-hidden data-[state=active]:flex">
-                        <div className="flex-1 flex flex-col lg:flex-row h-full overflow-hidden">
+                    <TabsContent value="catalogs" className="flex-1 min-h-0 m-0 overflow-hidden data-[state=active]:flex">
+                        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
                             {/* List Section */}
-                            <div className="flex-1 flex flex-col border-r border-slate-100 dark:border-slate-800 overflow-hidden">
-                                <div className="p-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex justify-between items-center shrink-0">
-                                    <span className="text-xs font-medium text-slate-500 font-mono tracking-tight uppercase">Catálogos Existentes ({catalogs.length})</span>
-                                    <Button variant="ghost" size="sm" onClick={refreshData} disabled={isLoading} className="h-6 w-6 p-0 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full">
-                                        <RefreshCw className={`h-3 w-3 text-slate-500 ${isLoading ? 'animate-spin' : ''}`} />
+                            <div className="flex-1 min-h-0 flex flex-col border-b lg:border-b-0 lg:border-r border-border overflow-hidden">
+                                <div className="px-4 py-2.5 border-b border-border bg-muted/40 flex justify-between items-center shrink-0">
+                                    <span className="text-xs font-medium text-muted-foreground font-mono tracking-tight uppercase">
+                                        Catálogos Existentes ({catalogs.length})
+                                    </span>
+                                    <Button variant="ghost" size="icon" onClick={refreshData} disabled={isLoading} className="h-7 w-7">
+                                        <RefreshCw className={`h-3.5 w-3.5 text-muted-foreground ${isLoading ? 'animate-spin' : ''}`} />
                                     </Button>
                                 </div>
-                                <ScrollArea className="flex-1">
-                                    <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                                <ScrollArea className="flex-1 min-h-0">
+                                    <div className="divide-y divide-border">
                                         {catalogs.map((catalog) => (
-                                            <div key={catalog.id} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors group">
-                                                <div className="flex items-start justify-between gap-4">
-                                                    <div className="flex gap-3">
-                                                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${catalog.color} flex items-center justify-center text-lg select-none shrink-0 shadow-sm ring-1 ring-inset ring-black/5 dark:ring-white/10`}>
+                                            <div key={catalog.id} className="p-4 hover:bg-muted/35 transition-colors">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="flex gap-3 min-w-0">
+                                                        <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${catalog.color} flex items-center justify-center text-lg select-none shrink-0 ring-1 ring-inset ring-black/10 dark:ring-white/10`}>
                                                             {catalog.icon}
                                                         </div>
-                                                        <div>
-                                                            <div className="flex items-center gap-2">
-                                                                <h4 className="font-semibold text-slate-800 dark:text-slate-200 text-sm">
+                                                        <div className="min-w-0">
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <h4 className="font-semibold text-foreground text-sm">
                                                                     {catalog.name}
                                                                 </h4>
                                                                 {catalog.status === 'inactive' && (
-                                                                    <Badge variant="secondary" className="text-[10px] h-4 px-1 bg-slate-100 dark:bg-slate-800 text-slate-500">Histórico</Badge>
+                                                                    <Badge variant="secondary" className="text-[10px] h-4 px-1.5">Histórico</Badge>
                                                                 )}
                                                             </div>
-                                                            <p className="text-xs text-slate-500 font-mono mt-0.5">{catalog.id}</p>
-                                                            <p className="text-xs text-slate-400 mt-1 line-clamp-1">{catalog.description}</p>
+                                                            <p className="text-xs text-muted-foreground font-mono mt-0.5">{catalog.id}</p>
+                                                            <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{catalog.description}</p>
                                                         </div>
                                                     </div>
-                                                    <div className="flex items-center gap-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity">
-                                                        <Button
-                                                            variant={catalog.status === 'active' ? "ghost" : "outline"}
-                                                            size="sm"
-                                                            className={`h-7 px-2 text-xs ${catalog.status === 'active' ? 'text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-500 dark:hover:bg-amber-950/30' : 'text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:text-emerald-500 dark:border-emerald-800 dark:hover:bg-emerald-950/30'}`}
-                                                            onClick={() => handleToggleStatus(catalog.id, catalog.status)}
-                                                        >
-                                                            {catalog.status === 'active' ? (
-                                                                <><Archive className="h-3 w-3 mr-1" /> Archivar</>
-                                                            ) : (
-                                                                <><Check className="h-3 w-3 mr-1" /> Activar</>
-                                                            )}
-                                                        </Button>
-                                                    </div>
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        className={`shrink-0 h-7 px-2.5 text-xs ${
+                                                            catalog.status === 'active'
+                                                                ? 'text-amber-700 dark:text-amber-300 border-amber-500/25 hover:bg-amber-500/10'
+                                                                : 'text-emerald-700 dark:text-emerald-300 border-emerald-500/25 hover:bg-emerald-500/10'
+                                                        }`}
+                                                        onClick={() => handleToggleStatus(catalog.id, catalog.status)}
+                                                    >
+                                                        {catalog.status === 'active' ? (
+                                                            <><Archive className="h-3 w-3 mr-1" /> Archivar</>
+                                                        ) : (
+                                                            <><Check className="h-3 w-3 mr-1" /> Activar</>
+                                                        )}
+                                                    </Button>
                                                 </div>
                                             </div>
                                         ))}
@@ -239,61 +243,61 @@ export function SettingsDialog({ initialConfig }: SettingsDialogProps) {
                             </div>
 
                             {/* Create Section */}
-                            <div className="w-full lg:w-[320px] shrink-0 bg-slate-50 dark:bg-slate-950/50 overflow-y-auto border-l border-slate-200 dark:border-slate-800 shadow-inner">
-                                <div className="p-6 space-y-6">
+                            <div className="w-full lg:w-[310px] shrink-0 bg-muted/30 overflow-y-auto">
+                                <div className="p-5 space-y-5">
                                     <div>
-                                        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2 mb-1">
-                                            <Plus className="h-4 w-4" /> Nuevo Catálogo
+                                        <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5 mb-0.5">
+                                            <Plus className="h-4 w-4 text-primary" /> Nuevo Catálogo
                                         </h3>
-                                        <p className="text-xs text-slate-500">Agregue un nuevo Acuerdo Marco al sistema.</p>
+                                        <p className="text-xs text-muted-foreground">Agregue un nuevo Acuerdo Marco al sistema.</p>
                                     </div>
 
-                                    <div className="space-y-4">
-                                        <div className="space-y-2">
-                                            <Label className="text-xs text-slate-600 dark:text-slate-400">ID Acuerdo (Ej: EXT-CE-2026-1)</Label>
+                                    <div className="space-y-3.5">
+                                        <div className="space-y-1.5">
+                                            <Label className="text-xs">ID Acuerdo (Ej: EXT-CE-2026-1)</Label>
                                             <Input
                                                 value={newCatalog.id}
                                                 onChange={(e) => setNewCatalog(prev => ({ ...prev, id: e.target.value }))}
-                                                className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800"
+                                                className="h-9 bg-background"
                                                 placeholder="EXT-CE-YYYY-X"
                                             />
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <Label className="text-xs text-slate-600 dark:text-slate-400">Nombre Corto</Label>
+                                        <div className="space-y-1.5">
+                                            <Label className="text-xs">Nombre Corto</Label>
                                             <Input
                                                 value={newCatalog.name}
                                                 onChange={(e) => setNewCatalog(prev => ({ ...prev, name: e.target.value }))}
-                                                className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800"
+                                                className="h-9 bg-background"
                                                 placeholder="Ej: Materiales de Aseo"
                                             />
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <Label className="text-xs text-slate-600 dark:text-slate-400">Nombre Completo (Oficial)</Label>
+                                        <div className="space-y-1.5">
+                                            <Label className="text-xs">Nombre Completo (Oficial)</Label>
                                             <Input
                                                 value={newCatalog.full_name}
                                                 onChange={(e) => setNewCatalog(prev => ({ ...prev, full_name: e.target.value }))}
-                                                className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800"
+                                                className="h-9 bg-background"
                                                 placeholder="Nombre completo del acuerdo..."
                                             />
                                         </div>
 
-                                        <div className="space-y-2">
-                                            <Label className="text-xs text-slate-600 dark:text-slate-400">Descripción</Label>
+                                        <div className="space-y-1.5">
+                                            <Label className="text-xs">Descripción</Label>
                                             <Input
                                                 value={newCatalog.description}
                                                 onChange={(e) => setNewCatalog(prev => ({ ...prev, description: e.target.value }))}
-                                                className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800"
+                                                className="h-9 bg-background"
                                                 placeholder="Breve descripción..."
                                             />
                                         </div>
 
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="space-y-2">
-                                                <Label className="text-xs text-slate-600 dark:text-slate-400">Icono</Label>
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <div className="space-y-1.5">
+                                                <Label className="text-xs">Icono</Label>
                                                 <Select value={newCatalog.icon} onValueChange={(val) => setNewCatalog(prev => ({ ...prev, icon: val }))}>
-                                                    <SelectTrigger className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800">
+                                                    <SelectTrigger className="h-9 bg-background">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -305,10 +309,10 @@ export function SettingsDialog({ initialConfig }: SettingsDialogProps) {
                                                     </SelectContent>
                                                 </Select>
                                             </div>
-                                            <div className="space-y-2">
-                                                <Label className="text-xs text-slate-600 dark:text-slate-400">Color</Label>
+                                            <div className="space-y-1.5">
+                                                <Label className="text-xs">Color</Label>
                                                 <Select value={newCatalog.color} onValueChange={(val) => setNewCatalog(prev => ({ ...prev, color: val }))}>
-                                                    <SelectTrigger className="h-8 bg-white dark:bg-slate-900 dark:border-slate-800">
+                                                    <SelectTrigger className="h-9 bg-background">
                                                         <SelectValue />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -325,7 +329,7 @@ export function SettingsDialog({ initialConfig }: SettingsDialogProps) {
                                             </div>
                                         </div>
 
-                                        <Button className="w-full mt-4 bg-slate-900 dark:bg-indigo-600 text-white hover:bg-slate-800 dark:hover:bg-indigo-700" disabled={isLoading} onClick={handleCreateCatalog}>
+                                        <Button className="w-full mt-2" disabled={isLoading} onClick={handleCreateCatalog}>
                                             {isLoading ? "Creando..." : "Crear Catálogo"}
                                         </Button>
                                     </div>
@@ -334,28 +338,26 @@ export function SettingsDialog({ initialConfig }: SettingsDialogProps) {
                         </div>
                     </TabsContent>
 
-                    <TabsContent value="general" className="p-6 space-y-6 h-full overflow-y-auto data-[state=active]:block">
-                        <div className="max-w-md space-y-6">
-                            <div className="space-y-4">
-                                <h3 className="text-lg font-medium text-slate-900 dark:text-slate-100">Año Fiscal Vigente</h3>
-                                <p className="text-sm text-slate-500">
-                                    Este valor determina qué año se muestra como "Año Vigente" en el dashboard principal y se utiliza para cálculos de tendencias.
+                    <TabsContent value="general" className="m-0 flex-1 min-h-0 overflow-y-auto p-6 data-[state=active]:block">
+                        <div className="max-w-md space-y-4">
+                            <div className="space-y-2">
+                                <h3 className="text-base font-semibold text-foreground">Año Fiscal Vigente</h3>
+                                <p className="text-sm text-muted-foreground">
+                                    Este valor determina qué año se muestra como &quot;Año Vigente&quot; en el dashboard principal y se utiliza para cálculos de tendencias.
                                 </p>
-                                <div className="flex items-center gap-4">
-                                    <Input
-                                        value={currentYear}
-                                        onChange={(e) => setCurrentYear(e.target.value)}
-                                        className="w-32 text-lg font-mono bg-white dark:bg-slate-900 dark:border-slate-800"
-                                        type="number"
-                                    />
-                                    <Button onClick={handleUpdateYear} disabled={isLoading}>
-                                        <Save className="h-4 w-4 mr-2" />
-                                        {isLoading ? "Guardando..." : "Guardar Cambios"}
-                                    </Button>
-                                </div>
                             </div>
-
-                            <Separator />
+                            <div className="flex flex-wrap items-center gap-3">
+                                <Input
+                                    value={currentYear}
+                                    onChange={(e) => setCurrentYear(e.target.value)}
+                                    className="w-32 text-base font-mono tabular-nums"
+                                    type="number"
+                                />
+                                <Button onClick={handleUpdateYear} disabled={isLoading}>
+                                    <Save className="h-4 w-4 mr-1.5" />
+                                    {isLoading ? "Guardando..." : "Guardar Cambios"}
+                                </Button>
+                            </div>
                         </div>
                     </TabsContent>
                 </Tabs>
