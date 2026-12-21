@@ -1091,9 +1091,9 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
             /* Kanban Board View */
             <div className="flex-1 overflow-x-auto overflow-y-hidden">
               <DragDropContext onDragEnd={handleDragEnd} onDragStart={handleDragStart}>
-                <div className="flex h-full min-w-full gap-3 pb-2 px-1">
+                <div className="atlas-lanes flex h-full min-w-full gap-3 pb-2 px-1">
                   {columns.map((column) => (
-                    <div key={column.id} className="min-w-[220px] flex-1 flex flex-col h-full max-h-full">
+                    <div key={column.id} className="flex-1 flex flex-col h-full max-h-full">
                       <Droppable droppableId={column.id} isDropDisabled={!canEditDeliveryStatus}>
                         {(provided, snapshot) => (
                           <div

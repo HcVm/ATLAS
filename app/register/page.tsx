@@ -16,7 +16,7 @@ const formSchema = z
 
 export default function RegisterPage() {
   return (
-    <div className="flex items-center justify-center min-h-svh bg-background">
+    <div className="atlas-signup flex items-center justify-center min-h-svh p-4">
       <RegisterForm />
     </div>
   )

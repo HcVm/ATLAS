@@ -648,7 +648,10 @@ export default function QuotationsPage() {
               </div>
             </Card>
           ) : (
-            <div className="grid gap-4">
+            <div className="atlas-ledger">
+              <div className="atlas-ledger-labels" aria-hidden="true">
+                <span>Cliente y referencia</span><span>Producto</span><span>Importe</span><span>Estado</span><span>Acciones</span>
+              </div>
               {filteredQuotations.map((quotation, index) => {
                 const displayData = getQuotationDisplayData(quotation)
                 const hasRoute = quotation.route_distance_km && quotation.route_distance_km > 0
@@ -672,9 +675,9 @@ export default function QuotationsPage() {
                                     "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
                           )} />
 
-                          <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                          <div className="atlas-ledger-row">
                             {/* Info Principal */}
-                            <div className="lg:col-span-4 space-y-1">
+                            <div className="space-y-1">
                               <div className="flex items-center gap-2">
                                 <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
                                   {quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}
@@ -690,7 +693,7 @@ export default function QuotationsPage() {
                             </div>
 
                             {/* Producto */}
-                            <div className="lg:col-span-3 space-y-1">
+                            <div className="space-y-1">
                               <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-2" title={displayData.productDescription}>
                                 {displayData.productDescription}
                               </p>
@@ -700,7 +703,7 @@ export default function QuotationsPage() {
                             </div>
 
                             {/* Monto y Estado */}
-                            <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
+                            <div className="atlas-ledger-value">
                               <p className="font-bold text-foreground">
                                 S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                               </p>
@@ -715,7 +718,7 @@ export default function QuotationsPage() {
                             </div>
 
                             {/* Acciones */}
-                            <div className="lg:col-span-2 flex justify-end gap-2">
+                            <div className="flex justify-end gap-2">
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">

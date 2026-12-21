@@ -1,12 +1,19 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowUpRight, Building2, Search } from "lucide-react"
+import { ArrowUpRight, Building2, Search, ShoppingBag, ChartPie, Truck, Wallet, ChartColumn, Database, Package, ClipboardList, FileText, CalendarDays, Headset, Users, LayoutGrid, Bell, Warehouse, type LucideIcon } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getWorkspaceSummary, resolveWorkspaceProfile } from "@/lib/role-capabilities"
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/layout/global-command-palette"
+
+const icons: Record<string, LucideIcon> = {
+  sales: ShoppingBag, finance: ChartPie, kanban: Truck, collections: Wallet, statistics: ChartColumn,
+  "open-data": Database, inventory: Package, products: Package, documents: FileText, requests: ClipboardList,
+  tasks: ClipboardList, calendar: CalendarDays, support: Headset, personnel: Users, warehouse: Warehouse,
+  quotations: FileText, supervision: Users, approvals: Bell, attendance: CalendarDays,
+}
 
 interface RoleWorkspacePanelProps {
   role?: string | null
@@ -27,9 +34,9 @@ export function RoleWorkspacePanel({
   }
 
   return (
-    <Card className="h-full p-4 sm:p-5">
+    <Card className="atlas-shortcuts">
       <CardHeader className="flex flex-col gap-3 p-0 pb-4 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap">
-        <div className="min-w-0 space-y-1.5">
+        <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <CardTitle className="text-xl">{workspace.title}</CardTitle>
             {companyName && (
@@ -52,21 +59,24 @@ export function RoleWorkspacePanel({
             <Search className="h-4 w-4 text-primary" />
             Buscar expediente
           </span>
-          <kbd className="hidden items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline-flex">
+          <kbd className="sr-only">
             Ctrl K
           </kbd>
         </Button>
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="grid grid-cols-2 gap-2 sm:gap-3">
-          {workspace.actions.map((action) => (
+        <div className="atlas-links">
+          {workspace.actions.map((action) => {
+            const Icon = icons[action.id] ?? LayoutGrid
+            return (
             <Link
               key={action.id}
               href={action.href}
               className="group flex items-center justify-between gap-1 rounded-2xl border bg-card p-3 lg:gap-2 transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <div className="min-w-0">
+              <span className="atlas-symbol"><Icon size={19} /></span>
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-foreground group-hover:text-primary">
                   {action.label}
                 </p>
@@ -74,9 +84,10 @@ export function RoleWorkspacePanel({
                   {action.description}
                 </p>
               </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 rounded-full sm:h-8 sm:w-8 sm:bg-accent sm:p-2 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground" />
+              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
             </Link>
-          ))}
+            )
+          })}
         </div>
       </CardContent>
     </Card>

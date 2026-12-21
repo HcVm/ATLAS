@@ -740,13 +740,13 @@ export default function TasksPage() {
       {/* Create Today Board Button */}
       {needsTodayBoard && (
         <motion.div variants={itemVariants}>
-          <Card className="border-primary/20 bg-accent/60">
-            <CardContent className="flex flex-col items-start p-5 sm:p-6">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-card text-primary">
+          <Card className="atlas-today">
+            <CardContent className="grid gap-1 p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-primary">
                 <Calendar className="h-5 w-5 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">Comienza tu día</h3>
-              <p className="text-muted-foreground text-sm mb-4 max-w-md">
+              <h3 className="text-lg font-bold leading-tight">Comienza tu día</h3>
+              <p className="text-muted-foreground text-sm">
                 Crea el pizarrón de hoy para empezar a asignar tareas.
               </p>
               <Button

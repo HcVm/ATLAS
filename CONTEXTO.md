@@ -4,9 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 20 de diciembre de 2026 se completó la revisión de rutas parametrizadas y guías, con pruebas de escritura por perfil en ATLASedu. El 19 de diciembre de 2026 se extendió el rediseño Andes a las 125 páginas internas, el dashboard y las vistas públicas en `codex/atlas-andes`. El 20 de diciembre se integró toda la rama en `main` y Vercel confirmó el despliegue de `7adc6e8`.
-
-Actualizado el 19 de diciembre de 2026 en `main`. **Renovación integral completada (Bloque 1: Atlix retirado · Bloque 2: Identidad visual ATLAS Sobrio Ejecutivo · Bloque 3: Generalización multi-empresa Perú sin datos legacy + `/settings/company`).** Desplegado en Vercel (`atlas-edu`: `https://atlas-edu-smoky.vercel.app`) con **Vercel Blob**, **Web Analytics**, `CRON_SECRET` y `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` verificados. Usar únicamente el repositorio personal y ATLASedu.
+El 20 de diciembre de 2026 se renovó la interfaz de ATLAS en `main` con el diseño Costa. Se conserva el logotipo. La revisión visual individual de las páginas parametrizadas sigue pendiente. La revisión funcional anterior y el diseño Andes quedan documentados en la bitácora.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 84 tablas públicas con RLS activo y 12 buckets creados sin archivos (dos públicos, `images` y `avatars`, y diez privados). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y nueve cuentas ficticias.
@@ -52,6 +50,13 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-20 · main · Rediseño visual Costa
+
+- Nueva composición de inicio, indicadores horizontales, navegación, guías, listados de Ventas y Cotizaciones, fichas de Personal, calendario, tareas, chat y preferencias. Ilustración costera local, portada, acceso, registro, empleo y superficies públicas. Se mantiene el logo.
+- Kanban conservaba cinco columnas comprimidas en móvil. Se verificaron anchos mínimos y desplazamiento lateral. En calendario móvil los filtros siguen disponibles en el botón del encabezado.
+- Chrome local con Administración y Ventas ficticias de DM1. Control de carga y ancho de 106 rutas internas sin parámetros y cinco públicas, con muestras en ambos temas. El acceso directo a /departments/new redirigió al listado durante el arranque. Se comprobó el formulario entrando desde Departamentos con empresa seleccionada. Comparativa local de diez pantallas y tres ejemplos móviles. Compilación de producción, TypeScript y 152 pruebas correctas. Último ajuste de contraste de portada comprobado en Chrome.
+- Sin migraciones ni cambios de permisos o lógica de negocio. Siguiente revisión visual individual en los 18 recorridos internos con parámetros, estados de diálogos y enlaces públicos con identificador. Se excluyó /open-data/test-automation para evitar ejecuciones. Mantener aparte las pruebas funcionales pendientes.
 
 ### 2026-12-20 · main · Importaciones masivas, informe semanal y estadísticas
 

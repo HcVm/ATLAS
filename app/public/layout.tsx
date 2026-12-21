@@ -13,7 +13,7 @@ export default function PublicLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-svh bg-background">
+    <div className="atlas-public min-h-svh bg-background">
       <header className="flex items-center justify-between border-b bg-card px-5 py-3 sm:px-10 print:hidden">
         <AtlasLogo />
         <ThemeToggle />

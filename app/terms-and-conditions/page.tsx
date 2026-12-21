@@ -6,10 +6,10 @@ import { getCurrentDateLong } from "@/lib/date-utils"
 
 export default function TermsAndConditionsPage() {
   return (
-    <div className="mx-auto w-full px-4 py-6 sm:px-8 sm:py-10 max-w-4xl">
+    <div className="mx-auto w-full px-4 py-6 sm:px-8 sm:py-10 max-w-6xl atlas-terms">
       <div className="space-y-8">
         {/* Header */}
-        <div className="text-center space-y-4">
+        <div className="atlas-terms-title space-y-4">
           <h1 className="text-4xl font-bold tracking-tight">Términos y Condiciones</h1>
           <p className="text-xl text-muted-foreground">Sistema de Gestión Documental - Acceso Público</p>
           <Badge variant="outline" className="text-sm">

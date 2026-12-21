@@ -451,13 +451,13 @@ export default function PersonnelPage() {
                       >
                           {filteredEmployees.map((employee) => (
                               <motion.div key={employee.id} variants={itemVariants} layoutId={employee.id} className="h-full">
-                                  <div className="relative h-full flex flex-col rounded-[24px] overflow-hidden bg-card text-card-foreground shadow-md hover:shadow-xl transition-all duration-300 border border-border group">
+                                  <div className="atlas-employee relative h-full rounded-2xl bg-card border shadow-sm group">
 
                                       {/* Action Button (Absolute Top Right) */}
                                       <div className="absolute top-3 right-3 z-20">
                                           <DropdownMenu>
                                               <DropdownMenuTrigger asChild>
-                                                  <Button variant="ghost" size="icon" className="h-8 w-8 text-white/80 hover:text-white hover:bg-white/20 rounded-full">
+                                                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary hover:bg-accent rounded-full">
                                                       <MoreHorizontal className="h-5 w-5" />
                                                   </Button>
                                               </DropdownMenuTrigger>
@@ -477,28 +477,13 @@ export default function PersonnelPage() {
                                           </DropdownMenu>
                                       </div>
 
-                                      {/* Header Gradient */}
-                                      <div className="h-28 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
-                                          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-                                          <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/5 to-transparent"></div>
-
-                                          {/* Company Branding */}
-                                          <div className="absolute top-4 left-0 w-full text-center">
-                                              <p className="text-white/70 text-[10px] font-bold tracking-[0.2em] uppercase">Atlas System</p>
-                                              <p className="text-white font-bold text-sm tracking-tight truncate px-8">
-                                                  {selectedCompany?.name || "Empresa"}
-                                              </p>
-                                          </div>
-                                      </div>
-
-                                      {/* Avatar Section */}
-                                      <div className="relative px-6 pb-6 flex flex-col items-center flex-1">
-                                          <div className="relative -mt-14 mb-3">
+                                      <div className="atlas-identity">
+                                          <div className="relative">
                                               <motion.div whileHover={{ scale: 1.05 }} transition={{ type: "spring", stiffness: 300 }}>
-                                                  <div className="p-1.5 rounded-full bg-card shadow-lg">
-                                                      <Avatar className="h-24 w-24 border-4 border-slate-50 dark:border-slate-900">
+                                                  <div className="rounded-full bg-accent">
+                                                      <Avatar className="h-14 w-14">
                                                           <AvatarImage src={employee.avatar_url || ""} className="object-cover" />
-                                                          <AvatarFallback className="text-2xl font-bold bg-slate-100 text-slate-700">
+                                                          <AvatarFallback className="text-lg font-bold bg-accent text-primary">
                                                               {employee.full_name.substring(0, 2).toUpperCase()}
                                                           </AvatarFallback>
                                                       </Avatar>
@@ -507,7 +492,7 @@ export default function PersonnelPage() {
 
                                               {/* Status Indicator */}
                                               <div
-                                                  className={`absolute bottom-2 right-2 h-5 w-5 rounded-full border-4 border-card ${employee.hr_employee_details?.status === 'active' ? 'bg-emerald-500' :
+                                                  className={`absolute bottom-0 right-0 h-4 w-4 rounded-full border-2 border-card ${employee.hr_employee_details?.status === 'active' ? 'bg-emerald-500' :
                                                       employee.hr_employee_details?.status === 'on_leave' ? 'bg-yellow-500' :
                                                           employee.hr_employee_details?.status === 'terminated' ? 'bg-red-500' : 'bg-slate-400'
                                                       }`}
@@ -520,8 +505,8 @@ export default function PersonnelPage() {
                                           </div>
 
                                           {/* Name & Role */}
-                                          <div className="text-center w-full space-y-1 mb-5">
-                                              <h3 className="text-lg font-bold text-foreground leading-tight px-2 truncate" title={employee.full_name}>
+                                          <div className="min-w-0 space-y-1 pr-6">
+                                              <h3 className="font-bold text-foreground leading-tight truncate" title={employee.full_name}>
                                                   {employee.full_name}
                                               </h3>
                                               <Badge variant="secondary" className="font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-200 border-0">
@@ -530,7 +515,7 @@ export default function PersonnelPage() {
                                           </div>
 
                                           {/* Info Cards */}
-                                          <div className="w-full space-y-2 text-sm">
+                                          <div className="col-span-full w-full space-y-2 text-sm">
                                               <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
                                                   <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 shrink-0">
                                                       <Building2 className="h-3.5 w-3.5" />
@@ -556,14 +541,9 @@ export default function PersonnelPage() {
                                               </div>
                                           </div>
 
-                                          {/* Footer / Barcode */}
-                                          <div className="mt-auto pt-5 w-full">
-                                              <div className="border-t border-dashed border-border w-full flex flex-col items-center pt-3 opacity-60 group-hover:opacity-100 transition-opacity">
-                                                  <div className="h-6 w-3/4 bg-foreground/90" style={{
-                                                      maskImage: "repeating-linear-gradient(90deg, black, black 2px, transparent 2px, transparent 5px)"
-                                                  }}></div>
-                                                  <p className="text-[9px] font-mono text-muted-foreground mt-1 tracking-widest">{employee.id.substring(0, 8).toUpperCase()}</p>
-                                              </div>
+                                          <div className="col-span-full flex items-center justify-between gap-3 border-t pt-3 text-xs text-muted-foreground">
+                                              <span className="truncate">{selectedCompany?.name || "Empresa"}</span>
+                                              <span className="font-mono">{employee.id.substring(0, 8).toUpperCase()}</span>
                                           </div>
                                       </div>
                                   </div>

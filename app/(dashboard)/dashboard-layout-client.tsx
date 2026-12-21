@@ -193,8 +193,8 @@ export default function DashboardLayoutClient({
     <SidebarProvider>
       <GlobalCommandPalette />
       <AppSidebar />
-      <SidebarInset className="min-w-0 bg-background">
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-1 border-b bg-card/95 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+      <SidebarInset className="atlas-shell min-w-0 bg-background" data-module={pathname?.split("/")[1]}>
+        <header className="atlas-topbar sticky top-0 z-30 flex h-[70px] shrink-0 items-center gap-1 border-b bg-card/95 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
           <div className="flex items-center gap-1 pl-2 sm:gap-2.5 sm:pl-4 min-w-0">
             <SidebarTrigger className="-ml-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" />
             <div className="h-5 w-px bg-border hidden sm:block" />
@@ -202,15 +202,11 @@ export default function DashboardLayoutClient({
               <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground min-[410px]:block">
                 {moduleTitle}
               </span>
-              {selectedCompany?.code && (
-                <span className="hidden md:inline-flex items-center rounded-md border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                  {selectedCompany.code}
-                </span>
-              )}
+
             </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-1 pr-2 sm:gap-2 sm:pr-5">
+          <div className="atlas-tools flex flex-1 items-center gap-1 pr-2 sm:gap-2 sm:pr-6">
             <Button
               type="button"
               variant="outline"
@@ -233,13 +229,13 @@ export default function DashboardLayoutClient({
               size="sm"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
               aria-label="Abrir búsqueda global (Ctrl+K)"
-              className="h-9 gap-2 rounded-full border-transparent bg-muted xl:w-64 xl:justify-between text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="atlas-finder h-10 gap-3 border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <Search className="h-4 w-4" />
-              <span className="hidden xl:inline text-xs font-normal">
-                Buscar operación o RUC
+              <span className="hidden xl:inline text-sm font-normal">
+                Buscar en ATLAS
               </span>
-              <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <kbd className="ml-auto hidden xl:inline-flex items-center rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                 Ctrl K
               </kbd>
             </Button>
@@ -310,7 +306,7 @@ export default function DashboardLayoutClient({
         </header>
 
         <div className="flex min-w-0 flex-1 flex-col px-3 pt-4 sm:px-5 xl:px-7 xl:pt-6">
-          <div className="atlas-workspace mx-auto w-full max-w-full flex-1">{children}</div>
+          <div className="atlas-workspace mx-auto w-full max-w-[1740px] flex-1" data-page={pathname}>{children}</div>
         </div>
       </SidebarInset>
     </SidebarProvider>

@@ -356,13 +356,13 @@ export default function CalendarPage() {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 bg-card p-8 rounded-3xl border border-border shadow-xl"
+        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
       >
         <div className="flex-1">
           <h1 className="text-foreground atlas-heading">
             Calendario de Actividades
           </h1>
-          <p className="text-muted-foreground mt-2 flex items-center gap-2 text-lg">
+          <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
             <CalendarIcon className="h-5 w-5 text-indigo-500" />
             Organiza tus tareas y eventos importantes
           </p>
@@ -383,7 +383,7 @@ export default function CalendarPage() {
                 variant="outline"
                 className="h-12 w-12 rounded-xl border-border hover:bg-slate-100 dark:hover:bg-slate-800"
               >
-                <Filter className="h-5 w-5 text-muted-foreground" />
+                <Filter className="h-5 w-5 text-muted-foreground" /><span className="sr-only">Filtros del calendario</span>
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-64 bg-card border-border shadow-2xl rounded-xl p-4">
@@ -435,8 +435,8 @@ export default function CalendarPage() {
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-8">
-        {/* Sidebar Filters */}
+      <div className="atlas-month grid grid-cols-1 gap-4">
+        {/* Calendar filters */}
         <motion.div
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
@@ -560,7 +560,7 @@ export default function CalendarPage() {
                   animate="center"
                   exit="exit"
                   transition={{ type: "tween", ease: "easeInOut", duration: 0.3 }}
-                  className="grid grid-cols-7 gap-3"
+                  className="grid grid-cols-7 gap-1 sm:gap-2"
                 >
                   {daysInMonth.map((day, index) => {
                   const dayEvents = eventsByDay.get(day.getTime()) ?? []
@@ -572,7 +572,7 @@ export default function CalendarPage() {
                         key={index}
                         whileHover={{ scale: 1.02, zIndex: 10 }}
                         className={`
-                          relative min-h-[120px] rounded-2xl p-3 flex flex-col items-start justify-start cursor-pointer transition-colors duration-200 border
+                          relative min-w-0 min-h-16 sm:min-h-24 rounded-lg p-0.5 sm:p-2 flex flex-col items-start justify-start cursor-pointer transition-colors duration-200 border
                           ${isCurrentMonth
                             ? "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800"
                             : "bg-slate-50/50 dark:bg-slate-900/30 border-transparent text-slate-300 dark:text-slate-600"

@@ -437,11 +437,11 @@ export default function ChatPage() {
         </motion.div>
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col lg:flex-row gap-6 min-h-0">
+        <div className="atlas-messages flex-1 flex flex-col lg:flex-row min-h-0">
           {/* Lista de conversaciones */}
           <Card
             className={cn(
-              "w-full lg:w-80 lg:shrink-0 flex flex-col border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-3xl", 
+              "w-full lg:w-[24%] lg:shrink-0 flex flex-col border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-3xl",
               currentConversation ? "hidden lg:flex" : "flex"
             )}
           >
@@ -954,7 +954,7 @@ export default function ChatPage() {
             )}
           </Card>
 
-          <Card className="w-full lg:w-72 shrink-0 flex flex-col bg-card rounded-3xl hidden xl:flex">
+          <Card className="w-full lg:w-[22%] shrink-0 flex flex-col bg-card rounded-3xl hidden xl:flex">
             <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
               <CardTitle className="text-base font-bold flex items-center gap-2">
                 <Users className="h-4 w-4 text-indigo-500" />

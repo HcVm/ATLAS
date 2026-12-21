@@ -80,7 +80,7 @@ export default function ValidateQuotationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="flex items-center justify-center p-8">
             <div className="flex items-center space-x-3">
@@ -95,7 +95,7 @@ export default function ValidateQuotationPage() {
 
   if (error) {
     return (
-      <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-2xl border-red-200">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
@@ -125,7 +125,7 @@ export default function ValidateQuotationPage() {
 
   if (!validation) {
     return (
-      <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardContent className="text-center p-8">
             <XCircle className="h-16 w-16 text-gray-400 mx-auto mb-4" />
@@ -137,7 +137,7 @@ export default function ValidateQuotationPage() {
   }
 
   return (
-    <div className="min-h-svh bg-background p-4">
+    <div className="atlas-verification min-h-svh bg-background p-4">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header de validación exitosa */}
         <Card className="border-green-200 bg-green-50">

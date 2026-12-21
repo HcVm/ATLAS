@@ -46,12 +46,12 @@ export default function LoginPageClient() {
   }
 
   return (
-    <div className="grid min-h-svh bg-card lg:grid-cols-2">
-      <aside aria-hidden="true" className="andes m-4 mb-0 h-36 rounded-3xl sm:h-52 lg:order-last lg:mb-4 lg:ml-0 lg:h-auto" />
+    <div className="atlas-access">
+      <aside aria-hidden="true" className="atlas-coast" />
       <main className="flex flex-col justify-between px-6 py-7 sm:px-12 lg:py-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex">
-            <AtlasLogo />
+            <AtlasLogo className="text-primary" size="lg" />
           </Link>
           <ThemeToggle />
         </div>

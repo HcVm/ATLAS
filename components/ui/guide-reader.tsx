@@ -36,9 +36,10 @@ export function GuideReader({ titles, intro, children }: {
 
   return (
     <div className="atlas-guide">
-      <aside className="grid gap-5">
-        {intro}
-        <nav aria-label="En esta guía" className="grid gap-1 border-t border-primary/20 pt-3 print:hidden">
+      <header className="atlas-guide-cover">{intro}</header>
+      <aside className="atlas-chapters grid gap-3">
+        <h2 className="px-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">Contenido</h2>
+        <nav aria-label="En esta guía" className="grid gap-1 print:hidden">
           {titles.map((title, i) => (
             <a key={i} href={"#paso-" + (i + 1)} aria-current={!all && i === step ? "step" : undefined}
               className="flex items-center gap-3 rounded-xl p-2 text-sm font-medium hover:bg-card aria-[current=step]:bg-card aria-[current=step]:text-primary"
@@ -53,7 +54,7 @@ export function GuideReader({ titles, intro, children }: {
           ))}
         </nav>
       </aside>
-      <div ref={reader} tabIndex={-1} className="grid scroll-mt-24 gap-4 outline-none">
+      <div ref={reader} tabIndex={-1} className="atlas-reader grid scroll-mt-24 gap-4 outline-none">
         <div className="flex flex-wrap items-center gap-3 print:hidden">
           <span role="status" className="text-sm font-semibold">{all ? "Guía completa" : "Paso " + (step + 1) + " de " + titles.length}</span>
           <Progress aria-label="Posición en la guía" value={all ? 100 : 100 * (step + 1) / titles.length} className="h-1.5 flex-1" />

@@ -239,7 +239,7 @@ export default function SettingsPage() {
                 <div>
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Tema</Label>
                   <p className="text-muted-foreground text-sm mb-4">Selecciona tu tema preferido para la interfaz</p>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="atlas-themes grid grid-cols-3 gap-3">
                     <Button
                       variant={theme === "light" ? "default" : "outline"}
                       onClick={() => setTheme("light")}
@@ -248,7 +248,7 @@ export default function SettingsPage() {
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
-                      <Sun className="h-6 w-6" />
+                      <span className="atlas-sample" aria-hidden="true"><Sun className="h-4 w-4" /></span>
                       <div className="text-center">
                         <div className="font-medium">Claro</div>
                       </div>
@@ -261,7 +261,7 @@ export default function SettingsPage() {
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
-                      <Moon className="h-6 w-6" />
+                      <span className="atlas-sample" aria-hidden="true"><Moon className="h-4 w-4" /></span>
                       <div className="text-center">
                         <div className="font-medium">Oscuro</div>
                       </div>
@@ -274,7 +274,7 @@ export default function SettingsPage() {
                           : "hover:bg-slate-50 dark:hover:bg-slate-800"
                         }`}
                     >
-                      <Monitor className="h-6 w-6" />
+                      <span className="atlas-sample" aria-hidden="true"><Monitor className="h-4 w-4" /></span>
                       <div className="text-center">
                         <div className="font-medium">Sistema</div>
                       </div>

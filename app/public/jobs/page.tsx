@@ -53,8 +53,8 @@ export default function PublicJobsPage() {
     return (
         <div className="min-h-svh bg-background font-sans">
             {/* Hero Section */}
-            <div className="relative isolate overflow-hidden bg-[#103b38] px-6 py-12 text-white lg:py-16">
-                <div aria-hidden="true" className="andes absolute inset-y-0 right-0 -z-10 hidden w-[45%] lg:block" />
+            <div className="relative isolate overflow-hidden bg-[#16265e] px-6 py-12 text-white lg:py-16">
+                <div aria-hidden="true" className="atlas-coast absolute inset-y-0 right-0 -z-10 hidden w-[45%] lg:block" />
                 <div className="mx-auto max-w-7xl space-y-5 lg:pr-[47%]">
                     <Badge variant="outline" className="text-white border-white/30 px-4 py-1.5 text-sm backdrop-blur-sm bg-indigo-900/10">
                         Oportunidades Laborales

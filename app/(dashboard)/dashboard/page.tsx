@@ -7,7 +7,7 @@ import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FileText, Users, ArrowRight, Activity, RefreshCw, Clock, Search } from 'lucide-react'
+import { FileText, Users, ArrowRight, CalendarDays, Activity, RefreshCw, Clock, Search } from 'lucide-react'
 import Link from "next/link"
 import { format } from "date-fns"
 import { es } from "date-fns/locale"
@@ -157,97 +157,58 @@ export default function DashboardPage() {
 
   return (
     <motion.div
-      className="space-y-6 w-full"
+      className="atlas-home w-full"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
     >
-      <div className="atlas-day">
-        <div className="grid min-w-0 gap-3">
-      <motion.div
-        variants={itemVariants}
-        className="relative isolate justify-between flex flex-col items-start gap-4 overflow-hidden rounded-3xl bg-[#103b38] p-5 sm:p-6"
-      >
-        <div aria-hidden="true" className="andes absolute inset-y-0 right-0 -z-10 hidden w-[52%] bg-top sm:block">
-          <div className="h-full bg-gradient-to-r from-[#103b38] via-transparent" />
-        </div>
-        <div className="min-w-0 flex-1 sm:max-w-[55%]">
-          <h1 className="text-2xl font-bold tracking-[-0.02em] text-white sm:text-3xl">
-            {getGreeting()}, {user?.full_name?.split(" ")[0] || "Usuario"}
-          </h1>
-          <p className="mt-2 flex items-center gap-2 text-sm text-[#bde6da]">
-            <Clock className="h-4 w-4" />
-            {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
-          </p>
-        </div>
-        <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
-          <Button
-            onClick={() => setDocumentSearchOpen(true)}
-            className="flex-1 rounded-full bg-[#ffb673] text-[#103b38] hover:bg-[#ffcc98] sm:flex-none"
-          >
-            <Search className="h-4 w-4" />
-            <span className="sm:hidden">Buscar</span>
-            <span className="hidden sm:inline">Buscar documento</span>
-          </Button>
-          <Button
-            variant="outline"
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex-1 rounded-full border-white/40 bg-[#103b38] text-white hover:bg-white/15 hover:text-white sm:flex-none"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-            <span className="sm:hidden">{refreshing ? "..." : "Actualizar"}</span>
-            <span className="hidden sm:inline">{refreshing ? "Actualizando..." : "Actualizar"}</span>
-          </Button>
-        </div>
-      </motion.div>
-
-      <motion.section variants={itemVariants} aria-label="Resumen de la jornada"
-        className="atlas-day-stats">
-        <Card className="col-span-full flex flex-col justify-center gap-2 p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold">{user?.role === "admin" ? "Documentos" : "Documentos de mi área"}</span>
-            <span className="text-2xl font-bold tabular-nums">{stats.totalDocuments}</span>
+      <motion.header variants={itemVariants} className="atlas-welcome">
+        <div>
+          <p className="atlas-date"><CalendarDays size={16} />{format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}</p>
+          <h1>{getGreeting()}, {user?.full_name?.split(" ")[0] || "Usuario"}<span>.</span></h1>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => setDocumentSearchOpen(true)}>
+              <Search /><span className="sm:hidden">Buscar</span>
+              <span className="hidden sm:inline">Buscar documento</span>
+            </Button>
+            <Button variant="outline" onClick={handleRefresh} disabled={refreshing}>
+              <RefreshCw className={refreshing ? "animate-spin" : ""} />
+              {refreshing ? "Actualizando…" : "Actualizar"}
+            </Button>
           </div>
-          <Progress aria-label="Documentos completados" className="h-2"
-            value={stats.totalDocuments ? Math.round(100 * stats.completedDocuments / stats.totalDocuments) : 0} />
-          <div className="flex flex-wrap justify-between gap-1 text-xs text-muted-foreground">
-            <span>{stats.completedDocuments} completados</span>
-            <span>{stats.pendingDocuments} pendientes</span>
-          </div>
-        </Card>
+        </div>
+      </motion.header>
+      <motion.section variants={itemVariants} aria-label="Resumen de la jornada" className="atlas-pulse">
         {[
+          { label: user?.role === "admin" ? "Documentos" : "Documentos de mi área", value: stats.totalDocuments,
+            note: stats.completedDocuments + " completados · " + stats.pendingDocuments + " pendientes", icon: FileText },
           { label: "Asistencia", value: stats.presentToday, note: stats.lateToday + " tardanzas", icon: Clock },
           { label: "Actividad", value: stats.recentMovements, note: "Movimientos recientes", icon: Activity },
           ...((user?.role === "admin" || user?.role === "supervisor")
             ? [{ label: "Usuarios activos", value: stats.totalUsers, note: stats.totalDepartments + " departamentos", icon: Users }]
             : []),
-        ].map(({ label, value, note, icon: Icon }) => (
-          <Card key={label} className="min-w-0 p-3">
-            <div className="flex items-center justify-between gap-1 text-sm font-semibold">
-              {label}<Icon className="h-4 w-4 shrink-0 text-primary" />
-            </div>
-            <p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
-            <p className="text-xs text-muted-foreground">{note}</p>
+        ].map(({ label, value, note, icon: Icon }, index) => (
+          <Card key={label}>
+            <div className="atlas-symbol"><Icon size={20} /></div>
+            <h2>{label}</h2>
+            <strong>{value}</strong>
+            <p>{note}</p>
+            {index === 0 && <Progress aria-label="Documentos completados" className="h-1"
+              value={stats.totalDocuments ? Math.round(100 * stats.completedDocuments / stats.totalDocuments) : 0} />}
           </Card>
         ))}
       </motion.section>
-        </div>
+      <div className="atlas-overview">
+        <div className="atlas-agenda min-w-0 space-y-5">
           <motion.div variants={itemVariants}>
-            <RoleWorkspacePanel
-              role={user?.role}
-              departmentName={department?.name ?? user?.departments?.name}
-              companyName={selectedCompany?.name}
-            />
+            <RoleWorkspacePanel role={user?.role} departmentName={department?.name ?? user?.departments?.name}
+              companyName={selectedCompany?.name} />
           </motion.div>
-      </div>
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(300px,30%)]">
-        <div className="min-w-0 space-y-5">
           <motion.div variants={itemVariants}>
             <Card className="border-border/80 bg-card">
               <CardContent className="p-4 sm:p-6">
                 <Tabs defaultValue="documents" className="w-full">
-                  <TabsList className="mb-6 grid w-full grid-cols-3 bg-muted">
+                  <TabsList className="mb-4 grid w-full grid-cols-3 bg-muted">
                     <TabsTrigger
                       value="documents"
                       className="text-sm data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
@@ -426,7 +387,7 @@ export default function DashboardPage() {
             </Card>
           </motion.div>
         </div>
-        <aside className="grid min-w-0 gap-5 sm:grid-cols-2 xl:grid-cols-1">
+        <aside className="atlas-personal grid min-w-0 gap-5">
           <AttendanceWidget />
           <UpcomingEventsWidget />
           {/* Identity Card */}

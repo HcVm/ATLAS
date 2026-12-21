@@ -848,7 +848,10 @@ export default function SalesPage() {
               </div>
             </Card>
           ) : (
-            <div className="grid gap-4">
+            <div className="atlas-ledger">
+              <div className="atlas-ledger-labels" aria-hidden="true">
+                <span>Cliente y referencia</span><span>Producto</span><span>Importe</span><span>Estado</span><span>Acciones</span>
+              </div>
               {filteredSales.map((sale, index) => (
                 <motion.div
                   key={sale.id}
@@ -865,9 +868,9 @@ export default function SalesPage() {
                             sale.sale_status === "rechazada" ? "bg-red-500" : "bg-slate-300 dark:bg-slate-700 group-hover:bg-indigo-500"
                         )} />
 
-                        <div className="flex-1 p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+                        <div className="atlas-ledger-row">
                           {/* Info Principal */}
-                          <div className="lg:col-span-4 space-y-1">
+                          <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <span className="text-xs font-mono bg-muted px-2 py-0.5 rounded text-slate-500">
                                 {sale.sale_number || "S/N"}
@@ -883,7 +886,7 @@ export default function SalesPage() {
                           </div>
 
                           {/* Producto */}
-                          <div className="lg:col-span-3 space-y-1">
+                          <div className="space-y-1">
                             <div className="flex items-center gap-2">
                               <p className="text-sm font-medium text-slate-700 dark:text-slate-200 line-clamp-1" title={sale.display_product_name}>
                                 {sale.display_product_name}
@@ -896,7 +899,7 @@ export default function SalesPage() {
                           </div>
 
                           {/* Monto y Estado */}
-                          <div className="lg:col-span-3 flex flex-col lg:items-end gap-2">
+                          <div className="atlas-ledger-value">
                             <p className="font-bold text-foreground">
                               S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </p>
@@ -907,7 +910,7 @@ export default function SalesPage() {
                           </div>
 
                           {/* Acciones */}
-                          <div className="lg:col-span-2 flex justify-end items-center gap-1.5">
+                          <div className="flex justify-end items-center gap-1.5">
                             <Button
                               type="button"
                               variant="outline"

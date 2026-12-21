@@ -68,7 +68,7 @@ export default function ValidateQuotationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-svh bg-background flex items-center justify-center">
+      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-muted-foreground">Validando cotización...</p>
@@ -79,7 +79,7 @@ export default function ValidateQuotationPage() {
 
   if (error) {
     return (
-      <div className="min-h-svh bg-background flex items-center justify-center p-4">
+      <div className="atlas-verification min-h-svh bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <XCircle className="h-16 w-16 text-red-500 mx-auto mb-4" />
@@ -101,7 +101,7 @@ export default function ValidateQuotationPage() {
   }
 
   return (
-    <div className="min-h-svh bg-background py-8 px-4">
+    <div className="atlas-verification min-h-svh bg-background py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />

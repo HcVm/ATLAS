@@ -78,7 +78,7 @@ const menuSections = {
     color: "text-blue-500",
     items: [
       {
-        title: "Dashboard",
+        title: "Inicio",
         url: "/dashboard",
         icon: LayoutDashboard,
         roles: ["admin", "supervisor", "user"],
@@ -611,16 +611,16 @@ export function AppSidebar() {
 
   return (
     <Sidebar className="flex flex-col border-r border-sidebar-border bg-sidebar transition-all duration-200">
-      <SidebarHeader className="shrink-0 border-b border-sidebar-border px-4 py-3.5">
+      <SidebarHeader className="h-[70px] shrink-0 justify-center px-5">
         <Link
           href="/dashboard"
           className="flex items-center rounded-lg px-1 py-1 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <AtlasLogo variant="inverted" size="md" />
+          <AtlasLogo size="lg" className="text-primary" />
         </Link>
       </SidebarHeader>
 
-      <SidebarContent className="flex-1 min-h-0 space-y-1.5 overflow-y-auto !overflow-x-hidden px-1 py-3 pb-6 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
+      <SidebarContent className="flex-1 min-h-0 space-y-0.5 overflow-y-auto !overflow-x-hidden px-1 py-3 pb-6 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent">
         {user?.role ? (
           <AnimatePresence>
             {Object.entries(menuSections).map(([sectionKey, section]) => {
@@ -642,7 +642,7 @@ export function AppSidebar() {
                               // @ts-ignore
                               section.sectionIcon && <section.sectionIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground/80 group-hover:text-foreground" />
                             }
-                            <span className="truncate leading-tight">{section.title}</span>
+                            <span className="truncate leading-tight">{section.title.charAt(0) + section.title.slice(1).toLowerCase()}</span>
                           </span>
                           <motion.span
                             animate={{ rotate: isExpanded ? 0 : -90 }}
@@ -671,11 +671,7 @@ export function AppSidebar() {
                                   >
                                     <item.icon className={`h-4 w-4 shrink-0 ${isActive ? "text-current" : "text-muted-foreground"}`} />
                                     <span className="truncate">{item.title}</span>
-                                    {item.title === "Notificaciones" && (
-                                      <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-semibold text-destructive-foreground">
-                                        <Bell className="h-2.5 w-2.5" />
-                                      </span>
-                                    )}
+
                                   </Link>
                                 </SidebarMenuButton>
                               </SidebarMenuItem>

@@ -13,9 +13,9 @@ const areas = [
 
 export default function HomePage() {
   return (
-    <div className="mx-auto flex min-h-svh max-w-[1440px] flex-col px-5 sm:px-10 lg:px-16">
+    <div className="atlas-landing mx-auto flex min-h-svh max-w-[1440px] flex-col px-5 sm:px-10 lg:px-16">
       <header className="flex h-20 items-center justify-between lg:h-24">
-        <AtlasLogo />
+        <AtlasLogo className="text-primary" size="lg" />
         <div className="flex items-center gap-2 sm:gap-4">
           <ThemeToggle />
           <Button asChild variant="outline" className="rounded-full">
@@ -24,22 +24,22 @@ export default function HomePage() {
         </div>
       </header>
       <main className="flex flex-1 flex-col justify-center">
-        <section className="grid overflow-hidden rounded-[2rem] bg-[#103b38] text-white lg:grid-cols-[45%_55%]">
+        <section className="atlas-landing-hero">
           <div className="flex flex-col items-start justify-center px-7 py-10 sm:p-12 xl:p-16">
-            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#ade5cf]">
+            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               <span className="h-0.5 w-8 bg-[#ffac60]" /> ERP multiempresa · Perú
             </p>
             <h1 className="mt-6 text-[2.65rem] font-semibold leading-[1.02] tracking-[-0.055em] sm:text-6xl lg:text-[4.5vw] xl:text-[4rem]">
-              Tu empresa,<br />de principio<br />a fin<span className="text-[#ffac60]">.</span>
+              Tu empresa,<br />de principio a fin<span className="text-[#ffac60]">.</span>
             </h1>
-            <p className="mt-5 max-w-md leading-relaxed text-[#c6ded8] sm:text-lg">
+            <p className="mt-5 max-w-md leading-relaxed text-slate-600 sm:text-lg">
               Conecta las ventas, el almacén y las finanzas de cada empresa en un solo espacio de trabajo.
             </p>
-            <Button asChild size="lg" className="mt-8 h-12 gap-5 rounded-full bg-[#ffb673] px-6 text-[#103b38] hover:bg-[#ffcc98]">
+            <Button asChild size="lg" className="mt-8 h-12 gap-5 px-6">
               <Link href="/login">Entrar a ATLAS <ArrowRight /></Link>
             </Button>
           </div>
-          <div aria-hidden="true" className="andes aspect-[3/2] lg:aspect-auto" />
+          <div aria-hidden="true" className="atlas-coast" />
         </section>
         <section aria-label="Áreas de trabajo" className="grid gap-7 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:py-12">
           {areas.map(({ icon: Icon, title, detail }) => (

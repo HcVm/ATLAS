@@ -146,7 +146,7 @@ export default function DocumentTrackingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-svh bg-background p-4">
+      <div className="atlas-verification min-h-svh bg-background p-4">
         <div className="max-w-2xl mx-auto">
           <Card>
             <CardContent className="pt-6">
@@ -164,7 +164,7 @@ export default function DocumentTrackingPage() {
 
   if (error || !document) {
     return (
-      <div className="min-h-svh bg-background p-4">
+      <div className="atlas-verification min-h-svh bg-background p-4">
         <div className="max-w-2xl mx-auto">
           <Card className="border-red-200 bg-red-50">
             <CardHeader>
@@ -185,7 +185,7 @@ export default function DocumentTrackingPage() {
   const statusBadge = statusBadges[document.status as string] || statusBadges.pending
 
   return (
-    <div className="min-h-svh bg-background p-4">
+    <div className="atlas-verification min-h-svh bg-background p-4">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6">
