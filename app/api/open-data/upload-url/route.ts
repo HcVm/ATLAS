@@ -1,9 +1,13 @@
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { put } from '@vercel/blob';
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 export async function POST(request: NextRequest): Promise<Response> {
   try {
+    const db = await createAuthenticatedServerClient()
+    const { data } = await db.auth.getUser()
+    if (!data.user) return NextResponse.json({ error: "Inicia sesión para importar" }, { status: 401 })
     if (!process.env.BLOB_READ_WRITE_TOKEN) {
       console.error("❌ BLOB_READ_WRITE_TOKEN no está configurado");
       return NextResponse.json(

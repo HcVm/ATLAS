@@ -123,20 +123,6 @@ export const COLUMN_MAPPING = {
   link_ficha_producto: ["Link Ficha Producto", "LINK FICHA PRODUCTO"],
   orden_digitalizada: ["Orden Digitalizada", "ORDEN DIGITALIZADA"],
   acuerdo_marco: ["Acuerdo Marco", "ACUERDO MARCO", "acuerdo_marco"],
-  fecha_inicio_vigencia: [
-    "Fecha Inicio Vigencia",
-    "FECHA INICIO VIGENCIA",
-    "Fecha Inicio Vigencia",
-    "FECHA INICIO VIGENCIA",
-  ],
-  fecha_fin_vigencia: ["Fecha Fin Vigencia", "FECHA FIN VIGENCIA", "Fecha Fin Vigencia", "FECHA FIN VIGENCIA"],
-  estado: ["Estado", "ESTADO"],
-  tipo_contratacion: ["Tipo Contratación", "TIPO CONTRATACIÓN", "Tipo Contratacion", "TIPO CONTRATACION"],
-  modalidad_seleccion: ["Modalidad Selección", "MODALIDAD SELECCIÓN", "Modalidad Seleccion", "MODALIDAD SELECCION"],
-  objeto_contratacion: ["Objeto Contratación", "OBJETO CONTRATACIÓN", "Objeto Contratacion", "OBJETO CONTRATACION"],
-  entidad_contratante: ["Entidad Contratante", "ENTIDAD CONTRATANTE"],
-  proveedor: ["Proveedor", "PROVEEDOR"],
-  monto_adjudicado: ["Monto Adjudicado", "MONTO ADJUDICADO", "Monto Adjudicado", "MONTO ADJUDICADO"],
 }
 
 export const REQUIRED_COLUMNS = [
@@ -145,6 +131,14 @@ export const REQUIRED_COLUMNS = [
   "ruc_entidad",
   "razon_social_proveedor",
   "ruc_proveedor",
+]
+
+// La tabla de Datos Abiertos exige estas columnas además de los identificadores.
+export const IMPORT_COLUMNS = [
+  ...REQUIRED_COLUMNS, "unidad_ejecutora", "procedimiento", "tipo_compra", "estado_orden_electronica",
+  "total_entregas", "nro_orden_fisica", "fecha_publicacion", "fecha_aceptacion", "catalogo", "categoria",
+  "nro_entrega", "fecha_inicio_entrega", "plazo_entrega", "fecha_fin_entrega", "dep_entrega", "prov_entrega",
+  "dist_entrega", "cantidad_entrega", "precio_unitario", "sub_total", "igv_entrega", "monto_total_entrega",
 ]
 
 export const DEFAULT_TARGET_BRANDS: string[] = []
@@ -211,14 +205,32 @@ export function processDateAsString(dateValue: any): string {
   }
 }
 
-export function parseNumericValue(value: any): number {
-  if (typeof value === "number") return value
-  if (typeof value === "string") {
-    const cleaned = value.replace(/[^\d.,-]/g, "")
-    const parsed = Number.parseFloat(cleaned.replace(",", "."))
-    return isNaN(parsed) ? 0 : parsed
+export function parseNumericValue(value: unknown): number {
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0
+  const text = String(value ?? "").replace(/[^\d.,-]/g, "")
+  const comma = text.lastIndexOf(",")
+  const dot = text.lastIndexOf(".")
+  const decimalComma = comma > dot && (dot >= 0 || !/^-?\d{1,3}(,\d{3})+$/.test(text))
+  const number = Number(decimalComma ? text.replace(/\./g, "").replace(",", ".") : text.replace(/,/g, ""))
+  return Number.isFinite(number) ? number : 0
+}
+
+export function findOpenDataHeader(rows: unknown[][]) {
+  for (const [index, row] of rows.slice(0, 20).entries()) {
+    const positions = new Map<string, number>()
+    row.forEach((value, i) => positions.set(normalizeString(String(value ?? "")), i))
+    const columns: Record<string, number> = {}
+    for (const [key, aliases] of Object.entries(COLUMN_MAPPING)) {
+      for (const alias of aliases) {
+        const position = positions.get(normalizeString(alias))
+        if (position == null) continue
+        columns[key] = position
+        break
+      }
+    }
+    if (columns.orden_electronica != null && columns.razon_social_proveedor != null) return { index, columns }
   }
-  return 0
+  throw new Error("No se encontraron Orden Electrónica y Razón Social Proveedor en las primeras 20 filas")
 }
 
 export function validateRow(row: any, rowIndex: number): string[] {
@@ -238,6 +250,13 @@ export function validateRow(row: any, rowIndex: number): string[] {
     errors.push(`Fila ${rowIndex + 7}: RUC Proveedor inválido: ${row.ruc_proveedor}`)
   }
 
+  for (const [field, value] of Object.entries(row)) {
+    if (!field.startsWith("fecha_")) continue
+    const date = new Date(String(value))
+    if (isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+      errors.push("Fila " + (rowIndex + 7) + ": fecha incorrecta en " + field)
+    }
+  }
   return errors
 }
 
@@ -257,6 +276,7 @@ export async function processDataChunk(
   chunkIndex: number,
   targetBrands: readonly string[] = [],
   brandAliases?: Record<string, string[]>,
+  firstRow = 7,
 ): Promise<{
   processedData: Database["public"]["Tables"]["open_data_entries"]["Insert"][]
   brandAlerts: Database["public"]["Tables"]["brand_alerts"]["Insert"][]
@@ -271,7 +291,7 @@ export async function processDataChunk(
   const columns = Object.entries(columnIndexes)
   for (let i = 0; i < dataRows.length; i++) {
     const row = dataRows[i]
-    const globalIndex = chunkIndex * MAX_ROWS_PER_CHUNK + i
+    const globalIndex = chunkIndex * MAX_ROWS_PER_CHUNK + i + firstRow - 7
 
     if (!row || row.every((cell) => isEmptyValue(cell))) {
       continue
@@ -285,6 +305,7 @@ export async function processDataChunk(
     for (const [dbField, excelIndex] of columns) {
       const value = row[excelIndex]
 
+      if (dbField === "acuerdo_marco") continue
       if (dbField.includes("fecha")) {
         mappedRow[dbField] = processDateAsString(value)
       } else if (
@@ -314,7 +335,6 @@ export async function processDataChunk(
     const rowErrors = validateRow(mappedRow, globalIndex)
     if (rowErrors.length > 0) {
       errors.push(...rowErrors)
-      if (errors.length > 20) break
       continue
     }
 

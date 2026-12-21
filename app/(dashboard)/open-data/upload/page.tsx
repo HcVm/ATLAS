@@ -56,6 +56,7 @@ interface UploadStats {
   processedRows: number
   insertedRows: number
   filteredRows: number
+  seconds: number
   chunks: number
   brandAlerts: number
   errors: string[]
@@ -115,6 +116,7 @@ export default function OpenDataUploadPage() {
       return
     }
 
+    const started = performance.now()
     setUploading(true)
     setProgress(0)
     setError(null)
@@ -126,50 +128,25 @@ export default function OpenDataUploadPage() {
       const [buffer, XLSX, processing] = await Promise.all([
         file.arrayBuffer(), import("xlsx"), import("@/lib/open-data-processing"),
       ])
-      const { COLUMN_MAPPING, REQUIRED_COLUMNS, normalizeString, processDataChunk, MAX_ROWS_PER_CHUNK } = processing
+      const { findOpenDataHeader, IMPORT_COLUMNS, processDataChunk, MAX_ROWS_PER_CHUNK } = processing
       const workbook = XLSX.read(buffer, { type: "array" })
       const sheetName = workbook.SheetNames[0]
       const sheet = workbook.Sheets[sheetName]
       const rawData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null }) as any[][]
 
-      if (!rawData || rawData.length < 7) {
-        throw new Error("El archivo no contiene suficientes datos o el formato es incorrecto")
-      }
-
-      const headers = rawData[5] as string[]
-      const totalRows = rawData.length - 6
-
-      setCurrentAction(`Analizando ${totalRows} filas...`)
-      setProgress(10)
-
-      // 2. Mapear columnas (Lógica extraída de processDataChunk)
-      const columnIndexes: { [key: string]: number } = {}
-      const positions = new Map<string, number>()
-      headers.forEach((header, index) => {
-        if (!header) return
-        const key = normalizeString(String(header).trim())
-        if (!positions.has(key)) positions.set(key, index)
-      })
-      for (const [field, names] of Object.entries(COLUMN_MAPPING)) {
-        for (const name of names) {
-          const index = positions.get(normalizeString(name.trim()))
-          if (index === undefined) continue
-          columnIndexes[field] = index
-          break
-        }
-      }
-
-      const missingRequired = REQUIRED_COLUMNS.filter((col) => !(col in columnIndexes))
+      const { index, columns: columnIndexes } = findOpenDataHeader(rawData)
+      const first = index + 1
+      const totalRows = rawData.length - first
+      if (!totalRows) throw new Error("El archivo no contiene filas de datos")
+      const missingRequired = IMPORT_COLUMNS.filter((col) => !(col in columnIndexes))
       if (missingRequired.length > 0) {
         throw new Error(`Faltan columnas críticas: ${missingRequired.join(", ")}`)
       }
 
-      // 3. OMITIDO: No resetear para permitir datos incrementales
       const codigoAcuerdoMarco = selectedAcuerdo.split(" ")[0].trim()
-      // ... código eliminado para evitar borrar datos ...
       setProgress(20)
 
-      // 4. Procesar y subir en chunks
+      // Los lotes de lectura se envían en bloques menores.
       const trimmedAcuerdoMarco = selectedAcuerdo.trim()
       const chunkCount = Math.ceil(totalRows / MAX_ROWS_PER_CHUNK)
 
@@ -180,7 +157,7 @@ export default function OpenDataUploadPage() {
       const allErrors: string[] = []
 
       for (let i = 0; i < chunkCount; i++) {
-        const start = 6 + i * MAX_ROWS_PER_CHUNK
+        const start = first + i * MAX_ROWS_PER_CHUNK
         const chunk = rawData.slice(start, start + MAX_ROWS_PER_CHUNK)
         setCurrentAction(`Procesando lote ${i + 1}/${chunkCount}...`)
 
@@ -190,7 +167,7 @@ export default function OpenDataUploadPage() {
           columnIndexes,
           trimmedAcuerdoMarco,
           codigoAcuerdoMarco,
-          i
+          i, [], undefined, first + 1
         )
 
         totalProcessed += chunkResult.processedData.length
@@ -198,25 +175,24 @@ export default function OpenDataUploadPage() {
         allErrors.push(...chunkResult.errors)
 
         // Subir a API si hay datos
-        if (chunkResult.processedData.length > 0) {
+        for (let offset = 0; offset < chunkResult.processedData.length; offset += 500) {
           const uploadRes = await fetch("/api/open-data/upload-chunk", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              entries: chunkResult.processedData,
-              alerts: chunkResult.brandAlerts
+              entries: chunkResult.processedData.slice(offset, offset + 500)
             })
           })
 
           if (!uploadRes.ok) {
-            const errData = await uploadRes.json()
-            throw new Error(errData.message || "Error al subir lote")
+            const errData = await uploadRes.json().catch(() => ({}))
+            throw new Error((errData.message || "Error al subir lote") + " Filas nuevas confirmadas: " + totalInserted + ". Puedes reintentar sin duplicarlas.")
           }
 
           const uploadData = await uploadRes.json()
           totalInserted += uploadData.insertedCount
           totalBrandAlerts += uploadData.brandAlertsCount
-          if (uploadData.errors) allErrors.push(...uploadData.errors)
+          setProgress(20 + 80 * (i + Math.min(1, (offset + 500) / chunkResult.processedData.length)) / chunkCount)
         }
 
         // Actualizar progreso
@@ -233,6 +209,7 @@ export default function OpenDataUploadPage() {
         processedRows: totalProcessed,
         insertedRows: totalInserted,
         filteredRows: totalFiltered,
+        seconds: (performance.now() - started) / 1000,
         chunks: chunkCount,
         brandAlerts: totalBrandAlerts,
         errors: allErrors,
@@ -241,7 +218,8 @@ export default function OpenDataUploadPage() {
         fileName: file.name
       })
 
-      toast.success("Carga completada exitosamente")
+      if (allErrors.length) toast.warning("Carga con filas rechazadas. Revisa las advertencias.")
+      else toast.success("Carga completada")
 
     } catch (error: any) {
       console.error("Error en carga:", error)
@@ -447,7 +425,7 @@ export default function OpenDataUploadPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-lg">
                       <CheckCircle className="h-5 w-5" />
-                      Carga Exitosa
+                      {uploadStats.errors.length ? "Carga con advertencias" : "Carga completada"}
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -466,10 +444,11 @@ export default function OpenDataUploadPage() {
                       </div>
                       <div className="p-3 bg-card rounded-lg border border-slate-100 dark:border-slate-800">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Tiempo</p>
-                        <p className="font-bold text-lg text-blue-600 dark:text-blue-400">~{(uploadStats.chunks * 0.5).toFixed(1)}s</p>
+                        <p className="font-bold text-lg text-blue-600 dark:text-blue-400">{uploadStats.seconds.toFixed(1)}s</p>
                       </div>
                     </div>
 
+                    <p className="text-sm">Duplicadas {uploadStats.processedRows - uploadStats.insertedRows} · Filtradas {uploadStats.filteredRows} · Omitidas {uploadStats.totalRows - uploadStats.processedRows - uploadStats.filteredRows}</p>
                     {uploadStats.errors.length > 0 && (
                       <div className="space-y-2 pt-2">
                         <Separator className="bg-emerald-200 dark:bg-emerald-800/30" />
@@ -496,22 +475,22 @@ export default function OpenDataUploadPage() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Info className="h-5 w-5 text-blue-500" />
-                Nueva Tecnología de Carga
+                Cómo se importa el archivo
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
               <p>
-                Hemos actualizado el sistema de carga para procesar archivos directamente en tu navegador.
+                El catálogo de Datos Abiertos se comparte entre empresas. La carga agrega líneas nuevas sin borrar las anteriores.
               </p>
               <ul className="space-y-2 list-disc pl-4">
-                <li>Sin límite de 5MB por archivo.</li>
-                <li>Procesamiento más rápido y seguro.</li>
-                <li>Validación instantánea de columnas.</li>
-                <li>Barra de progreso en tiempo real.</li>
+                <li>Selecciona un archivo Excel de hasta 100 MB.</li>
+                <li>Coloca las cabeceras en las primeras 20 filas de la primera hoja.</li>
+                <li>Se excluyen las órdenes terminadas en -0.</li>
+                <li>Puedes reintentar la carga sin repetir las líneas ya importadas.</li>
               </ul>
               <div className="pt-2">
                 <Badge variant="secondary" className="bg-blue-50 text-blue-700 border-blue-200">
-                  Client-Side Processing v2.0
+                  Hasta 500 filas por envío
                 </Badge>
               </div>
             </CardContent>

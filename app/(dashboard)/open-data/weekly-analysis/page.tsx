@@ -34,6 +34,11 @@ import {
 
 export default function WeeklyAnalysisPage() {
     const { selectedCompany } = useCompany()
+    return <WeeklyReport key={selectedCompany?.id} />
+}
+
+function WeeklyReport() {
+    const { selectedCompany } = useCompany()
     const [file, setFile] = useState<File | null>(null)
     const [isProcessing, setIsProcessing] = useState(false)
     const [reportData, setReportData] = useState<any | null>(null)
@@ -62,12 +67,12 @@ export default function WeeklyAnalysisPage() {
 
         setIsProcessing(true)
         try {
-      const [arrayBuffer, XLSX] = await Promise.all([file.arrayBuffer(), import("xlsx")])
+            const [arrayBuffer, XLSX, processing] = await Promise.all([file.arrayBuffer(), import("xlsx"), import("@/lib/open-data-processing")])
             const workbook = XLSX.read(arrayBuffer)
             const worksheetName = workbook.SheetNames[0]
             const worksheet = workbook.Sheets[worksheetName]
             const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) // Get raw array of arrays
-            analyzeData(jsonData)
+            analyzeData(jsonData, processing)
         } catch (error) {
             console.error("Error processing file:", error)
             toast.error("Error al procesar el archivo. Verifique el formato.")
@@ -76,64 +81,42 @@ export default function WeeklyAnalysisPage() {
         }
     }
 
-    const analyzeData = (data: any[]) => {
+    const analyzeData = (data: any[], { findOpenDataHeader, parseNumericValue: parseAmount, normalizeString, isEmptyValue }: typeof import("@/lib/open-data-processing")) => {
         if (!data || data.length === 0) {
             toast.error("El archivo está vacío o no tiene datos válidos.")
             return
         }
 
         // Column Constants based on User Request
-        const COL_ORDEN = "Orden Electrónica"
         const COL_PROVEEDOR = "Razón Social Proveedor"
         const COL_MONTO = "Monto Total Entrega" // Using the delivery amount as it's more specific to the item
         const COL_PRODUCTO = "Descripción Ficha Producto"
         const COL_FECHA = "Fecha Aceptación"
 
-        // Check if critical columns exist in the first row
-        // Skipped: Header search moved into loop below
-        // const firstRow = data[0]
-        // if (!firstRow.hasOwnProperty(COL_ORDEN) || !firstRow.hasOwnProperty(COL_PROVEEDOR)) { ... }
-
-        const myCompanyKeyword = selectedCompany?.name || ""
-        const normalize = (s: string) => s?.toString().toUpperCase().trim() || ""
+        const normalize = (s: unknown) => s?.toString().toUpperCase().trim() || ""
 
         let mySalesTotal = 0
         let mySalesCount = 0
         let totalMarketSales = 0
 
-        const COL_ENTIDAD = "Razón Social Entidad"
-        const COL_PRECIO_UNITARIO = "Precio Unitario"
-        const COL_ACUERDO = "Acuerdo Marco"
-        const COL_CATALOGO = "Catálogo"
-        // New Columns for Delivery Info
-        const COL_DEP_ENTREGA = "Dep. Entrega"
-        const COL_PROV_ENTREGA = "Prov. Entrega"
-        const COL_DIST_ENTREGA = "Dist. Entrega"
-
-        const COL_DIR_ENTREGA = "Dirección Entrega"
-        const COL_CANTIDAD = "Cantidad Entrega"
-
         const COL_TOTAL_ORDEN = "Total Orden Electrónica"
-        const COL_NRO_PARTE = "Nro. Parte"
 
-        const competitors: Record<string, number> = {}
-        const entities: Record<string, number> = {}
-        const products: Record<string, { count: number, totalAmount: number, minPrice: number, maxPrice: number, sumUnitPrices: number }> = {}
+        const competitors: Record<string, number> = Object.create(null)
+        const entities: Record<string, number> = Object.create(null)
+        const products: Record<string, { count: number, totalAmount: number, minPrice: number, maxPrice: number, sumUnitPrices: number }> = Object.create(null)
 
         let processedRows = 0
-        let acuerdoValid = ""
-        let catalogoValid = ""
         const detailedOrders: any[] = []
 
 
 
-        let headerRowIndex = -1
+        const { index: headerRowIndex, columns } = findOpenDataHeader(data)
         let headerAcuerdo = ""
         let headerCatalogo = ""
         let headerFechas = ""
 
         // Scan first 20 rows for Metadata + Header Row
-        for (let i = 0; i < Math.min(data.length, 20); i++) {
+        for (let i = 0; i < headerRowIndex; i++) {
             const rowArr = (data[i] as any[]) || []
             // Clean values for string matching
             const rowValues = rowArr.map(v => (v?.toString() || "").trim()).filter(v => v.length > 0)
@@ -154,109 +137,47 @@ export default function WeeklyAnalysisPage() {
                 headerFechas = rowValues.join(" ")
             }
 
-            // Header Detection
-            if (rowArr.includes(COL_ORDEN) && rowArr.includes(COL_PROVEEDOR)) {
-                headerRowIndex = i
-            }
         }
 
-        if (headerRowIndex === -1) {
-            toast.error(`No se encontró la fila de cabecera con '${COL_ORDEN}' y '${COL_PROVEEDOR}'.`)
-            return
-        }
-
-        // Prepare for Data Processing
-        const headers = (data[headerRowIndex] as any[]).map(h => (h?.toString() || "").trim())
         const dataRows = data.slice(headerRowIndex + 1)
-
-        // Column Indices
-        const idxOrden = headers.indexOf(COL_ORDEN)
-        const idxProveedor = headers.indexOf(COL_PROVEEDOR)
-        const idxMonto = headers.indexOf(COL_MONTO)
-        const idxProducto = headers.indexOf(COL_PRODUCTO)
-        const idxEntidad = headers.indexOf(COL_ENTIDAD)
-        const idxPrecio = headers.indexOf(COL_PRECIO_UNITARIO)
-        const idxAcuerdo = headers.indexOf(COL_ACUERDO)
-        const idxCatalogo = headers.indexOf(COL_CATALOGO)
-        // const idxFecha = headers.indexOf(COL_FECHA)
-
-        // New Delivery Columns
-        const idxDep = headers.indexOf(COL_DEP_ENTREGA)
-        const idxProv = headers.indexOf(COL_PROV_ENTREGA)
-        const idxDist = headers.indexOf(COL_DIST_ENTREGA)
-
-        const idxDir = headers.indexOf(COL_DIR_ENTREGA)
-        const idxCant = headers.indexOf(COL_CANTIDAD)
-
-        const idxTotalOrden = headers.indexOf(COL_TOTAL_ORDEN)
-        const idxNroParte = headers.indexOf(COL_NRO_PARTE)
-
-        if (idxOrden === -1 || idxProveedor === -1) {
-            toast.error("Columnas críticas no encontradas en la fila de cabecera detectada.")
+        const headers = data[headerRowIndex].map((h: unknown) => normalizeString(String(h ?? "")))
+        const idxTotalOrden = headers.indexOf(normalizeString(COL_TOTAL_ORDEN))
+        const { orden_electronica: idxOrden, razon_social_proveedor: idxProveedor, monto_total_entrega: idxMonto,
+            descripcion_ficha_producto: idxProducto, razon_social_entidad: idxEntidad, precio_unitario: idxPrecio,
+            acuerdo_marco: idxAcuerdo, catalogo: idxCatalogo, dep_entrega: idxDep, prov_entrega: idxProv,
+            dist_entrega: idxDist, direccion_entrega: idxDir, cantidad_entrega: idxCant, nro_parte: idxNroParte } = columns
+        if (idxTotalOrden < 0 && idxMonto == null && idxPrecio == null) {
+            toast.error("Faltan importes para el informe.")
             return
         }
-
-        const uniqueOrders = new Set<string>()
+        const totals = new Map<string, { sum: number; stated?: number; provider: string; entity: string; own: boolean }>()
+        const companyRuc = normalize(selectedCompany?.ruc)
+        const companyName = normalize(selectedCompany?.name)
+        const companyCode = normalize(selectedCompany?.code)
 
         dataRows.forEach((rowArray: any) => {
-            const getValue = (idx: number) => (idx !== -1 && rowArray[idx]) ? rowArray[idx] : undefined
+            const getValue = (idx: number) => rowArray[idx]
 
             // 1. FILTERING
-            const orden = getValue(idxOrden)?.toString() || ""
-            if (!orden.endsWith("-1")) return // Only specific status? Or ensure correct filter.
+            const orden = getValue(idxOrden)?.toString().trim() || ""
+            if (!orden.endsWith("-1")) return
 
             processedRows++
 
             const provider = normalize(getValue(idxProveedor))
             const entity = normalize(getValue(idxEntidad))
 
-            const parseAmount = (val: any) => {
-                if (typeof val === 'number') return val
-                if (typeof val === 'string') return parseFloat(val.replace(/[^0-9.-]+/g, ""))
-                return 0
-            }
-
-            // Price & Quantity
-            let unitPrice = parseAmount(getValue(idxPrecio))
-            let quantity = parseFloat(getValue(idxCant)?.toString() || "1")
-
-            // Fallbacks
-            if (isNaN(unitPrice)) unitPrice = 0
-            if (isNaN(quantity)) quantity = 1
-
-            const lineTotal = unitPrice * quantity
-            const orderTotalValue = parseAmount(getValue(idxTotalOrden)) || lineTotal // Fallback to line if missing
-
-            const product = getValue(idxProducto) ? normalize(getValue(idxProducto)) : "DESCONOCIDO"
-
-            // --- Order Level Aggregations (Once per Order) ---
-            if (!uniqueOrders.has(orden)) {
-                uniqueOrders.add(orden)
-                totalMarketSales += orderTotalValue
-
-                // Identify My Company
-                const companyName = normalize(selectedCompany?.name || "")
-                const companyCode = normalize(selectedCompany?.code || "")
-                const companyRuc = normalize(selectedCompany?.ruc || "")
-
-                const isMe = selectedCompany && (
-                    (companyName && provider.includes(companyName)) ||
-                    (companyCode && provider.includes(companyCode)) ||
-                    (companyRuc && provider.includes(companyRuc))
-                )
-
-                if (isMe) {
-                    mySalesTotal += orderTotalValue
-                    mySalesCount++
-                } else {
-                    competitors[provider] = (competitors[provider] || 0) + orderTotalValue
-                }
-
-                // Entity Analysis
-                if (entity) {
-                    entities[entity] = (entities[entity] || 0) + orderTotalValue
-                }
-            }
+            const unitPrice = parseAmount(getValue(idxPrecio))
+            const quantity = isEmptyValue(getValue(idxCant)) ? 1 : parseAmount(getValue(idxCant))
+            const lineTotal = isEmptyValue(getValue(idxMonto)) ? unitPrice * quantity : parseAmount(getValue(idxMonto))
+            const product = normalize(getValue(idxProducto)) || "DESCONOCIDO"
+            const ruc = normalize(getValue(columns.ruc_proveedor))
+            const own = companyRuc && /^\d{11}$/.test(ruc) ? companyRuc === ruc :
+                !!provider && (provider === companyName || provider === companyCode)
+            const group = totals.get(orden) ?? { sum: 0, stated: undefined, provider, entity, own }
+            group.sum += Math.round(lineTotal * 100)
+            if (!isEmptyValue(getValue(idxTotalOrden))) group.stated = parseAmount(getValue(idxTotalOrden))
+            totals.set(orden, group)
 
             // Fallback metadata if not in header
             if (!headerAcuerdo && getValue(idxAcuerdo)) headerAcuerdo = getValue(idxAcuerdo)
@@ -273,8 +194,6 @@ export default function WeeklyAnalysisPage() {
             products[product].maxPrice = Math.max(products[product].maxPrice, unitPrice)
 
             // Collect Detailed Order Info
-            // Only keep relevant ones (e.g., significant amount or just all? Limit to avoid memory issues if massive)
-            // For checking purposes, we take all, but Sort/Slice later.
             detailedOrders.push({
                 orderId: orden,
                 product: product,
@@ -286,9 +205,9 @@ export default function WeeklyAnalysisPage() {
                 province: normalize(getValue(idxProv)),
                 district: normalize(getValue(idxDist)),
                 address: getValue(idxDir)?.toString() || "",
-                quantity: getValue(idxCant)?.toString() || "1",
+                quantity: String(quantity),
 
-                totalOrder: parseAmount(getValue(idxTotalOrden)),
+                totalOrder: 0,
                 partNumber: getValue(idxNroParte)?.toString() || ""
             })
         })
@@ -296,6 +215,22 @@ export default function WeeklyAnalysisPage() {
         if (processedRows === 0) {
             toast.warning("No se encontraron registros válidos (terminados en -1). Verifique el archivo.")
             return
+        }
+
+        for (const group of totals.values()) {
+            const amount = group.stated ?? group.sum / 100
+            totalMarketSales += amount
+            if (group.own) {
+                mySalesTotal += amount
+                mySalesCount++
+            } else {
+                competitors[group.provider] = (competitors[group.provider] || 0) + amount
+            }
+            if (group.entity) entities[group.entity] = (entities[group.entity] || 0) + amount
+        }
+        for (const line of detailedOrders) {
+            const group = totals.get(line.orderId)!
+            line.totalOrder = group.stated ?? group.sum / 100
         }
 
         // Competitor Ranking (Top 10)
@@ -337,10 +272,10 @@ export default function WeeklyAnalysisPage() {
             topProducts,
             orders,
 
-            acuerdo: acuerdoValid,
-            catalogo: catalogoValid,
-            acuerdoLabel: headerAcuerdo || (data[1] ? (data[1][2] || "") : ""),
-            dateRangeLabel: headerFechas || (data[3] ? (data[3][2] || "") : ""),
+            acuerdo: headerAcuerdo,
+            catalogo: headerCatalogo,
+            acuerdoLabel: headerAcuerdo,
+            dateRangeLabel: headerFechas,
             mappedColumns: { providerCol: COL_PROVEEDOR, amountCol: COL_MONTO, productCol: COL_PRODUCTO, dateCol: COL_FECHA }
         })
 
@@ -369,7 +304,7 @@ export default function WeeklyAnalysisPage() {
         const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
             import("jspdf"), import("jspdf-autotable"),
         ])
-        const doc = new jsPDF('l', 'mm', 'a4')
+        const doc = new jsPDF({ orientation: "landscape", compress: true })
         const today = new Date().toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         const pageWidth = doc.internal.pageSize.width
         const pageHeight = doc.internal.pageSize.height
@@ -423,7 +358,7 @@ export default function WeeklyAnalysisPage() {
         doc.setFontSize(10)
         doc.setTextColor(100)
         doc.setFont("helvetica", "normal")
-        doc.text("Generado automáticamente vía Datos Abiertos", 14, 46)
+        doc.text(selectedCompany?.name || "Datos Abiertos", 14, 46)
 
         // --- Metadata Section ---
         const metaY = 55
@@ -444,7 +379,7 @@ export default function WeeklyAnalysisPage() {
 
             // Basic text wrap for long values
             const splitText = doc.splitTextToSize(value, 80)
-            doc.text(splitText, x, y + 4)
+            doc.text(splitText.length > 2 ? [splitText[0], splitText[1].slice(0, -3) + "..."] : splitText, x, y + 4)
         }
 
         const acuerdoLabel = reportData.acuerdoLabel || reportData.acuerdo || "No especificado"
@@ -454,6 +389,7 @@ export default function WeeklyAnalysisPage() {
         drawMetaItem("Acuerdo Marco", acuerdoLabel, 20, metaY + 8)
         drawMetaItem("Periodo Analizado", periodoLabel, 110, metaY + 8)
 
+        drawMetaItem("Catálogo", catalogo, 20, metaY + 22)
         drawMetaItem("Fecha de Generación", today, 110, metaY + 22)
 
         // --- Executive Summary ---
@@ -524,11 +460,11 @@ export default function WeeklyAnalysisPage() {
             const productString = `${o.product}\nPN: ${o.partNumber || "N/A"}`
 
             tableData.push([
-                isNewGroup ? o.orderId : "",
+                o.orderId,
                 productString,
-                isNewGroup ? locationString : "",
-                isNewGroup ? o.provider.substring(0, 50) : "",
-                isNewGroup ? o.entity.substring(0, 50) : "",
+                locationString,
+                o.provider,
+                o.entity,
                 o.quantity,
                 formatCurrency(o.unitPrice),
                 isNewGroup ? formatCurrency(o.totalOrder) : ""
@@ -537,7 +473,7 @@ export default function WeeklyAnalysisPage() {
 
         autoTable(doc, {
             startY: currentY + 10,
-            head: [['Orden', 'Producto', 'Lugar de Entrega', 'Proveedor', 'Entidad', 'Cant', 'P. Unit', 'Total Orden']],
+            head: [['Orden', 'Producto', 'Lugar de Entrega', 'Proveedor', 'Entidad', 'Cant.', 'P. Unit', 'Total Orden']],
             body: tableData,
             margin: { top: 20, right: 5, bottom: 35, left: 5 }, // Increased bottom margin to avoid footer overlap
             headStyles: {
@@ -547,12 +483,12 @@ export default function WeeklyAnalysisPage() {
                 valign: 'middle'
             },
             columnStyles: {
-                0: { cellWidth: 25 }, // Orden
+                0: { cellWidth: 30 }, // Orden
                 1: { cellWidth: 90 }, // Producto (Max Width)
                 2: { cellWidth: 55 }, // Lugar 
                 3: { cellWidth: 25 }, // Prov Name
                 4: { cellWidth: 25 }, // Ent Name
-                5: { cellWidth: 12, halign: 'center' }, // Cant
+                5: { cellWidth: 17, halign: 'center' }, // Cant
                 6: { cellWidth: 20, halign: 'right' }, // P Unit
                 7: { cellWidth: 25, halign: 'right', fontStyle: 'bold' } // Total
             },
@@ -636,10 +572,10 @@ export default function WeeklyAnalysisPage() {
         }
 
         const safeDate = today.replace(/[\/:\s,]/g, '-').replace(/--/g, '-')
-        const safeCatalogo = (reportData.catalogo || "General").replace(/[^a-zA-Z0-9]/g, '_')
-        const safePeriodo = (reportData.dateRangeLabel || safeDate).replace(/[^a-zA-Z0-9-]/g, '_').substring(0, 20)
+        const safeCatalogo = String(catalogo).replace(/[^a-zA-Z0-9]/g, "_").slice(0, 55)
+        const safePeriodo = (reportData.dateRangeLabel || safeDate).replace(/[^a-zA-Z0-9-]+/g, "_").slice(0, 60)
 
-        doc.save(`ATLAS_Reporte_${safeCatalogo}_${safePeriodo}.pdf`)
+        doc.save(`ATLAS_${selectedCompany?.code || "Reporte"}_${safeCatalogo}_${safePeriodo}.pdf`)
     }
 
     return (
@@ -679,7 +615,7 @@ export default function WeeklyAnalysisPage() {
                                 <Button onClick={(e) => {
                                     e.stopPropagation()
                                     processFile()
-                                }} disabled={isProcessing} className="mt-2">
+                                }} disabled={isProcessing || !selectedCompany} className="mt-2">
                                     {isProcessing ? (
                                         <>
                                             <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Procesando...

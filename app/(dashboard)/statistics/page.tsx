@@ -2,7 +2,7 @@
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
-import { countBy } from "@/lib/list-reads"
+import { countBy, readRows } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -80,16 +80,15 @@ interface WarehouseStats {
     totalProducts: number
     lowStockCount: number
   }
-  movementsByType: Array<{ name: string; value: number; color: string }>
   movementsByMonth: Array<{
     name: string
-    month: string
+    month: number
     year: number
     entries: number
     exits: number
     adjustments: number
+    transfers: number
   }>
-  topProducts: Array<{ name: string; value: number }>
 }
 
 const renderGradients = () => (
@@ -223,9 +222,7 @@ export default function StatisticsPage() {
       totalProducts: 0,
       lowStockCount: 0,
     },
-    movementsByType: [],
     movementsByMonth: [],
-    topProducts: [],
   })
 
   useEffect(() => {
@@ -234,9 +231,11 @@ export default function StatisticsPage() {
     }
   }, [user, selectedCompany])
 
+  const [failed, setFailed] = useState(false)
   const beginStats = useLatestRead()
   const fetchStatistics = async (isRefresh = false) => {
     const signal = beginStats()
+    setFailed(false)
     if (isRefresh) {
       setRefreshing(true)
     } else {
@@ -264,10 +263,6 @@ export default function StatisticsPage() {
         documentsQuery = documentsQuery.or(`created_by.eq.${user.id},current_department_id.eq.${user.department_id}`)
       }
 
-      const movementsQuery = supabase.from("document_movements").select("to_department_id, created_at")
-
-      if (selectedCompany) movementsQuery.eq("company_id", selectedCompany.id)
-
       let usersCountQuery = supabase.from("profiles").select("*", { count: "exact", head: true })
       if (selectedCompany) {
         usersCountQuery = usersCountQuery.eq("company_id", selectedCompany.id)
@@ -287,27 +282,36 @@ export default function StatisticsPage() {
         productsQuery = productsQuery.eq("company_id", selectedCompany.id)
       }
 
-      const fullQuery = supabase.from("inventory_movements")
-        .select("movement_type, movement_date, created_at, product_id, products(name)")
-        .order("created_at", { ascending: false })
-        .limit(1000)
-      if (selectedCompany) fullQuery.eq("company_id", selectedCompany.id)
-
+      const documentMoves = readRows((from, to) => {
+        const query = supabase.from("document_movements").select("to_department_id, created_at")
+        if (selectedCompany) query.eq("company_id", selectedCompany.id)
+        return query.order("id").range(from, to).abortSignal(signal)
+      })
+      const now = new Date()
+      const since = new Date(Date.UTC(now.getFullYear(), now.getMonth() - 5, 1)).toISOString().slice(0, 10)
+      const inventory = readRows((from, to) => {
+        const query = supabase.from("inventory_movements")
+          .select("movement_type, movement_date, created_at")
+          .or("movement_date.gte." + since + ",and(movement_date.is.null,created_at.gte." + since + ")")
+        if (selectedCompany) query.eq("company_id", selectedCompany.id)
+        return query.order("created_at", { ascending: false }).order("id").range(from, to).abortSignal(signal)
+      })
       const [deptResult, docResult, moveResult, userResult, productResult, inventoryResult] = await Promise.all([
         departmentsQuery.abortSignal(signal),
         documentsQuery.abortSignal(signal),
-        movementsQuery.abortSignal(signal),
+        documentMoves,
         usersCountQuery.abortSignal(signal),
         productsQuery.abortSignal(signal),
-        fullQuery.abortSignal(signal),
+        inventory,
       ])
       if (signal.aborted) return
+      for (const result of [deptResult, docResult, userResult, productResult]) if (result.error) throw result.error
       const departments = deptResult.data
       const documents = docResult.data
-      const movements = moveResult.data ?? []
+      const movements = moveResult
       const totalUsers = userResult.count
       const products = productResult.data
-      const inventoryMovements = inventoryResult.data ?? []
+      const inventoryMovements = inventoryResult
 
       const processedStats = processStatistics(documents || [], movements, departments || [], totalUsers || 0)
       setStats(processedStats)
@@ -316,6 +320,7 @@ export default function StatisticsPage() {
       setWarehouseStats(warehouseProcessed as unknown as WarehouseStats)
 
     } catch (error) {
+      if (!signal.aborted) setFailed(true)
       console.error("Error fetching statistics:", error)
     } finally {
       if (signal.aborted) return
@@ -510,22 +515,8 @@ export default function StatisticsPage() {
       }
     })
 
-    const movementTypes: Record<string, any> = {
-      entrada: { name: "Entradas", value: 0, color: "#10B981" },
-      salida: { name: "Salidas", value: 0, color: "#EF4444" },
-      ajuste: { name: "Ajustes", value: 0, color: "#F59E0B" },
-      transferencia: { name: "Transferencias", value: 0, color: "#8B5CF6" },
-    }
-
-    movements.forEach((movement) => {
-      const movementType = movement.movement_type
-      if (movementTypes[movementType]) {
-        movementTypes[movementType].value++
-      }
-    })
-
     const now = new Date()
-    const months: Array<{ name: string; month: number; year: number; entries: number; exits: number; adjustments: number }> = []
+    const months: WarehouseStats["movementsByMonth"] = []
     for (let i = 5; i >= 0; i--) {
       const month = new Date(now.getFullYear(), now.getMonth() - i, 1)
       months.push({
@@ -535,6 +526,7 @@ export default function StatisticsPage() {
         entries: 0,
         exits: 0,
         adjustments: 0,
+        transfers: 0,
       })
     }
 
@@ -549,23 +541,11 @@ export default function StatisticsPage() {
           monthData.exits++
         } else if (movement.movement_type === "ajuste") {
           monthData.adjustments++
+        } else if (movement.movement_type === "transferencia") {
+          monthData.transfers++
         }
       }
     })
-
-    const productMovements: Record<string, number> = {}
-    movements.forEach((movement) => {
-      const productName = movement.products?.name || `Producto ID: ${movement.product_id || "Desconocido"}`
-      if (!productMovements[productName]) {
-        productMovements[productName] = 0
-      }
-      productMovements[productName]++
-    })
-
-    const topProducts = Object.entries(productMovements)
-      .map(([name, count]) => ({ name, value: count }))
-      .sort((a, b) => b.value - a.value)
-      .slice(0, 10)
 
     return {
       productsByCategory: Object.values(categoryStats).filter((item: any) => item.value > 0),
@@ -577,9 +557,7 @@ export default function StatisticsPage() {
         totalProducts: products.length,
         lowStockCount,
       },
-      movementsByType: Object.values(movementTypes).filter((item: any) => item.value > 0),
       movementsByMonth: months,
-      topProducts,
     }
   }
 
@@ -594,6 +572,8 @@ export default function StatisticsPage() {
       </div>
     )
   }
+
+  if (failed) return <div role="alert">No se pudo completar la consulta. <Button onClick={() => fetchStatistics()}>Reintentar</Button></div>
 
   if (loading) {
     return (
@@ -807,6 +787,7 @@ export default function StatisticsPage() {
           <Card className="lg:col-span-2 bg-card border-border shadow-xl">
             <CardHeader>
               <CardTitle className="text-base text-foreground">Movimientos de Inventario</CardTitle>
+              <CardDescription>{warehouseStats.movementsByMonth.reduce((n, m) => n + m.entries + m.exits + m.adjustments + m.transfers, 0)} movimientos en seis meses</CardDescription>
             </CardHeader>
             <CardContent className="h-[250px]">
               <ResponsiveContainer width="100%" height="100%">
@@ -817,6 +798,8 @@ export default function StatisticsPage() {
                   <Tooltip content={<CustomTooltip />} />
                   <Legend iconType="circle" />
                   <Bar dataKey="entries" name="Entradas" fill="#10B981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="transfers" name="Transferencias" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="adjustments" name="Ajustes" fill="#64748b" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="exits" name="Salidas" fill="#EF4444" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

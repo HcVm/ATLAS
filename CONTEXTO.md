@@ -34,7 +34,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 5. Revisar semáforo documental y calendario semanal de RR. HH. Medir latencias con historial de prueba representativo.
 6. Con perfiles ficticios, validar en navegador las vistas de los tres directorios, la ficha y edición de Personal, la edición de departamentos y el restablecimiento de contraseña de una cuenta de pruebas. Revisar los bloqueos de eliminación con registros vinculados.
 7. Probar en ATLASedu con datos ficticios vínculos de entregas, etiquetas por lote y avisos.
-8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: importación Excel por lotes en Datos Abiertos, generación de PDF semanal, alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno. Contrastar la ventana de 1 000 movimientos de Estadísticas con volúmenes grandes antes de cambiar sus límites.
+8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
 10. Mantener los archivos sensibles fuera de `avatars` e `images`. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
 11. En navegador con sesiones ficticias por rol/departamento, validar `Ctrl+K` y el botón de escaneo rápido, el Expediente de Operación (desde búsqueda, Kanban, Ventas y Cobranzas), el panel de inicio por función, el cambio de estado sin arrastre, los borradores persistentes al recargar cotización/venta multi-producto y las vistas/filtros persistidos en Ventas, Cotizaciones, Cobranzas y Documentos.
@@ -52,6 +52,15 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-20 · main · Importaciones masivas, informe semanal y estadísticas
+
+- En Chrome local con ATLASedu, Administración importó un Excel de 5.077 filas por empresa. Datos Abiertos comparte el catálogo. La revisión automática bloqueó la prueba inicial por riesgo de sustitución. Se verificó que estaba vacío y se aislaron las peticiones con un código de acuerdo ficticio por archivo tras comprobar que la compilación no eliminaba registros.
+- DM1 tardó 13,2 s y DM2 19,3 s en el navegador. Cada carga insertó 5.051 líneas de 5.050 órdenes por S/ 119.203,60. Se descartó un duplicado, se filtró una orden terminada en -0 y se omitieron 23 RUC inválidos y una fecha imposible. Al repetir ambas cargas simultáneamente no se insertaron líneas. Se comprobó que dos productos de una misma orden permanecían en la base. La identificación estable cubre las líneas importadas con esta versión.
+- Las tres rutas de importación comparten escritura incremental y usan la sesión del usuario. Se verificó el rechazo 401 sin sesión en las tres y en upload-url. El recorrido con escritura fue el de la pantalla por lotes. No se subieron archivos a Vercel Blob.
+- Ventas generó los PDF de siete páginas de DM1 y DM2. Se revisaron visualmente resumen, órdenes y precios. Con 38 líneas aceptadas, dos órdenes propias y 34 de terceros, se comprobaron ventas propias de S/ 2.589,50 y mercado de S/ 3.391,90. Se prioriza el RUC del proveedor y se usa el total explícito una vez por orden o la suma de sus entregas.
+- Estadísticas antes truncaba 1.217 movimientos a 1.000. Ahora pagina las lecturas y limita los datos de inventario al período del gráfico. En tres consultas por empresa, las medianas de lectura fueron 719 ms en DM1 y 1.176 ms en DM2. Con cargas simultáneas en Chrome, el Excel de Almacén tardó 2,70 s y 2,94 s respectivamente. Ambos libros contenían 1.217 movimientos y S/ 6.025 en las 1.205 líneas de prueba. Son mediciones de desarrollo.
+- Se retiraron ambas cargas y los movimientos temporales, conservando los 12 originales por empresa. Sin migraciones ni cambios de políticas. TypeScript correcto, 152 pruebas superadas y 193 páginas compiladas. Siguiente paso — Probar alertas de marca, informe y motivos en ambas empresas.
 
 ### 2026-12-20 · main · Exportaciones, rutas y expedientes de Personal
 
