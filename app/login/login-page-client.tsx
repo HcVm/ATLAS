@@ -49,7 +49,7 @@ export default function LoginPageClient() {
     <div className="atlas-access">
       <aside className="atlas-coast flex flex-col justify-between p-8 sm:p-10">
         <Link href="/" className="inline-flex w-fit">
-          <AtlasLogo className="text-[#F5F2EC]" size="md" />
+          <AtlasLogo className="text-[#FAFAFA]" variant="inverted" size="md" />
         </Link>
 
         <div className="my-8 space-y-4">
@@ -57,15 +57,15 @@ export default function LoginPageClient() {
             <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
             Plataforma Operativa
           </p>
-          <h2 className="text-2xl font-bold leading-snug tracking-[-0.03em] text-[#F5F2EC] sm:text-3xl">
-            Precisión operativa en cada expediente, entrega y cobranza.
+          <h2 className="text-2xl font-bold leading-snug tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
+            Claridad operativa en cada venta, entrega y cobranza.
           </h2>
-          <p className="text-sm leading-relaxed text-[#A8A296]">
-            Gestiona múltiples empresas con trazabilidad integral de series, licitaciones y rentabilidad en tiempo real.
+          <p className="text-sm leading-relaxed text-[#A1A1AA]">
+            Gestiona múltiples empresas con trazabilidad integral de series, licitaciones y rentabilidad sin ruido visual.
           </p>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#302D28] pt-4 font-mono text-[10px] uppercase tracking-wider text-[#A8A296]">
+        <div className="flex items-center justify-between border-t border-[#27272A] pt-4 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
           <span>ERP Multiempresa</span>
           <span>Perú</span>
         </div>

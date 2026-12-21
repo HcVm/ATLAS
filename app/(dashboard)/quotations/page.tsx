@@ -249,7 +249,7 @@ export default function QuotationsPage() {
   const selectedYear = validYears.includes(persistedYear) ? persistedYear : fiscalYear()
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [inspectedQuotationId, setInspectedQuotationId] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<"list" | "board">("list")
   const [showNewQuotationDialog, setShowNewQuotationDialog] = useState(false)
   const [duplicateTemplate, setDuplicateTemplate] = useState<QuotationDuplicateTemplate | null>(null)
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null)
@@ -293,8 +293,12 @@ export default function QuotationsPage() {
   const visibleQuotations = statusFilter === "all"
     ? filteredQuotations
     : filteredQuotations.filter((q) => q.status === statusFilter)
-  const inspectedQuotation =
-    visibleQuotations.find((q) => q.id === inspectedQuotationId) ?? visibleQuotations[0] ?? null
+  const quotationStages = [
+    { id: "draft", label: "Borrador", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
+    { id: "sent", label: "Enviada", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
+    { id: "approved", label: "Aprobada", dot: "bg-emerald-500", ring: "ring-emerald-500 border-emerald-500" },
+    { id: "rejected", label: "Rechazada", dot: "bg-red-500", ring: "ring-red-500 border-red-500" },
+  ]
 
   const handleDuplicateQuotation = async (quotation: Quotation) => {
     setDuplicatingId(quotation.id)
@@ -541,446 +545,347 @@ export default function QuotationsPage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
-            <FileText className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
-            Cotizaciones
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">
-            Gestiona propuestas y presupuestos
-            {!canViewAllQuotations && <span className="ml-2 text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full dark:bg-amber-900/30 dark:text-amber-300">Mis Cotizaciones</span>}
+          <p className="text-xs font-medium text-muted-foreground mb-1">
+            {selectedCompany?.name || "Comercial"} · Ejercicio {selectedYear}
+            {!canViewAllQuotations ? " · Mis cotizaciones" : ""}
           </p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Cotizaciones<span className="text-[#F49050]">.</span>
+          </h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] rounded-xl bg-card border-input">
+            <SelectTrigger className="h-9 w-[110px] rounded-lg bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-lg">
               {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
 
           {canModify && selectedYear === fiscalYear() && (
             <Button
+              size="sm"
               onClick={() => setShowNewQuotationDialog(true)}
-              className="rounded-full px-5"
+              className="h-9 px-4"
             >
-              <Plus className="h-4 w-4 mr-2" /> Nueva Cotización
+              <Plus className="h-4 w-4 mr-1.5" /> Nueva cotización
             </Button>
           )}
         </div>
       </motion.div>
 
-      {/* Stats */}
-      <Workbench title="Cotizaciones" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            {[
-              { label: "Total Cotizaciones", value: stats.totalQuotations, icon: FileText, iconClass: "text-primary" },
-              { label: "Monto Cotizado", value: `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, iconClass: "text-emerald-600 dark:text-emerald-400" },
-              { label: "Ticket Promedio", value: `S/ ${stats.averageQuotation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, iconClass: "text-foreground" },
-              { label: "Aprobadas", value: stats.approvedQuotations, icon: CheckCircle2, iconClass: "text-amber-600 dark:text-amber-400" }
-            ].map((stat, i) => (
-              <Card key={i} className="bg-card">
-                <CardContent className="p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
-                    <h3 className="text-xl font-bold tabular-nums text-foreground mt-1 truncate">{summary ? stat.value : "—"}</h3>
-                  </div>
-                  <div className={`p-2 rounded-lg border border-border bg-background shrink-0 ${stat.iconClass}`}>
-                    <stat.icon className="h-4 w-4" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </motion.div>
-      }>
-        {/* Toolbar & Search */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card overflow-hidden">
-            <CardContent className="p-3.5 sm:p-4 bg-card flex flex-col gap-3">
-              <div className="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
-                <div className="relative w-full md:max-w-md group flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                      placeholder="Buscar por cliente, RUC, número..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-9 h-9 bg-background border-input"
-                    />
-                  </div>
-                  {searchTerm.trim().length > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSearchTerm("")}
-                      className="h-9 shrink-0"
-                      aria-label="Limpiar búsqueda"
-                    >
-                      <X className="h-3.5 w-3.5 mr-1" /> Limpiar
-                    </Button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
-                    {visibleQuotations.length} en vista
-                  </span>
-                  <Button variant="outline" size="sm" onClick={refresh} disabled={loading} className="h-9">
-                    <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
-                    Actualizar
-                  </Button>
-                </div>
-              </div>
+      {/* Interactive Stage Filter Cards */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          className={cn(
+            "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
+            statusFilter === "all" ? "border-foreground ring-1 ring-foreground" : "border-border",
+          )}
+        >
+          <div className="text-xs font-medium text-muted-foreground">Todas</div>
+          <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
+            {summary ? `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}` : "—"}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {summary ? `${stats.totalQuotations} cotizaciones` : "Cargando..."}
+          </p>
+        </button>
 
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-border pt-3">
-                {[
-                  { value: "all", label: "Todas" },
-                  { value: "draft", label: "Borrador" },
-                  { value: "sent", label: "Enviada" },
-                  { value: "approved", label: "Aprobada" },
-                  { value: "rejected", label: "Rechazada" },
-                  { value: "expired", label: "Vencida" },
-                ].map((pill) => {
-                  const active = statusFilter === pill.value
-                  return (
-                    <button
-                      key={pill.value}
-                      type="button"
-                      onClick={() => setStatusFilter(pill.value)}
-                      className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                      )}
-                    >
-                      {pill.label}
-                    </button>
-                  )
-                })}
+        {quotationStages.map((st) => {
+          const items = filteredQuotations.filter((q) => q.status === st.id)
+          const sum = items.reduce((acc, q) => acc + getQuotationDisplayData(q).totalAmount, 0)
+          const active = statusFilter === st.id
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(active ? "all" : st.id)}
+              className={cn(
+                "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
+                active ? `ring-1 ${st.ring}` : "border-border",
+              )}
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>{st.label}</span>
+                <span className={cn("h-2 w-2 rounded-full", st.dot)} />
               </div>
-            </CardContent>
+              <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
+                S/ {sum.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {items.length} en página
+              </p>
+            </button>
+          )
+        })}
+      </motion.div>
+
+      {/* Simple Toolbar */}
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 w-full sm:max-w-sm">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por cliente, RUC o número..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 h-9 bg-card border-input"
+            />
+          </div>
+          {searchTerm.trim().length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSearchTerm("")}
+              className="h-9 shrink-0"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5" role="group" aria-label="Formato de vista">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Lista
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("board")}
+              className={cn(
+                "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                viewMode === "board" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Tablero
+            </button>
+          </div>
+          <Button variant="outline" size="sm" onClick={refresh} disabled={loading} className="h-9">
+            <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
+            Actualizar
+          </Button>
+        </div>
+      </motion.div>
+
+      {/* Quotations Content: Clean List OR Board */}
+      <motion.div variants={itemVariants}>
+        {failed ? (
+          <Card role="alert" className="p-8 text-center">
+            No se pudieron cargar las cotizaciones.
+            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
           </Card>
-        </motion.div>
-
-        {/* Quotations Master-Detail Split View */}
-        <motion.div variants={itemVariants}>
-          {failed ? (
-            <Card role="alert" className="p-6 text-center">
-              No se pudieron cargar las cotizaciones.
-              <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
-            </Card>
-          ) : loading ? (
-            <div className="space-y-3">
-              {[...Array(4)].map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : visibleQuotations.length === 0 ? (
-            <Card className="bg-card p-12 text-center">
-              <div className="flex flex-col items-center justify-center gap-3">
-                <div className="p-3 bg-muted rounded-full">
-                  <FileText className="h-7 w-7 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">No se encontraron cotizaciones</h3>
-                <p className="text-sm text-muted-foreground">Intenta ajustar tu búsqueda o filtro de estado.</p>
-                {statusFilter !== "all" && (
-                  <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
-                    Ver todas las cotizaciones
-                  </Button>
-                )}
+        ) : loading ? (
+          <div className="space-y-3">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : visibleQuotations.length === 0 ? (
+          <Card className="bg-card p-12 text-center">
+            <div className="flex flex-col items-center justify-center gap-3">
+              <div className="p-3 bg-muted rounded-full">
+                <FileText className="h-6 w-6 text-muted-foreground" />
               </div>
-            </Card>
-          ) : (
-            <div className="atlas-split">
-              <div className="min-w-0">
-                <div className="overflow-hidden rounded-xl border border-border bg-card">
-                  <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-border bg-muted/50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <span>Cliente y referencia</span>
-                    <span>Producto</span>
-                    <span className="text-right">Importe</span>
-                    <span className="text-right">Acciones</span>
+              <h3 className="text-base font-semibold text-foreground">No se encontraron cotizaciones</h3>
+              <p className="text-sm text-muted-foreground">Intenta ajustar tu búsqueda o elegir otra etapa.</p>
+              {statusFilter !== "all" && (
+                <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
+                  Ver todas las cotizaciones
+                </Button>
+              )}
+            </div>
+          </Card>
+        ) : viewMode === "list" ? (
+          <Card className="overflow-hidden border-border bg-card">
+            <div className="divide-y divide-border">
+              {visibleQuotations.map((quotation) => {
+                const displayData = getQuotationDisplayData(quotation)
+                const hasRoute = quotation.route_distance_km && quotation.route_distance_km > 0
+
+                return (
+                  <div
+                    key={quotation.id}
+                    onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}
+                    className="grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[14.5px] font-semibold text-foreground" title={quotation.entity_name}>
+                        {quotation.entity_name}
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                        {displayData.productDescription} ·{" "}
+                        <span className="font-mono">{quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}</span> ·{" "}
+                        {format(new Date(quotation.quotation_date), "dd MMM yyyy", { locale: es })}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {getStatusBadge(quotation.status)}
+                      {hasRoute && (
+                        <Badge
+                          variant="outline"
+                          className="flex gap-1 rounded-full border-emerald-500/30 bg-emerald-500/10 text-[11px] text-emerald-700 dark:text-emerald-300"
+                        >
+                          <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(1)} km
+                        </Badge>
+                      )}
+                    </div>
+
+                    <div
+                      className="flex items-center justify-between gap-3 sm:justify-end"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <p className="text-[15px] font-bold tabular-nums text-foreground">
+                        S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      </p>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                          <DropdownMenuItem onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}>
+                            <Eye className="mr-2 h-4 w-4" /> Ver Detalles
+                          </DropdownMenuItem>
+
+                          {canModify && ((quotation.status === "draft" && quotation.created_by === user?.id) ||
+                            (quotation.status === "sent" && canReviewSentQuotations)) && (
+                              <DropdownMenuItem onClick={() => { setEditingQuotationContent(quotation); setShowEditContentDialog(true); }}>
+                                <Edit className="mr-2 h-4 w-4" /> {quotation.status === "sent" ? "Revisar y Editar" : "Editar Contenido"}
+                              </DropdownMenuItem>
+                            )}
+
+                          {canModify && (canViewAllQuotations || quotation.created_by === user?.id) && (
+                            <DropdownMenuItem onClick={() => { setEditingQuotation(quotation); setNewStatus(quotation.status); setShowEditStatusDialog(true); }}>
+                              <Clock className="mr-2 h-4 w-4" /> Cambiar Estado
+                            </DropdownMenuItem>
+                          )}
+
+                          {canModify && (
+                            <DropdownMenuItem
+                              disabled={duplicatingId === quotation.id}
+                              onClick={() => void handleDuplicateQuotation(quotation)}
+                            >
+                              <Copy className="mr-2 h-4 w-4 text-[#F49050]" />
+                              {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
+                            </DropdownMenuItem>
+                          )}
+
+                          {canModify && quotation.status === "approved" && quotation.quotation_number && (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                router.push(`/sales?fromQuotation=${encodeURIComponent(quotation.quotation_number!)}`)
+                              }
+                            >
+                              <ShoppingCart className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                              Convertir a Venta
+                            </DropdownMenuItem>
+                          )}
+
+                          <DropdownMenuSeparator />
+
+                          <DropdownMenuSub>
+                            <DropdownMenuSubTrigger>
+                              <Printer className="mr-2 h-4 w-4" /> Generar PDFs
+                            </DropdownMenuSubTrigger>
+                            <DropdownMenuSubContent>
+                              <DropdownMenuItem asChild>
+                                <EntityQuotationPDFGenerator
+                                  quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                  companyInfo={selectedCompany as any}
+                                />
+                              </DropdownMenuItem>
+                              <DropdownMenuItem asChild>
+                                <PrivateQuotationPDFGenerator
+                                  quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
+                                  companyInfo={selectedCompany as any}
+                                />
+                              </DropdownMenuItem>
+                              <DropdownMenuItem asChild>
+                                <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
+                              </DropdownMenuItem>
+                            </DropdownMenuSubContent>
+                          </DropdownMenuSub>
+
+                          {canModify && (quotation.status === "draft" || quotation.status === "rejected") &&
+                            (quotation.created_by === user?.id || canViewAllQuotations) && (
+                              <>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onClick={() => { setQuotationToDelete(quotation); setShowDeleteDialog(true); }} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20">
+                                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
-
-                  <div className="divide-y divide-border">
-                    {visibleQuotations.map((quotation) => {
-                      const displayData = getQuotationDisplayData(quotation)
-                      const hasRoute = quotation.route_distance_km && quotation.route_distance_km > 0
-                      const isInspected = inspectedQuotation?.id === quotation.id
-
+                )
+              })}
+            </div>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {quotationStages.map((st) => {
+              const items = visibleQuotations.filter((q) => q.status === st.id)
+              return (
+                <div key={st.id} className="rounded-2xl border border-border bg-muted/50 p-3 flex flex-col gap-2.5 min-h-[260px]">
+                  <div className="flex items-center justify-between px-1 pb-1">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+                      <span className={cn("h-2 w-2 rounded-full", st.dot)} />
+                      {st.label}
+                    </span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{items.length}</span>
+                  </div>
+                  {items.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
+                      Sin cotizaciones
+                    </div>
+                  ) : (
+                    items.map((quotation) => {
+                      const d = getQuotationDisplayData(quotation)
                       return (
                         <div
                           key={quotation.id}
-                          onClick={() => setInspectedQuotationId(quotation.id)}
-                          className={cn(
-                            "group cursor-pointer border-l-2 px-4 py-3.5 transition-colors",
-                            isInspected
-                              ? "border-l-primary bg-accent/45"
-                              : "border-l-transparent bg-card hover:bg-muted/40",
-                          )}
+                          onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}
+                          className="cursor-pointer rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground space-y-2"
                         >
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto_auto] sm:items-center">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-[11px] font-medium text-primary">
-                                  {quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}
-                                </span>
-                                <span className="text-[11px] text-muted-foreground">
-                                  · {format(new Date(quotation.quotation_date), "dd MMM yyyy", { locale: es })}
-                                </span>
-                              </div>
-                              <h3 className="truncate text-sm font-semibold text-foreground" title={quotation.entity_name}>
-                                {quotation.entity_name}
-                              </h3>
-                              <p className="truncate font-mono text-[11px] text-muted-foreground">
-                                {quotation.entity_ruc}
-                              </p>
-                            </div>
-
-                            <div className="min-w-0 space-y-0.5">
-                              <p className="line-clamp-1 text-xs font-medium text-foreground" title={displayData.productDescription}>
-                                {displayData.productDescription}
-                              </p>
-                              <p className="text-[11px] text-muted-foreground">
-                                {displayData.quantity}
-                              </p>
-                              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                {getStatusBadge(quotation.status)}
-                                {hasRoute && (
-                                  <Badge
-                                    variant="outline"
-                                    className="flex gap-1 rounded border-emerald-300/70 bg-emerald-50 text-[10px] text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300"
-                                  >
-                                    <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(1)} km
-                                  </Badge>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="sm:text-right">
-                              <p className="font-mono text-sm font-bold tabular-nums text-foreground">
-                                S/ {displayData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                              </p>
-                            </div>
-
-                            <div
-                              className="flex items-center sm:justify-end"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-56">
-                                  <DropdownMenuItem onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}>
-                                    <Eye className="mr-2 h-4 w-4" /> Ver Detalles
-                                  </DropdownMenuItem>
-
-                                  {canModify && ((quotation.status === "draft" && quotation.created_by === user?.id) ||
-                                    (quotation.status === "sent" && canReviewSentQuotations)) && (
-                                      <DropdownMenuItem onClick={() => { setEditingQuotationContent(quotation); setShowEditContentDialog(true); }}>
-                                        <Edit className="mr-2 h-4 w-4" /> {quotation.status === "sent" ? "Revisar y Editar" : "Editar Contenido"}
-                                      </DropdownMenuItem>
-                                    )}
-
-                                  {canModify && (canViewAllQuotations || quotation.created_by === user?.id) && (
-                                    <DropdownMenuItem onClick={() => { setEditingQuotation(quotation); setNewStatus(quotation.status); setShowEditStatusDialog(true); }}>
-                                      <Clock className="mr-2 h-4 w-4" /> Cambiar Estado
-                                    </DropdownMenuItem>
-                                  )}
-
-                                  {canModify && (
-                                    <DropdownMenuItem
-                                      disabled={duplicatingId === quotation.id}
-                                      onClick={() => void handleDuplicateQuotation(quotation)}
-                                    >
-                                      <Copy className="mr-2 h-4 w-4 text-primary" />
-                                      {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
-                                    </DropdownMenuItem>
-                                  )}
-
-                                  {canModify && quotation.status === "approved" && quotation.quotation_number && (
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        router.push(`/sales?fromQuotation=${encodeURIComponent(quotation.quotation_number!)}`)
-                                      }
-                                    >
-                                      <ShoppingCart className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                                      Convertir a Venta
-                                    </DropdownMenuItem>
-                                  )}
-
-                                  <DropdownMenuSeparator />
-
-                                  <DropdownMenuSub>
-                                    <DropdownMenuSubTrigger>
-                                      <Printer className="mr-2 h-4 w-4" /> Generar PDFs
-                                    </DropdownMenuSubTrigger>
-                                    <DropdownMenuSubContent>
-                                      <DropdownMenuItem asChild>
-                                        <EntityQuotationPDFGenerator
-                                          quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                          companyInfo={selectedCompany as any}
-                                        />
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem asChild>
-                                        <PrivateQuotationPDFGenerator
-                                          quotation={{ ...quotation, fiscal_address: quotation.sales_entities?.fiscal_address || null } as any}
-                                          companyInfo={selectedCompany as any}
-                                        />
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem asChild>
-                                        <QuotationPDFGenerator quotation={quotation as any} companyInfo={selectedCompany as any} />
-                                      </DropdownMenuItem>
-                                    </DropdownMenuSubContent>
-                                  </DropdownMenuSub>
-
-                                  {canModify && (quotation.status === "draft" || quotation.status === "rejected") &&
-                                    (quotation.created_by === user?.id || canViewAllQuotations) && (
-                                      <>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem onClick={() => { setQuotationToDelete(quotation); setShowDeleteDialog(true); }} className="text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-900/20">
-                                          <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-                                        </DropdownMenuItem>
-                                      </>
-                                    )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
+                          <p className="text-sm font-semibold text-foreground line-clamp-2">{quotation.entity_name}</p>
+                          <p className="text-xs text-muted-foreground truncate">{d.productDescription}</p>
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <span className="text-sm font-bold tabular-nums text-foreground">
+                              S/ {d.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                            </span>
+                            <span className="text-xs text-muted-foreground">Ver ›</span>
                           </div>
                         </div>
                       )
-                    })}
-                  </div>
+                    })
+                  )}
                 </div>
-                <div className="mt-4">
-                  <CommercialPagination label="cotizaciones" {...pagination} />
-                </div>
-              </div>
-
-              {/* Sticky Key-Value Inspector */}
-              {inspectedQuotation && (() => {
-                const inspectedData = getQuotationDisplayData(inspectedQuotation)
-                return (
-                  <aside className="atlas-split-inspector">
-                    <Card className="overflow-hidden border-border bg-card">
-                      <div className="border-b border-border bg-muted/35 p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-semibold text-primary">
-                            {inspectedQuotation.quotation_number || `#${inspectedQuotation.id.slice(0, 8)}`}
-                          </span>
-                          {getStatusBadge(inspectedQuotation.status)}
-                        </div>
-                        <h3 className="mt-2 text-base font-bold leading-snug text-foreground">
-                          {inspectedQuotation.entity_name}
-                        </h3>
-                        <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                          RUC {inspectedQuotation.entity_ruc}
-                        </p>
-                      </div>
-
-                      <div className="border-b border-border px-4 py-3.5">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Total Cotizado
-                        </p>
-                        <p className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-foreground">
-                          S/ {inspectedData.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                        </p>
-                      </div>
-
-                      <div className="divide-y divide-border/70 px-4 text-xs">
-                        {[
-                          ["Fecha", format(new Date(inspectedQuotation.quotation_date), "dd MMM yyyy", { locale: es })],
-                          ["Items", String(inspectedQuotation.items_count || inspectedQuotation.quotation_items?.length || 0)],
-                          ["Entrega", inspectedQuotation.delivery_location || "No especificada"],
-                          [
-                            "Ruta",
-                            inspectedQuotation.route_distance_km != null
-                              ? `${inspectedQuotation.route_distance_km.toFixed(1)} km${
-                                  inspectedQuotation.route_duration_minutes != null
-                                    ? ` · ${Math.floor(inspectedQuotation.route_duration_minutes / 60)}h ${inspectedQuotation.route_duration_minutes % 60}m`
-                                    : ""
-                                }`
-                              : "Sin calcular",
-                          ],
-                          [
-                            "Comisión",
-                            inspectedQuotation.commission_amount
-                              ? `S/ ${inspectedQuotation.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
-                              : "—",
-                          ],
-                        ].map(([label, val]) => (
-                          <div key={label} className="grid grid-cols-[84px_minmax(0,1fr)] gap-2 py-2.5">
-                            <span className="font-medium text-muted-foreground">{label}</span>
-                            <span className="break-words text-right font-medium text-foreground">{val}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="space-y-2 border-t border-border bg-muted/25 p-3.5">
-                        <Button
-                          size="sm"
-                          onClick={() => { setSelectedQuotation(inspectedQuotation); setShowDetailsDialog(true); }}
-                          className="h-8 w-full text-xs"
-                        >
-                          <Eye className="mr-1.5 h-3.5 w-3.5" />
-                          Ver Detalles y Ruta
-                        </Button>
-                        <div className="flex flex-wrap gap-1.5">
-                          {canModify && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              disabled={duplicatingId === inspectedQuotation.id}
-                              onClick={() => void handleDuplicateQuotation(inspectedQuotation)}
-                              className="h-7 px-2 text-[11px]"
-                            >
-                              <Copy className="mr-1 h-3 w-3 text-primary" />
-                              Duplicar Cotización
-                            </Button>
-                          )}
-                          {canModify && inspectedQuotation.status === "approved" && inspectedQuotation.quotation_number && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() =>
-                                router.push(`/sales?fromQuotation=${encodeURIComponent(inspectedQuotation.quotation_number!)}`)
-                              }
-                              className="h-7 border-emerald-300/70 px-2 text-[11px] text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800/70 dark:text-emerald-300 dark:hover:bg-emerald-950/40"
-                            >
-                              <ShoppingCart className="mr-1 h-3 w-3" />
-                              Convertir a Venta
-                            </Button>
-                          )}
-                          {canModify && (canViewAllQuotations || inspectedQuotation.created_by === user?.id) && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setEditingQuotation(inspectedQuotation)
-                                setNewStatus(inspectedQuotation.status)
-                                setShowEditStatusDialog(true)
-                              }}
-                              className="h-7 px-2 text-[11px]"
-                            >
-                              <Clock className="mr-1 h-3 w-3" /> Estado
-                            </Button>
-                          )}
-                        </div>
-                      </div>
-                    </Card>
-                  </aside>
-                )
-              })()}
-            </div>
-          )}
-        </motion.div>
-      </Workbench>
+              )
+            })}
+          </div>
+        )}
+        <div className="mt-4">
+          <CommercialPagination label="cotizaciones" {...pagination} />
+        </div>
+      </motion.div>
 
       {/* Dialogs */}
 

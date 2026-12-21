@@ -35,21 +35,21 @@ export function RoleWorkspacePanel({
 
   return (
     <Card className="atlas-shortcuts overflow-hidden border-border">
-      <CardHeader className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <CardHeader className="flex flex-col gap-3 border-b border-border px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <CardTitle className="text-base font-bold tracking-tight">{workspace.title}</CardTitle>
             {companyName && (
               <Badge
                 variant="outline"
-                className="max-w-full rounded border-border bg-background font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
+                className="max-w-full rounded-full border-border bg-background text-xs font-medium text-muted-foreground"
               >
-                <Building2 className="mr-1 h-3 w-3 shrink-0 text-primary" />
+                <Building2 className="mr-1 h-3 w-3 shrink-0 text-[#F49050]" />
                 <span className="truncate">{companyName}</span>
               </Badge>
             )}
           </div>
-          <CardDescription className="text-xs">{workspace.focusQueue}</CardDescription>
+          <CardDescription className="text-sm">{workspace.focusQueue}</CardDescription>
         </div>
 
         <Button
@@ -57,9 +57,9 @@ export function RoleWorkspacePanel({
           variant="outline"
           size="sm"
           onClick={handleOpenSearch}
-          className="h-8 shrink-0 self-start gap-2 bg-background text-xs sm:self-center"
+          className="h-9 shrink-0 self-start gap-2 bg-background text-xs sm:self-center"
         >
-          <Search className="h-3.5 w-3.5 text-primary" />
+          <Search className="h-3.5 w-3.5 text-muted-foreground" />
           <span>Buscar expediente</span>
           <kbd className="sr-only">Ctrl K</kbd>
         </Button>
@@ -73,20 +73,20 @@ export function RoleWorkspacePanel({
               <Link
                 key={action.id}
                 href={action.href}
-                className="group flex items-center gap-3.5 bg-card px-5 py-4 transition-colors hover:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                className="group flex items-center gap-4 bg-card px-6 py-4 transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
                 <span className="atlas-symbol">
                   <Icon size={17} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                  <p className="text-sm font-semibold text-foreground">
                     {action.label}
                   </p>
                   <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
                     {action.description}
                   </p>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F49050]" />
               </Link>
             )
           })}

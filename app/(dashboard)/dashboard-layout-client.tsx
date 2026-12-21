@@ -327,7 +327,7 @@ export default function DashboardLayoutClient({
 
       {/* Primary Topbar */}
       <header className="atlas-topbar sticky top-0 z-30 h-14 w-full backdrop-blur-md">
-        <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2 lg:gap-5">
             {/* Mobile Drawer Trigger */}
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -436,7 +436,7 @@ export default function DashboardLayoutClient({
             {/* Desktop Primary Domains */}
             <nav
               aria-label="Navegación principal"
-              className="hidden items-center gap-1 lg:flex"
+              className="hidden h-full items-center gap-1 lg:flex"
             >
               {availableDomains.map((domain) => {
                 const isActive = activeDomainId === domain.id
@@ -445,18 +445,12 @@ export default function DashboardLayoutClient({
                     key={domain.id}
                     href={domain.defaultUrl}
                     className={cn(
-                      "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] transition-colors",
+                      "inline-flex h-14 items-center border-b-2 px-3 text-[13.5px] transition-colors",
                       isActive
-                        ? "bg-secondary font-semibold text-foreground"
-                        : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                        ? "border-[#F49050] font-semibold text-foreground"
+                        : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                     )}
                   >
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="h-1.5 w-1.5 rounded-full bg-primary"
-                      />
-                    )}
                     {domain.label}
                   </Link>
                 )
@@ -468,18 +462,12 @@ export default function DashboardLayoutClient({
                     <button
                       type="button"
                       className={cn(
-                        "inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        "inline-flex h-14 items-center gap-1 border-b-2 px-3 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         activeDomainId === "mas"
-                          ? "bg-secondary font-semibold text-foreground"
-                          : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                          ? "border-[#F49050] font-semibold text-foreground"
+                          : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      {activeDomainId === "mas" && (
-                        <span
-                          aria-hidden="true"
-                          className="h-1.5 w-1.5 rounded-full bg-primary"
-                        />
-                      )}
                       Más
                       <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                     </button>
@@ -629,8 +617,8 @@ export default function DashboardLayoutClient({
       </header>
 
       {/* Contextual Sub-Bar */}
-      <div className="atlas-subbar sticky top-14 z-20 h-11 w-full backdrop-blur-sm">
-        <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="atlas-subbar sticky top-14 z-20 h-10 w-full backdrop-blur-sm">
+        <div className="mx-auto flex h-full w-full max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Submódulos"
             className="no-scrollbar flex h-full min-w-0 items-center gap-1 overflow-x-auto"
@@ -644,18 +632,20 @@ export default function DashboardLayoutClient({
                   href={item.url}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] transition-colors",
+                    "inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-[13px] transition-colors",
                     isActive
-                      ? "border-primary font-semibold text-foreground"
-                      : "border-transparent font-medium text-muted-foreground hover:text-foreground",
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground hover:text-foreground",
                   )}
                 >
-                  <Icon
-                    className={cn(
-                      "h-3.5 w-3.5 shrink-0",
-                      isActive ? "text-primary" : "text-muted-foreground/80",
-                    )}
-                  />
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F49050]"
+                    />
+                  ) : (
+                    <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+                  )}
                   {item.title}
                 </Link>
               )
@@ -664,20 +654,20 @@ export default function DashboardLayoutClient({
 
           <div className="hidden shrink-0 items-center gap-2 text-xs text-muted-foreground xl:flex">
             {selectedCompany?.name && (
-              <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-foreground">
-                <Building2 className="h-3 w-3 text-primary" />
+              <span className="inline-flex items-center gap-1 text-foreground">
+                <Building2 className="h-3.5 w-3.5 text-[#F49050]" />
                 {selectedCompany.name}
               </span>
             )}
-            <span className="text-border">/</span>
-            <span className="font-medium text-foreground">{moduleTitle}</span>
+            <span className="text-border">·</span>
+            <span>{moduleTitle}</span>
           </div>
         </div>
       </div>
 
       {/* Main Workspace */}
       <main
-        className="atlas-shell mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+        className="atlas-shell mx-auto flex w-full max-w-[1360px] flex-1 flex-col px-4 py-7 sm:px-6 sm:py-8 lg:px-8"
         data-module={pathname?.split("/")[1]}
       >
         <div className="atlas-workspace w-full flex-1" data-page={pathname}>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Workbench } from "@/components/ui/workbench"
+import { cn } from "@/lib/utils"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { usePersistedState } from "@/hooks/use-persisted-state"
 import { getCommercialPermissions } from "@/lib/role-capabilities"
@@ -222,132 +222,112 @@ export default function CollectionsPage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
-            <Wallet className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
-            Cobranzas
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Seguimiento de flujo de caja y estado de pagos
+          <p className="text-xs font-medium text-muted-foreground mb-1">
+            {selectedCompany?.name || "Finanzas"} · Seguimiento de cobros
           </p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Cobranzas<span className="text-[#F49050]">.</span>
+          </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Select value={selectedYear} onValueChange={year => {
             if (year === "open" && statusFilter === "pagado") setStatusFilter("all")
             setSelectedYear(year)
           }}>
-            <SelectTrigger className="w-[235px] max-w-full rounded-xl bg-card border-input">
+            <SelectTrigger className="h-9 w-[220px] max-w-full rounded-lg bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-lg">
               <SelectItem value="open">Abiertas de todos los años</SelectItem>
               {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button
             variant="outline"
+            size="sm"
             onClick={refresh}
             disabled={loading}
-            className="rounded-full"
+            className="h-9"
           >
-            <RefreshCw className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Actualizar
           </Button>
         </div>
       </motion.div>
 
-      {/* Stats Cards */}
-      <Workbench title="Estado de cobro" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            {[
-              { label: "A Espera", status: "pendiente", color: "slate", icon: Clock },
-              { label: "En Plazo", status: "verde", color: "emerald", icon: CheckCircle },
-              { label: "Atención", status: "amarillo", color: "amber", icon: AlertCircle },
-              { label: "Vencidos", status: "rojo", color: "red", icon: AlertTriangle }
-            ].map((stat, i) => {
-              const count = current?.counts[stat.status] ?? "—"
-              return (
-                <Card key={i} className={`border-none shadow-sm hover:shadow-md transition-all duration-300 bg-${stat.color}-50/50 dark:bg-${stat.color}-900/10 backdrop-blur-md`}>
-                  <CardContent className="p-4 flex flex-wrap items-center justify-between">
-                    <div>
-                      <p className={`text-sm font-medium text-${stat.color}-600 dark:text-${stat.color}-400`}>{stat.label}</p>
-                      <h3 className={`text-3xl font-bold text-${stat.color}-700 dark:text-${stat.color}-300 mt-1`}>{count}</h3>
-                    </div>
-                    <div className={`p-3 rounded-xl bg-white/60 dark:bg-white/10 text-${stat.color}-500`}>
-                      <stat.icon className="h-6 w-6" />
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-          </motion.div>
-      }>
-        {/* Main Content */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card overflow-hidden rounded-2xl">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4 space-y-3">
-              <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
-                <div className="relative w-full md:max-w-md group">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-emerald-500 transition-colors" />
-                  <Input
-                    placeholder="Buscar por cliente, RUC o N° venta..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-emerald-500/20"
-                  />
-                </div>
+      {/* Interactive Status Filter Cards */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {[
+          { label: "A Espera", status: "pendiente", desc: "Pendiente de iniciar gestión", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
+          { label: "En Plazo", status: "verde", desc: "Dentro del plazo normal", dot: "bg-emerald-500", ring: "ring-emerald-500 border-emerald-500" },
+          { label: "Atención", status: "amarillo", desc: "Próxima a vencer u observada", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
+          { label: "Vencidos", status: "rojo", desc: "Superó el plazo de cobro", dot: "bg-red-500", ring: "ring-red-500 border-red-500" },
+        ].map((stat) => {
+          const count = current?.counts[stat.status] ?? "—"
+          const active = statusFilter === stat.status
+          return (
+            <button
+              key={stat.status}
+              type="button"
+              onClick={() => {
+                setPage(1)
+                setStatusFilter(active ? "all" : stat.status)
+              }}
+              className={cn(
+                "text-left rounded-2xl border bg-card px-5 py-4 transition-colors hover:bg-muted/50",
+                active ? `ring-1 ${stat.ring}` : "border-border",
+              )}
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>{stat.label}</span>
+                <span className={cn("h-2 w-2 rounded-full", stat.dot)} />
+              </div>
+              <p className="mt-2 text-2xl font-bold tabular-nums text-foreground">{count}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{stat.desc}</p>
+            </button>
+          )
+        })}
+      </motion.div>
+
+      {/* Main Content */}
+      <motion.div variants={itemVariants}>
+        <Card className="bg-card overflow-hidden border-border">
+          <CardHeader className="border-b border-border px-5 py-4 space-y-3">
+            <div className="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
+              <div className="relative w-full md:max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Buscar por cliente, RUC o N° venta..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-9 h-9 bg-background border-input"
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Select
                   value={statusFilter}
                   onValueChange={value => { setPage(1); setStatusFilter(value) }}
                 >
-                  <SelectTrigger className="w-full md:w-[200px] h-11 rounded-xl bg-muted border-border">
+                  <SelectTrigger className="w-full sm:w-[190px] h-9 bg-background border-input">
                     <SelectValue placeholder="Filtrar por estado" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Todos los estados</SelectItem>
                     <SelectItem value="pendiente">A Espera</SelectItem>
-                    <SelectItem value="verde">En Plazo (Verde)</SelectItem>
-                    <SelectItem value="amarillo">Atención (Amarillo)</SelectItem>
-                    <SelectItem value="rojo">Vencidos (Rojo)</SelectItem>
+                    <SelectItem value="verde">En Plazo</SelectItem>
+                    <SelectItem value="amarillo">Atención</SelectItem>
+                    <SelectItem value="rojo">Vencidos</SelectItem>
                     {selectedYear !== "open" && <SelectItem value="pagado">Pagados</SelectItem>}
                   </SelectContent>
                 </Select>
-              </div>
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Vistas rápidas de cobranzas">
-                <Button
-                  type="button"
-                  variant={selectedYear === "open" && statusFilter === "all" ? "default" : "outline"}
-                  size="sm"
-                  className="rounded-full text-xs h-8"
-                  onClick={() => { setPage(1); setSelectedYear("open"); setStatusFilter("all") }}
-                >
-                  Abiertas (todos los años)
-                </Button>
-                <Button
-                  type="button"
-                  variant={statusFilter === "rojo" ? "destructive" : "outline"}
-                  size="sm"
-                  className="rounded-full text-xs h-8"
-                  onClick={() => { setPage(1); setStatusFilter("rojo") }}
-                >
-                  Vencidos (Rojo)
-                </Button>
-                <Button
-                  type="button"
-                  variant={statusFilter === "amarillo" ? "default" : "outline"}
-                  size="sm"
-                  className="rounded-full text-xs h-8"
-                  onClick={() => { setPage(1); setStatusFilter("amarillo") }}
-                >
-                  Atención (Amarillo)
-                </Button>
                 {hasActiveFilters && (
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="rounded-full text-xs h-8 text-muted-foreground"
+                    className="h-9 text-xs"
                     onClick={() => {
                       setPage(1)
                       setSearchTerm("")
@@ -356,11 +336,12 @@ export default function CollectionsPage() {
                       setSelectedYear(fiscalYear())
                     }}
                   >
-                    <X className="h-3.5 w-3.5 mr-1" /> Limpiar filtros
+                    <X className="h-3.5 w-3.5 mr-1" /> Limpiar
                   </Button>
                 )}
               </div>
-            </CardHeader>
+            </div>
+          </CardHeader>
             <CardContent className="p-0">
               {current === null ? (
                 <div className="p-8 text-center" role="alert">
@@ -393,163 +374,76 @@ export default function CollectionsPage() {
                 </div>
               ) : (
                 <>
-                  {/* Desktop Table */}
-                  <div className="hidden lg:block overflow-x-auto">
-                    <Table>
-                      <TableHeader className="bg-muted">
-                        <TableRow>
-                          <TableHead className="pl-6 font-semibold">Venta</TableHead>
-                          <TableHead className="font-semibold">Cliente</TableHead>
-                          <TableHead className="text-right font-semibold">Monto Total</TableHead>
-                          <TableHead className="text-center font-semibold">Estado Semáforo</TableHead>
-                          <TableHead className="text-center font-semibold">Días</TableHead>
-                          <TableHead className="text-right pr-6 font-semibold">Acciones</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        <AnimatePresence>
-                          {filteredCollections.map((collection, index) => (
-                            <motion.tr
-                              key={collection.id}
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              transition={{ delay: Math.min(index, 5) * 0.03 }}
-                              className="group hover:bg-accent/35 transition-colors border-b border-border last:border-0"
-                            >
-                              <TableCell className="pl-6 py-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="p-2 bg-accent rounded-lg text-primary">
-                                    <FileText className="h-4 w-4" />
-                                  </div>
-                                  <div>
-                                    <p className="font-semibold text-slate-700 dark:text-slate-200">{collection.sales?.sale_number || "S/N"}</p>
-                                    <p className="text-xs text-slate-500">{new Date(collection.sales?.created_at).toLocaleDateString()}</p>
-                                  </div>
-                                </div>
-                              </TableCell>
-                              <TableCell className="py-4">
-                                <div className="flex flex-col">
-                                  <span className="font-medium text-slate-700 dark:text-slate-200">{collection.sales?.entity_name}</span>
-                                  <span className="text-xs text-slate-500 font-mono">{collection.sales?.entity_ruc}</span>
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-right py-4">
-                                <span className="font-bold text-slate-700 dark:text-slate-200 bg-muted px-2 py-1 rounded-md">
-                                  S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                                </span>
-                              </TableCell>
-                              <TableCell className="text-center py-4">
-                                <div className="flex justify-center">
-                                  {getStatusBadge(collection.collection_status, collection.days_in_current_status)}
-                                </div>
-                              </TableCell>
-                              <TableCell className="text-center py-4">
-                                <span className="font-mono font-medium text-muted-foreground">
-                                  {collection.days_in_current_status}
-                                </span>
-                              </TableCell>
-                              <TableCell className="text-right pr-6 py-4">
-                                <div className="inline-flex items-center justify-end gap-1">
-                                  <Button
-                                    type="button"
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => {
-                                      setDossierSaleId(collection.sale_id)
-                                      setDossierOpen(true)
-                                    }}
-                                    aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
-                                    className="rounded-lg text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
-                                  >
-                                    <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
-                                    Expediente
-                                  </Button>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => {
-                                      setSelectedCollection(collection)
-                                      setShowDetailsModal(true)
-                                    }}
-                                    className="rounded-lg hover:bg-accent hover:text-primary"
-                                  >
-                                    <Eye className="h-4 w-4" />
-                                    <span className="sr-only">Ver detalles</span>
-                                  </Button>
-                                </div>
-                              </TableCell>
-                            </motion.tr>
-                          ))}
-                        </AnimatePresence>
-                      </TableBody>
-                    </Table>
-                  </div>
-
-                  {/* Mobile View */}
-                  <div className="lg:hidden p-4 grid grid-cols-1 gap-4">
-                    {filteredCollections.map((collection, index) => (
-                      <motion.div
+                  {/* Calm 3-Column List */}
+                  <div className="divide-y divide-border">
+                    {filteredCollections.map((collection) => (
+                      <div
                         key={collection.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: Math.min(index, 5) * 0.03 }}
+                        onClick={() => {
+                          setSelectedCollection(collection)
+                          setShowDetailsModal(true)
+                        }}
+                        className="grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
                       >
-                        <Card
-                          className="border border-border shadow-sm active:scale-[0.98] transition-transform"
-                          onClick={() => {
-                            setSelectedCollection(collection)
-                            setShowDetailsModal(true)
-                          }}
+                        <div className="min-w-0">
+                          <p className="truncate text-[14.5px] font-semibold text-foreground">
+                            {collection.sales?.entity_name || "Cliente"}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                            <span className="font-mono">{collection.sales?.sale_number || "S/N"}</span>
+                            {collection.sales?.entity_ruc ? ` · RUC ${collection.sales.entity_ruc}` : ""}
+                            {collection.sales?.created_at ? ` · ${new Date(collection.sales.created_at).toLocaleDateString("es-PE")}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          {getStatusBadge(collection.collection_status, collection.days_in_current_status)}
+                          <span className="text-xs text-muted-foreground tabular-nums">
+                            {collection.days_in_current_status} {collection.days_in_current_status === 1 ? "día" : "días"}
+                          </span>
+                        </div>
+
+                        <div
+                          className="flex items-center justify-between gap-3 sm:justify-end"
+                          onClick={(e) => e.stopPropagation()}
                         >
-                          <CardContent className="p-4 space-y-3">
-                            <div className="flex justify-between items-start">
-                              <div className="flex items-center gap-3">
-                                <div className="p-2 bg-accent rounded-lg text-primary">
-                                  <FileText className="h-5 w-5" />
-                                </div>
-                                <div>
-                                  <p className="font-bold text-foreground">{collection.sales?.sale_number}</p>
-                                  <p className="text-xs text-slate-500">{collection.sales?.entity_name}</p>
-                                </div>
-                              </div>
-                              <Button variant="ghost" size="icon" className="-mr-2 -mt-2 text-slate-400">
-                                <ArrowUpRight className="h-4 w-4" />
-                              </Button>
-                            </div>
-
-                            <div className="flex items-center justify-between py-2 border-y border-border">
-                              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                                S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                              </span>
-                              <span className="text-xs text-slate-500">
-                                {collection.days_in_current_status} días en estado
-                              </span>
-                            </div>
-
-                            <div className="flex justify-between items-center gap-2">
-                              {getStatusBadge(collection.collection_status, collection.days_in_current_status)}
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                className="rounded-full text-xs h-8"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  setDossierSaleId(collection.sale_id)
-                                  setDossierOpen(true)
-                                }}
-                              >
-                                <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
-                                Expediente
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
+                          <p className="text-[15px] font-bold tabular-nums text-foreground">
+                            S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setDossierSaleId(collection.sale_id)
+                                setDossierOpen(true)
+                              }}
+                              aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
+                              className="h-8 px-2.5 text-xs"
+                            >
+                              <FolderOpen className="mr-1 h-3.5 w-3.5 text-[#F49050]" />
+                              Expediente
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => {
+                                setSelectedCollection(collection)
+                                setShowDetailsModal(true)
+                              }}
+                              className="h-8 w-8"
+                              aria-label="Ver detalles"
+                            >
+                              <Eye className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
                     ))}
                   </div>
-                  <nav aria-label="Páginas de cobranzas" className="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-4 text-sm">
-                    <span aria-live="polite">
+                  <nav aria-label="Páginas de cobranzas" className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 text-sm">
+                    <span aria-live="polite" className="text-muted-foreground">
                       {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)} de {total} cobranzas
                     </span>
                     <div className="flex gap-2">
@@ -562,7 +456,6 @@ export default function CollectionsPage() {
             </CardContent>
           </Card>
         </motion.div>
-      </Workbench>
 
       {selectedCollection && showDetailsModal && (
         <CollectionDetailsModal

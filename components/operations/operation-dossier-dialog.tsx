@@ -116,7 +116,7 @@ export function OperationDossierDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="atlas-drawer atlas-drawer-wide">
+      <DialogContent className="atlas-drawer">
         <DialogHeader className="atlas-drawer-header">
           <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
             <FileText className="h-5 w-5 text-primary shrink-0" />
@@ -154,8 +154,8 @@ export function OperationDossierDialog({
           )}
 
           {dossier && !loading && (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 items-start">
-              <div className="space-y-5 md:col-span-7 min-w-0">
+            <div className="space-y-6">
+              <div className="space-y-5 min-w-0">
               {/* Next Action & Lifecycle Status Banner */}
               <div className="rounded-xl border border-primary/20 bg-accent/55 p-4 space-y-2.5">
                 {dossier.lifecycle && (
@@ -420,9 +420,9 @@ export function OperationDossierDialog({
               </div>
 
               {/* Chronological Timeline Column */}
-              <div className="space-y-3 md:col-span-5 md:border-l md:border-border md:pl-5 min-w-0">
+              <div className="space-y-3 border-t border-border pt-5 min-w-0">
                 <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                  <Clock className="h-4 w-4 text-primary" />
+                  <Clock className="h-4 w-4 text-[#F49050]" />
                   Línea de tiempo ({dossier.timeline.length})
                 </h3>
                 <ol className="relative border-l border-border ml-2.5 space-y-3">

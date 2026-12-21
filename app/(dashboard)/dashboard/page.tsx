@@ -102,7 +102,7 @@ export default function DashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="rounded border-amber-300/70 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-300"
+            className="rounded-full border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74]"
           >
             Pendiente
           </Badge>
@@ -111,7 +111,7 @@ export default function DashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="rounded border-border bg-secondary text-foreground"
+            className="rounded-full border-border bg-secondary text-foreground"
           >
             En Progreso
           </Badge>
@@ -120,7 +120,7 @@ export default function DashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="rounded border-emerald-300/70 bg-emerald-50 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300"
+            className="rounded-full border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
           >
             Completado
           </Badge>
@@ -129,13 +129,13 @@ export default function DashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="rounded border-red-300/70 bg-red-50 text-red-800 dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-300"
+            className="rounded-full border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300"
           >
             Cancelado
           </Badge>
         )
       default:
-        return <Badge variant="outline" className="rounded">{status}</Badge>
+        return <Badge variant="outline" className="rounded-full">{status}</Badge>
     }
   }
 
@@ -165,7 +165,7 @@ export default function DashboardPage() {
       <motion.header variants={itemVariants} className="atlas-welcome">
         <div className="min-w-0">
           <p className="atlas-date">
-            <CalendarDays size={14} className="text-primary" />
+            <CalendarDays size={14} className="text-[#F49050]" />
             {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
           </p>
           <h1>
@@ -174,12 +174,12 @@ export default function DashboardPage() {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => setDocumentSearchOpen(true)}>
+          <Button size="sm" onClick={() => setDocumentSearchOpen(true)} className="h-9 px-4">
             <Search className="h-4 w-4" />
             <span className="sm:hidden">Buscar</span>
             <span className="hidden sm:inline">Buscar documento</span>
           </Button>
-          <Button size="sm" variant="outline" onClick={handleRefresh} disabled={refreshing}>
+          <Button size="sm" variant="outline" onClick={handleRefresh} disabled={refreshing} className="h-9 px-3.5">
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
             {refreshing ? "Actualizando…" : "Actualizar"}
           </Button>

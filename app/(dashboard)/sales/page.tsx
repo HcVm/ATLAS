@@ -209,7 +209,7 @@ export default function SalesPage() {
   const canModify = !isReadOnlyYear
   const [searchTerm, setSearchTerm] = useState("")
   const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [inspectedSaleId, setInspectedSaleId] = useState<string | null>(null)
+  const [viewMode, setViewMode] = useState<"list" | "board">("list")
   const [dossierSaleId, setDossierSaleId] = useState<string | null>(null)
   const [dossierOpen, setDossierOpen] = useState(false)
 
@@ -273,8 +273,12 @@ export default function SalesPage() {
   const visibleSales = statusFilter === "all"
     ? filteredSales
     : filteredSales.filter((sale) => sale.sale_status === statusFilter)
-  const inspectedSale =
-    visibleSales.find((sale) => sale.id === inspectedSaleId) ?? visibleSales[0] ?? null
+  const saleStages = [
+    { id: "comprometido", label: "Comprometido", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
+    { id: "devengado", label: "Devengado", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
+    { id: "girado", label: "Girado", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
+    { id: "firmado", label: "Firmado", dot: "bg-emerald-500", ring: "ring-emerald-500 border-emerald-500" },
+  ]
 
   // El acceso desde una notificación no depende de la página o del filtro actual.
   useEffect(() => {
@@ -738,439 +742,331 @@ export default function SalesPage() {
       className="space-y-6"
     >
       {/* Header */}
-      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-foreground flex items-center gap-3 atlas-heading">
-            <ShoppingCart className="h-10 w-10 shrink-0 rounded-xl bg-accent p-2 text-primary" />
-            Gestión de Ventas
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">
-            Administra cotizaciones, ventas y entregas
+          <p className="text-xs font-medium text-muted-foreground mb-1">
+            {companyToUse?.name || "Comercial"} · Ejercicio {selectedYear}
           </p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            Ventas<span className="text-[#F49050]">.</span>
+          </h1>
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="w-[120px] rounded-xl bg-card border-input">
+            <SelectTrigger className="h-9 w-[110px] rounded-lg bg-card border-input">
               <SelectValue placeholder="Año" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent className="rounded-lg">
               {fiscalYears().map(year => <SelectItem key={year} value={year}>{year}</SelectItem>)}
             </SelectContent>
           </Select>
 
           {companyId && user && <SalesExportDialog key={companyId} companyId={companyId} companyName={companyToUse?.name || "ATLAS"} sellerId={canViewAllSales ? null : user.id} />}
-          <Button variant="outline" asChild className="rounded-xl border-border">
-            <Link href="/sales/crm"><Users className="h-4 w-4 mr-2" /> CRM</Link>
+          <Button variant="outline" size="sm" asChild className="h-9">
+            <Link href="/sales/crm"><Users className="h-4 w-4 mr-1.5" /> CRM</Link>
           </Button>
-          <Button variant="outline" onClick={() => setShowSalesEntityManagementDialog(true)} className="rounded-xl border-border">
-            <Users className="h-4 w-4 mr-2" /> Entidades
+          <Button variant="outline" size="sm" onClick={() => setShowSalesEntityManagementDialog(true)} className="h-9">
+            <Users className="h-4 w-4 mr-1.5" /> Entidades
           </Button>
           {canModify && selectedYear === fiscalYear() && (
-            <Button onClick={() => setShowNewSaleDialog(true)} className="rounded-full px-5">
-              <Plus className="h-4 w-4 mr-2" /> Nueva Venta
+            <Button size="sm" onClick={() => setShowNewSaleDialog(true)} className="h-9 px-4">
+              <Plus className="h-4 w-4 mr-1.5" /> Nueva venta
             </Button>
           )}
         </div>
       </motion.div>
 
-      {/* Stats */}
-      <Workbench title="Ventas del período" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            {[
-              { label: "Total Ventas", value: stats.totalSales, icon: FileText, iconClass: "text-primary" },
-              { label: "Monto Total", value: `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: DollarSign, iconClass: "text-emerald-600 dark:text-emerald-400" },
-              { label: "Ticket Promedio", value: `S/ ${stats.averageTicket.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`, icon: TrendingUp, iconClass: "text-foreground" },
-              { label: "Entregas Pendientes", value: stats.pendingDeliveries, icon: Clock, iconClass: "text-amber-600 dark:text-amber-400" }
-            ].map((stat, i) => (
-              <Card key={i} className="bg-card">
-                <CardContent className="p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{stat.label}</p>
-                    <h3 className="text-xl font-bold tabular-nums text-foreground mt-1 truncate">{summary ? stat.value : "—"}</h3>
-                  </div>
-                  <div className={`p-2 rounded-lg border border-border bg-background shrink-0 ${stat.iconClass}`}>
-                    <stat.icon className="h-4 w-4" />
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </motion.div>
-      }>
-        {/* Toolbar & Search */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card overflow-hidden">
-            <CardContent className="p-3.5 sm:p-4 bg-card flex flex-col gap-3">
-              <div className="flex flex-col md:flex-row gap-3 justify-between items-stretch md:items-center">
-                <div className="relative w-full md:max-w-md group flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                      placeholder="Buscar por cliente, RUC, cotización..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-9 h-9 bg-background border-input"
-                    />
-                  </div>
-                  {searchTerm.trim().length > 0 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSearchTerm("")}
-                      className="h-9 shrink-0"
-                      aria-label="Limpiar búsqueda"
-                    >
-                      <X className="h-3.5 w-3.5 mr-1" /> Limpiar
-                    </Button>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="hidden sm:inline font-mono text-[11px] text-muted-foreground">
-                    {visibleSales.length} en vista
-                  </span>
-                  <Button variant="outline" size="sm" onClick={refresh} disabled={loading} className="h-9">
-                    <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
-                    Actualizar
-                  </Button>
-                </div>
-              </div>
+      {/* Interactive Stage Filter Cards (Numbers ARE the filters) */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <button
+          type="button"
+          onClick={() => setStatusFilter("all")}
+          className={cn(
+            "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
+            statusFilter === "all" ? "border-foreground ring-1 ring-foreground" : "border-border",
+          )}
+        >
+          <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+            <span>Todas</span>
+          </div>
+          <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
+            {summary ? `S/ ${stats.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}` : "—"}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {summary ? `${stats.totalSales} ventas` : "Cargando..."}
+          </p>
+        </button>
 
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-border pt-3">
-                {[
-                  { value: "all", label: "Todas" },
-                  { value: "comprometido", label: "Comprometido" },
-                  { value: "devengado", label: "Devengado" },
-                  { value: "girado", label: "Girado" },
-                  { value: "firmado", label: "Firmado" },
-                  { value: "rechazada", label: "Rechazada" },
-                ].map((pill) => {
-                  const active = statusFilter === pill.value
-                  return (
-                    <button
-                      key={pill.value}
-                      type="button"
-                      onClick={() => setStatusFilter(pill.value)}
-                      className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
-                        active
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                      )}
-                    >
-                      {pill.label}
-                    </button>
-                  )
-                })}
+        {saleStages.map((st) => {
+          const items = filteredSales.filter((sale) => sale.sale_status === st.id)
+          const sum = items.reduce((acc, s) => acc + (s.total_sale || 0), 0)
+          const active = statusFilter === st.id
+          return (
+            <button
+              key={st.id}
+              type="button"
+              onClick={() => setStatusFilter(active ? "all" : st.id)}
+              className={cn(
+                "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
+                active ? `ring-1 ${st.ring}` : "border-border",
+              )}
+            >
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>{st.label}</span>
+                <span className={cn("h-2 w-2 rounded-full", st.dot)} />
               </div>
-            </CardContent>
+              <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
+                S/ {sum.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {items.length} {items.length === 1 ? "venta" : "ventas"} en página
+              </p>
+            </button>
+          )
+        })}
+      </motion.div>
+
+      {/* Simple Toolbar */}
+      <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 w-full sm:max-w-sm">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por cliente, RUC o código..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 h-9 bg-card border-input"
+            />
+          </div>
+          {searchTerm.trim().length > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setSearchTerm("")}
+              className="h-9 shrink-0"
+              aria-label="Limpiar búsqueda"
+            >
+              <X className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="inline-flex rounded-lg border border-border bg-muted p-0.5" role="group" aria-label="Formato de vista">
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              className={cn(
+                "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                viewMode === "list" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Lista
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("board")}
+              className={cn(
+                "rounded-md px-3 py-1 text-xs font-medium transition-colors",
+                viewMode === "board" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              Tablero
+            </button>
+          </div>
+
+          <Button variant="outline" size="sm" onClick={refresh} disabled={loading} className="h-9">
+            <RefreshCw className={cn("h-3.5 w-3.5 mr-1.5", loading && "animate-spin")} />
+            Actualizar
+          </Button>
+        </div>
+      </motion.div>
+
+      {/* Sales Content: Clean List OR Board */}
+      <motion.div variants={itemVariants}>
+        {failed ? (
+          <Card role="alert" className="p-8 text-center">
+            No se pudieron cargar las ventas.
+            <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
           </Card>
-        </motion.div>
-
-        {/* Sales Master-Detail Split View */}
-        <motion.div variants={itemVariants}>
-          {failed ? (
-            <Card role="alert" className="p-6 text-center">
-              No se pudieron cargar las ventas.
-              <Button className="ml-3" variant="outline" onClick={refresh}>Reintentar</Button>
-            </Card>
-          ) : loading ? (
-            <div className="space-y-3">
-              {[...Array(4)].map((_, i) => (
-                <Skeleton key={i} className="h-20 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : visibleSales.length === 0 ? (
-            <Card className="bg-card p-12 text-center">
-              <div className="flex flex-col items-center justify-center gap-3">
-                <div className="p-3 bg-muted rounded-full">
-                  <ShoppingCart className="h-7 w-7 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">No se encontraron ventas</h3>
-                <p className="text-sm text-muted-foreground">Intenta ajustar tu búsqueda o filtro de estado.</p>
-                {statusFilter !== "all" && (
-                  <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
-                    Ver todas las ventas
-                  </Button>
-                )}
+        ) : loading ? (
+          <div className="space-y-3">
+            {[...Array(4)].map((_, i) => (
+              <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : visibleSales.length === 0 ? (
+          <Card className="bg-card p-12 text-center">
+            <div className="flex flex-col items-center justify-center gap-3">
+              <div className="p-3 bg-muted rounded-full">
+                <ShoppingCart className="h-6 w-6 text-muted-foreground" />
               </div>
-            </Card>
-          ) : (
-            <div className="atlas-split">
-              <div className="min-w-0">
-                <div className="overflow-hidden rounded-xl border border-border bg-card">
-                  <div className="hidden sm:grid sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-border bg-muted/50 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    <span>Cliente y referencia</span>
-                    <span>Producto</span>
-                    <span className="text-right">Importe</span>
-                    <span className="text-right">Acciones</span>
-                  </div>
-
-                  <div className="divide-y divide-border">
-                    {visibleSales.map((sale) => {
-                      const isInspected = inspectedSale?.id === sale.id
-                      return (
-                        <div
-                          key={sale.id}
-                          onClick={() => setInspectedSaleId(sale.id)}
-                          className={cn(
-                            "group cursor-pointer border-l-2 px-4 py-3.5 transition-colors",
-                            isInspected
-                              ? "border-l-primary bg-accent/45"
-                              : "border-l-transparent bg-card hover:bg-muted/40",
-                          )}
-                        >
-                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_auto_auto] sm:items-center">
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-[11px] font-medium text-primary">
-                                  {sale.sale_number || "S/N"}
-                                </span>
-                                <span className="text-[11px] text-muted-foreground">
-                                  · {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
-                                </span>
-                              </div>
-                              <h3 className="truncate text-sm font-semibold text-foreground" title={sale.entity_name}>
-                                {sale.entity_name}
-                              </h3>
-                              <p className="truncate font-mono text-[11px] text-muted-foreground">
-                                {sale.entity_ruc} {sale.quotation_code ? `· ${sale.quotation_code}` : ""}
-                              </p>
-                            </div>
-
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex items-center gap-1.5">
-                                <p className="truncate text-xs font-medium text-foreground" title={sale.display_product_name}>
-                                  {sale.display_product_name}
-                                </p>
-                                {sale.is_multi_product && (
-                                  <Badge variant="secondary" className="h-4 shrink-0 px-1 text-[10px]">
-                                    Multi
-                                  </Badge>
-                                )}
-                              </div>
-                              <p className="text-[11px] text-muted-foreground">
-                                {sale.total_quantity} unid. · {sale.total_items} items
-                              </p>
-                              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                                {renderStatusBadge(sale.sale_status)}
-                                {renderVoucherStatus(sale.payment_vouchers || [])}
-                              </div>
-                            </div>
-
-                            <div className="sm:text-right">
-                              <p className="font-mono text-sm font-bold tabular-nums text-foreground">
-                                S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                              </p>
-                            </div>
-
-                            <div
-                              className="flex items-center gap-1 sm:justify-end"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setDossierSaleId(sale.id)
-                                  setDossierOpen(true)
-                                }}
-                                aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
-                                className="h-8 px-2.5 text-xs"
-                              >
-                                <FolderOpen className="mr-1 h-3.5 w-3.5 text-primary" />
-                                Expediente
-                              </Button>
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8">
-                                    <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-56">
-                                  <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
-                                    <FolderOpen className="mr-2 h-4 w-4 text-primary" /> Ver Expediente
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
-                                    <Eye className="mr-2 h-4 w-4" /> Ver Detalles
-                                  </DropdownMenuItem>
-                                  {canModify && canEditSales && (
-                                    <>
-                                      <DropdownMenuItem onClick={() => handleEditSale(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
-                                        <Edit className="mr-2 h-4 w-4" /> Editar Venta
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem onClick={() => handleStatusChange(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
-                                        <Badge className="mr-2 h-4 w-4" /> Cambiar Estado
-                                      </DropdownMenuItem>
-                                    </>
-                                  )}
-                                  {!isAcuerdosMarco && (
-                                    <>
-                                      <DropdownMenuSeparator />
-                                      {canModify && (
-                                        <DropdownMenuItem onClick={() => { setVoucherSale(sale); setShowVoucherDialog(true); }}>
-                                          <Receipt className="mr-2 h-4 w-4 text-primary" /> Comprobante
-                                        </DropdownMenuItem>
-                                      )}
-                                      <DropdownMenuSeparator />
-                                      <DropdownMenuItem onClick={() => handleOpenWarrantyDialog(sale)}>
-                                        <FileText className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Carta Garantía
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem onClick={() => setCciDateDialog({ open: true, sale, isGenerating: false })}>
-                                        <FileText className="mr-2 h-4 w-4 text-primary" /> Carta CCI
-                                      </DropdownMenuItem>
-                                    </>
-                                  )}
-                                  <DropdownMenuSeparator />
-                                  {canModify && (
-                                    <DropdownMenuItem onClick={() => { setLotsSale(sale); setShowLotsDialog(true); }}>
-                                      <Package className="mr-2 h-4 w-4 text-muted-foreground" /> Lotes y Series
-                                    </DropdownMenuItem>
-                                  )}
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            </div>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                </div>
-                <div className="mt-4">
-                  <CommercialPagination label="ventas" {...pagination} />
-                </div>
-              </div>
-
-              {/* Sticky Key-Value Inspector */}
-              {inspectedSale && (
-                <aside className="atlas-split-inspector">
-                  <Card className="overflow-hidden border-border bg-card">
-                    <div className="border-b border-border bg-muted/35 p-4">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-xs font-semibold text-primary">
-                          {inspectedSale.sale_number || "S/N"}
-                        </span>
-                        {renderStatusBadge(inspectedSale.sale_status)}
-                      </div>
-                      <h3 className="mt-2 text-base font-bold leading-snug text-foreground">
-                        {inspectedSale.entity_name}
-                      </h3>
-                      <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
-                        RUC {inspectedSale.entity_ruc}
-                      </p>
-                    </div>
-
-                    <div className="border-b border-border px-4 py-3.5">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Importe Total
-                      </p>
-                      <p className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-foreground">
-                        S/ {inspectedSale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                      </p>
-                      <div className="mt-2">{renderVoucherStatus(inspectedSale.payment_vouchers || [])}</div>
-                    </div>
-
-                    <div className="divide-y divide-border/70 px-4 text-xs">
-                      {[
-                        ["Fecha", format(new Date(inspectedSale.sale_date), "dd MMM yyyy", { locale: es })],
-                        ["Cotización", inspectedSale.quotation_code || "—"],
-                        ["OCAM", inspectedSale.ocam || "—"],
-                        ["SIAF", inspectedSale.exp_siaf || "—"],
-                        ["Encargado", inspectedSale.warehouse_manager || "—"],
-                        ["Entrega", inspectedSale.delivery_end_date ? format(new Date(inspectedSale.delivery_end_date), "dd/MM/yyyy") : "—"],
-                        ["Destino", inspectedSale.final_destination || "No especificado"],
-                      ].map(([label, val]) => (
-                        <div key={label} className="grid grid-cols-[92px_minmax(0,1fr)] gap-2 py-2.5">
-                          <span className="font-medium text-muted-foreground">{label}</span>
-                          <span className="break-words text-right font-medium text-foreground">{val}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="space-y-2 border-t border-border bg-muted/25 p-3.5">
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setDossierSaleId(inspectedSale.id)
-                            setDossierOpen(true)
-                          }}
-                          className="h-8 text-xs"
-                        >
-                          <FolderOpen className="mr-1.5 h-3.5 w-3.5" />
-                          Expediente
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleViewDetails(inspectedSale)}
-                          className="h-8 text-xs"
-                        >
-                          <Eye className="mr-1.5 h-3.5 w-3.5" />
-                          Detalles
-                        </Button>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {!isAcuerdosMarco && canModify && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => { setVoucherSale(inspectedSale); setShowVoucherDialog(true); }}
-                            className="h-7 px-2 text-[11px]"
-                          >
-                            <Receipt className="mr-1 h-3 w-3 text-primary" /> Comprobante
-                          </Button>
-                        )}
-                        {canModify && canEditSales && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={!canViewAllSales && inspectedSale.created_by !== user?.id}
-                            onClick={() => handleEditSale(inspectedSale)}
-                            className="h-7 px-2 text-[11px]"
-                          >
-                            <Edit className="mr-1 h-3 w-3" /> Editar
-                          </Button>
-                        )}
-                        {canModify && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => { setLotsSale(inspectedSale); setShowLotsDialog(true); }}
-                            className="h-7 px-2 text-[11px]"
-                          >
-                            <Package className="mr-1 h-3 w-3" /> Series
-                          </Button>
-                        )}
-                        {!isAcuerdosMarco && (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleOpenWarrantyDialog(inspectedSale)}
-                              className="h-7 px-2 text-[11px]"
-                            >
-                              Garantía
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setCciDateDialog({ open: true, sale: inspectedSale, isGenerating: false })}
-                              className="h-7 px-2 text-[11px]"
-                            >
-                              CCI
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </Card>
-                </aside>
+              <h3 className="text-base font-semibold text-foreground">No se encontraron ventas</h3>
+              <p className="text-sm text-muted-foreground">Intenta ajustar tu búsqueda o elegir otra etapa.</p>
+              {statusFilter !== "all" && (
+                <Button variant="outline" size="sm" onClick={() => setStatusFilter("all")}>
+                  Ver todas las ventas
+                </Button>
               )}
             </div>
-          )}
-        </motion.div>
-      </Workbench>
+          </Card>
+        ) : viewMode === "list" ? (
+          <Card className="overflow-hidden border-border bg-card">
+            <div className="divide-y divide-border">
+              {visibleSales.map((sale) => (
+                <div
+                  key={sale.id}
+                  onClick={() => handleViewDetails(sale)}
+                  className="grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[14.5px] font-semibold text-foreground" title={sale.entity_name}>
+                      {sale.entity_name}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                      {sale.display_product_name} · <span className="font-mono">{sale.sale_number || "S/N"}</span> ·{" "}
+                      {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    {renderStatusBadge(sale.sale_status)}
+                    {renderVoucherStatus(sale.payment_vouchers || [])}
+                  </div>
+
+                  <div
+                    className="flex items-center justify-between gap-3 sm:justify-end"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <p className="text-[15px] font-bold tabular-nums text-foreground">
+                      S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setDossierSaleId(sale.id)
+                          setDossierOpen(true)
+                        }}
+                        aria-label={`Ver expediente de ${sale.sale_number || sale.entity_name}`}
+                        className="h-8 px-2.5 text-xs"
+                      >
+                        <FolderOpen className="mr-1 h-3.5 w-3.5 text-[#F49050]" />
+                        Expediente
+                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56">
+                          <DropdownMenuItem onClick={() => { setDossierSaleId(sale.id); setDossierOpen(true); }}>
+                            <FolderOpen className="mr-2 h-4 w-4 text-[#F49050]" /> Ver Expediente
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
+                            <Eye className="mr-2 h-4 w-4" /> Ver Detalles
+                          </DropdownMenuItem>
+                          {canModify && canEditSales && (
+                            <>
+                              <DropdownMenuItem onClick={() => handleEditSale(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
+                                <Edit className="mr-2 h-4 w-4" /> Editar Venta
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => handleStatusChange(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
+                                <Badge className="mr-2 h-4 w-4" /> Cambiar Estado
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                          {!isAcuerdosMarco && (
+                            <>
+                              <DropdownMenuSeparator />
+                              {canModify && (
+                                <DropdownMenuItem onClick={() => { setVoucherSale(sale); setShowVoucherDialog(true); }}>
+                                  <Receipt className="mr-2 h-4 w-4 text-muted-foreground" /> Comprobante
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem onClick={() => handleOpenWarrantyDialog(sale)}>
+                                <FileText className="mr-2 h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Carta Garantía
+                              </DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => setCciDateDialog({ open: true, sale, isGenerating: false })}>
+                                <FileText className="mr-2 h-4 w-4 text-muted-foreground" /> Carta CCI
+                              </DropdownMenuItem>
+                            </>
+                          )}
+                          <DropdownMenuSeparator />
+                          {canModify && (
+                            <DropdownMenuItem onClick={() => { setLotsSale(sale); setShowLotsDialog(true); }}>
+                              <Package className="mr-2 h-4 w-4 text-muted-foreground" /> Lotes y Series
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {saleStages.map((st) => {
+              const items = visibleSales.filter((sale) => sale.sale_status === st.id)
+              return (
+                <div key={st.id} className="rounded-2xl border border-border bg-muted/50 p-3 flex flex-col gap-2.5 min-h-[260px]">
+                  <div className="flex items-center justify-between px-1 pb-1">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+                      <span className={cn("h-2 w-2 rounded-full", st.dot)} />
+                      {st.label}
+                    </span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{items.length}</span>
+                  </div>
+                  {items.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
+                      Sin ventas
+                    </div>
+                  ) : (
+                    items.map((sale) => (
+                      <div
+                        key={sale.id}
+                        onClick={() => handleViewDetails(sale)}
+                        className="cursor-pointer rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground space-y-2"
+                      >
+                        <p className="text-sm font-semibold text-foreground line-clamp-2">{sale.entity_name}</p>
+                        <p className="text-xs text-muted-foreground truncate">{sale.display_product_name}</p>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="text-sm font-bold tabular-nums text-foreground">
+                            S/ {sale.total_sale.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-xs"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setDossierSaleId(sale.id)
+                              setDossierOpen(true)
+                            }}
+                          >
+                            Ver ›
+                          </Button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )
+            })}
+          </div>
+        )}
+        <div className="mt-4">
+          <CommercialPagination label="ventas" {...pagination} />
+        </div>
+      </motion.div>
 
       {/* Dialogs - Kept mostly functionally same but with updated styling classes where applicable in child components */}
       {/* ... (Dialog implementations using the state variables defined above) ... */}

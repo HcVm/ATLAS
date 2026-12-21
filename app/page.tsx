@@ -36,14 +36,14 @@ export default function HomePage() {
           {/* Left Editorial Column */}
           <div className="flex flex-col items-start justify-center px-7 py-10 sm:p-12 lg:col-span-7 xl:p-16">
             <p className="inline-flex items-center gap-2.5 rounded border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
               ERP multiempresa · Perú
             </p>
             <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.03] tracking-[-0.045em] text-foreground sm:text-5xl xl:text-[3.85rem]">
               Tu operación,
               <br />
               en un solo plano
-              <span className="text-primary">.</span>
+              <span className="text-[#F49050]">.</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
               Conecta ventas, almacén, trazabilidad y finanzas con una interfaz editorial de alta precisión para cada empresa del grupo.
@@ -61,8 +61,8 @@ export default function HomePage() {
           </div>
 
           {/* Right Graphite Architectural Workbench Preview */}
-          <div className="atlas-coast flex flex-col justify-between gap-6 border-t border-[#2c2924] p-7 sm:p-10 lg:col-span-5 lg:border-l lg:border-t-0">
-            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#A8A296]">
+          <div className="atlas-coast flex flex-col justify-between gap-6 border-t border-[#27272A] p-7 sm:p-10 lg:col-span-5 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#A1A1AA]">
               <span>Mesa de Control</span>
               <span className="inline-flex items-center gap-1.5 text-emerald-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -71,16 +71,16 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-4">
-              {/* Hairline dark KPI strip */}
-              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#302D28] bg-[#302D28]">
-                <div className="bg-[#1E1D1A] p-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#A8A296]">
+              {/* Clean dark summary strip */}
+              <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#27272A] bg-[#27272A]">
+                <div className="bg-[#111113] p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                     Expedientes
                   </p>
-                  <p className="mt-1 font-mono text-2xl font-bold text-[#F5F2EC]">248</p>
+                  <p className="mt-1 font-mono text-2xl font-bold text-[#FAFAFA]">248</p>
                 </div>
-                <div className="bg-[#1E1D1A] p-4">
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#A8A296]">
+                <div className="bg-[#111113] p-4">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                     Cumplimiento
                   </p>
                   <p className="mt-1 font-mono text-2xl font-bold text-[#F49050]">96%</p>
@@ -88,19 +88,19 @@ export default function HomePage() {
               </div>
 
               {/* Operational Pipeline */}
-              <div className="overflow-hidden rounded-lg border border-[#302D28] bg-[#1E1D1A]">
-                <div className="border-b border-[#302D28] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-[#A8A296]">
+              <div className="overflow-hidden rounded-lg border border-[#27272A] bg-[#111113]">
+                <div className="border-b border-[#27272A] px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                   Flujo de operación
                 </div>
-                <div className="divide-y divide-[#302D28]">
+                <div className="divide-y divide-[#27272A]">
                   {workflowSteps.map((step) => (
                     <div
                       key={step.code}
                       className="flex items-center justify-between px-4 py-2.5 text-xs"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="font-mono text-[10px] text-[#7D786F]">{step.code}</span>
-                        <span className="font-medium text-[#F5F2EC]">{step.label}</span>
+                        <span className="font-mono text-[10px] text-[#71717A]">{step.code}</span>
+                        <span className="font-medium text-[#FAFAFA]">{step.label}</span>
                       </div>
                       <span className={`inline-flex items-center gap-1 font-mono text-[10px] ${step.tone}`}>
                         <CheckCircle2 className="h-3 w-3" />
@@ -112,7 +112,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <p className="font-mono text-[11px] text-[#A8A296]">
+            <p className="font-mono text-[11px] text-[#A1A1AA]">
               Ventas · Almacén · Finanzas · Trazabilidad por serie
             </p>
           </div>
