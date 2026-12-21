@@ -73,14 +73,32 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: "Insufficient permissions" }, { status: 403 })
     }
 
-    const { id, ...updateData } = await request.json()
+    const body = await request.json()
+    const { id } = body
+    if (!id || typeof id !== "string") {
+      return NextResponse.json({ error: "Delivery ID is required" }, { status: 400 })
+    }
+
+    // Lista blanca explícita de campos editables para evitar mass-assignment (nunca id, sale_id, company_id, created_by).
+    const allowedFields = [
+      "actual_delivery_date",
+      "assigned_to",
+      "delivery_address",
+      "delivery_status",
+      "estimated_delivery_date",
+      "notes",
+      "tracking_number",
+    ] as const
+    const sanitizedUpdate: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    }
+    for (const field of allowedFields) {
+      if (field in body) sanitizedUpdate[field] = body[field]
+    }
 
     const { data, error } = await supabase
       .from("deliveries")
-      .update({
-        ...updateData,
-        updated_at: new Date().toISOString(),
-      })
+      .update(sanitizedUpdate)
       .eq("id", id)
       .select()
       .single()

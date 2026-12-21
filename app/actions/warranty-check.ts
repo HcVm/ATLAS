@@ -1,57 +1,72 @@
-'use server'
+"use server"
 
-import { supabaseAdmin } from "@/lib/supabase-admin"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 
 export async function checkWarrantyExistence(warrantyNumber: string, excludeSaleId?: string) {
-    if (!warrantyNumber) return { success: false, message: "Número de garantía vacío" }
+  const trimmed = warrantyNumber?.trim()
+  if (!trimmed) return { success: false, message: "Número de garantía vacío" }
 
-    try {
-        // Queries the sales table as admin, bypassing RLS
-        const { data, error } = await supabaseAdmin
-            .from('sales')
-            .select('entity_name, warranty_number, sale_number')
-            .eq('warranty_number', warrantyNumber.trim())
-            .single()
+  try {
+    const supabase = await createAuthenticatedServerClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
-        if (error) {
-            // If no rows found, .single() returns error code PGRST116 usually, or returns null data?
-            // supabase-js usually returns error { code: 'PGRST116', details: 'The result contains 0 rows' }
-            if (error.code === 'PGRST116') {
-                return { success: false, message: "No se encontró ninguna garantía con este número." }
-            }
-            console.error("Warranty check DB error:", error)
-            return { success: false, message: `Error de base de datos: ${error.message}` }
-        }
-
-        // Check if already linked to another sale
-        const { data: linkedData } = await supabaseAdmin
-            .from('sales')
-            .select('sale_number, id')
-            .eq('linked_warranty_number', warrantyNumber.trim())
-            .maybeSingle()
-
-        if (linkedData) {
-            if (excludeSaleId && linkedData.id === excludeSaleId) {
-                // Allowed: Linked to the same sale we are editing
-            } else {
-                return { success: false, message: `Garantía ya vinculada a la venta ${linkedData.sale_number}.` }
-            }
-        }
-
-        if (data) {
-            return {
-                success: true,
-                data: {
-                    entity_name: (data as any).entity_name, // Casting because type definitions might be outdated as seen before
-                    warranty_number: (data as any).warranty_number
-                }
-            }
-        }
-
-        return { success: false, message: "Garantía no encontrada." }
-
-    } catch (error: any) {
-        console.error("Server Action Error:", error)
-        return { success: false, message: "Error interno del servidor al validar garantía." }
+    if (authError || !user) {
+      return { success: false, message: "Sesión requerida." }
     }
+
+    // Si hay venta de contexto, acotar la búsqueda a su misma empresa incluso para admins globales.
+    let scopeCompanyId: string | null = null
+    if (excludeSaleId) {
+      const { data: saleCtx } = await supabase
+        .from("sales")
+        .select("company_id")
+        .eq("id", excludeSaleId)
+        .maybeSingle()
+      scopeCompanyId = saleCtx?.company_id ?? null
+    }
+
+    let warrantyQuery = supabase
+      .from("sales")
+      .select("entity_name, warranty_number, sale_number, company_id")
+      .eq("warranty_number", trimmed)
+    if (scopeCompanyId) warrantyQuery = warrantyQuery.eq("company_id", scopeCompanyId)
+
+    const { data, error } = await warrantyQuery.maybeSingle()
+
+    if (error) {
+      console.error("Warranty check DB error:", error)
+      return { success: false, message: `Error de base de datos: ${error.message}` }
+    }
+
+    if (!data) {
+      return { success: false, message: "No se encontró ninguna garantía con este número." }
+    }
+
+    const effectiveCompanyId = scopeCompanyId || data.company_id
+    let linkedQuery = supabase
+      .from("sales")
+      .select("sale_number, id")
+      .eq("linked_warranty_number", trimmed)
+    if (effectiveCompanyId) linkedQuery = linkedQuery.eq("company_id", effectiveCompanyId)
+
+    const { data: linkedData } = await linkedQuery.maybeSingle()
+
+    if (linkedData && (!excludeSaleId || linkedData.id !== excludeSaleId)) {
+      return { success: false, message: `Garantía ya vinculada a la venta ${linkedData.sale_number}.` }
+    }
+
+    return {
+      success: true,
+      data: {
+        entity_name: data.entity_name,
+        warranty_number: data.warranty_number,
+      },
+    }
+  } catch (error: any) {
+    console.error("Server Action Error:", error)
+    return { success: false, message: "Error interno del servidor al validar garantía." }
+  }
 }

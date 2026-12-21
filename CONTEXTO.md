@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se inició el [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md). ATLASedu tiene 19 migraciones. Mantener el piloto con datos ficticios hasta completar los controles de salida.
+El 21 de diciembre de 2026 se completó el segundo bloque del [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md): auditoría npm de producción en **0 críticos, 0 altos, 0 moderados y 2 bajos**, migración de `xlsx` a `fflate` + `lib/spreadsheet.ts` y blindaje de rutas API y Server Actions con `lib/server-auth.ts`. ATLASedu conserva 19 migraciones sin cambios SQL en esta entrega. Mantener el piloto con datos ficticios hasta completar los controles de salida.
 
 El 21 de diciembre de 2026 se completó la prueba de concurrencia de Cobranzas con dos sesiones ficticias en Chrome. Se corrigieron el registro simultáneo de notas, la recuperación ante cambios de estado incompatibles y la actualización del detalle bajo filtros.
 
@@ -54,6 +54,17 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · P0 dependencias sin avisos altos y blindaje de servidor
+
+- **Dependencias (0 críticos, 0 altos, 0 moderados, 2 bajos)**: actualizados `@vercel/blob` a `3.0.1`, `puppeteer` y `puppeteer-core` a `26.3.0`; añadidos `overrides` para `postcss` (`^8.5.35`) y `cross-spawn` (`^7.1.2`); eliminado `xlsx` y reemplazado por `fflate` (`^0.8.2`) + `lib/spreadsheet.ts` (lectura OOXML `.xlsx` con límite contra zip-bombs, lectura CSV RFC-4180, rechazo explícito de `.xls` OLE2 y generación `.xlsx` con neutralización de fórmulas) migrando los 14 archivos consumidores. `npm audit --omit=dev` bajó de 18 avisos (14 altos, 2 moderados, 2 bajos) a 2 avisos bajos (`mermaid`/`katex`).
+- **Permisos de servidor y aislamiento entre empresas (`lib/server-auth.ts`)**: sustituidos usos de cliente anónimo y `auth.getSession()` por `auth.getUser()`, eliminados bypasses de `service_role` sin verificación y añadidos controles de rol/empresa:
+  - `/api/rpc` protegido con `requireAdmin()` y deshabilitado (`403`); `/api/open-data/reset-acuerdo`, `/api/system-status`, `/api/diagnostics/protected-users`, `POST /api/users` y `/api/open-data/test-sync` (además con allowlist HTTPS contra SSRF) protegidos con `requireAdmin()`.
+  - `/api/departments*`, `/api/users` (`GET`/`PUT`/`DELETE` con anti auto-eliminación y coherencia de departamento), `/api/requests/approvers` (rol, empresa y validación `.is("department_id", null)`), `/api/create-validation` (cotización visible bajo RLS), `/api/calendar*`, `/api/support/*` (corrigiendo bypass al omitir `updated_by`), `/api/news*`, `/api/webhooks/scrape-news` (acotado a empresa para `supervisor`), `/api/deliveries` (lista blanca contra mass-assignment), `fixed-assets*` (limpieza de campos protegidos y scope explícito), `internal-products*`, `internal-inventory-movements`, `chat/users/*` (RLS sin admin), `chat/conversations` (`POST` verifica participantes bajo RLS), `chat/presence` (`!inner`), `chat/upload` (membresía verificada) y crons de calendario/asistencia (acotados a empresa cuando los invoca `supervisor`).
+  - Rutas `open-data/*` GET, `open-data-export`, `contratos-data`, `brand-alerts*`, `market-stream`, `maps/route`, `generate-qr` y Server Actions (`warranty-check`, `reset-password`, `internal-products`, `gap-analysis/actions.ts`) endurecidas con sesión, empresa y/o rol.
+- **Decisiones y resguardos**: sin cambios de Supabase ni migraciones en este bloque (se mantienen las 19 migraciones de ATLASedu). Se preservaron los contratos de `tests/phase8-automation.test.cjs` y `tests/quotation-pdf-access.test.cjs`; en `tests/phase2-final.test.cjs` se completó el mock de `profiles` para validar el nuevo filtro de empresa en depreciación.
+- **Verificación**: `REMAINING_XLSX_IMPORTS=[]`, `npm.cmd audit --omit=dev` (2 bajos, 0 moderados, 0 altos, 0 críticos), `npx.cmd tsc --noEmit --incremental false` (`TSC_EXIT=0`), `node --test tests/*.test.cjs` (**173/173 aprobadas**, incluyendo `tests/spreadsheet.test.cjs` y `tests/server-permissions.test.cjs`) y `npm.cmd run build` (`BUILD_EXIT=0`, 193/193 páginas).
+- **Siguiente paso P0**: recorrido comercial autenticado en navegador con DM1 y DM2 (incluyendo generación de PDF privado con `puppeteer-core` 26.3.0 y exportación/importación `.xlsx` con `lib/spreadsheet.ts`), corrección de los 129 errores de lint/CI y ensayo de restauración aislada. No habilitar datos reales.
 
 ### 2026-12-21 · main · P0 de seguridad y aislamiento
 

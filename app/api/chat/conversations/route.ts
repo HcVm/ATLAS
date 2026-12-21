@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import type { SupabaseClient } from "@supabase/supabase-js"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { isValidUuid } from "@/lib/server-auth"
 
 // GET: Obtener conversaciones del usuario
 export async function GET(request: NextRequest) {
@@ -51,6 +52,26 @@ export async function POST(request: NextRequest) {
 
     if (!participant_ids || !Array.isArray(participant_ids) || participant_ids.length === 0) {
       return NextResponse.json({ error: "Se requiere al menos un participante" }, { status: 400 })
+    }
+
+    if (!participant_ids.every((id) => isValidUuid(id))) {
+      return NextResponse.json({ error: "IDs de participantes inválidos" }, { status: 400 })
+    }
+
+    const uniqueOthers = [...new Set(participant_ids.filter((id) => id !== user.id))]
+    if (uniqueOthers.length > 0) {
+      // RLS (atlas_profile_scope) solo devuelve usuarios de la misma empresa salvo para admin global.
+      const { data: visibleProfiles, error: visError } = await supabase
+        .from("profiles")
+        .select("id")
+        .in("id", uniqueOthers)
+
+      if (visError || !visibleProfiles || visibleProfiles.length !== uniqueOthers.length) {
+        return NextResponse.json(
+          { error: "No puedes iniciar conversaciones con usuarios fuera de tu empresa" },
+          { status: 403 },
+        )
+      }
     }
 
     // Obtener el perfil del usuario para company_id

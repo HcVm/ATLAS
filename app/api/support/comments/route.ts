@@ -1,44 +1,42 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { supabase } from "@/lib/supabase"
+import { canAccessCompany, getAuthenticatedActor, isValidUuid } from "@/lib/server-auth"
 
 export async function POST(request: NextRequest) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+
   try {
     const body = await request.json()
-    const { ticket_id, user_id, content, is_internal = false } = body
+    const { ticket_id, content, is_internal = false } = body
 
-    if (!ticket_id || !user_id || !content?.trim()) {
+    if (!isValidUuid(ticket_id) || !content?.trim()) {
       return NextResponse.json({ error: "Datos requeridos faltantes" }, { status: 400 })
     }
 
-    // Verificar que el ticket existe y no está cerrado
-    const { data: ticket, error: ticketError } = await supabase
+    const { data: ticket, error: ticketError } = await actor.client
       .from("support_tickets")
-      .select("id, status, title")
+      .select("id, status, title, company_id")
       .eq("id", ticket_id)
-      .single()
+      .maybeSingle()
 
-    if (ticketError || !ticket) {
+    if (ticketError || !ticket || !canAccessCompany(actor, ticket.company_id)) {
       return NextResponse.json({ error: "Ticket no encontrado" }, { status: 404 })
     }
 
-    // Prevenir comentarios en tickets cerrados
     if (ticket.status === "closed") {
       return NextResponse.json(
-        {
-          error: "No se pueden agregar comentarios a un ticket cerrado",
-        },
+        { error: "No se pueden agregar comentarios a un ticket cerrado" },
         { status: 403 },
       )
     }
 
-    // Crear el comentario (todos los usuarios pueden comentar en tickets abiertos)
-    const { data, error } = await supabase
+    const { data, error } = await actor.client
       .from("support_comments")
       .insert({
         ticket_id,
-        user_id,
-        content: content.trim(),
-        is_internal,
+        user_id: actor.user.id,
+        content: String(content).trim(),
+        is_internal: Boolean(is_internal) && (actor.isAdmin || actor.departmentName === "Tecnología"),
       })
       .select(`
         *,

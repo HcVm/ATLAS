@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { canAccessCompany, getAuthenticatedActor, resolveScopedCompanyId } from "@/lib/server-auth"
 import crypto from "crypto"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -43,6 +44,11 @@ export async function GET(request: NextRequest) {
 
     if (!companyId) {
       return NextResponse.json({ error: "Company ID requerido" }, { status: 400 })
+    }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor || !canAccessCompany(actor, companyId)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
     }
 
     let query = supabase
@@ -150,6 +156,11 @@ export async function POST(request: NextRequest) {
     if (!name || !account_id || !acquisition_date || !company_id) {
       return NextResponse.json({ error: "Faltan campos requeridos" }, { status: 400 })
     }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const scoped = resolveScopedCompanyId(actor, company_id)
+    if (scoped.error) return scoped.error
 
     const acquisitionDateInPeru = `${acquisition_date}T00:00:00-05:00`
 

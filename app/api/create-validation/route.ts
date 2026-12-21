@@ -1,75 +1,67 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServiceClient } from "@/lib/supabase-server"
+import { canAccessCompany, getAuthenticatedActor } from "@/lib/server-auth"
 
 export async function POST(request: NextRequest) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) {
+    return NextResponse.json({ error: "Sesión requerida" }, { status: 401 })
+  }
+
   try {
-    console.log("🔐 API: Iniciando creación de validación...")
-
     const body = await request.json()
-    const { quotationNumber, clientRuc, clientName, companyRuc, companyName, totalAmount, quotationDate, createdBy } =
-      body
+    const { quotationNumber, clientRuc, clientName, companyRuc, companyName, totalAmount, quotationDate } = body
 
-    // Validar datos requeridos
-    if (!quotationNumber || !clientRuc || !companyRuc || !totalAmount) {
+    if (!quotationNumber || !clientRuc || !companyRuc || totalAmount === undefined || totalAmount === null) {
       return NextResponse.json({ error: "Faltan datos requeridos" }, { status: 400 })
     }
 
-    console.log("📋 Datos recibidos:", {
-      quotationNumber,
-      clientRuc,
-      companyRuc,
-      totalAmount,
-      createdBy,
-    })
+    // Validar bajo RLS que la cotización sea visible para el usuario y coincida con la empresa indicada.
+    const { data: quote, error: quoteError } = await actor.client
+      .from("quotations")
+      .select("id, company_id, company_ruc, quotation_number")
+      .eq("quotation_number", String(quotationNumber).trim())
+      .eq("company_ruc", String(companyRuc).trim())
+      .maybeSingle()
 
-    // Generar hash único para validación
+    if (quoteError || !quote || !canAccessCompany(actor, quote.company_id)) {
+      return NextResponse.json({ error: "Cotización no autorizada para validación" }, { status: 403 })
+    }
+
     const timestamp = new Date().getTime()
     const uniqueData = `${quotationNumber}-${clientRuc}-${totalAmount}-${quotationDate}-${companyRuc}-${timestamp}`
 
-    console.log("🔢 Datos únicos para hash:", uniqueData)
-
-    // Generar hash SHA-256
     const encoder = new TextEncoder()
     const dataBuffer = encoder.encode(uniqueData)
     const hashBuffer = await crypto.subtle.digest("SHA-256", dataBuffer)
     const hashArray = Array.from(new Uint8Array(hashBuffer))
     const validationHash = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("")
 
-    console.log("✅ Hash generado:", validationHash.substring(0, 16) + "...")
-
-    // Crear cliente de Supabase
     const supabase = createServiceClient()
 
-    // Guardar en la base de datos
-    const { data: insertData, error: insertError } = await supabase
+    const { error: insertError } = await supabase
       .from("quotation_validations")
       .insert({
         validation_hash: validationHash,
-        quotation_number: quotationNumber,
-        client_ruc: clientRuc,
-        client_name: clientName,
-        company_ruc: companyRuc,
-        company_name: companyName,
-        total_amount: totalAmount,
-        quotation_date: quotationDate,
-        created_by: createdBy,
+        quotation_number: String(quotationNumber).trim(),
+        client_ruc: String(clientRuc).trim(),
+        client_name: String(clientName || ""),
+        company_ruc: String(companyRuc).trim(),
+        company_name: String(companyName || ""),
+        total_amount: Number(totalAmount),
+        quotation_date: String(quotationDate || new Date().toISOString().slice(0, 10)),
+        created_by: actor.user.id,
         is_active: true,
         validated_count: 0,
       })
-      .select()
 
     if (insertError) {
       console.error("❌ Error guardando en BD:", insertError)
       return NextResponse.json({ error: `Error en base de datos: ${insertError.message}` }, { status: 500 })
     }
 
-    console.log("✅ Validación guardada en BD:", insertData)
-
-    // Crear URL de validación
     const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin
     const validationUrl = `${baseUrl}/validate-quotation/${validationHash}`
-
-    console.log("🔗 URL de validación creada:", validationUrl)
 
     return NextResponse.json({
       success: true,

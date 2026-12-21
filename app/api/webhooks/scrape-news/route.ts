@@ -36,12 +36,16 @@ export async function POST(request: NextRequest) {
         // Check role
         const { data: userProfile } = await supabase
             .from("profiles")
-            .select("role")
+            .select("role, company_id")
             .eq("id", user.id)
             .single()
 
         if (userProfile?.role !== "admin" && userProfile?.role !== "supervisor") {
             return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+        }
+
+        if (userProfile.role === "supervisor" && !userProfile.company_id) {
+            return NextResponse.json({ error: "Supervisor sin empresa asignada" }, { status: 403 })
         }
 
         // 1. Scrape News
@@ -52,8 +56,12 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ message: "No news found or scraping failed", inserted: 0 })
         }
 
-        // 2. Get All Companies
-        const { data: companies } = await supabase.from("companies").select("id")
+        // 2. Get Companies (supervisor solo sincroniza su propia empresa)
+        let companiesQuery = supabase.from("companies").select("id")
+        if (userProfile.role === "supervisor" && userProfile.company_id) {
+            companiesQuery = companiesQuery.eq("id", userProfile.company_id)
+        }
+        const { data: companies } = await companiesQuery
         if (!companies || companies.length === 0) {
             return NextResponse.json({ message: "No companies found", inserted: 0 })
         }

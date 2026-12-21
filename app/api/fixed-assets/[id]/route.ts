@@ -87,6 +87,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     const body = await request.json()
+    delete body.id
+    delete body.company_id
+    delete body.created_by
 
     if (body.acquisition_date && !body.acquisition_date.includes("T")) {
       body.acquisition_date = `${body.acquisition_date}T00:00:00-05:00`

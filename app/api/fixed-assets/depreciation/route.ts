@@ -97,6 +97,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Faltan campos requeridos (company_id, year, month)" }, { status: 400 })
     }
 
+    // Defensa en profundidad: rechazar explícitamente peticiones de otra empresa antes de consultar activos.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, company_id")
+      .eq("id", user.id)
+      .maybeSingle()
+    if (profile && profile.role !== "admin" && profile.company_id !== company_id) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
+    }
+
     // Obtener activos a procesar con información de cuenta
     let assetsQuery = supabase
       .from("fixed_assets")

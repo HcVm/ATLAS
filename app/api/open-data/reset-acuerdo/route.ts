@@ -1,7 +1,10 @@
+import { requireAdmin } from "@/lib/require-admin"
 import { createServiceClient } from "@/lib/supabase-server"
 import { NextRequest, NextResponse } from "next/server"
 
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
   const supabase = createServiceClient()
 
   try {

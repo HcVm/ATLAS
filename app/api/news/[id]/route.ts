@@ -1,78 +1,37 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { cookies } from "next/headers"
-import { createServerClient } from "@supabase/ssr"
+import { canAccessCompany, getAuthenticatedActor, isValidUuid } from "@/lib/server-auth"
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    // Crear un cliente de Supabase en el servidor con las cookies
-    const cookieStore = await cookies()
-    const supabaseServer = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set(name: string, value: string, options: any) {
-            cookieStore.set({ name, value, ...options })
-          },
-          remove(name: string, options: any) {
-            cookieStore.set({ name, value: "", ...options })
-          },
-        },
-      },
-    )
-
-    // Obtener la sesión del usuario
-    const {
-      data: { session },
-    } = await supabaseServer.auth.getSession()
-
-    if (!session) {
+    const actor = await getAuthenticatedActor()
+    if (!actor) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     }
 
-    const user = session.user
-
-    // Obtener el perfil del usuario
-    const { data: profile, error: profileError } = await supabaseServer
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single()
-
-    if (profileError) {
-      console.error("Profile error:", profileError)
-      return NextResponse.json({ error: "Error al obtener el perfil" }, { status: 500 })
-    }
-
-    // Verificar permisos (solo admin y supervisor pueden eliminar noticias)
-    if (profile.role !== "admin" && profile.role !== "supervisor") {
+    if (!actor.isAdmin && actor.profile.role !== "supervisor") {
       return NextResponse.json({ error: "Sin permisos para eliminar noticias" }, { status: 403 })
     }
 
     const { id: newsId } = await params
+    if (!isValidUuid(newsId)) {
+      return NextResponse.json({ error: "Noticia inválida" }, { status: 400 })
+    }
 
-    // Primero obtener la noticia para verificar permisos
-    const { data: newsItem, error: fetchError } = await supabaseServer
+    const { data: newsItem, error: fetchError } = await actor.client
       .from("news")
-      .select("*")
+      .select("id, company_id")
       .eq("id", newsId)
-      .single()
+      .maybeSingle()
 
-    if (fetchError) {
-      console.error("Error fetching news:", fetchError)
+    if (fetchError || !newsItem) {
       return NextResponse.json({ error: "Noticia no encontrada" }, { status: 404 })
     }
 
-    // Verificar que el supervisor solo pueda eliminar noticias de su empresa
-    if (profile.role === "supervisor" && newsItem.company_id !== profile.company_id) {
+    if (!canAccessCompany(actor, newsItem.company_id)) {
       return NextResponse.json({ error: "Sin permisos para eliminar esta noticia" }, { status: 403 })
     }
 
-    // Eliminar la noticia
-    const { error: deleteError } = await supabaseServer.from("news").delete().eq("id", newsId)
+    const { error: deleteError } = await actor.client.from("news").delete().eq("id", newsId)
 
     if (deleteError) {
       console.error("Error deleting news:", deleteError)

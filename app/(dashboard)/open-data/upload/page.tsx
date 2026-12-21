@@ -98,8 +98,8 @@ export default function OpenDataUploadPage() {
         return
       }
 
-      if (!selectedFile.name.match(/\.(xlsx|xls)$/i)) {
-        setError("Solo se permiten archivos Excel (.xlsx, .xls)")
+      if (!selectedFile.name.match(/\.xlsx$/i)) {
+        setError("Solo se permiten archivos Excel (.xlsx)")
         setFile(null)
         return
       }
@@ -127,14 +127,11 @@ export default function OpenDataUploadPage() {
 
     try {
       // 1. Leer archivo en el cliente
-      const [buffer, XLSX, processing] = await Promise.all([
-        file.arrayBuffer(), import("xlsx"), import("@/lib/open-data-processing"),
+      const [buffer, { readSpreadsheetRows }, processing] = await Promise.all([
+        file.arrayBuffer(), import("@/lib/spreadsheet"), import("@/lib/open-data-processing"),
       ])
       const { findOpenDataHeader, IMPORT_COLUMNS, processDataChunk, MAX_ROWS_PER_CHUNK } = processing
-      const workbook = XLSX.read(buffer, { type: "array" })
-      const sheetName = workbook.SheetNames[0]
-      const sheet = workbook.Sheets[sheetName]
-      const rawData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: null }) as any[][]
+      const rawData = readSpreadsheetRows(buffer) as any[][]
 
       const { index, columns: columnIndexes } = findOpenDataHeader(rawData)
       const first = index + 1
@@ -321,7 +318,7 @@ export default function OpenDataUploadPage() {
                   <Input
                     id="file-upload"
                     type="file"
-                    accept=".xlsx,.xls"
+                    accept=".xlsx"
                     onChange={handleFileSelect}
                     ref={fileInputRef}
                     disabled={uploading}

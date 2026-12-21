@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { NextResponse } from "next/server"
+import { canAccessCompany, getAuthenticatedActor } from "@/lib/server-auth"
 import crypto from "crypto"
 
 // Helper function to generate serial numbers
@@ -63,6 +64,11 @@ export async function POST(request: Request) {
 
   if (!company_id) {
     return NextResponse.json({ error: "Company ID is required" }, { status: 400 })
+  }
+
+  const postActor = await getAuthenticatedActor()
+  if (!postActor || !canAccessCompany(postActor, company_id)) {
+    return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
   }
 
   const total_amount = quantity * cost_price
@@ -304,6 +310,11 @@ export async function DELETE(request: Request) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
+  const delActor = await getAuthenticatedActor()
+  if (!delActor || !canAccessCompany(delActor, companyId)) {
+    return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
   }
 
   try {

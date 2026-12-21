@@ -1,7 +1,10 @@
 const test = require("node:test")
 const assert = require("node:assert/strict")
 const { load } = require("./phase2-fixtures.cjs")
-const parser = load("lib/open-data-processing.ts", { "@/lib/company-config": load("lib/company-config.ts") })
+const parser = load("lib/open-data-processing.ts", {
+  "@/lib/company-config": load("lib/company-config.ts"),
+  "./spreadsheet": load("lib/spreadsheet.ts"),
+})
 const importer = load("lib/open-data-import.ts", {
   "@/lib/open-data-processing": parser,
   "@/lib/supabase-server": {},

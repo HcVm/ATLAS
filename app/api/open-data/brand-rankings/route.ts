@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { normalizeMonitoredBrand } from "@/lib/company-config"
 import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 
@@ -323,7 +323,9 @@ export async function GET(request: NextRequest) {
   const period = searchParams.get("period") || "6months"
   const companyId = searchParams.get("companyId") || null
 
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 })
 
   try {
     const now = new Date()

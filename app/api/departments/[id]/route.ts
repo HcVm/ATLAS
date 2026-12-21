@@ -1,33 +1,32 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { canAccessCompany, getAuthenticatedActor, isValidUuid } from "@/lib/server-auth"
 
-// Usar el service role key para operaciones administrativas
-const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-  auth: {
-    autoRefreshToken: false,
-    persistSession: false,
-  },
-})
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  try {
-    console.log(`Fetching department with ID: ${id}`)
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "ID de departamento inválido" }, { status: 400 })
+  }
 
-    const { data, error } = await supabaseAdmin.from("departments").select("*").eq("id", id).limit(1)
+  try {
+    const { data, error } = await actor.client
+      .from("departments")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle()
 
     if (error) {
       console.error("Supabase error fetching department:", error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    if (!data || data.length === 0) {
-      console.log(`Department not found with ID: ${id}`)
+    if (!data || !canAccessCompany(actor, data.company_id)) {
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
-    console.log(`Department found:`, data[0])
-    return NextResponse.json(data[0])
+    return NextResponse.json(data)
   } catch (error: any) {
     console.error("Unexpected error in GET /api/departments/[id]:", error)
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
@@ -35,37 +34,44 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  if (!actor.isAdmin && actor.profile.role !== "supervisor") {
+    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 })
+  }
+
   const { id } = await params
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "ID de departamento inválido" }, { status: 400 })
+  }
+
   try {
-    console.log(`Updating department with ID: ${id}`)
-
     const body = await request.json()
-    console.log("Update data:", body)
-
     const { name, description, color } = body
 
     if (!name || !color) {
       return NextResponse.json({ error: "Nombre y color son requeridos" }, { status: 400 })
     }
 
-    // Verificar que el departamento existe
-    const { data: existingDept, error: checkError } = await supabaseAdmin
+    const { data: existingDept, error: checkError } = await actor.client
       .from("departments")
-      .select("id")
+      .select("id, company_id")
       .eq("id", id)
-      .limit(1)
+      .maybeSingle()
 
     if (checkError) {
       console.error("Error checking department existence:", checkError)
       return NextResponse.json({ error: checkError.message }, { status: 500 })
     }
 
-    if (!existingDept || existingDept.length === 0) {
-      console.log(`Department not found for update: ${id}`)
+    if (!existingDept) {
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
-    // Realizar la actualización
+    if (!canAccessCompany(actor, existingDept.company_id)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
+    }
+
     const updateData = {
       name,
       description: description || null,
@@ -73,72 +79,68 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       updated_at: new Date().toISOString(),
     }
 
-    console.log("Updating with data:", updateData)
-
-    const { error: updateError } = await supabaseAdmin.from("departments").update(updateData).eq("id", id)
+    const { data: updatedDept, error: updateError } = await actor.client
+      .from("departments")
+      .update(updateData)
+      .eq("id", id)
+      .select("*")
+      .maybeSingle()
 
     if (updateError) {
       console.error("Error updating department:", updateError)
       return NextResponse.json({ error: updateError.message }, { status: 500 })
     }
 
-    console.log(`Department updated successfully: ${id}`)
-
-    // Devolver los datos actualizados
-    const { data: updatedDept, error: fetchError } = await supabaseAdmin
-      .from("departments")
-      .select("*")
-      .eq("id", id)
-      .limit(1)
-
-    if (fetchError) {
-      console.error("Error fetching updated department:", fetchError)
-      return NextResponse.json({
-        success: true,
-        message: "Departamento actualizado correctamente",
-      })
+    if (!updatedDept) {
+      return NextResponse.json({ error: "No se pudo actualizar el departamento" }, { status: 403 })
     }
 
-    const result = updatedDept && updatedDept.length > 0 ? updatedDept[0] : { success: true }
-    console.log("Returning updated department:", result)
-
-    return NextResponse.json(result)
+    return NextResponse.json(updatedDept)
   } catch (error: any) {
     console.error("Unexpected error in PUT /api/departments/[id]:", error)
     return NextResponse.json({ error: "Error interno del servidor" }, { status: 500 })
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  try {
-    console.log(`Deleting department with ID: ${id}`)
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  if (!actor.isAdmin && actor.profile.role !== "supervisor") {
+    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 })
+  }
 
-    // Verificar que el departamento existe
-    const { data: existingDept, error: checkError } = await supabaseAdmin
+  const { id } = await params
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "ID de departamento inválido" }, { status: 400 })
+  }
+
+  try {
+    const { data: existingDept, error: checkError } = await actor.client
       .from("departments")
-      .select("id")
+      .select("id, company_id")
       .eq("id", id)
-      .limit(1)
+      .maybeSingle()
 
     if (checkError) {
       console.error("Error checking department existence:", checkError)
       return NextResponse.json({ error: checkError.message }, { status: 500 })
     }
 
-    if (!existingDept || existingDept.length === 0) {
-      console.log(`Department not found for deletion: ${id}`)
+    if (!existingDept) {
       return NextResponse.json({ error: "Departamento no encontrado" }, { status: 404 })
     }
 
-    const { error } = await supabaseAdmin.from("departments").delete().eq("id", id)
+    if (!canAccessCompany(actor, existingDept.company_id)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
+    }
+
+    const { error } = await actor.client.from("departments").delete().eq("id", id)
 
     if (error) {
       console.error("Error deleting department:", error)
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    console.log(`Department deleted successfully: ${id}`)
     return NextResponse.json({ success: true })
   } catch (error: any) {
     console.error("Unexpected error in DELETE /api/departments/[id]:", error)

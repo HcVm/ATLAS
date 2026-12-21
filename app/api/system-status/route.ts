@@ -1,6 +1,7 @@
 // app/api/system-status/route.ts
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { requireAdmin } from "@/lib/require-admin";
 
 const requiredVars = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -10,6 +11,8 @@ const requiredVars = [
 ];
 
 export async function GET() {
+  const denied = await requireAdmin();
+  if (denied) return denied;
   const missingVars = requiredVars.filter((v) => !process.env[v]);
 
   const results: { envCheck: any; bucketCheck?: any } = {

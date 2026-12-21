@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { getAuthenticatedActor, resolveScopedCompanyId } from "@/lib/server-auth"
 import crypto from "crypto"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
@@ -115,6 +116,11 @@ export async function POST(request: NextRequest) {
     ) {
       return NextResponse.json({ error: "Faltan campos requeridos (incluyendo tipo de producto)" }, { status: 400 })
     }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const scoped = resolveScopedCompanyId(actor, company_id)
+    if (scoped.error) return scoped.error
 
     const { data: existingProductByName, error: existingNameError } = await supabase
       .from("internal_products")

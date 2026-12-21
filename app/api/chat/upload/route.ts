@@ -1,4 +1,6 @@
 import { createAuthenticatedServerClient } from "@/lib/supabase-server"
+import { supabaseAdmin } from "@/lib/supabase-admin"
+import { isValidUuid } from "@/lib/server-auth"
 import { type NextRequest, NextResponse } from "next/server"
 
 export async function POST(request: NextRequest) {
@@ -22,8 +24,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 })
     }
 
-    if (!conversationId) {
-      return NextResponse.json({ error: "No conversation ID provided" }, { status: 400 })
+    if (!conversationId || !isValidUuid(conversationId)) {
+      return NextResponse.json({ error: "Invalid conversation ID" }, { status: 400 })
+    }
+
+    const { data: participation, error: partError } = await supabaseAdmin
+      .from("chat_participants")
+      .select("id")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle()
+
+    if (partError || !participation) {
+      return NextResponse.json({ error: "No tienes acceso a esta conversación" }, { status: 403 })
     }
 
     // Validate file size (max 5MB)

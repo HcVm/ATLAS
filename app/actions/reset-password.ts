@@ -19,12 +19,31 @@ export async function resetUserPassword(userId: string, companyCode?: string) {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, company_id")
       .eq("id", user.id)
       .single()
 
     if (!profile || (profile.role !== "admin" && profile.role !== "support")) {
       return { success: false, error: "No tienes permisos para realizar esta acción. Solo Admin y Soporte." }
+    }
+
+    const { data: targetProfile, error: targetError } = await supabaseAdmin
+      .from("profiles")
+      .select("id, role, company_id")
+      .eq("id", userId)
+      .maybeSingle()
+
+    if (targetError || !targetProfile) {
+      return { success: false, error: "Usuario objetivo no encontrado." }
+    }
+
+    if (profile.role === "support") {
+      if (targetProfile.role === "admin") {
+        return { success: false, error: "Soporte no puede restablecer contraseñas de administradores." }
+      }
+      if (!profile.company_id || targetProfile.company_id !== profile.company_id) {
+        return { success: false, error: "No puedes restablecer contraseñas de usuarios de otra empresa." }
+      }
     }
 
     const newPassword = generateTemporaryPassword(companyCode || "ATLAS", (size) => new Uint8Array(randomBytes(size)))

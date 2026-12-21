@@ -1,6 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 
 export async function GET(request: NextRequest) {
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   try {
     const { searchParams } = new URL(request.url)
     const origin = searchParams.get("origin")

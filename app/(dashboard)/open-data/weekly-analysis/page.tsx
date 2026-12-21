@@ -58,7 +58,6 @@ function WeeklyReport() {
         onDrop,
         accept: {
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-            'application/vnd.ms-excel': ['.xls'],
             'text/csv': ['.csv']
         },
         maxFiles: 1
@@ -69,11 +68,8 @@ function WeeklyReport() {
 
         setIsProcessing(true)
         try {
-            const [arrayBuffer, XLSX, processing] = await Promise.all([file.arrayBuffer(), import("xlsx"), import("@/lib/open-data-processing")])
-            const workbook = XLSX.read(arrayBuffer)
-            const worksheetName = workbook.SheetNames[0]
-            const worksheet = workbook.Sheets[worksheetName]
-            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) // Get raw array of arrays
+            const [arrayBuffer, { readSpreadsheetRows }, processing] = await Promise.all([file.arrayBuffer(), import("@/lib/spreadsheet"), import("@/lib/open-data-processing")])
+            const jsonData = readSpreadsheetRows(arrayBuffer)
             analyzeData(jsonData, processing)
         } catch (error) {
             console.error("Error processing file:", error)
@@ -641,7 +637,7 @@ function WeeklyReport() {
                                     <p className="font-medium text-slate-700 dark:text-slate-300">
                                         Arrastra tu archivo aquí o haz clic para seleccionar
                                     </p>
-                                    <p className="text-xs">Soporta .xlsx, .xls, .csv</p>
+                                    <p className="text-xs">Soporta .xlsx, .csv</p>
                                 </div>
                             </div>
                         )}

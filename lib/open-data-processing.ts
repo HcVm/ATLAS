@@ -1,5 +1,5 @@
 import type { Database } from "@/lib/database.types"
-import * as XLSX from "xlsx"
+import { excelSerialToIsoDate } from "./spreadsheet"
 import { detectMonitoredBrands } from "@/lib/company-config"
 
 export const MAX_ROWS_PER_CHUNK = 5000
@@ -183,8 +183,7 @@ export function processDateAsString(dateValue: any): string {
 
   try {
     if (typeof dateValue === "number") {
-      const date = XLSX.SSF.parse_date_code(dateValue)
-      return `${date.y}-${String(date.m).padStart(2, "0")}-${String(date.d).padStart(2, "0")}` 
+      return excelSerialToIsoDate(dateValue)
     }
 
     if (dateValue instanceof Date) {

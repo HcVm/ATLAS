@@ -1,4 +1,4 @@
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
@@ -45,7 +45,9 @@ interface ReportData {
 }
 
 export async function POST(request: NextRequest) {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
   try {
     const body = await request.json()

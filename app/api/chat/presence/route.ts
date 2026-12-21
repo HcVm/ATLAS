@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
       .from("chat_user_presence")
       .select(`
         *,
-        profiles:user_id (
+        profiles:user_id!inner (
           id,
           full_name,
           avatar_url

@@ -1,6 +1,6 @@
 import { csvRecords, csvText, downloadCsv } from "./csv"
 import { supabase } from "@/lib/supabase"
-import * as XLSX from "xlsx"
+import { downloadWorkbook } from "./spreadsheet"
 
 // Utility functions for exporting data from Supabase.
 
@@ -80,79 +80,19 @@ export async function exportToCsv(tableName: string): Promise<string | null> {
 
 export const exportToExcel = (data: ExportData[], options: ExportOptions) => {
   try {
-    // Crear un nuevo workbook
-    const wb = XLSX.utils.book_new()
-
-    // Aplicar headers personalizados si se proporcionan
-    let processedData = data
-    if (options.headers) {
-      processedData = data.map((row) => {
-        const newRow: any = {}
-        Object.keys(row).forEach((key) => {
-          const headerKey = options.headers![key] || key
-          newRow[headerKey] = row[key]
-        })
-        return newRow
-      })
-    }
-
-    // Crear worksheet
-    const ws = XLSX.utils.json_to_sheet(processedData)
-
-    // Aplicar estilos al header
-    const range = XLSX.utils.decode_range(ws["!ref"] || "A1")
-
-    // Estilo para headers
-    for (let col = range.s.c; col <= range.e.c; col++) {
-      const cellAddress = XLSX.utils.encode_cell({ r: 0, c: col })
-      if (!ws[cellAddress]) continue
-
-      ws[cellAddress].s = {
-        font: { bold: true, color: { rgb: "FFFFFF" }, size: 12 },
-        fill: { fgColor: { rgb: "1F4E78" } }, // Professional dark blue instead of 366092
-        alignment: { horizontal: "center", vertical: "center", wrapText: true },
-        border: {
-          top: { style: "thin", color: { rgb: "000000" } },
-          bottom: { style: "thin", color: { rgb: "000000" } },
-          left: { style: "thin", color: { rgb: "000000" } },
-          right: { style: "thin", color: { rgb: "000000" } },
+    downloadWorkbook(
+      [
+        {
+          name: options.sheetName || "Datos",
+          rows: data,
+          headers: options.headers,
+          autoFilter: true,
+          freezeHeader: true,
+          styled: true,
         },
-      }
-    }
-
-    for (let row = 1; row <= range.e.r; row++) {
-      const bgColor = row % 2 === 0 ? "F2F2F2" : "FFFFFF"
-      for (let col = range.s.c; col <= range.e.c; col++) {
-        const cellAddress = XLSX.utils.encode_cell({ r: row, c: col })
-        if (!ws[cellAddress]) continue
-
-        ws[cellAddress].s = {
-          fill: { fgColor: { rgb: bgColor } },
-          alignment: { horizontal: "left", vertical: "center" },
-          border: {
-            top: { style: "hair", color: { rgb: "CCCCCC" } },
-            bottom: { style: "hair", color: { rgb: "CCCCCC" } },
-            left: { style: "hair", color: { rgb: "CCCCCC" } },
-            right: { style: "hair", color: { rgb: "CCCCCC" } },
-          },
-        }
-      }
-    }
-
-    ws["!freeze"] = { xSplit: 0, ySplit: 1 }
-    ws["!autofilter"] = { ref: XLSX.utils.encode_range(range) }
-
-    // Ajustar ancho de columnas
-    const colWidths = Object.keys(processedData[0] || {}).map((key) => ({
-      wch: Math.max(key.length + 2, 15),
-    }))
-    ws["!cols"] = colWidths
-
-    // Agregar worksheet al workbook
-    XLSX.utils.book_append_sheet(wb, ws, options.sheetName || "Datos")
-
-    // Generar archivo y descargar
-    XLSX.writeFile(wb, `${options.filename}.xlsx`)
+      ],
+      options.filename,
+    )
 
     return true
   } catch (error) {

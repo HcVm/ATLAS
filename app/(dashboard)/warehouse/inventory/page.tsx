@@ -249,36 +249,16 @@ export default function InventoryPage() {
     }))
 
   const exportToExcel = () => exportRows(async rows => {
-    const XLSX = await import("xlsx")
+    const { downloadWorkbook } = await import("@/lib/spreadsheet")
     const dataToExport = movementRows(rows)
 
-    const ws = XLSX.utils.json_to_sheet(dataToExport)
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, ws, "Movimientos de Inventario")
-
-    const colWidths = [
-      { wch: 15 }, // Fecha
-      { wch: 25 }, // Producto
-      { wch: 15 }, // Código
-      { wch: 15 }, // Tipo
-      { wch: 12 }, // Cantidad
-      { wch: 10 }, // Unidad
-      { wch: 15 }, // Precio Entrada
-      { wch: 15 }, // Precio Salida
-      { wch: 15 }, // Total
-      { wch: 20 }, // OC
-      { wch: 25 }, // Cliente
-      { wch: 30 }, // Dirección
-      { wch: 15 }, // Departamento
-      { wch: 20 }, // Proveedor
-      { wch: 20 }, // Motivo
-      { wch: 30 }, // Notas
-      { wch: 20 }, // Usuario
-    ]
-    ws["!cols"] = colWidths
+    const colWidths = [15, 25, 15, 15, 12, 10, 15, 15, 15, 20, 25, 30, 15, 20, 20, 30, 20]
 
     const fileName = `movimientos_inventario_${new Date().toISOString().split("T")[0]}.xlsx`
-    XLSX.writeFile(wb, fileName)
+    downloadWorkbook(
+      [{ name: "Movimientos de Inventario", rows: dataToExport, columnWidths: colWidths }],
+      fileName,
+    )
 
     toast({
       title: "Exportación exitosa",

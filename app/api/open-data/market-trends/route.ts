@@ -1,11 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const period = searchParams.get("period") || "6months"
 
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 })
 
   try {
     const now = new Date()

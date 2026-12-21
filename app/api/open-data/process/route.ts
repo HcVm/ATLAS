@@ -1,4 +1,4 @@
-import * as XLSX from "xlsx"
+import { readSpreadsheetRows } from "@/lib/spreadsheet"
 import { importSession, importSheet } from "@/lib/open-data-import"
 
 export async function POST(request: Request) {
@@ -19,8 +19,7 @@ export async function POST(request: Request) {
         const response = await fetch(url, { redirect: "error" })
         if (!response.ok) throw new Error("Descarga fallida")
         const buffer = await response.arrayBuffer()
-        const book = XLSX.read(buffer)
-        const rows = XLSX.utils.sheet_to_json<unknown[]>(book.Sheets[book.SheetNames[0]], { header: 1, defval: null })
+        const rows = readSpreadsheetRows(buffer)
         const result = await importSheet(db, rows, agreement, progress =>
           send({ type: "progress", progress, message: "Procesando archivo" }))
         send({ type: "complete", ...result, stats: { ...result.stats, fileName: body.fileName,

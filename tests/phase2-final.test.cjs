@@ -63,7 +63,10 @@ test("Ranking sin saltos si el servidor devuelve menos filas de las solicitadas"
 })
 
 test("Carga incremental conserva alertas, errores de fila y órdenes excluidas", async () => {
-  const mod = load("lib/open-data-processing.ts", { "@/lib/company-config": load("lib/company-config.ts") })
+  const mod = load("lib/open-data-processing.ts", {
+    "@/lib/company-config": load("lib/company-config.ts"),
+    "./spreadsheet": load("lib/spreadsheet.ts"),
+  })
   const columns = [...mod.REQUIRED_COLUMNS, "marca_ficha_producto", "monto_total_entrega"]
   const row = ["OC-1", "Entidad", "11111111111", "Proveedor", "22222222222", "SOLARIS PERU", "25"]
   const result = await mod.processDataChunk([row, ["OC-0", ...row.slice(1)], ["OC-2", "Entidad", "x", ...row.slice(3)]],
@@ -144,6 +147,7 @@ test("Una depreciación retroactiva con valor residual no infla la acumulada ni 
 
   let dupWrites = 0
   const dupDb = client((table, q) => {
+    if (table === "profiles") return { data: { role: "admin", company_id: "c" } }
     if (q.insert || q.upsert || q.update) dupWrites++
     if (table === "fixed_assets") return { data:[salvageAsset] }
     return { data:q.order ? firstFuture : { id:"feb-dup" } }
@@ -167,6 +171,7 @@ test("Un saldo ilegible o una depreciación ya registrada impiden volver a escri
   for (const latest of [{ year: 2024, month: 2 }, { year: 2024, month: 4 }, null]) {
     let writes = 0
     const db = client((table, q) => {
+      if (table === "profiles") return { data: { role: "admin", company_id: "c" } }
       if (q.insert || q.update) writes++
       if (table === "fixed_assets") return { data: [asset] }
       if (!latest) return { error: new Error("saldo") }

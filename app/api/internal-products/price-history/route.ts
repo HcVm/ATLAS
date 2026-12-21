@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { canAccessCompany, getAuthenticatedActor } from "@/lib/server-auth"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -35,6 +36,11 @@ export async function GET(request: NextRequest) {
 
     if (!productId || !companyId) {
       return NextResponse.json({ error: "Product ID y Company ID requeridos" }, { status: 400 })
+    }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor || !canAccessCompany(actor, companyId)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
     }
 
     const { data: priceHistory, error } = await supabase

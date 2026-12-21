@@ -7,7 +7,7 @@ import { revalidatePath } from "next/cache"
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
-async function getSupabaseAdminClient() {
+async function getAuthenticatedClient() {
   const cookieStore = await cookies()
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
@@ -24,19 +24,31 @@ async function getSupabaseAdminClient() {
 }
 
 export async function deleteInternalProduct(productId: string) {
-  const supabaseAdmin = await getSupabaseAdminClient()
+  const supabase = await getAuthenticatedClient()
 
   try {
-    const { data: productToDelete, error: fetchProductError } = await supabaseAdmin
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
+
+    if (authError || !user) {
+      return { success: false, message: "No autenticado." }
+    }
+
+    const { data: productToDelete, error: fetchProductError } = await supabase
       .from("internal_products")
-      .select("is_serialized")
+      .select("id, is_serialized")
       .eq("id", productId)
-      .single()
+      .maybeSingle()
 
     if (fetchProductError) throw fetchProductError
+    if (!productToDelete) {
+      return { success: false, message: "Producto no encontrado o sin acceso." }
+    }
 
-    if (productToDelete?.is_serialized) {
-      const { error: deleteSerialsError } = await supabaseAdmin
+    if (productToDelete.is_serialized) {
+      const { error: deleteSerialsError } = await supabase
         .from("internal_product_serials")
         .delete()
         .eq("product_id", productId)
@@ -44,15 +56,11 @@ export async function deleteInternalProduct(productId: string) {
       if (deleteSerialsError) throw deleteSerialsError
     }
 
-    const { error } = await supabaseAdmin.from("internal_products").delete().eq("id", productId)
+    const { error } = await supabase.from("internal_products").delete().eq("id", productId)
 
     if (error) throw error
 
-    // Revalidate the path to refresh the product list
     revalidatePath("/warehouse/internal/products")
-    // Server actions cannot directly call client-side toast, but you can log or return status
-    // For client-side toast, the client component calling this action would handle it.
-    console.log("Producto eliminado exitosamente (Server Action).")
     return { success: true, message: "Producto eliminado exitosamente." }
   } catch (error: any) {
     console.error("Error deleting product (Server Action):", error.message)

@@ -219,12 +219,12 @@ export default function FinancePage() {
     if (filteredOperations.length === 0) return
     setExporting(true)
     try {
-      const XLSX = await import("xlsx")
+      const { downloadWorkbook } = await import("@/lib/spreadsheet")
       const rows = buildProfitabilityExportRows(filteredOperations)
-      const ws = XLSX.utils.json_to_sheet(rows)
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, "Rentabilidad")
-      XLSX.writeFile(wb, `rentabilidad_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      downloadWorkbook(
+        [{ name: "Rentabilidad", rows }],
+        `rentabilidad_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      )
       toast.success("Reporte financiero exportado a Excel")
     } catch (err: any) {
       toast.error("Error al exportar Excel: " + (err?.message || "Error inesperado"))

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 
 // === CACHÉ EN MEMORIA (SWR) ===
 interface CacheEntry {
@@ -204,7 +204,9 @@ export async function GET(request: NextRequest) {
   const acuerdo = searchParams.get("acuerdo")
   const catalogo = searchParams.get("catalogo")
 
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ success: false, error: "No autorizado" }, { status: 401 })
 
   try {
     const now = new Date()

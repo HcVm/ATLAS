@@ -1,4 +1,5 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse } from "next/server"
+import { canAccessCompany, getAuthenticatedActor, resolveScopedCompanyId } from "@/lib/server-auth"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 
@@ -34,6 +35,11 @@ export async function GET(request: NextRequest) {
 
     if (!companyId) {
       return NextResponse.json({ error: "Company ID requerido" }, { status: 400 })
+    }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor || !canAccessCompany(actor, companyId)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
     }
 
     const { data: accounts, error } = await supabase
@@ -74,6 +80,11 @@ export async function POST(request: NextRequest) {
     if (!code || !name || !company_id) {
       return NextResponse.json({ error: "Faltan campos requeridos" }, { status: 400 })
     }
+
+    const actor = await getAuthenticatedActor()
+    if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    const scoped = resolveScopedCompanyId(actor, company_id)
+    if (scoped.error) return scoped.error
 
     const { data: newAccount, error: insertError } = await supabase
       .from("fixed_asset_accounts")

@@ -8,7 +8,7 @@ import {
   isAuthorizedAutomationRequest,
 } from "@/lib/automation-engine"
 
-async function checkAdminOrSupervisorSession(): Promise<string | null> {
+async function checkAdminOrSupervisorSession(): Promise<{ role: string | null; companyId: string | null }> {
   try {
     const cookieStore = await cookies()
     const authClient = createServerClient(
@@ -26,15 +26,15 @@ async function checkAdminOrSupervisorSession(): Promise<string | null> {
       },
     )
     const { data: authData } = await authClient.auth.getUser()
-    if (!authData.user) return null
+    if (!authData.user) return { role: null, companyId: null }
     const { data: profile } = await authClient
       .from("profiles")
-      .select("role")
+      .select("role, company_id")
       .eq("id", authData.user.id)
       .maybeSingle()
-    return profile?.role ?? null
+    return { role: profile?.role ?? null, companyId: profile?.company_id ?? null }
   } catch {
-    return null
+    return { role: null, companyId: null }
   }
 }
 
@@ -44,7 +44,8 @@ export async function GET(request: NextRequest) {
     authorizationHeader,
     cronSecret: process.env.CRON_SECRET,
   })
-  const userRole = hasSecretMatch ? null : await checkAdminOrSupervisorSession()
+  const session = hasSecretMatch ? { role: null, companyId: null } : await checkAdminOrSupervisorSession()
+  const userRole = session.role
 
   if (
     !isAuthorizedAutomationRequest({
@@ -54,6 +55,12 @@ export async function GET(request: NextRequest) {
     })
   ) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+
+  // Un supervisor solo puede ejecutar recordatorios de calendario sobre su propia empresa.
+  const scopedCompanyId = !hasSecretMatch && userRole === "supervisor" ? session.companyId : null
+  if (!hasSecretMatch && userRole === "supervisor" && !scopedCompanyId) {
+    return NextResponse.json({ error: "Supervisor sin empresa asignada" }, { status: 403 })
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
@@ -73,12 +80,14 @@ export async function GET(request: NextRequest) {
     const { date: todayLima } = getLimaDateTimeParts()
     const tomorrowLima = addDaysToDateString(todayLima, 1)
 
-    const { data: upcomingEvents, error } = await supabaseAdmin
+    let query = supabaseAdmin
       .from("calendar_events")
       .select("id, user_id, company_id, title, description, event_date")
       .or(`event_date.eq.${todayLima},event_date.eq.${tomorrowLima}`)
       .eq("is_completed", false)
       .eq("notification_sent", false)
+    if (scopedCompanyId) query = query.eq("company_id", scopedCompanyId)
+    const { data: upcomingEvents, error } = await query
 
     if (error) {
       console.error("Error fetching upcoming calendar events:", error.message)

@@ -1,80 +1,39 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { cookies } from "next/headers"
-import { createServerClient } from "@supabase/ssr"
+import { getAuthenticatedActor, resolveScopedCompanyId } from "@/lib/server-auth"
 
 export async function POST(request: NextRequest) {
   try {
-    // Crear un cliente de Supabase en el servidor con las cookies
-    const cookieStore = await cookies()
-    const supabaseServer = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      {
-        cookies: {
-          get(name: string) {
-            return cookieStore.get(name)?.value
-          },
-          set(name: string, value: string, options: any) {
-            cookieStore.set({ name, value, ...options })
-          },
-          remove(name: string, options: any) {
-            cookieStore.set({ name, value: "", ...options })
-          },
-        },
-      },
-    )
-
-    // Obtener la sesión del usuario
-    const {
-      data: { session },
-    } = await supabaseServer.auth.getSession()
-
-    if (!session) {
-      console.error("No session found")
+    const actor = await getAuthenticatedActor()
+    if (!actor) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     }
 
-    const user = session.user
-
-    // Obtener el perfil del usuario
-    const { data: profile, error: profileError } = await supabaseServer
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .single()
-
-    if (profileError) {
-      console.error("Profile error:", profileError)
-      return NextResponse.json({ error: "Error al obtener el perfil" }, { status: 500 })
-    }
-
-    // Verificar permisos (solo admin y supervisor pueden crear noticias)
-    if (profile.role !== "admin" && profile.role !== "supervisor") {
+    if (!actor.isAdmin && actor.profile.role !== "supervisor") {
       return NextResponse.json({ error: "Sin permisos para crear noticias" }, { status: 403 })
     }
 
     const body = await request.json()
     const { title, content, image } = body
 
-    // Validar datos requeridos
     if (!title || !content) {
       return NextResponse.json({ error: "Título y contenido son requeridos" }, { status: 400 })
     }
 
-    // Determinar la empresa para la noticia
-    const companyId = profile.role === "admin" ? body.company_id : profile.company_id
+    const scoped = resolveScopedCompanyId(actor, body.company_id)
+    if (scoped.error) return scoped.error
+    if (!scoped.companyId) {
+      return NextResponse.json({ error: "company_id es requerido" }, { status: 400 })
+    }
 
-    // Crear la noticia
-    const { data: news, error: newsError } = await supabaseServer
+    const { data: news, error: newsError } = await actor.client
       .from("news")
       .insert({
         title,
         content,
         image_url: image || null,
-        created_by: user.id,
-        published: true, // Publicar directamente
-        company_id: companyId, // Asignar la empresa seleccionada o la del usuario
+        created_by: actor.user.id,
+        published: true,
+        company_id: scoped.companyId,
       })
       .select()
       .single()
@@ -93,11 +52,17 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
-    // Obtener parámetros de consulta
-    const url = new URL(request.url)
-    const companyId = url.searchParams.get("company_id")
+    const actor = await getAuthenticatedActor()
+    if (!actor) {
+      return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+    }
 
-    let query = supabase
+    const url = new URL(request.url)
+    const requestedCompanyId = url.searchParams.get("company_id")
+    const scoped = resolveScopedCompanyId(actor, requestedCompanyId)
+    if (scoped.error) return scoped.error
+
+    let query = actor.client
       .from("news")
       .select(`
         *,
@@ -106,9 +71,8 @@ export async function GET(request: NextRequest) {
       .eq("published", true)
       .order("created_at", { ascending: false })
 
-    // Filtrar por empresa si se proporciona
-    if (companyId) {
-      query = query.eq("company_id", companyId)
+    if (scoped.companyId && (requestedCompanyId || !actor.isAdmin)) {
+      query = query.eq("company_id", scoped.companyId)
     }
 
     const { data: news, error } = await query

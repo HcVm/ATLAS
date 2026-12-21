@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
 import qrcode from "qrcode"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 
 export async function GET(req: NextRequest) {
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   const { searchParams } = req.nextUrl
   const data = searchParams.get("data")
 

@@ -1,30 +1,40 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
+import { getAuthenticatedActor, isValidUuid, resolveScopedCompanyId } from "@/lib/server-auth"
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
-  const userId = searchParams.get("userId")
-  const companyId = searchParams.get("companyId")
-  const startDate = searchParams.get("startDate") // YYYY-MM-DD
-  const endDate = searchParams.get("endDate") // YYYY-MM-DD
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
-  if (!userId || !startDate || !endDate) {
-    return NextResponse.json({ error: "User ID, start date, and end date are required." }, { status: 400 })
+  const { searchParams } = new URL(request.url)
+  const requestedUserId = searchParams.get("userId")
+  const requestedCompanyId = searchParams.get("companyId")
+  const startDate = searchParams.get("startDate")
+  const endDate = searchParams.get("endDate")
+
+  if (!startDate || !endDate) {
+    return NextResponse.json({ error: "Start date and end date are required." }, { status: 400 })
   }
 
+  const targetUserId = actor.isAdmin && requestedUserId && isValidUuid(requestedUserId) ? requestedUserId : actor.user.id
+  if (requestedUserId && requestedUserId !== actor.user.id && !actor.isAdmin) {
+    return NextResponse.json({ error: "No tienes acceso al calendario de otro usuario" }, { status: 403 })
+  }
+
+  const scoped = resolveScopedCompanyId(actor, requestedCompanyId)
+  if (scoped.error) return scoped.error
+
   try {
-    let query = supabase
+    let query = actor.client
       .from("calendar_events")
       .select("*")
-      .eq("user_id", userId)
+      .eq("user_id", targetUserId)
       .gte("event_date", startDate)
       .lte("event_date", endDate)
       .order("event_date", { ascending: true })
       .order("created_at", { ascending: true })
 
-    if (companyId) {
-      query = query.eq("company_id", companyId)
+    if (scoped.companyId && (requestedCompanyId || !actor.isAdmin)) {
+      query = query.eq("company_id", scoped.companyId)
     }
 
     const { data, error } = await query
@@ -42,24 +52,35 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const { userId, companyId, title, description, eventDate, importance, isCompleted } = await request.json()
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
-  if (!userId || !title || !eventDate) {
-    return NextResponse.json({ error: "User ID, title, and event date are required." }, { status: 400 })
+  const { userId: requestedUserId, companyId, title, description, eventDate, importance, isCompleted } = await request.json()
+
+  if (!title || !eventDate) {
+    return NextResponse.json({ error: "Title and event date are required." }, { status: 400 })
   }
 
+  const targetUserId = actor.isAdmin && requestedUserId && isValidUuid(requestedUserId) ? requestedUserId : actor.user.id
+  if (requestedUserId && requestedUserId !== actor.user.id && !actor.isAdmin) {
+    return NextResponse.json({ error: "No puedes crear eventos para otro usuario" }, { status: 403 })
+  }
+
+  const scoped = resolveScopedCompanyId(actor, companyId)
+  if (scoped.error) return scoped.error
+
   try {
-    const { data, error } = await supabase
+    const { data, error } = await actor.client
       .from("calendar_events")
       .insert({
-        user_id: userId,
-        company_id: companyId,
+        user_id: targetUserId,
+        company_id: scoped.companyId,
         title,
         description,
         event_date: eventDate,
         importance: importance || "medium",
         is_completed: isCompleted || false,
-        notification_sent: false, // Reset notification status on new creation
+        notification_sent: false,
       })
       .select()
       .single()
@@ -69,14 +90,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    // Optionally send a notification for the new event
-    await createNotification({
-      userId: userId,
+    await actor.client.from("notifications").insert({
+      user_id: targetUserId,
+      company_id: scoped.companyId,
       title: "Nuevo Evento Creado",
       message: `Has creado el evento: "${title}" para el ${eventDate}.`,
       type: "calendar_event_created",
-      relatedId: data.id,
-      companyId: companyId,
+      related_id: data.id,
+      read: false,
     })
 
     return NextResponse.json(data, { status: 201 })

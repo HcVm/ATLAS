@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
+import { canAccessCompany, getAuthenticatedActor, sanitizePostgrestSearch } from "@/lib/server-auth"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -37,6 +38,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Faltan campos requeridos" }, { status: 400 })
     }
 
+    const actor = await getAuthenticatedActor()
+    if (!actor || !canAccessCompany(actor, company_id)) {
+      return NextResponse.json({ error: "Acceso denegado a otra empresa" }, { status: 403 })
+    }
+
+    const safeName = sanitizePostgrestSearch(String(name))
+
     // Search for similar products by name and category
     const { data: similarProducts, error } = await supabase
       .from("internal_products")
@@ -59,7 +67,7 @@ export async function POST(request: NextRequest) {
       .eq("company_id", company_id)
       .eq("category_id", category_id)
       .eq("is_active", true)
-      .ilike("name", `%${name.trim()}%`)
+      .ilike("name", `%${safeName}%`)
       .order("created_at", { ascending: false })
       .limit(10)
 

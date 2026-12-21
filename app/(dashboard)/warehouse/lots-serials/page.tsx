@@ -25,7 +25,6 @@ import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import { useToast } from "@/hooks/use-toast"
-import * as XLSX from "xlsx"
 import { updateLotStatus as updateLotStatusWithMovement } from "@/lib/lot-serial-generator"
 import { SerialTraceDialog } from "@/components/operations/serial-trace-dialog"
 import { OperationDossierDialog } from "@/components/operations/operation-dossier-dialog"
@@ -344,7 +343,7 @@ export default function LotsAndSerialsPage() {
     }
   }
 
-  const exportToExcel = () => {
+  const exportToExcel = async () => {
     try {
       const exportData = filteredLots.map((lot) => ({
         "Número de Lote": lot.lot_number,
@@ -359,26 +358,17 @@ export default function LotsAndSerialsPage() {
         "Total Series": lot.product_serials?.length || 0,
       }))
 
-      const ws = XLSX.utils.json_to_sheet(exportData)
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, "Lotes")
-
-      // Ajustar ancho de columnas
-      const colWidths = [
-        { wch: 18 },
-        { wch: 15 },
-        { wch: 20 },
-        { wch: 12 },
-        { wch: 10 },
-        { wch: 15 },
-        { wch: 15 },
-        { wch: 15 },
-        { wch: 15 },
-        { wch: 12 },
-      ]
-      ws["!cols"] = colWidths
-
-      XLSX.writeFile(wb, `lotes_y_series_${new Date().toISOString().split("T")[0]}.xlsx`)
+      const { downloadWorkbook } = await import("@/lib/spreadsheet")
+      downloadWorkbook(
+        [
+          {
+            name: "Lotes",
+            rows: exportData,
+            columnWidths: [18, 15, 20, 12, 10, 15, 15, 15, 15, 12],
+          },
+        ],
+        `lotes_y_series_${new Date().toISOString().split("T")[0]}.xlsx`,
+      )
 
       toast({
         title: "Éxito",

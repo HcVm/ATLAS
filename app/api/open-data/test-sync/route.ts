@@ -1,25 +1,38 @@
-import { createServerClient } from "@/lib/supabase-server"
+import { requireAdmin } from "@/lib/require-admin"
+import { createServiceClient } from "@/lib/supabase-server"
 import { NextResponse } from "next/server"
 import { fetchPeruComprasData } from "@/lib/open-data/peru-compras-client"
 import { fetchOECEData } from "@/lib/open-data/oece-client"
 
+function isAllowedHost(hostname: string, domain: string): boolean {
+    const h = hostname.toLowerCase()
+    return h === domain || h.endsWith(`.${domain}`)
+}
+
 export async function POST(request: Request) {
+    const denied = await requireAdmin()
+    if (denied) return denied
     try {
         const json = await request.json()
         const { url } = json
 
-        if (!url) {
-            return NextResponse.json({ error: "URL is required" }, { status: 400 })
+        if (typeof url !== "string" || !URL.canParse(url)) {
+            return NextResponse.json({ error: "URL válida requerida" }, { status: 400 })
         }
 
-        // 1. Determine Provider
+        const parsed = new URL(url)
+        if (parsed.protocol !== "https:") {
+            return NextResponse.json({ error: "Solo se permiten URLs HTTPS" }, { status: 400 })
+        }
+
+        // 1. Determine Provider con validación estricta de hostname (previene SSRF)
         let entries = []
-        if (url.includes("perucompras.gob.pe")) {
-            entries = await fetchPeruComprasData(url)
-        } else if (url.includes("oece.gob.pe") || url.includes("osce.gob.pe")) {
-            entries = await fetchOECEData(url)
+        if (isAllowedHost(parsed.hostname, "perucompras.gob.pe")) {
+            entries = await fetchPeruComprasData(parsed.toString())
+        } else if (isAllowedHost(parsed.hostname, "oece.gob.pe") || isAllowedHost(parsed.hostname, "osce.gob.pe")) {
+            entries = await fetchOECEData(parsed.toString())
         } else {
-            return NextResponse.json({ error: "Dominio no soportado. Use pedrocompras.gob.pe o oece.gob.pe" }, { status: 400 })
+            return NextResponse.json({ error: "Dominio no soportado. Use perucompras.gob.pe o oece.gob.pe" }, { status: 400 })
         }
 
         if (entries.length === 0) {
@@ -27,7 +40,7 @@ export async function POST(request: Request) {
         }
 
         // 2. Insert into DB (Test Table)
-        const supabase = createServerClient()
+        const supabase = createServiceClient()
 
         // Process in batches of 1000
         const BATCH_SIZE = 1000

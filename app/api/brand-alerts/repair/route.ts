@@ -1,4 +1,4 @@
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { NextResponse } from "next/server"
 
 interface BrandAlert {
@@ -17,7 +17,13 @@ interface OpenDataEntry {
 }
 
 export async function POST() {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle()
+  if (!profile || !["admin", "supervisor"].includes(profile.role || "")) {
+    return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 })
+  }
 
   try {
     console.log("REPAIR API: Starting repair process for alerts with N/A values...")

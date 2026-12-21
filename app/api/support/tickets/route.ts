@@ -1,17 +1,22 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
+import { getAuthenticatedActor, resolveScopedCompanyId } from "@/lib/server-auth"
 
 export async function GET(request: NextRequest) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+
   try {
     const { searchParams } = new URL(request.url)
     const status = searchParams.get("status")
     const priority = searchParams.get("priority")
     const category = searchParams.get("category")
     const userId = searchParams.get("userId")
-    const companyId = searchParams.get("companyId")
+    const requestedCompanyId = searchParams.get("companyId")
 
-    let query = supabase
+    const scoped = resolveScopedCompanyId(actor, requestedCompanyId)
+    if (scoped.error) return scoped.error
+
+    let query = actor.client
       .from("support_tickets")
       .select(`
         *,
@@ -26,8 +31,8 @@ export async function GET(request: NextRequest) {
       `)
       .order("created_at", { ascending: false })
 
-    if (companyId) {
-      query = query.eq("company_id", companyId)
+    if (scoped.companyId && (requestedCompanyId || !actor.isAdmin)) {
+      query = query.eq("company_id", scoped.companyId)
     }
 
     if (status && status !== "all") {
@@ -61,23 +66,32 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+
   try {
     const body = await request.json()
-    const { title, description, priority, category, created_by, company_id } = body
+    const { title, description, priority, category, company_id } = body
 
-    if (!title || !description || !created_by || !company_id) {
+    if (!title || !description) {
       return NextResponse.json({ error: "Faltan campos requeridos" }, { status: 400 })
     }
 
-    const { data, error } = await supabase
+    const scoped = resolveScopedCompanyId(actor, company_id)
+    if (scoped.error) return scoped.error
+    if (!scoped.companyId) {
+      return NextResponse.json({ error: "company_id es requerido" }, { status: 400 })
+    }
+
+    const { data, error } = await actor.client
       .from("support_tickets")
       .insert({
-        title: title.trim(),
-        description: description.trim(),
+        title: String(title).trim(),
+        description: String(description).trim(),
         priority: priority || "medium",
         category: category || "other",
-        created_by,
-        company_id,
+        created_by: actor.user.id,
+        company_id: scoped.companyId,
         status: "open",
         ticket_number: `TK-${Date.now().toString(36).toUpperCase()}`,
       })
@@ -95,33 +109,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Error al crear ticket" }, { status: 500 })
     }
 
-    // Notificar al departamento de Tecnología
     try {
-      const { data: companyUsers } = await supabase
+      const { data: companyUsers } = await actor.client
         .from("profiles")
         .select("id, role, departments!profiles_department_id_fkey(name)")
-        .eq("company_id", company_id)
+        .eq("company_id", scoped.companyId)
 
-      const techUsers = (companyUsers || []).filter((u) => {
+      const techUsers = (companyUsers || []).filter((u: any) => {
         const dept = Array.isArray(u.departments) ? u.departments[0] : u.departments
         return u.role === "admin" || dept?.name === "Tecnología"
       })
 
       if (techUsers.length > 0) {
-        const notificationPromises = techUsers.map((user) =>
-          createNotification({
-            userId: user.id,
+        await actor.client.from("notifications").insert(
+          techUsers.map((u: any) => ({
+            user_id: u.id,
+            company_id: scoped.companyId,
             title: "Nuevo ticket de soporte",
-            message: `Se ha creado un nuevo ticket: ${title}`,
+            message: `Se ha creado un nuevo ticket: ${String(title).trim()}`,
             type: "support_ticket_created",
-            relatedId: data.id,
-          }),
+            related_id: data.id,
+            read: false,
+          })),
         )
-        await Promise.all(notificationPromises)
       }
     } catch (notificationError) {
       console.error("Error sending notifications:", notificationError)
-      // No fallar la creación del ticket por errores de notificación
     }
 
     return NextResponse.json(data, { status: 201 })

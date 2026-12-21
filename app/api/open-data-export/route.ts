@@ -48,6 +48,8 @@ export async function GET(request: NextRequest) {
   )
 
   try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     // Get agreement info
     const acuerdoInfo = ACUERDOS_MARCO[acuerdoMarcoFullString as keyof typeof ACUERDOS_MARCO]
     if (!acuerdoInfo) {

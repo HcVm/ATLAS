@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { createAuthenticatedServerClient } from "@/lib/supabase-server"
-import { createAdminClient } from "@/lib/supabase-admin"
+import { sanitizePostgrestSearch } from "@/lib/server-auth"
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,22 +15,19 @@ export async function GET(request: NextRequest) {
     }
 
     const searchParams = request.nextUrl.searchParams
-    const query = searchParams.get("q") || ""
+    const sanitized = sanitizePostgrestSearch(searchParams.get("q") || "")
 
-    if (!query.trim()) {
+    if (!sanitized) {
       return NextResponse.json({ users: [] })
     }
 
-    const adminClient = createAdminClient()
-
-    const queryBuilder = adminClient
+    // RLS (atlas_profile_scope) aísla los perfiles por empresa salvo para admin global.
+    const { data, error } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url, email, company_id, companies(name, code, color)")
       .neq("id", user.id)
-      .or(`full_name.ilike.%${query}%,email.ilike.%${query}%`)
+      .or(`full_name.ilike.%${sanitized}%,email.ilike.%${sanitized}%`)
       .limit(20)
-
-    const { data, error } = await queryBuilder
 
     if (error) {
       console.error("Error searching users:", error)

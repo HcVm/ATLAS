@@ -1,63 +1,54 @@
 // app/api/users/route.ts
 import { type NextRequest, NextResponse } from "next/server"
-import { createServerClient } from "@supabase/ssr"
-import { cookies } from "next/headers"
 import { supabaseAdmin } from "@/lib/supabase-admin"
+import { requireAdmin } from "@/lib/require-admin"
+import { getAuthenticatedActor, isValidUuid, resolveScopedCompanyId } from "@/lib/server-auth"
 import { z } from "zod"
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 
 const userSchema = z.object({
   email: z.string().email(),
   password: z.string().min(6).optional(),
-  fullName: z.string(),
-  departmentId: z.string(),
-  companyId: z.string().nullable().optional(),
+  fullName: z.string().min(1),
+  departmentId: z.string().uuid(),
+  companyId: z.string().uuid().nullable().optional(),
   phone: z.string().nullable().optional(),
-  role: z.string().optional(),
-  id: z.string().optional(),
+  role: z.enum(["admin", "supervisor", "user", "support"]).optional(),
+  id: z.string().uuid().optional(),
 })
 
-async function getSupabaseServerClient() {
-  const cookieStore = await cookies(); // ✅ await aquí es obligatorio si luego usas .get
-
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
-    cookies: {
-      get: (name) => cookieStore.get(name)?.value,
-      set: () => {},
-      remove: () => {},
-    },
-  });
+async function departmentMatchesCompany(departmentId: string, companyId?: string | null): Promise<boolean> {
+  const { data: dept, error } = await supabaseAdmin
+    .from("departments")
+    .select("id, company_id")
+    .eq("id", departmentId)
+    .maybeSingle()
+  if (error || !dept) return false
+  if (!companyId) return true
+  return dept.company_id === null || dept.company_id === companyId
 }
 
-// GET: listar usuarios
+// GET: listar usuarios (acotado por empresa salvo admin global)
 export async function GET(request: NextRequest) {
-  const supabase = await getSupabaseServerClient();
-
-  const {
-    data: { user: authUser },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !authUser) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   }
 
-  const searchParams = request.nextUrl.searchParams
-  const companyId = searchParams.get("companyId")
+  const requestedCompanyId = request.nextUrl.searchParams.get("companyId")
+  const scoped = resolveScopedCompanyId(actor, requestedCompanyId)
+  if (scoped.error) return scoped.error
 
-  let query = supabase
+  let query = actor.client
     .from("profiles")
     .select(
       `*,
       departments!profiles_department_id_fkey (id, name),
-      companies!profiles_company_id_fkey (id, name, code, color)`
+      companies!profiles_company_id_fkey (id, name, code, color)`,
     )
     .order("created_at", { ascending: false })
 
-  if (companyId && companyId !== "null") {
-    query = query.eq("company_id", companyId)
+  if (scoped.companyId && (requestedCompanyId || !actor.isAdmin)) {
+    query = query.eq("company_id", scoped.companyId)
   }
 
   const { data, error } = await query
@@ -69,32 +60,29 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ users: data })
 }
 
-// POST: crear usuario - ahora disponible para registro público
+// POST: crear usuario (solo administrador; el registro público usa /api/register)
 export async function POST(request: NextRequest) {
+  const denied = await requireAdmin()
+  if (denied) return denied
+
   try {
     const body = await request.json()
     const parsed = userSchema.safeParse(body)
 
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Datos inválidos", issues: parsed.error.format() }, { status: 400 })
+    if (!parsed.success || !parsed.data.password) {
+      return NextResponse.json({ error: "Datos inválidos", issues: parsed.success ? undefined : parsed.error.format() }, { status: 400 })
     }
 
-    const { email, password, fullName, departmentId, phone } = parsed.data
+    const { email, password, fullName, departmentId, companyId, phone, role } = parsed.data
 
-    const { data: deptCheck, error: deptError } = await supabaseAdmin
-      .from("departments")
-      .select("id")
-      .eq("id", departmentId)
-      .single()
-
-    if (deptError || !deptCheck) {
-      console.error("Error validando departamento:", deptError)
-      return NextResponse.json({ error: "El departamento seleccionado no existe" }, { status: 400 })
+    const deptValid = await departmentMatchesCompany(departmentId, companyId ?? null)
+    if (!deptValid) {
+      return NextResponse.json({ error: "El departamento no existe o no pertenece a la empresa indicada" }, { status: 400 })
     }
 
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
       email,
-      password: password!,
+      password,
       email_confirm: true,
     })
 
@@ -107,9 +95,9 @@ export async function POST(request: NextRequest) {
       id: userData.user.id,
       email,
       full_name: fullName,
-      role: "user",
+      role: (role || "user") as "admin" | "supervisor" | "user",
       department_id: departmentId,
-      company_id: null,
+      company_id: companyId ?? null,
       phone: phone || null,
     })
 
@@ -121,27 +109,18 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, user: userData.user })
   } catch (error: any) {
-    console.error("Error inesperado en registro:", error)
+    console.error("Error inesperado al crear usuario:", error)
     return NextResponse.json({ error: `Error inesperado: ${error.message}` }, { status: 500 })
   }
 }
 
-// PUT: actualizar usuario
+// PUT: actualizar usuario (solo admin)
 export async function PUT(request: NextRequest) {
-  const supabase = await getSupabaseServerClient();
-
-  const {
-    data: { user: authUser },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !authUser) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   }
-
-  const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", authUser.id).single()
-
-  if (!adminProfile || adminProfile.role !== "admin") {
+  if (!actor.isAdmin) {
     return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 })
   }
 
@@ -152,6 +131,11 @@ export async function PUT(request: NextRequest) {
   }
 
   const { id, email, fullName, departmentId, companyId, phone, role } = parsed.data
+
+  const deptValid = await departmentMatchesCompany(departmentId, companyId ?? null)
+  if (!deptValid) {
+    return NextResponse.json({ error: "El departamento no existe o no pertenece a la empresa indicada" }, { status: 400 })
+  }
 
   const { error: updateError } = await supabaseAdmin
     .from("profiles")
@@ -172,30 +156,25 @@ export async function PUT(request: NextRequest) {
   return NextResponse.json({ success: true })
 }
 
-// DELETE: eliminar usuario
+// DELETE: eliminar usuario (solo admin, impide auto-eliminación)
 export async function DELETE(request: NextRequest) {
-  const supabase = await getSupabaseServerClient();
-
-  const {
-    data: { user: authUser },
-    error: authError,
-  } = await supabase.auth.getUser()
-
-  if (authError || !authUser) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   }
-
-  const { data: adminProfile } = await supabase.from("profiles").select("role").eq("id", authUser.id).single()
-
-  if (!adminProfile || adminProfile.role !== "admin") {
+  if (!actor.isAdmin) {
     return NextResponse.json({ error: "Permisos insuficientes" }, { status: 403 })
   }
 
   const body = await request.json()
   const { id } = body
 
-  if (!id) {
-    return NextResponse.json({ error: "Falta ID de usuario" }, { status: 400 })
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Falta ID válido de usuario" }, { status: 400 })
+  }
+
+  if (id === actor.user.id) {
+    return NextResponse.json({ error: "No puedes eliminar tu propia cuenta" }, { status: 400 })
   }
 
   const { error: deleteProfileError } = await supabaseAdmin.from("profiles").delete().eq("id", id)

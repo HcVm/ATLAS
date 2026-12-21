@@ -1,11 +1,17 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
+import { canAccessCompany, getAuthenticatedActor, isValidUuid } from "@/lib/server-auth"
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+
   try {
     const { id } = await params
-    const { data, error } = await supabase
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Ticket inválido" }, { status: 400 })
+    }
+
+    const { data, error } = await actor.client
       .from("support_tickets")
       .select(`
         *,
@@ -19,10 +25,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         )
       `)
       .eq("id", id)
-      .single()
+      .maybeSingle()
 
-    if (error) {
-      console.error("Error fetching ticket:", error)
+    if (error || !data || !canAccessCompany(actor, data.company_id)) {
       return NextResponse.json({ error: "Ticket no encontrado" }, { status: 404 })
     }
 
@@ -34,56 +39,39 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+
+  // Siempre exigir admin o Tecnología, independientemente del cuerpo recibido.
+  const canManage = actor.isAdmin || actor.departmentName === "Tecnología"
+  if (!canManage) {
+    return NextResponse.json(
+      { error: "Solo administradores y personal de tecnología pueden gestionar tickets" },
+      { status: 403 },
+    )
+  }
+
   try {
     const { id } = await params
+    if (!isValidUuid(id)) {
+      return NextResponse.json({ error: "Ticket inválido" }, { status: 400 })
+    }
+
     const body = await request.json()
-    const { status, assigned_to, updated_by } = body
+    const { status, assigned_to } = body
 
-    // Verificar si el ticket existe y su estado actual
-    const { data: currentTicket, error: fetchError } = await supabase
+    const { data: currentTicket, error: fetchError } = await actor.client
       .from("support_tickets")
-      .select("status")
+      .select("id, status, company_id")
       .eq("id", id)
-      .single()
+      .maybeSingle()
 
-    if (fetchError) {
-      console.error("Error fetching current ticket:", fetchError)
+    if (fetchError || !currentTicket || !canAccessCompany(actor, currentTicket.company_id)) {
       return NextResponse.json({ error: "Ticket no encontrado" }, { status: 404 })
     }
 
-    // Prevenir edición de tickets cerrados
     if (currentTicket.status === "closed") {
       return NextResponse.json({ error: "No se puede modificar un ticket cerrado" }, { status: 403 })
-    }
-
-    // Verificar permisos del usuario que intenta hacer el cambio
-    if (updated_by) {
-      const { data: userProfile, error: userError } = await supabase
-        .from("profiles")
-        .select(`
-          role,
-          departments!profiles_department_id_fkey (
-            name
-          )
-        `)
-        .eq("id", updated_by)
-        .single()
-
-      if (userError || !userProfile) {
-        return NextResponse.json({ error: "Usuario no autorizado" }, { status: 403 })
-      }
-
-      // Solo admin y tecnología pueden cambiar estado
-      const canManage = userProfile.role === "admin" || userProfile.departments?.name === "Tecnología"
-
-      if (!canManage) {
-        return NextResponse.json(
-          {
-            error: "Solo administradores y personal de tecnología pueden gestionar tickets",
-          },
-          { status: 403 },
-        )
-      }
     }
 
     const updateData: any = {
@@ -103,7 +91,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       updateData.assigned_to = assigned_to
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await actor.client
       .from("support_tickets")
       .update(updateData)
       .eq("id", id)
@@ -125,15 +113,16 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
       return NextResponse.json({ error: "Error al actualizar ticket" }, { status: 500 })
     }
 
-    // Notificar al creador del ticket sobre cambios de estado
-    if (status && data.created_by !== updated_by) {
+    if (status && data.created_by !== actor.user.id) {
       try {
-        await createNotification({
-          userId: data.created_by,
+        await actor.client.from("notifications").insert({
+          user_id: data.created_by,
+          company_id: currentTicket.company_id,
           title: "Ticket actualizado",
           message: `Tu ticket "${data.title}" ha cambiado a estado: ${status}`,
           type: "support_ticket_updated",
-          relatedId: data.id,
+          related_id: data.id,
+          read: false,
         })
       } catch (notificationError) {
         console.error("Error sending notification:", notificationError)

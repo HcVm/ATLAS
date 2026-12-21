@@ -179,12 +179,12 @@ export default function CommercialIntelligencePage() {
     if (!summary) return
     setExporting(true)
     try {
-      const XLSX = await import("xlsx")
+      const { downloadWorkbook } = await import("@/lib/spreadsheet")
       const rows = buildCommercialIntelligenceExportRows(summary)
-      const ws = XLSX.utils.json_to_sheet(rows)
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, "Inteligencia Comercial")
-      XLSX.writeFile(wb, `inteligencia_comercial_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      downloadWorkbook(
+        [{ name: "Inteligencia Comercial", rows }],
+        `inteligencia_comercial_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      )
       toast.success("Reporte de inteligencia comercial exportado a Excel")
     } catch (err: any) {
       toast.error("Error al exportar Excel: " + (err?.message || "Error inesperado"))

@@ -236,12 +236,12 @@ export default function SupplyChainPage() {
     if (!filteredPurchasePlan.length) return
     setExporting(true)
     try {
-      const XLSX = await import("xlsx")
+      const { downloadWorkbook } = await import("@/lib/spreadsheet")
       const rows = buildPurchasePlanExportRows(filteredPurchasePlan)
-      const ws = XLSX.utils.json_to_sheet(rows)
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, "Plan de Compras")
-      XLSX.writeFile(wb, `plan_compras_atlas_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      downloadWorkbook(
+        [{ name: "Plan de Compras", rows }],
+        `plan_compras_atlas_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      )
       toast.success("Plan de compras exportado a Excel")
     } catch (err: any) {
       toast.error("Error al exportar Excel: " + (err?.message || "Error inesperado"))

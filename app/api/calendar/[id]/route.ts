@@ -1,17 +1,33 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
-import { createNotification } from "@/lib/notifications"
+import { canAccessCompany, getAuthenticatedActor, isValidUuid } from "@/lib/server-auth"
 
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
-  const { title, description, eventDate, importance, isCompleted, notificationSent } = await request.json()
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
-  if (!id) {
-    return NextResponse.json({ error: "Event ID is required." }, { status: 400 })
+  const { id } = await params
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Event ID is invalid." }, { status: 400 })
   }
 
+  const { title, description, eventDate, importance, isCompleted, notificationSent } = await request.json()
+
   try {
-    const { data, error } = await supabase
+    const { data: existing, error: fetchError } = await actor.client
+      .from("calendar_events")
+      .select("id, user_id, company_id")
+      .eq("id", id)
+      .maybeSingle()
+
+    if (fetchError || !existing) {
+      return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 })
+    }
+
+    if (!actor.isAdmin && (existing.user_id !== actor.user.id || !canAccessCompany(actor, existing.company_id))) {
+      return NextResponse.json({ error: "No tienes acceso a este evento" }, { status: 403 })
+    }
+
+    const { data, error } = await actor.client
       .from("calendar_events")
       .update({
         title,
@@ -19,7 +35,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         event_date: eventDate,
         importance,
         is_completed: isCompleted,
-        notification_sent: notificationSent, // Allow updating notification status
+        notification_sent: notificationSent,
       })
       .eq("id", id)
       .select()
@@ -30,14 +46,14 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: error.message }, { status: 500 })
     }
 
-    // Optionally send a notification for the updated event
-    await createNotification({
-      userId: data.user_id,
+    await actor.client.from("notifications").insert({
+      user_id: data.user_id,
+      company_id: data.company_id,
       title: "Evento Actualizado",
       message: `El evento "${data.title}" ha sido actualizado.`,
       type: "calendar_event_updated",
-      relatedId: data.id,
-      companyId: data.company_id,
+      related_id: data.id,
+      read: false,
     })
 
     return NextResponse.json(data)
@@ -47,15 +63,31 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const actor = await getAuthenticatedActor()
+  if (!actor) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
-  if (!id) {
-    return NextResponse.json({ error: "Event ID is required." }, { status: 400 })
+  const { id } = await params
+  if (!isValidUuid(id)) {
+    return NextResponse.json({ error: "Event ID is invalid." }, { status: 400 })
   }
 
   try {
-    const { error } = await supabase.from("calendar_events").delete().eq("id", id)
+    const { data: existing, error: fetchError } = await actor.client
+      .from("calendar_events")
+      .select("id, user_id, company_id")
+      .eq("id", id)
+      .maybeSingle()
+
+    if (fetchError || !existing) {
+      return NextResponse.json({ error: "Evento no encontrado" }, { status: 404 })
+    }
+
+    if (!actor.isAdmin && (existing.user_id !== actor.user.id || !canAccessCompany(actor, existing.company_id))) {
+      return NextResponse.json({ error: "No tienes acceso a este evento" }, { status: 403 })
+    }
+
+    const { error } = await actor.client.from("calendar_events").delete().eq("id", id)
 
     if (error) {
       console.error("Error deleting calendar event:", error.message)

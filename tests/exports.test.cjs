@@ -14,7 +14,7 @@ test("CSV conserva columnas, comillas y saltos y trata fórmulas como texto", ()
 
 test("Ventas conserva números y la fecha de Lima cerca de medianoche", () => {
   const { formatSalesDataForExport } = load("lib/export-utils.ts", {
-    "./csv": csv, "@/lib/supabase": {}, xlsx: {},
+    "./csv": csv, "@/lib/supabase": {}, "./spreadsheet": {},
   })
   const [row] = formatSalesDataForExport([{
     sale_date: "2026-12-21T01:00:00Z", unit_price_with_tax: 0, total_sale: 10.25,

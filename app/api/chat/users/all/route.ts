@@ -1,9 +1,8 @@
-import { type NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 import { createAuthenticatedServerClient } from "@/lib/supabase-server"
-import { supabaseAdmin } from "@/lib/supabase-admin"
 
-// GET: Get all users for sidebar
-export async function GET(request: NextRequest) {
+// GET: Listar usuarios visibles según RLS (atlas_profile_scope aísla por empresa salvo admin global)
+export async function GET() {
   const supabase = await createAuthenticatedServerClient()
 
   const {
@@ -16,7 +15,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { data: users, error } = await supabaseAdmin
+    const { data: users, error } = await supabase
       .from("profiles")
       .select("id, full_name, avatar_url, email, company_id, companies(name, code, color)")
       .neq("id", user.id)

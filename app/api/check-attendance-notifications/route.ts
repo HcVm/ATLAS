@@ -9,7 +9,7 @@ import {
   isAuthorizedAutomationRequest,
 } from "@/lib/automation-engine"
 
-async function checkAdminOrSupervisorSession(): Promise<string | null> {
+async function checkAdminOrSupervisorSession(): Promise<{ role: string | null; companyId: string | null }> {
   try {
     const cookieStore = await cookies()
     const authClient = createServerClient(
@@ -27,15 +27,15 @@ async function checkAdminOrSupervisorSession(): Promise<string | null> {
       },
     )
     const { data: authData } = await authClient.auth.getUser()
-    if (!authData.user) return null
+    if (!authData.user) return { role: null, companyId: null }
     const { data: profile } = await authClient
       .from("profiles")
-      .select("role")
+      .select("role, company_id")
       .eq("id", authData.user.id)
       .maybeSingle()
-    return profile?.role ?? null
+    return { role: profile?.role ?? null, companyId: profile?.company_id ?? null }
   } catch {
-    return null
+    return { role: null, companyId: null }
   }
 }
 
@@ -45,7 +45,8 @@ export async function GET(request: NextRequest) {
     authorizationHeader,
     cronSecret: process.env.CRON_SECRET,
   })
-  const userRole = hasSecretMatch ? null : await checkAdminOrSupervisorSession()
+  const session = hasSecretMatch ? { role: null, companyId: null } : await checkAdminOrSupervisorSession()
+  const userRole = session.role
 
   if (
     !isAuthorizedAutomationRequest({
@@ -55,6 +56,12 @@ export async function GET(request: NextRequest) {
     })
   ) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 })
+  }
+
+  // Un supervisor solo puede ejecutar notificaciones sobre su propia empresa.
+  const scopedCompanyId = !hasSecretMatch && userRole === "supervisor" ? session.companyId : null
+  if (!hasSecretMatch && userRole === "supervisor" && !scopedCompanyId) {
+    return NextResponse.json({ error: "Supervisor sin empresa asignada" }, { status: 403 })
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ""
@@ -83,12 +90,12 @@ export async function GET(request: NextRequest) {
     }
 
     if (currentHour >= 8 && currentHour <= 19) {
-      summary.lateNotifications = await checkLateArrivals(supabaseAdmin, todayLima)
+      summary.lateNotifications = await checkLateArrivals(supabaseAdmin, todayLima, scopedCompanyId)
     }
 
     if (absenceDate(now) && currentHour <= 18) {
-      summary.missingNotifications = await checkMissingAttendance(supabaseAdmin, todayLima)
-      summary.incompleteNotifications = await checkIncompleteAttendance(supabaseAdmin, todayLima)
+      summary.missingNotifications = await checkMissingAttendance(supabaseAdmin, todayLima, scopedCompanyId)
+      summary.incompleteNotifications = await checkIncompleteAttendance(supabaseAdmin, todayLima, scopedCompanyId)
     }
 
     return NextResponse.json({
@@ -101,13 +108,15 @@ export async function GET(request: NextRequest) {
   }
 }
 
-async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
-  const { data: lateArrivals, error } = await supabaseAdmin
+async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: string, companyId: string | null): Promise<number> {
+  let query = supabaseAdmin
     .from("attendance")
     .select("id, user_id, company_id, check_in_time, late_minutes, late_notification_sent")
     .eq("attendance_date", todayLima)
     .eq("is_late", true)
     .eq("late_notification_sent", false)
+  if (companyId) query = query.eq("company_id", companyId)
+  const { data: lateArrivals, error } = await query
 
   if (error) throw error
   if (!lateArrivals || lateArrivals.length === 0) return 0
@@ -135,11 +144,13 @@ async function checkLateArrivals(supabaseAdmin: SupabaseClient, todayLima: strin
   return notifications.length
 }
 
-async function checkMissingAttendance(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
+async function checkMissingAttendance(supabaseAdmin: SupabaseClient, todayLima: string, companyId: string | null): Promise<number> {
   const [employees, excluded] = await Promise.all([
-    readRows<{ id: string; company_id: string | null }>((from, to) =>
-      supabaseAdmin.from("profiles").select("id, company_id")
-        .neq("role", "admin").order("id").range(from, to)),
+    readRows<{ id: string; company_id: string | null }>((from, to) => {
+      let query = supabaseAdmin.from("profiles").select("id, company_id").neq("role", "admin")
+      if (companyId) query = query.eq("company_id", companyId)
+      return query.order("id").range(from, to)
+    }),
     attendanceExclusions(supabaseAdmin, todayLima),
   ])
   const toNotify = employees.filter(emp => !excluded.has(emp.id))
@@ -160,14 +171,16 @@ async function checkMissingAttendance(supabaseAdmin: SupabaseClient, todayLima: 
   return notifications.length
 }
 
-async function checkIncompleteAttendance(supabaseAdmin: SupabaseClient, todayLima: string): Promise<number> {
-  const { data: incomplete, error } = await supabaseAdmin
+async function checkIncompleteAttendance(supabaseAdmin: SupabaseClient, todayLima: string, companyId: string | null): Promise<number> {
+  let query = supabaseAdmin
     .from("attendance")
     .select("id, user_id, company_id, check_in_time, check_out_time, incomplete_notification_sent")
     .eq("attendance_date", todayLima)
     .not("check_in_time", "is", null)
     .is("check_out_time", null)
     .eq("incomplete_notification_sent", false)
+  if (companyId) query = query.eq("company_id", companyId)
+  const { data: incomplete, error } = await query
 
   if (error) throw error
   if (!incomplete || incomplete.length === 0) return 0

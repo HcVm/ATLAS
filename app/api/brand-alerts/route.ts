@@ -1,4 +1,4 @@
-import { createServerClient } from "@/lib/supabase-server"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { buildBrandSearchPatterns } from "@/lib/company-config"
 import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 import { NextResponse } from "next/server"
@@ -208,7 +208,9 @@ async function ensureBrandAlertsPopulated(supabase: any) {
 }
 
 export async function GET(request: NextRequest) {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   const { searchParams } = new URL(request.url)
   const status = searchParams.get("status")
 
@@ -267,7 +269,9 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const supabase = createServerClient()
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
 
   try {
     console.log("API PATCH: Request received to update brand alert.")

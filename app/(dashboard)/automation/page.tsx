@@ -237,12 +237,12 @@ export default function AutomationPage() {
     if (filteredActions.length === 0) return
     setExporting(true)
     try {
-      const XLSX = await import("xlsx")
+      const { downloadWorkbook } = await import("@/lib/spreadsheet")
       const rows = buildActionQueueExportRows(filteredActions)
-      const ws = XLSX.utils.json_to_sheet(rows)
-      const wb = XLSX.utils.book_new()
-      XLSX.utils.book_append_sheet(wb, ws, "Acciones Prioritarias")
-      XLSX.writeFile(wb, `acciones_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`)
+      downloadWorkbook(
+        [{ name: "Acciones Prioritarias", rows }],
+        `acciones_atlas_${selectedYear}_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      )
       toast.success("Plan de acciones exportado a Excel")
     } catch (err: any) {
       toast.error("Error al exportar Excel: " + (err?.message || "Error inesperado"))

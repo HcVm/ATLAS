@@ -1,7 +1,7 @@
 'use server';
 
 import { createAuthenticatedServerClient } from '@/lib/supabase-server';
-import * as XLSX from 'xlsx';
+import { readSpreadsheetRecords } from '@/lib/spreadsheet';
 
 // Define the structure of the row coming from the XLSX file
 interface XLSXRow {
@@ -101,6 +101,9 @@ async function getImageEmbedding(imageUrl: string): Promise<number[] | null> {
 }
 
 export async function verifyProductOnWeb(product: MarketProductDetail, extraKeywords: string = '', searchQuery: string = ''): Promise<ScrapedProduct[]> {
+    const authClient = await createAuthenticatedServerClient();
+    const { data: { user } } = await authClient.auth.getUser();
+    if (!user) throw new Error('Sesión requerida');
     try {
         // 1. Clean Core Name (Re-applying logical brand removal)
         // We do this here to ensure the scraper gets the clean query
@@ -273,16 +276,19 @@ const verifyVisualMatchWithOpenCV = async (url1: string, url2: string): Promise<
 }
 
 export async function analyzeProductGap(formData: FormData, analysisMode: 'standard' | 'visual' = 'standard'): Promise<AnalysisResult> {
+    const supabase = await createAuthenticatedServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+        throw new Error('Sesión requerida');
+    }
+
     const file = formData.get('file') as File;
     if (!file) {
         throw new Error('No file uploaded');
     }
 
     const buffer = await file.arrayBuffer();
-    const workbook = XLSX.read(buffer, { type: 'buffer' });
-    const sheetName = workbook.SheetNames[0];
-    const worksheet = workbook.Sheets[sheetName];
-    const jsonData = XLSX.utils.sheet_to_json<XLSXRow>(worksheet);
+    const jsonData = readSpreadsheetRecords<XLSXRow>(buffer);
 
     if (jsonData.length === 0) {
         throw new Error('The uploaded file is empty');
@@ -294,8 +300,6 @@ export async function analyzeProductGap(formData: FormData, analysisMode: 'stand
     if (!targetCategory) {
         throw new Error('Could not identify a Category in the uploaded file.');
     }
-
-    const supabase = await createAuthenticatedServerClient();
 
     // 2. Fetch System Brands (Your Brands)
     const { data: systemBrands, error: brandsError } = await supabase
@@ -893,6 +897,8 @@ export async function analyzeProductGap(formData: FormData, analysisMode: 'stand
 
 export async function getSalesHistory(partNumber: string): Promise<SalesHistoryItem[]> {
     const supabase = await createAuthenticatedServerClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return [];
 
     // Normalize part number for search (remove special chars if needed, but strict match is safer first)
     // The user specifically pointed out "Rmsmcñ023" vs "nro_parte".

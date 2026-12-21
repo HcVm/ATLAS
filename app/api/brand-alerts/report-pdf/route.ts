@@ -1,9 +1,12 @@
 // app/api/brand-alerts/report-pdf/route.ts
 import { NextRequest, NextResponse } from "next/server"
-import { supabase } from "@/lib/supabase"
+import { createAuthenticatedServerClient } from "@/lib/supabase-server"
 import { normalizeBrand } from "@/lib/brand-utils"
 
 export async function POST(request: NextRequest) {
+  const supabase = await createAuthenticatedServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   try {
     const { brands, dateRange } = await request.json()
     if (!brands?.length) {

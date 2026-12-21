@@ -27,6 +27,8 @@ export async function GET(request: NextRequest) {
   )
 
   try {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
     if (exportAll === "all") {
       // Export all contracts data
       const { data, error } = await supabase
