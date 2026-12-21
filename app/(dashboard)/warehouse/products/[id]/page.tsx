@@ -26,6 +26,7 @@ import {
   Tag
 } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { getProductPermissions } from "@/lib/role-capabilities"
 import { useAuth } from "@/lib/auth-context"
 import Link from "next/link"
 import { QRCodeDisplay } from "@/components/qr-code-display"
@@ -81,12 +82,7 @@ export default function ProductDetailPage() {
   const [error, setError] = useState<string | null>(null)
   const [showQRCode, setShowQRCode] = useState(false)
 
-  // Verificar si el usuario puede editar productos
-  const canEditProducts =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    (user?.departments?.name &&
-      !["ventas"].some((dept) => user.departments!.name.toLowerCase().includes(dept.toLowerCase())))
+  const { canEdit: canEditProducts } = getProductPermissions(user?.role, user?.departments?.name)
 
   useEffect(() => {
     // Si el ID es "new", redirigir a la página de nuevo producto

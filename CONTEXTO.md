@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `main`. Ventas, Cotizaciones y Productos muestran recuentos globales de la búsqueda. El menú de cuenta permite cambiar la densidad de las listas. Se simplificó el acceso móvil y se ajustó el contraste en claro y Noir. Las pruebas con varias páginas se ejecutaron en PostgreSQL local con datos ficticios. Ver el alcance de las pruebas de navegador en la bitácora.
+El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `main`. Ventas, Cotizaciones y Productos muestran recuentos globales de la búsqueda. El menú de cuenta permite cambiar la densidad de las listas. Se simplificó el acceso móvil y se ajustó el contraste en claro y Noir. Se completó la prueba de tres páginas en Chrome con perfiles restringidos en DM2 y comprobación de aislamiento desde DM1. Ventas tiene acceso de consulta al catálogo tanto en la interfaz como en las políticas de Productos de ATLASedu.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 84 tablas públicas con RLS activo y 12 buckets creados sin archivos (dos públicos, `images` y `avatars`, y diez privados). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y nueve cuentas ficticias.
@@ -51,13 +51,21 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Tres páginas y perfiles restringidos en ATLASedu
+
+- Chrome local en escritorio y móvil, claro y Noir. Se probaron Ventas, Contabilidad y Almacén de DM2 y Ventas de DM1. Se recorrieron tres páginas sin duplicados, se volvió a la anterior y se filtraron coincidencias exclusivas de la última página. Se comprobó el cambio lista/tablero comercial, el límite final y la ausencia de resultados del lote de DM2 en los cuatro listados de DM1.
+- Ventas vio 53 ventas y 53 cotizaciones propias. Contabilidad vio 54 ventas, sin acceso a Cotizaciones. Cobranzas conserva el alcance de empresa para Ventas y Contabilidad y aclara que sus indicadores resumen el ejercicio. Almacén pudo editar Productos y no entró a Ventas, Cotizaciones ni Cobranzas. El filtro de agotados recuperó el único producto sin stock del lote.
+- Se devolvió el foco al inicio de los resultados al paginar. La interfaz aplica los permisos de edición comercial a las altas, la conversión y la edición de entidades, y el de generación de lotes al gestor de series. Productos unifica permisos de catálogo, detalle, alta y edición, también por enlace directo.
+- Aplicada en ATLASedu la migración `20261221155703_atlas_edu_products_sales_read_only`. Se verificó una actualización sin cambio de valor sobre un producto temporal, con cero filas para Ventas y una para Almacén. Se retiraron los 54 registros ficticios de cada una de las seis tablas de prueba y se verificó que no quedaron registros del lote.
+- TypeScript y compilación correctos, 155/155 pruebas. Se completó la revisión de paginación pendiente. Siguiente control independiente del plan general: probar la concurrencia de dos sesiones en Cobranzas con datos ficticios.
+
 ### 2026-12-21 · main · Filtros globales, densidad y acceso móvil
 
 - Ventas y Cotizaciones calculan importes y cantidades por etapa antes de paginar, dentro de la empresa, el ejercicio, los permisos y la búsqueda. Cambiar de etapa reinicia la página. El tablero incorpora las ventas rechazadas e identifica los recuentos de cada página.
 - En ATLASedu se aplicaron y verificaron `20261221153941_atlas_edu_commercial_stages` (consultas v2 con las anteriores disponibles) y `20261221154522_atlas_edu_stock_counts` (recuentos de Productos por empresa, búsqueda, marca y categoría). Se conservaron los filtros de exportación y los permisos de ejecución. Stock bajo incluye agotados y Disponibles cuenta existencias positivas.
 - Coral Solar se mantiene en los acentos. Los textos usan una variante por tema. Se mejoraron las etiquetas accesibles, el foco y la navegación por teclado. El acceso muestra solo el formulario por debajo de 1024 px. La densidad Cómoda o Compacta se guarda por navegador y se aplica a tablas y listados operativos.
 - TypeScript sin errores, compilación de producción correcta y 153/153 pruebas. Las pruebas locales de varias páginas incluyen 1.201 registros comerciales por módulo y 1.203 productos ficticios.
-- Chrome local con administrador ficticio de DM1. Se comprobaron el acceso móvil, Ventas, Cotizaciones, Cobranzas y Productos en claro y Noir. En Ventas se midieron filas de 72 y 56 px, con persistencia al navegar. Siguiente paso de control: repetir con perfil de Ventas restringido en DM2 y más de 25 registros por módulo en navegador.
+- Chrome local con administrador ficticio de DM1. Se comprobaron el acceso móvil, Ventas, Cotizaciones, Cobranzas y Productos en claro y Noir. En Ventas se midieron filas de 72 y 56 px, con persistencia al navegar. La verificación posterior con perfiles restringidos se documenta arriba.
 
 ### 2026-12-21 · main · Evaluación de Claridad Monocroma en 30282fa
 

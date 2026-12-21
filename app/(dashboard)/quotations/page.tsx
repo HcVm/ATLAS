@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageNavigation } from "@/hooks/use-page-navigation"
 import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
@@ -283,6 +284,7 @@ export default function QuotationsPage() {
       module: "quotations", companyId: hasQuotationsAccess ? companyId : null, userId: user?.id,
       year: selectedYear, stage: statusFilter, own: !canViewAllQuotations,
     }, searchTerm)
+  const { results, goToPage } = usePageNavigation(pagination.page, loading, pagination.onChange)
   const quotationStages = [
     { id: "draft", label: "Borrador", dot: "bg-zinc-400", tone: "neutral" as const },
     { id: "sent", label: "Enviada", dot: "bg-coral", tone: "coral" as const },
@@ -632,7 +634,7 @@ export default function QuotationsPage() {
       </motion.div>
 
       {/* Quotations Content: Clean List OR Board */}
-      <motion.div variants={itemVariants}>
+      <motion.div variants={itemVariants} ref={results} tabIndex={-1} role="region" aria-label="Resultados de cotizaciones" aria-busy={loading} className="scroll-mt-28 focus:outline-none">
         {failed ? (
           <Card role="alert" className="p-8 text-center">
             No se pudieron cargar las cotizaciones.
@@ -833,7 +835,7 @@ export default function QuotationsPage() {
           </div>
         )}
         <div className="mt-4">
-          <CommercialPagination label="cotizaciones" {...pagination} />
+          <CommercialPagination label="cotizaciones" {...pagination} onChange={goToPage} />
         </div>
       </motion.div>
 

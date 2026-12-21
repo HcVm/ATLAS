@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageNavigation } from "@/hooks/use-page-navigation"
 import SalesExportDialog from "@/components/sales/sales-export-dialog"
 import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
@@ -90,7 +91,6 @@ import { SalesEntityManagementDialog } from "@/components/sales/sales-entity-man
 import { DateSelectorDialog } from "@/components/sales/date-selector-dialog"
 import { ConditionalLetterButtons } from "@/components/sales/conditional-letter-buttons"
 import { LotSerialManager } from "@/components/warehouse/lot-serial-manager"
-import { generateLotsForSale } from "@/lib/lot-serial-generator"
 
 // Interfaces
 interface Sale {
@@ -260,11 +260,14 @@ export default function SalesPage() {
     isAcuerdosMarco,
     canViewAllSales,
   } = getCommercialPermissions(user?.role, user?.departments?.name)
+  const canWriteSale = canModify && canEditSales
+  const canCreateSale = canWriteSale && selectedYear === fiscalYear()
   const { rows: visibleSales, stages, loading, failed, refresh, pagination } =
     useCommercialPage<Sale, SalesStats>({
       module: "sales", companyId: hasSalesAccess ? companyId : null, userId: user?.id,
       year: selectedYear, stage: statusFilter, own: !canViewAllSales,
     }, searchTerm)
+  const { results, goToPage } = usePageNavigation(pagination.page, loading, pagination.onChange)
   const saleStages = [
     { id: "comprometido", label: "Comprometido", dot: "bg-zinc-400", tone: "neutral" as const },
     { id: "devengado", label: "Devengado", dot: "bg-coral", tone: "coral" as const },
@@ -298,11 +301,11 @@ export default function SalesPage() {
   }, [voucherParam, companyId, user?.id, hasSalesAccess, selectedYear, canViewAllSales, router])
 
   useEffect(() => {
-    if (!fromQuotationParam || !hasSalesAccess || !canModify) return
+    if (!fromQuotationParam || !canCreateSale) return
     setPrefillQuotationCode(fromQuotationParam)
     setShowNewSaleDialog(true)
     router.replace("/sales", { scroll: false })
-  }, [fromQuotationParam, hasSalesAccess, canModify, router])
+  }, [fromQuotationParam, canCreateSale, router])
 
   const fetchSaleDetails = async (saleId: string) => {
     setLoadingDetails(true)
@@ -761,7 +764,7 @@ export default function SalesPage() {
           <Button variant="outline" size="sm" onClick={() => setShowSalesEntityManagementDialog(true)} className="h-9">
             <Users className="h-4 w-4 mr-1.5" /> Entidades
           </Button>
-          {canModify && selectedYear === fiscalYear() && (
+          {canCreateSale && (
             <Button size="sm" onClick={() => setShowNewSaleDialog(true)} className="h-9 px-4">
               <Plus className="h-4 w-4 mr-1.5" /> Nueva venta
             </Button>
@@ -835,7 +838,7 @@ export default function SalesPage() {
       </motion.div>
 
       {/* Sales Content: Clean List OR Board */}
-      <motion.div variants={itemVariants}>
+      <motion.div variants={itemVariants} ref={results} tabIndex={-1} role="region" aria-label="Resultados de ventas" aria-busy={loading} className="scroll-mt-28 focus:outline-none">
         {failed ? (
           <Card role="alert" className="p-8 text-center">
             No se pudieron cargar las ventas.
@@ -873,10 +876,10 @@ export default function SalesPage() {
                 >
                   <div className="min-w-0">
                     <button type="button" className="block max-w-full truncate rounded text-left text-[14.5px] font-semibold text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring" title={sale.entity_name}>
-                        {sale.entity_name}
-                      </button>
+                      {sale.entity_name}
+                    </button>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {sale.display_product_name} · <span className="font-mono">{sale.sale_number || "S/N"}</span> ·{" "}
+                      {sale.display_product_name && `${sale.display_product_name} · `}<span className="font-mono">{sale.sale_number || "S/N"}</span> ·{" "}
                       {format(new Date(sale.sale_date), "dd MMM yyyy", { locale: es })}
                     </p>
                   </div>
@@ -921,7 +924,7 @@ export default function SalesPage() {
                           <DropdownMenuItem onClick={() => handleViewDetails(sale)}>
                             <Eye className="mr-2 h-4 w-4" /> Ver Detalles
                           </DropdownMenuItem>
-                          {canModify && canEditSales && (
+                          {canWriteSale && (
                             <>
                               <DropdownMenuItem onClick={() => handleEditSale(sale)} disabled={!canViewAllSales && sale.created_by !== user?.id}>
                                 <Edit className="mr-2 h-4 w-4" /> Editar Venta
@@ -949,7 +952,7 @@ export default function SalesPage() {
                             </>
                           )}
                           <DropdownMenuSeparator />
-                          {canModify && (
+                          {canModify && canGenerateLots && (
                             <DropdownMenuItem onClick={() => { setLotsSale(sale); setShowLotsDialog(true); }}>
                               <Package className="mr-2 h-4 w-4 text-muted-foreground" /> Lotes y Series
                             </DropdownMenuItem>
@@ -1015,7 +1018,7 @@ export default function SalesPage() {
           </div>
         )}
         <div className="mt-4">
-          <CommercialPagination label="ventas" {...pagination} />
+          <CommercialPagination label="ventas" {...pagination} onChange={goToPage} />
         </div>
       </motion.div>
 
@@ -1024,7 +1027,7 @@ export default function SalesPage() {
 
       {/* New Sale Dialog */}
       <Dialog
-        open={showNewSaleDialog}
+        open={canCreateSale && showNewSaleDialog}
         onOpenChange={(open) => {
           setShowNewSaleDialog(open)
           if (!open) setPrefillQuotationCode(null)
@@ -1035,7 +1038,7 @@ export default function SalesPage() {
             <DialogTitle>Nueva Venta Multi-Producto</DialogTitle>
             <DialogDescription>Registra una nueva venta con múltiples productos</DialogDescription>
           </DialogHeader>
-          {showNewSaleDialog && (
+          {canCreateSale && showNewSaleDialog && (
             <MultiProductSaleForm
                   key={JSON.stringify([user?.id, companyToUse?.id])}
               initialQuotationCode={prefillQuotationCode}
@@ -1339,7 +1342,7 @@ export default function SalesPage() {
       )}
 
       {companyToUse?.id && (
-        <SalesEntityManagementDialog open={showSalesEntityManagementDialog} onOpenChange={setShowSalesEntityManagementDialog} companyId={companyToUse.id} canEdit={hasSalesAccess} />
+        <SalesEntityManagementDialog open={showSalesEntityManagementDialog} onOpenChange={setShowSalesEntityManagementDialog} companyId={companyToUse.id} canEdit={canWriteSale} />
       )}
 
       <DateSelectorDialog
@@ -1356,7 +1359,7 @@ export default function SalesPage() {
 
       <DateSelectorDialog open={cciDateDialog.open} onOpenChange={(open) => setCciDateDialog({ open, sale: null, isGenerating: false })} onConfirm={(date) => cciDateDialog.sale && handleGenerateCCILetter(cciDateDialog.sale, date)} title="Generar CCI" description="Fecha de emisión" isGenerating={cciDateDialog.isGenerating} />
 
-      <Dialog open={showLotsDialog} onOpenChange={setShowLotsDialog}>
+      <Dialog open={canGenerateLots && canModify && showLotsDialog} onOpenChange={setShowLotsDialog}>
         <DialogContent className="atlas-dialog max-w-6xl">
           <DialogHeader className="atlas-dialog-header">
             <DialogTitle>Lotes y Series</DialogTitle>

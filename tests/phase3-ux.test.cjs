@@ -296,3 +296,20 @@ test("sidebar y módulos comerciales consumen lib/role-capabilities.ts de forma 
   assert.match(collections, /OperationDossierDialog/)
   assert.match(kanban, /getCommercialPermissions/)
 })
+
+test("Catálogo de productos y acciones comerciales por perfil", () => {
+  const { getProductPermissions, getCommercialPermissions } = capabilities
+  assert.deepEqual(getProductPermissions("user", " Ventas "), {canView:true, canEdit:false})
+  for (const dept of ["Almacén", "Jefatura de Ventas", "Gerencia Logística"]) {
+    assert.equal(getProductPermissions("user", dept).canEdit, true)
+  }
+  assert.equal(getProductPermissions("supervisor", "Ventas").canEdit, true)
+  assert.equal(getProductPermissions("admin").canEdit, true)
+  assert.equal(getProductPermissions("user", "Personal").canView, false)
+  assert.equal(getProductPermissions(undefined, "Almacén").canEdit, false)
+  const accounting = getCommercialPermissions("user", "Contabilidad")
+  assert.equal(accounting.canViewAllSales, true)
+  assert.equal(accounting.canEditSales, false)
+  assert.equal(accounting.canGenerateLots, false)
+  assert.equal(accounting.hasQuotationsAccess, false)
+})

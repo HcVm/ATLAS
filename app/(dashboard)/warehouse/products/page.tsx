@@ -1,5 +1,7 @@
 "use client"
 
+import { getProductPermissions } from "@/lib/role-capabilities"
+import { usePageNavigation } from "@/hooks/use-page-navigation"
 import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -69,25 +71,14 @@ export default function ProductsPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
   const [stockFilter, setStockFilter] = useState<string>("all")
 
-  // Verificar si el usuario es del área de ventas (solo lectura)
-  const isSalesUser =
-    (user as any)?.departments?.name?.toLowerCase().includes("ventas") &&
-    !(user as any)?.departments?.name?.toLowerCase().includes("jefatura") &&
-    user?.role !== "admin" &&
-    user?.role !== "supervisor"
-
+  const { canView, canEdit } = getProductPermissions(user?.role, user?.departments?.name)
   const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
-  const hasWarehouseAccess =
-    user?.role === "admin" ||
-    user?.role === "supervisor" ||
-    ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración", "Ventas", "Gerencia Logística", "Jefatura de Ventas"].some(dept =>
-      (user as any)?.departments?.name?.toLowerCase() === dept.toLowerCase()
-    )
   const { data, rows: filteredProducts, loading, refreshing, failed, refresh, pagination,
     brands, categories, canExport, exporting, exportRows } = useWarehousePage<Product>(
-    "atlas_products_page", hasWarehouseAccess ? user?.id : undefined, companyId, searchTerm,
+    "atlas_products_page", canView ? user?.id : undefined, companyId, searchTerm,
     { brand: selectedBrand, category: selectedCategory, stock: stockFilter },
   )
+  const { results, goToPage } = usePageNavigation(pagination.page, loading, pagination.onChange)
   useEffect(() => {
     setSelectedBrand("all")
     setSelectedCategory("all")
@@ -186,7 +177,7 @@ export default function ProductsPage() {
         <ClarityPageHeader
           eyebrow={user?.role === "admin" && selectedCompany ? selectedCompany.name : "Almacén"}
           title="Productos"
-          description={isSalesUser ? "Consulta de disponibilidad y precios" : "Catálogo maestro de inventario"}
+          description={!canEdit ? "Consulta de disponibilidad y precios" : "Catálogo maestro de inventario"}
           actions={
             <>
               <DropdownMenu>
@@ -212,7 +203,7 @@ export default function ProductsPage() {
                 <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${refreshing ? "animate-spin" : ""}`} />
                 Actualizar
               </Button>
-              {!isSalesUser && (
+              {canEdit && (
                 <Button asChild size="sm" className="h-9 px-4">
                   <Link href="/warehouse/products/new">
                     <Plus className="h-4 w-4 mr-1.5" />
@@ -225,7 +216,7 @@ export default function ProductsPage() {
         />
       </motion.div>
 
-      {isSalesUser && (
+      {!canEdit && (
         <motion.div variants={itemVariants} className="p-4 bg-muted/60 border border-border rounded-2xl flex items-center gap-3">
           <div className="p-2 bg-card border border-border rounded-lg">
             <Eye className="h-4 w-4 text-coral-ink" />
@@ -296,7 +287,7 @@ export default function ProductsPage() {
       </motion.div>
 
       {/* Clean 3-Column Product List */}
-      <motion.div variants={itemVariants} className="space-y-4">
+      <motion.div variants={itemVariants} ref={results} tabIndex={-1} role="region" aria-label="Resultados de productos" aria-busy={loading} className="scroll-mt-28 focus:outline-none space-y-4">
         {failed ? (
           <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center">
             <p className="text-sm text-foreground">No se pudieron cargar los productos.</p>
@@ -381,7 +372,7 @@ export default function ProductsPage() {
                     <Button variant="outline" size="sm" asChild className="h-8 rounded-lg px-3 text-xs">
                       <Link href={`/warehouse/products/${product.id}`}>Ver</Link>
                     </Button>
-                    {!isSalesUser && (
+                    {canEdit && (
                       <Button variant="ghost" size="icon" asChild className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
                         <Link aria-label={`Editar ${product.name}`} href={`/warehouse/products/edit/${product.id}`}>
                           <Edit className="h-4 w-4" />
@@ -394,7 +385,7 @@ export default function ProductsPage() {
             })}
           </div>
         )}
-        <CommercialPagination {...pagination} label="productos" />
+        <CommercialPagination {...pagination} onChange={goToPage} label="productos" />
       </motion.div>
     </motion.div>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { usePageNavigation } from "@/hooks/use-page-navigation"
 import { cn } from "@/lib/utils"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
 import { usePersistedState } from "@/hooks/use-persisted-state"
@@ -106,6 +107,7 @@ export default function CollectionsPage() {
   const filteredCollections = current?.rows ?? []
   const total = current?.total ?? 0
   const currentPage = current?.page ?? 1
+  const { results, goToPage } = usePageNavigation(currentPage, loading, setPage)
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -257,7 +259,11 @@ export default function CollectionsPage() {
         </div>
       </motion.div>
 
-      {/* Interactive Status Filter Cards */}
+      {search && (
+        <p className="text-xs text-muted-foreground">
+          Las tarjetas resumen {selectedYear === "open" ? "todas las cobranzas abiertas" : "el ejercicio " + selectedYear}. La búsqueda filtra solo la lista.
+        </p>
+      )}
       <motion.div variants={itemVariants} className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         {[
           { label: "A Espera", status: "pendiente", desc: "Pendiente de iniciar gestión", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
@@ -344,7 +350,7 @@ export default function CollectionsPage() {
               </div>
             </div>
           </CardHeader>
-            <CardContent className="p-0">
+            <CardContent ref={results} tabIndex={-1} role="region" aria-label="Resultados de cobranzas" aria-busy={loading} className="scroll-mt-28 p-0 focus:outline-none">
               {current === null ? (
                 <div className="p-8 text-center" role="alert">
                   No se pudieron cargar las cobranzas.
@@ -449,8 +455,8 @@ export default function CollectionsPage() {
                       {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, total)} de {total} cobranzas
                     </span>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Anterior</Button>
-                      <Button variant="outline" size="sm" disabled={currentPage * PAGE_SIZE >= total} onClick={() => setPage(currentPage + 1)}>Siguiente</Button>
+                      <Button variant="outline" size="sm" disabled={currentPage <= 1} onClick={() => goToPage(currentPage - 1)}>Anterior</Button>
+                      <Button variant="outline" size="sm" disabled={currentPage * PAGE_SIZE >= total} onClick={() => goToPage(currentPage + 1)}>Siguiente</Button>
                     </div>
                   </nav>
                 </>

@@ -139,6 +139,16 @@ export interface CommercialPermissions {
   canAccessAutomation: boolean
 }
 
+export function getProductPermissions(role?: string | null, department?: string | null) {
+  const privileged = role === "admin" || role === "supervisor"
+  const dept = normalizeDepartment(department)
+  const canView = privileged || (role === "user" && matchesExactDepartment(dept, [
+    "almacen", "contabilidad", "operaciones", "acuerdos marco", "acuerdos",
+    "administracion", "ventas", "gerencia logistica", "jefatura de ventas",
+  ]))
+  return { canView, canEdit: canView && (privileged || dept !== "ventas") }
+}
+
 export function getCommercialPermissions(
   role?: string | null,
   departmentName?: string | null,
