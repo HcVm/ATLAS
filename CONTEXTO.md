@@ -53,6 +53,13 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Evaluación de producción en 453c125
+
+- [Informe general](docs/INFORME_PRODUCCION.md). Mantener el piloto con datos ficticios hasta verificar seguridad, integridad, controles de publicación, recuperación y carga.
+- 157/157 pruebas, TypeScript sin errores y compilación local de producción 193/193. Lint falla al cargar la configuración de React. Revisar Next.js 15.2.8 y alinear ESLint antes de repetir las comprobaciones.
+- ATLASedu en solo lectura, 18 migraciones hasta `20261221160821_atlas_edu_collection_notes`. Sin cambios de Supabase ni migraciones aplicadas en esta revisión. Revisar permisos de funciones y trazabilidad del esquema inicial.
+- Siguiente prueba funcional pendiente en DM1 y DM2 según el recorrido comercial del informe. No se repitieron las pruebas de navegador.
+
 ### 2026-12-21 · main · Concurrencia de Cobranzas
 
 - Dos sesiones simultáneas de Chrome local con Ventas y Contabilidad de DM2, en claro y Noir. Se reprodujo la regresión de Firmado a Comprometido al guardar notas y el detalle obsoleto tras una edición concurrente. Se confirmó además que el borrador se perdía al cambiar de pestaña.

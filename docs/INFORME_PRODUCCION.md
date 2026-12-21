@@ -1,0 +1,53 @@
+# ATLAS · Evaluación para producción
+
+**21 de diciembre de 2026 · HcVm/ATLAS · main · 453c125**
+
+**Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
+
+## Qué puede hacer el sistema
+
+ATLAS reúne procesos de varias empresas en una aplicación Next.js con TypeScript. El panel y los formularios usan React. Las rutas de servidor, las acciones y las funciones de PostgreSQL reparten la lógica de negocio. Supabase aporta identidad, datos y archivos. El repositorio contiene 148 archivos de página, incluidos los de documentación, y 75 manejadores de API en TypeScript. Vercel ejecuta tres tareas programadas para tareas pendientes, calendario y asistencia.
+
+| Área | Evidencia favorable | Qué falta demostrar |
+|---|---|---|
+| Comercial y cobranzas | Cotizaciones, conversión a venta, Kanban y expediente. La bitácora registra pruebas de notas simultáneas y conflictos de estado en Cobranzas. | Completar altas y ediciones simples y múltiples, comprobantes, PDF, garantías y cobro en ambas empresas. |
+| Almacén y distribución | Lotes, series, movimientos, reservas, compras sugeridas y entregas. En una prueba previa con saldo 10 solo se aceptó una de dos salidas de 7. | Conciliar venta, movimiento y saldo ante reintentos. Revisar etiquetas y adjuntos por empresa. |
+| Finanzas y dirección | Proyecciones, rentabilidad e inteligencia comercial con pruebas de cálculo. | Cuadrar importes y exportaciones con ejemplos conocidos, incluyendo cambio de ejercicio y permisos de consulta. |
+| Personal y colaboración | Asistencia, RR. HH., documentos, tareas, chat y soporte. Hay pruebas parciales de archivos privados. | Verificar acceso restringido, cambios de departamento y recuperación de cuenta con perfiles ficticios. |
+| Automatización | Hay pruebas de autorización y antecedentes de rechazos HTTP 401 en tareas protegidas. | Comprobar ejecución programada, reintento sin duplicados y aviso al responsable ante una ejecución fallida. |
+
+## Evidencia recogida en esta revisión
+
+| Comprobación | Resultado |
+|---|---|
+| Git y entorno | Árbol inicialmente limpio y sincronizado con origin/main. La referencia de desarrollo en next.config.mjs coincide con ATLASedu. |
+| Node 26.13.1 · `node --test tests/*.test.cjs` | 157 aprobadas, 0 fallidas, 0 omitidas. Incluye simulaciones y PGlite en memoria. |
+| `tsc --noEmit --incremental false` | Finalizó sin errores. |
+| `npm run build` | Compilación local de producción con configuración de ATLASedu, 193/193 páginas generadas. No equivale a 193 flujos probados. |
+| `npm run lint` | Falló antes de analizar el código por una referencia circular en la configuración de React. |
+| Supabase · solo lectura | 18 migraciones registradas hasta `20261221160821_atlas_edu_collection_notes`. Asesor de salud sin hallazgos en la consulta. Seguridad y rendimiento tienen avisos. |
+
+La [bitácora](../CONTEXTO.md) documenta 84 tablas públicas con seguridad por fila (RLS), pruebas de dos empresas ficticias y despliegue de pruebas en Vercel con protección de acceso. No se repitieron sesiones de navegador ni se verificaron las variables del despliegue. No se consultó la base operativa ni el fork empresarial. Esta revisión no incluye pruebas de intrusión, carga o restauración.
+
+## Condiciones para autorizar datos reales
+
+| Prioridad y responsable sugerido | Riesgo y evidencia | Criterio de cierre |
+|---|---|---|
+| 1 · Desarrollo | Next.js 15.2.8 está en el intervalo afectado por el [aviso de Vercel sobre enlaces en App Router](https://github.com/vercel/next.js/security/advisories/GHSA-v7pf-f7p7-pj9g). La exposición concreta depende del origen de los destinos de los enlaces. | Actualizar a una versión mantenida con los parches vigentes, revisar dependencias y repetir pruebas. El aviso citado identifica 15.5.31 como corrección en la serie 15. |
+| 2 · Base de datos y seguridad | ATLASedu registra 31 avisos de funciones con privilegios del propietario ejecutables por usuarios autenticados y 101 de rutas de búsqueda modificables. No prueban por sí solos acceso indebido. | Revisar permisos y ámbito por empresa de las funciones, fijar rutas seguras y documentar excepciones. Demostrar que un perfil restringido no puede leer ni modificar datos ajenos. |
+| 3 · Desarrollo y QA | [Las transacciones](FASE_1_ESTABILIDAD.md) cubren parte del flujo. La edición simple, archivos y acciones posteriores requieren controles propios. La opción de escrituras atómicas está activa localmente y se decide al compilar. | Confirmar la opción en el artefacto candidato. Ejecutar el recorrido descrito abajo con dos empresas y reconciliar cada resultado. |
+| 4 · Plataforma | Hay 15 SQL fechados en database y phase1.sql. Los nombres de las dos migraciones iniciales no tienen equivalentes directos allí y varias marcas de tiempo difieren. Falta evidencia de reconstrucción desde cero. | Documentar el esquema inicial y la correspondencia entre versiones. Ensayar restauración de base y archivos en un entorno aislado, comprobar permisos y medir tiempo de recuperación y pérdida máxima de datos aceptable. |
+| 5 · Desarrollo | [next.config.mjs](../next.config.mjs) permite compilar con errores de tipos y lint. Next 15 convive con eslint-config-next 16. No se encontraron flujos de GitHub Actions versionados. | Resolver la configuración de lint y exigir lint, tipos, pruebas y compilación en cada candidato. Verificar que un fallo impide publicar. |
+| 6 · Operaciones | Faltan mediciones representativas y evidencia de alertas y reversión ensayadas. | Acordar concurrencia, latencia p95 y tasa de error admisibles. Medirlas con historial ficticio, simular un fallo y comprobar aviso, diagnóstico y vuelta a una versión compatible. |
+
+**Otros avisos de ATLASedu.** Revisar protección contra contraseñas filtradas, una extensión en el esquema público y tres avisos de RLS sin políticas. En rendimiento destacan 369 avisos de políticas permisivas múltiples, 209 de evaluación de RLS, 66 de claves foráneas sin índice y 8 de índices duplicados. Son recuentos de avisos que pueden coincidir sobre un mismo objeto. Priorizar las consultas que resulten lentas bajo carga. Evitar eliminar índices basándose solo en su poco uso en una base de demostración. Véase la [guía de producción de Supabase](https://supabase.com/docs/guides/platform/going-into-prod).
+
+## Primera prueba de aceptación
+
+1. Preparar en DM1 y DM2 un producto con diez unidades y cuentas ficticias de Ventas, Almacén y Cobranzas. Registrar el saldo inicial.
+2. Crear y editar una cotización simple y otra de varias líneas, aprobarlas y convertirlas a ventas. Verificar numeración, totales, PDF y empresa. Repetir un envío tras una respuesta interrumpida.
+3. Registrar la salida de inventario y el cobro. Contrastar cantidades, deuda y notas con el expediente. Comprobar que cada efecto se registra una sola vez.
+4. Cambiar de empresa y de perfil. Verificar que el usuario sin permiso no ve documentos, adjuntos ni importes ajenos y que los intentos rechazados dejan intactos los saldos.
+5. Registrar versión, perfil, resultado esperado y observado. Retirar las muestras y comprobar los saldos finales. Si falla una condición, corregir y repetir antes de ampliar el piloto.
+
+**Decisión de salida.** Cuando se cierren las seis condiciones, iniciar un despliegue limitado con responsables de negocio y soporte identificados. Detenerlo ante cualquier cruce entre empresas, duplicación de cobros o descuadre de inventario. Ampliar solo tras conciliar las primeras operaciones.
