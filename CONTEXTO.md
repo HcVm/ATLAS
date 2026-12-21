@@ -51,6 +51,12 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Evaluación de Claridad Monocroma en 30282fa
+
+- Se revisaron en Chrome las páginas estáticas compiladas, sin scripts. Portada a 1366 × 900 y 390 × 844, acceso a 390 × 844. En móvil el acceso repite el logotipo y el bloque introductorio ocupa casi media pantalla. Conviene compactarlo. En Chat, el coral sobre blanco da un contraste de 2,35 a 1.
+- La revisión de código confirmó que Ventas y Cotizaciones calculan y filtran las etapas sobre la página actual, junto al resumen general. Siguiente prueba con datos ficticios y sesión iniciada: dejar coincidencias solo en la segunda página y comprobar el mensaje vacío, los importes y la navegación en ambos temas. Sigue pendiente la revisión interactiva.
+- Solo documentación. Sin cambios de aplicación, Supabase ni migraciones.
+
 ### 2026-12-21 · main · Corrección de contraste oscuro en planificador de ruta y pulido de vistas restantes
 
 - **Planificador de ruta y detalle de cotización**: en `components/quotations/route-planner.tsx` se reemplazaron las 3 tarjetas con gradiente claro (`from-white to-slate-50/50`) y los botones oscuros rotos (`from-slate-600 to-slate-700`) por tarjetas monocromas `bg-card`/`border-border`, botones primarios estándar (`Calcular Ruta`, `Guardar Ruta`) y bloque de resumen reubicado encima del mapa con cuadrícula de 2 métricas (`Distancia total`, `Duración estimada`) y origen/destino en `bg-muted/40`. En `app/(dashboard)/quotations/page.tsx` se armonizaron los indicadores `Distancia` / `Tiempo Est.` del tab `Detalles`.
