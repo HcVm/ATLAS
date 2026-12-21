@@ -1,5 +1,7 @@
 "use client"
 
+import { downloadCsv } from "@/lib/csv"
+
 import type React from "react"
 import { readRows } from "@/lib/list-reads"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -513,7 +515,7 @@ export default function InternalMovementsPage() {
   }
 
   const handleExportCsv = () => {
-    if (movements.length === 0) {
+    if (filteredMovements.length === 0) {
       toast.info("No hay movimientos para exportar.")
       return
     }
@@ -538,39 +540,31 @@ export default function InternalMovementsPage() {
       "Proveedor",
     ]
 
-    const csvRows = movements.map((movement) => {
+    const csvRows = filteredMovements.map((movement) => {
       const movementTypeLabel =
         MOVEMENT_TYPES.find((t) => t.value === movement.movement_type)?.label || movement.movement_type
       return [
-        `"${movement.id}"`,
-        `"${format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es })}"`,
-        `"${format(new Date(movement.created_at), "dd/MM/yyyy HH:mm", { locale: es })}"`,
-        `"${movementTypeLabel}"`,
-        `"${movement.internal_products?.code || "N/A"}"`,
-        `"${movement.internal_products?.name || "N/A"}"`,
-        `"${movement.internal_products?.unit_of_measure || "N/A"}"`,
-        `"${movement.internal_products?.is_serialized ? "Sí" : "No"}"`,
+        movement.id,
+        format(new Date(movement.movement_date), "dd/MM/yyyy", { locale: es }),
+        format(new Date(movement.created_at), "dd/MM/yyyy HH:mm", { locale: es }),
+        movementTypeLabel,
+        movement.internal_products?.code || "N/A",
+        movement.internal_products?.name || "N/A",
+        movement.internal_products?.unit_of_measure || "N/A",
+        movement.internal_products?.is_serialized ? "Sí" : "No",
         movement.quantity,
-        movement.cost_price.toFixed(2),
-        movement.total_amount.toFixed(2),
-        `"${movement.internal_product_serials?.serial_number || "N/A"}"`,
-        `"${movement.reason.replace(/"/g, '""')}"`,
-        `"${(movement.notes || "").replace(/"/g, '""')}"`,
-        `"${movement.requested_by.replace(/"/g, '""')}"`,
-        `"${(movement.department_requesting || "").replace(/"/g, '""')}"`,
-        `"${(movement.supplier || "").replace(/"/g, '""')}"`,
-      ].join(",")
+        movement.cost_price?.toFixed(2),
+        movement.total_amount?.toFixed(2),
+        movement.internal_product_serials?.serial_number || "N/A",
+        movement.reason,
+        movement.notes || "",
+        movement.requested_by,
+        movement.department_requesting || "",
+        movement.supplier || "",
+      ]
     })
 
-    const csvContent = [headers.join(","), ...csvRows].join("\n")
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement("a")
-    link.setAttribute("href", url)
-    link.setAttribute("download", `movimientos_inventario_interno_${format(new Date(), "yyyyMMdd_HHmmss")}.csv`)
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
+    downloadCsv([headers, ...csvRows], `movimientos_inventario_interno_${format(new Date(), "yyyyMMdd_HHmmss")}.csv`)
     toast.success("Historial de movimientos exportado exitosamente.")
   }
 
@@ -629,7 +623,7 @@ export default function InternalMovementsPage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={handleExportCsv} className="bg-white/50 backdrop-blur-sm border-gray-200">
+          <Button variant="outline" disabled={loading} onClick={handleExportCsv} className="bg-white/50 backdrop-blur-sm border-gray-200">
             <FileText className="h-4 w-4 mr-2" />
             Exportar CSV
           </Button>

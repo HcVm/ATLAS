@@ -64,8 +64,9 @@ export function generateGoogleMapsUrl(origin: string, destination: string): stri
 
 // Función para formatear duración
 export function formatDuration(seconds: number): string {
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
+  const total = Math.round(seconds / 60)
+  const hours = Math.floor(total / 60)
+  const minutes = total % 60
 
   if (hours > 0) {
     return `${hours}h ${minutes}min`
@@ -77,7 +78,7 @@ export function formatDuration(seconds: number): string {
 export function formatDistance(meters: number): string {
   const km = meters / 1000
   if (km >= 1) {
-    return `${km.toFixed(1)} km`
+    return `${km.toFixed(2)} km`
   }
   return `${meters} m`
 }

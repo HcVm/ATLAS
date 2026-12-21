@@ -136,11 +136,18 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
     const [failed, setFailed] = useState(false)
     const [loadingFiles, setLoadingFiles] = useState(true)
     const userId = user?.id
+    const [canManage, setCanManage] = useState(false)
 
     useEffect(() => {
         const controller = new AbortController()
         setPage(1)
         setEmployee(null)
+        setCanManage(false)
+        supabase.rpc("atlas_manage_personnel_files", { employee: id }).abortSignal(controller.signal).then(({ data, error }) => {
+            if (controller.signal.aborted) return
+            if (error || (!data && userId !== id)) setFailed(true)
+            else setCanManage(data === true)
+        })
         setIsLoading(true)
         setFailed(false)
         supabase.from("profiles").select(`
@@ -204,7 +211,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
     }
 
     async function handleUploadSubmit() {
-        if (!selectedFile || !employee || !documentName || !documentCategory) {
+        if (!canManage || !selectedFile || !employee || employee.id !== id || !documentName || !documentCategory) {
             toast({
                 title: "Faltan datos",
                 description: "Por favor complete todos los campos (Archivo, Nombre, Categoría).",
@@ -234,7 +241,10 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                     created_by: user?.id
                 })
 
-            if (dbError) throw dbError
+            if (dbError) {
+                await supabase.storage.from("hr-documents").remove([filePath])
+                throw dbError
+            }
 
             toast({ title: "Documento subido correctamente" })
             setIsUploadModalOpen(false)
@@ -255,17 +265,24 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
     }
 
     async function handleDeleteDocument(docId: string, filePath: string) {
+        if (!canManage || deletingId || !filePath.startsWith(id + "/")) return
+        setDeletingId(docId)
         try {
-            const { error: storageError } = await supabase.storage
-                .from('hr-documents')
-                .remove([filePath])
+            const { data: deleted, error } = await supabase.from("hr_documents")
+                .delete().eq("profile_id", id).eq("id", docId).eq("file_url", filePath)
+                .select("*").single()
+            if (error || !deleted) throw error
 
-            const { error: dbError } = await supabase
-                .from("hr_documents")
-                .delete()
-                .eq("id", docId)
-
-            if (dbError) throw dbError
+            const { data, error: storageError } = await supabase.storage.from("hr-documents").remove([filePath])
+            if (storageError || !data?.length) {
+                const { error: restoreError } = await supabase.from("hr_documents").insert(deleted)
+                if (restoreError) {
+                    setRevision(n => n + 1)
+                    toast({ title: "No se pudo restaurar la ficha. Revise el archivo en Personal.", variant: "destructive" })
+                    return
+                }
+                throw storageError ?? new Error("Archivo no eliminado")
+            }
 
             toast({ description: "Documento eliminado." })
             setRevision(n => n + 1)
@@ -355,7 +372,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                     </div>
                 </div>
 
-                <Dialog open={isUploadModalOpen} onOpenChange={(open) => {
+                {canManage && <Dialog open={isUploadModalOpen} onOpenChange={(open) => {
                     if (!open) resetUploadForm()
                     setIsUploadModalOpen(open)
                 }}>
@@ -440,7 +457,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                             </Button>
                         </DialogFooter>
                     </DialogContent>
-                </Dialog>
+                </Dialog>}
             </motion.div>
 
             <motion.div variants={itemVariants}>
@@ -530,13 +547,14 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                                                 <ExternalLink className="h-4 w-4" />
                                                             </Button>
 
-                                                            <AlertDialog>
+                                                            {canManage && <AlertDialog>
                                                                 <AlertDialogTrigger asChild>
                                                                     <Button
                                                                         variant="ghost"
                                                                         size="sm"
                                                                         className="hover:bg-red-50 hover:text-red-600 h-8 w-8 p-0"
                                                                         title="Eliminar"
+                                                                        disabled={!!deletingId}
                                                                     >
                                                                         <Trash2 className="h-4 w-4" />
                                                                     </Button>
@@ -555,7 +573,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
                                                                         </AlertDialogAction>
                                                                     </AlertDialogFooter>
                                                                 </AlertDialogContent>
-                                                            </AlertDialog>
+                                                            </AlertDialog>}
                                                         </div>
                                                     </TableCell>
                                                 </motion.tr>

@@ -185,12 +185,12 @@ export const generateProductReportPDF = (data: ReportData) => {
                 halign: 'center'
             },
             columnStyles: {
-                0: { cellWidth: 20 }, // Codigo
+                0: { cellWidth: 32 }, // Codigo
                 1: { cellWidth: 'auto' }, // Producto gets remaining space
                 2: { cellWidth: 25 }, // Categoria
-                3: { cellWidth: 20 }, // Ubicacion
-                4: { cellWidth: 15, halign: 'right', fontStyle: 'bold' }, // Stock
-                5: { cellWidth: 15, halign: 'center' }, // Unidad
+                3: { cellWidth: 28 }, // Ubicacion
+                4: { cellWidth: 20, halign: 'right', fontStyle: 'bold' }, // Stock
+                5: { cellWidth: 20, halign: 'center' }, // Unidad
                 6: { cellWidth: 20, halign: 'right' }, // Precio
                 7: { cellWidth: 18, halign: 'center', fontStyle: 'bold' } // Estado
             },

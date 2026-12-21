@@ -3,7 +3,8 @@
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useRef } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
-import { readRows } from "@/lib/list-reads"
+import { useCompany } from "@/lib/company-context"
+import { fetchChunks, readRows } from "@/lib/list-reads"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -90,6 +91,15 @@ const itemVariants = {
 
 export default function InternalWarehousePage() {
   const { user } = useAuth()
+  const { selectedCompany } = useCompany()
+  if (!user || !selectedCompany || (user.role !== "admin" && selectedCompany.id !== user.company_id)) {
+    return <p className="p-6">Selecciona una empresa para consultar el almacén interno.</p>
+  }
+  return <Warehouse key={selectedCompany.id} companyId={selectedCompany.id} companyName={selectedCompany.name} />
+}
+
+function Warehouse({ companyId, companyName }: { companyId: string; companyName: string }) {
+  const { user } = useAuth()
   const [products, setProducts] = useState<InternalProduct[]>([])
   const [stockAlerts, setStockAlerts] = useState<StockAlert[]>([])
   const [recentMovements, setRecentMovements] = useState<RecentMovement[]>([])
@@ -121,18 +131,18 @@ export default function InternalWarehousePage() {
   }, [searchTerm])
 
   useEffect(() => {
-    if (user?.company_id) {
+    if (companyId) {
       fetchData()
     }
-  }, [user?.company_id, page, debouncedSearchTerm])
+  }, [companyId, page, debouncedSearchTerm])
 
   // Keep the unfiltered count with its page, independent of the last search.
   const productsCache = useRef(new Map<string, { data: InternalProduct[]; count: number | null }>())
-  const pageKey = (number: number) => `${user?.company_id}:${number}`
-  const getProductsForPage = async (pageNumber: number) => {
+  const pageKey = (number: number) => `${companyId}:${number}`
+  const getProductsForPage = async (pageNumber: number, exportSize?: number) => {
     const key = pageKey(pageNumber)
     const cached = productsCache.current.get(key)
-    if (cached && !debouncedSearchTerm) return cached
+    if (!exportSize && cached && !debouncedSearchTerm) return cached
 
     let query = supabase
       .from("internal_products")
@@ -143,7 +153,7 @@ export default function InternalWarehousePage() {
           color
         )
       `, { count: 'exact' })
-      .eq("company_id", user?.company_id ?? "")
+      .eq("company_id", companyId)
       .eq("is_active", true)
       .order("name").order("id")
 
@@ -151,8 +161,9 @@ export default function InternalWarehousePage() {
       query = query.or(`name.ilike.%${debouncedSearchTerm}%,code.ilike.%${debouncedSearchTerm}%`)
     }
 
-    const from = (pageNumber - 1) * ITEMS_PER_PAGE
-    const to = from + ITEMS_PER_PAGE - 1
+    const size = exportSize ?? ITEMS_PER_PAGE
+    const from = (pageNumber - 1) * size
+    const to = from + size - 1
 
     const { data: productsData, error: productsError, count } = await query.range(from, to)
 
@@ -166,12 +177,12 @@ export default function InternalWarehousePage() {
     const productStockMap = new Map<string, number>()
 
     if (serializedProductIds.length > 0) {
-      const serials = await readRows((from, to) => supabase
+      const serials = await fetchChunks(serializedProductIds, 50, (ids, from, to) => supabase
         .from("internal_product_serials")
         .select("product_id")
-        .in("product_id", serializedProductIds)
+        .in("product_id", ids)
         .eq("status", "in_stock")
-        .eq("company_id", user?.company_id ?? "")
+        .eq("company_id", companyId)
         .order("id").range(from, to))
       for (const serial of serials) {
         productStockMap.set(serial.product_id, (productStockMap.get(serial.product_id) ?? 0) + 1)
@@ -197,7 +208,7 @@ export default function InternalWarehousePage() {
     })) as unknown as InternalProduct[]
 
     // Update cache if safely possible (e.g. no search term to keep consistent pagination)
-    if (!debouncedSearchTerm) {
+    if (!exportSize && !debouncedSearchTerm) {
       productsCache.current.set(key, { data: validProducts, count })
     }
 
@@ -206,13 +217,13 @@ export default function InternalWarehousePage() {
 
   // Prefetch effect
   useEffect(() => {
-    if (user?.company_id && !debouncedSearchTerm && page < totalPages) {
+    if (companyId && !debouncedSearchTerm && page < totalPages) {
       const nextPage = page + 1
       if (!productsCache.current.has(pageKey(nextPage))) {
         getProductsForPage(nextPage).catch(err => console.error("Prefetch error:", err))
       }
     }
-  }, [page, user?.company_id, totalPages, debouncedSearchTerm])
+  }, [page, companyId, totalPages, debouncedSearchTerm])
 
 
   const beginWarehouse = useLatestRead()
@@ -223,7 +234,7 @@ export default function InternalWarehousePage() {
       const statsPromise = readRows((from, to) => supabase
         .from("internal_products")
         .select("id, name, code, unit_of_measure, current_stock, minimum_stock, cost_price, is_serialized")
-        .eq("company_id", user?.company_id ?? "")
+        .eq("company_id", companyId)
         .eq("is_active", true)
         .order("id").range(from, to).abortSignal(signal))
 
@@ -239,7 +250,7 @@ export default function InternalWarehousePage() {
             serial_number
           )
         `)
-        .eq("company_id", user?.company_id ?? "")
+        .eq("company_id", companyId)
         .order("created_at", { ascending: false })
         .limit(10)
 
@@ -303,37 +314,32 @@ export default function InternalWarehousePage() {
   }
 
   const fetchAllProductsForExport = async () => {
-    let query = supabase
-      .from("internal_products")
-      .select(`
-          *,
-          internal_product_categories (
-            name,
-            color
-          )
-        `)
-      .eq("company_id", user?.company_id ?? "")
-      .eq("is_active", true)
-      .order("name")
-
-    if (debouncedSearchTerm) {
-      query = query.or(`name.ilike.%${debouncedSearchTerm}%,code.ilike.%${debouncedSearchTerm}%`)
+    try {
+      const rows: InternalProduct[] = []
+      const size = 500
+      for (let pageNumber = 1; ; pageNumber++) {
+        const { data, count } = await getProductsForPage(pageNumber, size)
+        rows.push(...data)
+        if (count == null || rows.length > count || (!data.length && rows.length < count)) {
+          throw new Error("Listado incompleto")
+        }
+        if (rows.length === count) {
+          if (new Set(rows.map(row => row.id)).size !== count) throw new Error("Productos repetidos")
+          return rows
+        }
+      }
+    } catch {
+      toast.error("No se pudo obtener el listado completo de productos")
+      return null
     }
-
-    const { data, error } = await query
-
-    if (error) {
-      toast.error("Error al obtener datos para exportar")
-      return []
-    }
-    return data
   }
 
   const handleExportExcel = async () => {
     toast.info("Generando reporte Excel...")
     const allProducts = await fetchAllProductsForExport()
 
-    if (!allProducts || allProducts.length === 0) {
+    if (!allProducts) return
+    if (allProducts.length === 0) {
       toast.warning("No hay datos para exportar")
       return
     }
@@ -352,10 +358,10 @@ export default function InternalWarehousePage() {
       "Estado": (product.current_stock || 0) <= (product.minimum_stock || 0) ? "STOCK BAJO" : "OK"
     }))
 
-    exportToExcel(dataToExport, {
+    if (!exportToExcel(dataToExport, {
       filename: `reporte-almacen-interno-${new Date().toISOString().split('T')[0]}`,
       sheetName: "Almacen Interno",
-    })
+    })) return toast.error("No se pudo generar el Excel")
 
     toast.success("Reporte Excel generado")
   }
@@ -364,7 +370,8 @@ export default function InternalWarehousePage() {
     toast.info("Generando reporte PDF...")
     const allProducts = await fetchAllProductsForExport()
 
-    if (!allProducts || allProducts.length === 0) {
+    if (!allProducts) return
+    if (allProducts.length === 0) {
       toast.warning("No hay datos para exportar")
       return
     }
@@ -383,7 +390,7 @@ export default function InternalWarehousePage() {
     }))
 
     generateInternalProductReportPDF({
-      companyName: "Almacén Interno", // Customize if real company name accessible
+      companyName,
       generatedBy: user?.full_name || "Usuario",
       products: reportProducts as any,
       filters: {

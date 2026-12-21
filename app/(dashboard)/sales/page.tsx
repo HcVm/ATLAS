@@ -1,5 +1,6 @@
 "use client"
 
+import SalesExportDialog from "@/components/sales/sales-export-dialog"
 import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { fiscalYear, fiscalYears, isClosedYear } from "@/lib/fiscal-year"
@@ -750,6 +751,7 @@ export default function SalesPage() {
             </SelectContent>
           </Select>
 
+          {companyId && user && <SalesExportDialog key={companyId} companyId={companyId} companyName={companyToUse?.name || "ATLAS"} sellerId={canViewAllSales ? null : user.id} />}
           <Button variant="outline" asChild className="rounded-xl border-border">
             <Link href="/sales/crm"><Users className="h-4 w-4 mr-2" /> CRM</Link>
           </Button>

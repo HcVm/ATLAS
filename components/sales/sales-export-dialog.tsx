@@ -14,19 +14,20 @@ import {
 } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Download, FileSpreadsheet, FileText } from "lucide-react"
-import { useCompany } from "@/lib/company-context"
 import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
-import { exportToExcel, exportToCSV, formatSalesDataForExport } from "@/lib/export-utils"
-import { format } from "date-fns"
+import { readRows } from "@/lib/list-reads"
+import { addDays, format } from "date-fns"
 import { es } from "date-fns/locale"
 
 interface SalesExportDialogProps {
+  companyId: string
+  companyName: string
+  sellerId: string | null
   onExport?: () => void
 }
 
-export default function SalesExportDialog({ onExport }: SalesExportDialogProps) {
-  const { selectedCompany } = useCompany()
+export default function SalesExportDialog({ companyId, companyName, sellerId, onExport }: SalesExportDialogProps) {
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [exportFormat, setExportFormat] = useState<"excel" | "csv">("excel")
@@ -34,7 +35,7 @@ export default function SalesExportDialog({ onExport }: SalesExportDialogProps) 
   const [dateTo, setDateTo] = useState<Date>()
 
   const handleExport = async () => {
-    if (!selectedCompany) {
+    if (!companyId) {
       toast.error("No hay empresa seleccionada")
       return
     }
@@ -53,25 +54,26 @@ export default function SalesExportDialog({ onExport }: SalesExportDialogProps) 
 
     try {
       // Construir query con filtros de fecha
-      const query = supabase
-        .from("sales")
-        .select(`
-          sale_number, sale_date, entity_name, entity_ruc, entity_executing_unit,
-          quotation_code, exp_siaf, quantity, product_name, product_code,
-          product_description, product_brand, ocam, physical_order,
-          project_meta, final_destination, warehouse_manager, payment_method,
-          unit_price_with_tax, total_sale, delivery_start_date, delivery_end_date,
-          observations, sale_status, created_at,
-          profiles!sales_created_by_fkey (full_name)
-        `)
-        .eq("company_id", selectedCompany.id)
-        .gte("sale_date", format(dateFrom, "yyyy-MM-dd"))
-        .lte("sale_date", format(dateTo, "yyyy-MM-dd"))
-        .order("sale_date", { ascending: false })
-
-      const { data, error } = await query
-
-      if (error) throw error
+      const data = await readRows((from, to) => {
+        const query = supabase
+          .from("sales")
+          .select(`
+            sale_number, sale_date, entity_name, entity_ruc, entity_executing_unit,
+            quotation_code, exp_siaf, quantity, product_name, product_code,
+            product_description, product_brand, ocam, physical_order,
+            project_meta, final_destination, warehouse_manager, payment_method,
+            unit_price_with_tax, total_sale, delivery_start_date, delivery_end_date,
+            observations, sale_status, created_at,
+            profiles!sales_created_by_fkey (full_name)
+          `)
+          .eq("company_id", companyId)
+          .gte("sale_date", format(dateFrom, "yyyy-MM-dd") + "T00:00:00-05:00")
+          .lt("sale_date", format(addDays(dateTo, 1), "yyyy-MM-dd") + "T00:00:00-05:00")
+          .order("sale_date", { ascending: false })
+          .order("id")
+          .range(from, to)
+        return sellerId ? query.eq("created_by", sellerId) : query
+      })
 
       if (!data || data.length === 0) {
         toast.error("No se encontraron ventas en el rango de fechas seleccionado")
@@ -79,12 +81,13 @@ export default function SalesExportDialog({ onExport }: SalesExportDialogProps) 
       }
 
       // Formatear datos para exportación
+      const { exportToExcel, exportToCSV, formatSalesDataForExport } = await import("@/lib/export-utils")
       const formattedData = formatSalesDataForExport(data)
 
       // Generar nombre de archivo
       const fromStr = format(dateFrom, "yyyy-MM-dd")
       const toStr = format(dateTo, "yyyy-MM-dd")
-      const filename = `ventas_${selectedCompany.name.replace(/[^a-zA-Z0-9]/g, "_")}_${fromStr}_${toStr}`
+      const filename = `ventas_${companyName.replace(/[^a-zA-Z0-9]/g, "_")}_${fromStr}_${toStr}`
 
       // Exportar según el formato seleccionado
       let success = false

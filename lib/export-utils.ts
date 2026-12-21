@@ -1,3 +1,4 @@
+import { csvRecords, csvText, downloadCsv } from "./csv"
 import { supabase } from "@/lib/supabase"
 import * as XLSX from "xlsx"
 
@@ -70,22 +71,7 @@ export async function exportToCsv(tableName: string): Promise<string | null> {
       return null
     }
 
-    const headers = Object.keys(data[0])
-    const csvRows = [headers.join(",")]
-
-    for (const row of data) {
-      const values = headers.map((header) => {
-        let value = row[header]
-        if (typeof value === "string") {
-          value = value.replace(/"/g, '""') // Escape double quotes
-          return `"${value}"` // Enclose in double quotes
-        }
-        return value
-      })
-      csvRows.push(values.join(","))
-    }
-
-    return csvRows.join("\n")
+    return csvText(csvRecords(data))
   } catch (error) {
     console.error(`Error exporting data from ${tableName} to CSV:`, error)
     return null
@@ -190,24 +176,7 @@ export const exportToCSV = (data: ExportData[], options: ExportOptions) => {
       })
     }
 
-    // Crear worksheet y convertir a CSV
-    const ws = XLSX.utils.json_to_sheet(processedData)
-    const csv = XLSX.utils.sheet_to_csv(ws)
-
-    // Crear blob y descargar
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-    const link = document.createElement("a")
-
-    if (link.download !== undefined) {
-      const url = URL.createObjectURL(blob)
-      link.setAttribute("href", url)
-      link.setAttribute("download", `${options.filename}.csv`)
-      link.style.visibility = "hidden"
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
-    }
-
+    downloadCsv(csvRecords(processedData), options.filename + ".csv")
     return true
   } catch (error) {
     console.error("Error exporting to CSV:", error)
@@ -218,21 +187,21 @@ export const exportToCSV = (data: ExportData[], options: ExportOptions) => {
 export const formatSalesDataForExport = (sales: any[]) => {
   return sales.map((sale) => ({
     "N° Venta": sale.sale_number || "N/A",
-    Fecha: new Date(sale.sale_date).toLocaleDateString("es-PE"),
+    Fecha: new Date(sale.sale_date).toLocaleDateString("es-PE", { timeZone: "America/Lima" }),
     Cliente: sale.entity_name,
     RUC: sale.entity_ruc,
     "U.E.": sale.entity_executing_unit || "-",
     "N° Cotización": sale.quotation_code,
     Producto: sale.product_name,
     Cantidad: sale.quantity,
-    "Precio Unitario": `S/ ${sale.unit_price_with_tax?.toFixed(2) || "0.00"}`,
-    Total: `S/ ${sale.total_sale.toFixed(2)}`,
+    "Precio Unitario": sale.unit_price_with_tax ?? null,
+    Total: sale.total_sale,
     "Método Pago": sale.payment_method,
     Estado: sale.sale_status?.toUpperCase() || "PENDIENTE",
     "Fecha Inicio Entrega": sale.delivery_start_date
-      ? new Date(sale.delivery_start_date).toLocaleDateString("es-PE")
+      ? new Date(sale.delivery_start_date).toLocaleDateString("es-PE", { timeZone: "UTC" })
       : "-",
-    "Fecha Fin Entrega": sale.delivery_end_date ? new Date(sale.delivery_end_date).toLocaleDateString("es-PE") : "-",
+    "Fecha Fin Entrega": sale.delivery_end_date ? new Date(sale.delivery_end_date).toLocaleDateString("es-PE", { timeZone: "UTC" }) : "-",
     Vendedor: sale.profiles?.full_name || "N/A",
     "EXP. SIAF": sale.exp_siaf || "-",
     OCAM: sale.ocam || "-",

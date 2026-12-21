@@ -1,5 +1,7 @@
 "use client"
 
+import { downloadCsv } from "@/lib/csv"
+
 import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
@@ -343,8 +345,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
   }
 
   const exportData = () => {
-    // Simple CSV export functionality
-    const csvContent = [
+    downloadCsv([
       [
         "Empleado",
         "Fecha",
@@ -356,7 +357,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
         "Horas Trabajadas",
         "Tardanza",
         "Departamento",
-      ].join(","),
+      ],
       ...attendanceRecords.map((record) =>
         [
           record.user_profile?.full_name || "",
@@ -366,20 +367,12 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
           formatTime(record.lunch_start_time),
           formatTime(record.lunch_end_time),
           formatLunchDuration(record),
-          record.worked_hours.toFixed(2),
+          record.worked_hours?.toFixed(2) ?? "",
           record.is_late ? `${record.late_minutes} min` : "No",
           record.user_profile?.departments?.name || "",
-        ].join(","),
+        ],
       ),
-    ].join("\n")
-
-    const blob = new Blob([csvContent], { type: "text/csv" })
-    const url = window.URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `asistencia_${format(new Date(), "yyyy-MM-dd")}.csv`
-    a.click()
-    window.URL.revokeObjectURL(url)
+    ], `asistencia_${format(new Date(), "yyyy-MM-dd")}.csv`)
   }
 
   if (!companyId || !userId) return <p className="p-6">Selecciona una empresa para ver la asistencia.</p>

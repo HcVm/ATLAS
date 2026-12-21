@@ -708,7 +708,7 @@ export default function QuotationsPage() {
                                 {getStatusBadge(quotation.status)}
                                 {hasRoute && (
                                   <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800 flex gap-1">
-                                    <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(0)} km
+                                    <Route className="h-3 w-3" /> {quotation.route_distance_km?.toFixed(2)} km
                                   </Badge>
                                 )}
                               </div>
@@ -992,16 +992,16 @@ export default function QuotationsPage() {
                         <Label className="text-xs text-slate-400 uppercase">Lugar de Entrega</Label>
                         <p className="text-sm text-muted-foreground">{selectedQuotation.delivery_location}</p>
                       </div>
-                      {selectedQuotation.route_distance_km && (
+                      {selectedQuotation.route_distance_km != null && (
                         <div className="grid grid-cols-2 gap-4 pt-2">
                           <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded border border-emerald-100 dark:border-emerald-800">
                             <span className="text-xs text-emerald-600 font-bold block">Distancia</span>
-                            <span className="text-emerald-800 dark:text-emerald-300">{selectedQuotation.route_distance_km.toFixed(1)} km</span>
+                            <span className="text-emerald-800 dark:text-emerald-300">{selectedQuotation.route_distance_km.toFixed(2)} km</span>
                           </div>
                           <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-100 dark:border-blue-800">
                             <span className="text-xs text-blue-600 font-bold block">Tiempo Est.</span>
                             <span className="text-blue-800 dark:text-blue-300">
-                              {selectedQuotation.route_duration_minutes ? `${Math.floor(selectedQuotation.route_duration_minutes / 60)}h ${selectedQuotation.route_duration_minutes % 60}m` : "N/A"}
+                              {selectedQuotation.route_duration_minutes != null ? `${Math.floor(selectedQuotation.route_duration_minutes / 60)}h ${selectedQuotation.route_duration_minutes % 60}m` : "N/A"}
                             </span>
                           </div>
                         </div>
@@ -1082,7 +1082,8 @@ export default function QuotationsPage() {
               <TabsContent value="route" className="max-h-[70vh] overflow-y-auto p-6">
                 <RoutePlanner
                   quotationId={selectedQuotation.id}
-                  initialDestination={selectedQuotation.delivery_location}
+                  initialOrigin={selectedQuotation.route_origin_address ?? ""}
+                  initialDestination={selectedQuotation.route_destination_address ?? selectedQuotation.delivery_location}
                   key={selectedQuotation.id}
                   onRouteSaved={handleRouteUpdated}
                   readOnly={isReadOnlyYear}

@@ -130,10 +130,10 @@ export default function ProductsPage() {
       "Estado": product.is_active ? "Activo" : "Inactivo"
     }))
 
-    exportToExcel(dataToExport, {
+    if (!exportToExcel(dataToExport, {
       filename: `reporte-productos-${new Date().toISOString().split('T')[0]}`,
       sheetName: "Productos",
-    })
+    })) return void toast.error("No se pudo generar el Excel")
 
     toast.success("Reporte Excel generado exitosamente")
   })

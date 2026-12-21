@@ -1,5 +1,8 @@
 "use client"
 
+import { movementAmount } from "@/lib/movement-amount"
+import { csvRecords, downloadCsv } from "@/lib/csv"
+
 import { atomicWrites, transactionClient } from "@/lib/stable-writes"
 import { useMemo, useState, useRef } from "react"
 import { useWarehousePage } from "@/hooks/use-warehouse-data"
@@ -217,34 +220,36 @@ export default function InventoryPage() {
   const hasFilters = !!(searchTerm || dateFrom || dateTo || dateFilter !== "all" || movementTypeFilter !== "all")
 
   const formatCurrency = (amount: number | null) => {
-    if (!amount) return "-"
+    if (amount == null) return "-"
     return new Intl.NumberFormat("es-PE", {
       style: "currency",
       currency: "PEN",
     }).format(amount)
   }
 
-  const exportToExcel = () => exportRows(async rows => {
-    const XLSX = await import("xlsx")
-    const dataToExport = rows.map((movement) => ({
+  const movementRows = (rows: InventoryMovement[]) => rows.map((movement) => ({
       Fecha: formatDate(movement.movement_date),
       Producto: movement.products?.name || "Producto eliminado",
       Código: movement.products?.code || "N/A",
       "Tipo de Movimiento": movement.movement_type.charAt(0).toUpperCase() + movement.movement_type.slice(1),
-      Cantidad: `${movement.movement_type === "entrada" ? "+" : movement.movement_type === "salida" ? "-" : "±"}${movement.quantity}`,
+      Cantidad: movement.movement_type === "salida" ? -movement.quantity : movement.quantity,
       Unidad: movement.products?.unit_of_measure || "unidades",
-      "Precio de Entrada": movement.entry_price ? formatCurrency(movement.entry_price) : "-",
-      "Precio de Salida": movement.exit_price ? formatCurrency(movement.exit_price) : "-",
-      Total: movement.total_amount ? formatCurrency(movement.total_amount) : "-",
-      "Orden de Compra": movement.purchase_order_number || "-",
-      "Cliente/Entidad": movement.destination_entity_name || "-",
-      "Dirección Destino": movement.destination_address || "-",
-      "Departamento Destino": movement.peru_departments?.name || "-",
-      Proveedor: movement.supplier || "-",
-      Motivo: movement.reason || "-",
-      Notas: movement.notes || "-",
+      "Precio de Entrada": movement.entry_price ?? null,
+      "Precio de Salida": movement.exit_price ?? null,
+      Total: movementAmount(movement),
+      "Orden de Compra": movement.purchase_order_number || "",
+      "Cliente/Entidad": movement.destination_entity_name || "",
+      "Dirección Destino": movement.destination_address || "",
+      "Departamento Destino": movement.peru_departments?.name || "",
+      Proveedor: movement.supplier || "",
+      Motivo: movement.reason || "",
+      Notas: movement.notes || "",
       Usuario: movement.profiles?.full_name || "Usuario eliminado",
     }))
+
+  const exportToExcel = () => exportRows(async rows => {
+    const XLSX = await import("xlsx")
+    const dataToExport = movementRows(rows)
 
     const ws = XLSX.utils.json_to_sheet(dataToExport)
     const wb = XLSX.utils.book_new()
@@ -281,40 +286,8 @@ export default function InventoryPage() {
   })
 
   const exportToCSV = () => exportRows(async rows => {
-    const XLSX = await import("xlsx")
-    const dataToExport = rows.map((movement) => ({
-      Fecha: formatDate(movement.movement_date),
-      Producto: movement.products?.name || "Producto eliminado",
-      Código: movement.products?.code || "N/A",
-      "Tipo de Movimiento": movement.movement_type.charAt(0).toUpperCase() + movement.movement_type.slice(1),
-      Cantidad: `${movement.movement_type === "entrada" ? "+" : movement.movement_type === "salida" ? "-" : "±"}${movement.quantity}`,
-      Unidad: movement.products?.unit_of_measure || "unidades",
-      "Precio de Entrada": movement.entry_price || 0,
-      "Precio de Salida": movement.exit_price || 0,
-      Total: movement.total_amount || 0,
-      "Orden de Compra": movement.purchase_order_number || "",
-      "Cliente/Entidad": movement.destination_entity_name || "",
-      "Dirección Destino": movement.destination_address || "",
-      "Departamento Destino": movement.peru_departments?.name || "",
-      Proveedor: movement.supplier || "",
-      Motivo: movement.reason || "",
-      Notas: movement.notes || "",
-      Usuario: movement.profiles?.full_name || "Usuario eliminado",
-    }))
-
-    const ws = XLSX.utils.json_to_sheet(dataToExport)
-    const csv = XLSX.utils.sheet_to_csv(ws)
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-    const link = document.createElement("a")
-    const url = URL.createObjectURL(blob)
-    link.setAttribute("href", url)
-    link.setAttribute("download", `movimientos_inventario_${new Date().toISOString().split("T")[0]}.csv`)
-    link.style.visibility = "hidden"
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    const dataToExport = movementRows(rows)
+    downloadCsv(csvRecords(dataToExport), `movimientos_inventario_${new Date().toISOString().split("T")[0]}.csv`)
 
     toast({
       title: "Exportación exitosa",
@@ -741,7 +714,7 @@ export default function InventoryPage() {
                       </TableCell>
                       <TableCell>
                         <div className="text-sm space-y-1">
-                          {movement.entry_price && movement.movement_type === "entrada" && (
+                          {movement.entry_price != null && movement.movement_type === "entrada" && (
                             <div className="bg-emerald-50 dark:bg-emerald-900/10 p-2 rounded-lg border border-emerald-100 dark:border-emerald-900/20">
                               <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-slate-500">Unitario:</span>
@@ -749,11 +722,11 @@ export default function InventoryPage() {
                               </div>
                               <div className="flex justify-between gap-4 text-xs font-bold mt-1 pt-1 border-t border-emerald-200/50">
                                 <span className="text-emerald-700 dark:text-emerald-400">Total:</span>
-                                <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(movement.total_amount)}</span>
+                                <span className="text-emerald-700 dark:text-emerald-400">{formatCurrency(movementAmount(movement))}</span>
                               </div>
                             </div>
                           )}
-                          {movement.exit_price && movement.movement_type === "salida" && (
+                          {movement.exit_price != null && movement.movement_type === "salida" && (
                             <div className="bg-red-50 dark:bg-red-900/10 p-2 rounded-lg border border-red-100 dark:border-red-900/20">
                               <div className="flex justify-between gap-4 text-xs">
                                 <span className="text-slate-500">Unitario:</span>
@@ -761,11 +734,11 @@ export default function InventoryPage() {
                               </div>
                               <div className="flex justify-between gap-4 text-xs font-bold mt-1 pt-1 border-t border-red-200/50">
                                 <span className="text-red-700 dark:text-red-400">Total:</span>
-                                <span className="text-red-700 dark:text-red-400">{formatCurrency(movement.total_amount)}</span>
+                                <span className="text-red-700 dark:text-red-400">{formatCurrency(movementAmount(movement))}</span>
                               </div>
                             </div>
                           )}
-                          {!movement.entry_price && !movement.exit_price && (
+                          {movement.entry_price == null && movement.exit_price == null && (
                             <span className="text-slate-400">-</span>
                           )}
                         </div>

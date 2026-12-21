@@ -149,7 +149,7 @@ export const generateInternalProductReportPDF = (data: ReportData) => {
             theme: 'grid',
             styles: {
                 fontSize: 8,
-                cellPadding: 3,
+                cellPadding: 2,
                 textColor: [51, 65, 85],
                 lineColor: [226, 232, 240],
                 lineWidth: 0.1
@@ -161,15 +161,15 @@ export const generateInternalProductReportPDF = (data: ReportData) => {
                 halign: 'center'
             },
             columnStyles: {
-                0: { cellWidth: 20 },
+                0: { cellWidth: 30 },
                 1: { cellWidth: 'auto' },
                 2: { cellWidth: 25 },
-                3: { cellWidth: 10, halign: 'center' },
-                4: { cellWidth: 15, halign: 'right', fontStyle: 'bold' },
-                5: { cellWidth: 15, halign: 'center' },
-                6: { cellWidth: 20, halign: 'right' },
-                7: { cellWidth: 22, halign: 'right' },
-                8: { cellWidth: 18, halign: 'center', fontStyle: 'bold' }
+                3: { cellWidth: 15, halign: 'center' },
+                4: { cellWidth: 20, halign: 'right', fontStyle: 'bold' },
+                5: { cellWidth: 21, halign: 'center' },
+                6: { cellWidth: 24, halign: 'right' },
+                7: { cellWidth: 28, halign: 'right' },
+                8: { cellWidth: 22, halign: 'center', fontStyle: 'bold' }
             },
             alternateRowStyles: {
                 fillColor: [248, 250, 252]
