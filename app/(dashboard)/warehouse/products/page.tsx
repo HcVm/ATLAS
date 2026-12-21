@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -237,226 +237,163 @@ export default function ProductsPage() {
         </motion.div>
       )}
 
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card overflow-hidden rounded-2xl">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div className="flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
-              <div className="relative w-full lg:max-w-md group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-indigo-500 transition-colors" />
-                <Input
-                  placeholder="Buscar por nombre, código o código de barras..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-ring/20 transition-all"
-                />
-              </div>
+      {/* Interactive Stock Filter Cards */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        {[
+          { label: "Todos", value: pagination.total || filteredProducts.length, filter: "all", tone: "neutral" as const, note: "Catálogo completo" },
+          { label: "Disponibles", value: filteredProducts.filter((p) => p.current_stock > p.minimum_stock).length, filter: "available", tone: "emerald" as const, note: "En esta vista" },
+          { label: "Stock bajo", value: filteredProducts.filter((p) => p.current_stock > 0 && p.current_stock <= p.minimum_stock).length, filter: "low", tone: "coral" as const, note: "Revisar reposición" },
+          { label: "Sin stock", value: filteredProducts.filter((p) => p.current_stock <= 0).length, filter: "out", tone: "red" as const, note: "Agotados" },
+        ].map((stat) => (
+          <ClarityFilterCard
+            key={stat.filter}
+            label={stat.label}
+            value={loading ? "—" : stat.value}
+            note={stat.note}
+            tone={stat.tone}
+            active={stockFilter === stat.filter}
+            onClick={() => setStockFilter(stat.filter)}
+          />
+        ))}
+      </motion.div>
 
-              <div className="flex flex-wrap gap-2 w-full lg:w-auto">
-                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
-                  <Filter className="h-4 w-4 text-slate-500" />
-                  <Select value={selectedBrand} onValueChange={setSelectedBrand}>
-                    <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
-                      <SelectValue placeholder="Marca" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas las marcas</SelectItem>
-                      {brands.map((brand) => (
-                        <SelectItem key={brand.id} value={brand.id}>{brand.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+      {/* Inline Search & Classification Strip */}
+      <motion.div variants={itemVariants} className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex-1 max-w-md">
+          <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar por nombre, código o código de barras..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-9 bg-card"
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={selectedBrand} onValueChange={setSelectedBrand}>
+            <SelectTrigger className="w-[170px] bg-card">
+              <SelectValue placeholder="Marca" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas las marcas</SelectItem>
+              {brands.map((brand) => (
+                <SelectItem key={brand.id} value={brand.id}>{brand.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <SelectTrigger className="w-[180px] bg-card">
+              <SelectValue placeholder="Categoría" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas las categorías</SelectItem>
+              {categories.map((category) => (
+                <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </motion.div>
 
-                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
-                  <Archive className="h-4 w-4 text-slate-500" />
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
-                      <SelectValue placeholder="Categoría" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas las categorías</SelectItem>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+      {/* Clean 3-Column Product List */}
+      <motion.div variants={itemVariants} className="space-y-4">
+        {failed ? (
+          <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center">
+            <p className="text-sm text-foreground">No se pudieron cargar los productos.</p>
+            <Button variant="outline" size="sm" className="mt-3 rounded-xl" onClick={refresh}>Reintentar</Button>
+          </div>
+        ) : loading ? (
+          <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+            {[...Array(5)].map((_, i) => (
+              <div key={i} className="flex items-center gap-4 px-5 py-4">
+                <div className="space-y-2 flex-1">
+                  <Skeleton className="h-4 w-1/3" />
+                  <Skeleton className="h-3.5 w-1/4" />
                 </div>
+                <Skeleton className="h-6 w-20 rounded-full" />
+              </div>
+            ))}
+          </div>
+        ) : filteredProducts.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+            <Package className="mb-3 h-7 w-7 text-muted-foreground/60" />
+            <h3 className="text-base font-semibold text-foreground">No se encontraron productos</h3>
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+              Prueba ajustando los filtros o buscando con otros términos.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+            {filteredProducts.map((product) => {
+              const stockStatus = getStockStatus(product.current_stock, product.minimum_stock)
+              const dotColor =
+                product.current_stock <= 0
+                  ? "bg-red-500"
+                  : product.current_stock <= product.minimum_stock
+                    ? "bg-[#F49050]"
+                    : "bg-emerald-500"
 
-                <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-xl border border-border">
-                  <SlidersHorizontal className="h-4 w-4 text-slate-500" />
-                  <Select value={stockFilter} onValueChange={setStockFilter}>
-                    <SelectTrigger className="w-[140px] border-none bg-transparent h-8 p-0 focus:ring-0">
-                      <SelectValue placeholder="Estado Stock" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos los estados</SelectItem>
-                      <SelectItem value="available">Disponible</SelectItem>
-                      <SelectItem value="low">Stock bajo</SelectItem>
-                      <SelectItem value="out">Sin stock</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            {failed ? (
-              <div role="alert" className="p-6 text-center">
-                No se pudieron cargar los productos.
-                <Button variant="outline" className="ml-3" onClick={refresh}>Reintentar</Button>
-              </div>
-            ) : loading ? (
-              <div className="p-8 space-y-4">
-                {[...Array(5)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-4">
-                    <Skeleton className="h-12 w-12 rounded-lg" />
-                    <div className="space-y-2 flex-1">
-                      <Skeleton className="h-4 w-1/3" />
-                      <Skeleton className="h-3 w-1/4" />
+              return (
+                <div
+                  key={product.id}
+                  className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/warehouse/products/${product.id}`}
+                        className="truncate text-sm font-semibold text-foreground hover:underline"
+                      >
+                        {product.name}
+                      </Link>
+                      <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        {product.code}
+                      </span>
                     </div>
-                    <Skeleton className="h-8 w-24 rounded-full" />
+                    <p className="truncate text-xs text-muted-foreground">
+                      {product.brands?.name || "Sin marca"}
+                      {product.product_categories?.name ? ` · ${product.product_categories.name}` : ""}
+                      {product.location ? ` · ${product.location}` : ""}
+                    </p>
                   </div>
-                ))}
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-                <div className="p-6 bg-muted rounded-full mb-4">
-                  <Search className="h-10 w-10 text-slate-400" />
+
+                  <div className="flex items-center gap-4 sm:shrink-0">
+                    <div className="text-left sm:text-right">
+                      <p className="text-sm font-semibold tabular-nums text-foreground">
+                        {product.current_stock} <span className="text-xs font-normal text-muted-foreground lowercase">{product.unit_of_measure}</span>
+                      </p>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                        <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+                        {stockStatus.label}
+                      </span>
+                    </div>
+                    <div className="text-right min-w-[96px]">
+                      <p className="text-sm font-semibold tabular-nums text-foreground">
+                        {formatCurrency(product.sale_price)}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-muted-foreground">
+                        + IGV {formatCurrency(product.sale_price * 1.18)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-1.5 sm:shrink-0">
+                    <Button variant="outline" size="sm" asChild className="h-8 rounded-lg px-3 text-xs">
+                      <Link href={`/warehouse/products/${product.id}`}>Ver</Link>
+                    </Button>
+                    {!isSalesUser && (
+                      <Button variant="ghost" size="icon" asChild className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
+                        <Link href={`/warehouse/products/edit/${product.id}`}>
+                          <Edit className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
                 </div>
-                <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-300">No se encontraron productos</h3>
-                <p className="text-slate-500 max-w-sm mt-1">
-                  Prueba ajustando los filtros o buscando con otros términos.
-                </p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader className="bg-muted">
-                    <TableRow className="hover:bg-transparent border-slate-100 dark:border-slate-800">
-                      <TableHead className="pl-6 font-semibold text-slate-700 dark:text-slate-200">Producto</TableHead>
-                      <TableHead className="font-semibold text-slate-700 dark:text-slate-200">Clasificación</TableHead>
-                      <TableHead className="text-right font-semibold text-slate-700 dark:text-slate-200">Stock</TableHead>
-                      <TableHead className="text-right font-semibold text-slate-700 dark:text-slate-200">Precio Venta</TableHead>
-                      <TableHead className="text-center font-semibold text-slate-700 dark:text-slate-200">Estado</TableHead>
-                      <TableHead className="text-right pr-6 font-semibold text-slate-700 dark:text-slate-200">Acciones</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    <AnimatePresence>
-                      {filteredProducts.map((product, index) => {
-                        const stockStatus = getStockStatus(product.current_stock, product.minimum_stock)
-                        return (
-                          <motion.tr
-                            key={product.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: Math.min(index, 5) * 0.03 }}
-                            className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800 last:border-0"
-                          >
-                            <TableCell className="pl-6 py-4">
-                              <div className="flex items-start gap-3">
-                                <div className="p-2 bg-accent rounded-lg text-primary mt-1">
-                                  <Package className="h-4 w-4" />
-                                </div>
-                                <div>
-                                  <div className="font-semibold text-foreground">{product.name}</div>
-                                  <div className="flex items-center gap-2 mt-1">
-                                    <Badge variant="outline" className="font-mono text-[10px] h-5 border-border text-slate-500">
-                                      {product.code}
-                                    </Badge>
-                                    {product.location && (
-                                      <span className="text-xs text-slate-500 flex items-center gap-1">
-                                        📍 {product.location}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell className="py-4">
-                              <div className="flex flex-col gap-1.5">
-                                {product.brands && (
-                                  <Badge
-                                    variant="secondary"
-                                    className="w-fit text-[10px] font-normal"
-                                    style={{
-                                      backgroundColor: `${product.brands.color}15`,
-                                      color: product.brands.color,
-                                      border: `1px solid ${product.brands.color}30`
-                                    }}
-                                  >
-                                    {product.brands.name}
-                                  </Badge>
-                                )}
-                                {product.product_categories && (
-                                  <span className="text-xs text-slate-500">
-                                    {product.product_categories.name}
-                                  </span>
-                                )}
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right py-4">
-                              <div className="flex flex-col items-end">
-                                <span className="font-bold text-slate-700 dark:text-slate-200">
-                                  {product.current_stock}
-                                </span>
-                                <span className="text-xs text-slate-500 lowercase">{product.unit_of_measure}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right py-4">
-                              <div className="flex flex-col items-end">
-                                <span className="font-semibold text-primary">
-                                  {formatCurrency(product.sale_price)}
-                                </span>
-                                <span className="text-[10px] text-slate-400">
-                                  + IGV: {formatCurrency(product.sale_price * 1.18)}
-                                </span>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-center py-4">
-                              <div className="flex justify-center">
-                                <Badge className={`border-none ${stockStatus.color}`}>
-                                  {stockStatus.label}
-                                </Badge>
-                              </div>
-                            </TableCell>
-                            <TableCell className="text-right pr-6 py-4">
-                              <div className="flex items-center justify-end gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  asChild
-                                  className="h-8 w-8 rounded-full hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-400 transition-colors"
-                                >
-                                  <Link href={`/warehouse/products/${product.id}`}>
-                                    <Eye className="h-4 w-4" />
-                                  </Link>
-                                </Button>
-                                {!isSalesUser && (
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    asChild
-                                    className="h-8 w-8 rounded-full hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-orange-900/20 dark:hover:text-orange-400 transition-colors"
-                                  >
-                                    <Link href={`/warehouse/products/edit/${product.id}`}>
-                                      <Edit className="h-4 w-4" />
-                                    </Link>
-                                  </Button>
-                                )}
-                              </div>
-                            </TableCell>
-                          </motion.tr>
-                        )
-                      })}
-                    </AnimatePresence>
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-            <div className="px-5 pb-4"><CommercialPagination {...pagination} label="productos" /></div>
-          </CardContent>
-        </Card>
+              )
+            })}
+          </div>
+        )}
+        <CommercialPagination {...pagination} label="productos" />
       </motion.div>
     </motion.div>
   )

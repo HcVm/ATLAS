@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth-context"
 import { toast } from "sonner"
 import ProductImageUpload from "@/components/warehouse/product-image-upload"
 import { BrandCreatorDialog } from "@/components/ui/brand-creator-dialog"
+import { ClarityFormHeader, ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 import { motion } from "framer-motion"
 
 interface Brand {
@@ -385,500 +386,391 @@ export default function NewProductPage() {
   }
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 space-y-5"
+      className="min-w-0 mx-auto w-full max-w-5xl space-y-6"
     >
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <Button 
-             variant="ghost" 
-             size="icon" 
-             asChild 
-             className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            <Link href="/warehouse/products">
-              <ArrowLeft className="h-5 w-5 text-slate-500" />
-            </Link>
+      <ClarityFormHeader
+        backHref="/warehouse/products"
+        backLabel="Volver a Productos"
+        eyebrow="Almacén · Catálogo"
+        title="Nuevo producto"
+        description="Registra un nuevo ítem con su stock, precios, clasificación e imagen."
+        actions={
+          <Button onClick={handleSubmit} disabled={saving} className="rounded-xl px-5">
+            <Save className="mr-1.5 h-4 w-4" />
+            {saving ? "Guardando..." : "Guardar producto"}
           </Button>
-          <div>
-            <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-               <Plus className="h-8 w-8 text-indigo-500" />
-               Nuevo Producto
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Registrar un nuevo ítem en el inventario
-            </p>
-          </div>
-        </div>
-        <Button 
-          onClick={handleSubmit} 
-          disabled={saving}
-          className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:scale-105"
-        >
-          <Save className="h-4 w-4 mr-2" />
-          {saving ? "Guardando..." : "Guardar Producto"}
-        </Button>
-      </motion.div>
+        }
+      />
 
-      <form onSubmit={handleSubmit}>
-        <div className="atlas-editor atlas-preview">
-          <div className="lg:col-span-2 space-y-6">
-            {/* Información básica */}
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-blue-600 dark:text-blue-400">
-                       <Package className="h-5 w-5" />
-                     </div>
-                     Información Básica
-                   </CardTitle>
-                   <CardDescription>Datos principales del producto</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid gap-4 md:grid-cols-2">
-                     <div className="space-y-2">
-                       <Label htmlFor="name" className="text-muted-foreground">Nombre del Producto *</Label>
-                       <Input
-                         id="name"
-                         value={form.name}
-                         onChange={(e) => updateForm("name", e.target.value)}
-                         placeholder="Ej: Silla Giratoria"
-                         required
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="code" className="text-muted-foreground">Código del Producto *</Label>
-                       <Input
-                         id="code"
-                         value={form.code}
-                         onChange={(e) => {
-                           const newCode = e.target.value.toUpperCase()
-                           updateForm("code", newCode)
-                           setTimeout(() => validateCode(newCode), 1000)
-                         }}
-                         placeholder="Ej: PWC001"
-                         required
-                         className="rounded-xl border-border bg-muted font-mono"
-                       />
-                     </div>
-                   </div>
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Identificación"
+            description="Nombre, código SKU, descripción técnica y ubicación física en almacén."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Nombre del producto *</Label>
+                <Input
+                  id="name"
+                  value={form.name}
+                  onChange={(e) => updateForm("name", e.target.value)}
+                  placeholder="Ej: Silla Giratoria"
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="code">Código del producto *</Label>
+                <Input
+                  id="code"
+                  value={form.code}
+                  onChange={(e) => {
+                    const newCode = e.target.value.toUpperCase()
+                    updateForm("code", newCode)
+                    setTimeout(() => validateCode(newCode), 1000)
+                  }}
+                  placeholder="Ej: PWC001"
+                  required
+                  className="font-mono"
+                />
+              </div>
+            </div>
 
-                   <div className="space-y-2">
-                     <Label htmlFor="description" className="text-muted-foreground">Descripción</Label>
-                     <Textarea
-                       id="description"
-                       value={form.description}
-                       onChange={(e) => updateForm("description", e.target.value)}
-                       placeholder="Descripción detallada del producto..."
-                       rows={3}
-                       className="rounded-xl border-border bg-muted resize-none"
-                     />
-                   </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="description">Descripción</Label>
+              <Textarea
+                id="description"
+                value={form.description}
+                onChange={(e) => updateForm("description", e.target.value)}
+                placeholder="Descripción detallada del producto..."
+                rows={3}
+                className="resize-none"
+              />
+            </div>
 
-                   <div className="grid gap-4 md:grid-cols-2">
-                     <div className="space-y-2">
-                       <Label htmlFor="modelo" className="flex items-center gap-2 text-muted-foreground">
-                         <FileText className="h-3 w-3" />
-                         Modelo
-                       </Label>
-                       <Input
-                         id="modelo"
-                         value={form.modelo}
-                         onChange={(e) => updateForm("modelo", e.target.value)}
-                         placeholder="Ej: PWC-2024-V1"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="ficha_tecnica" className="flex items-center gap-2 text-muted-foreground">
-                         Ficha Técnica (URL)
-                       </Label>
-                       <Input
-                         id="ficha_tecnica"
-                         type="url"
-                         value={form.ficha_tecnica}
-                         onChange={(e) => updateForm("ficha_tecnica", e.target.value)}
-                         placeholder="https://ejemplo.com/ficha-tecnica.pdf"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="modelo">Modelo</Label>
+                <Input
+                  id="modelo"
+                  value={form.modelo}
+                  onChange={(e) => updateForm("modelo", e.target.value)}
+                  placeholder="Ej: PWC-2024-V1"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="location">Ubicación</Label>
+                <Input
+                  id="location"
+                  value={form.location}
+                  onChange={(e) => updateForm("location", e.target.value)}
+                  placeholder="Ej: Estante A-1"
+                />
+              </div>
+            </div>
 
-                   <div className="space-y-2">
-                     <Label htmlFor="manual" className="flex items-center gap-2 text-muted-foreground">
-                       <FileText className="h-3 w-3" />
-                       Manual del Producto (URL)
-                     </Label>
-                     <Input
-                       id="manual"
-                       type="url"
-                       value={form.manual}
-                       onChange={(e) => updateForm("manual", e.target.value)}
-                       placeholder="https://ejemplo.com/manual-producto.pdf"
-                       className="rounded-xl border-border bg-muted"
-                     />
-                   </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="barcode">Código de barras</Label>
+                <Input
+                  id="barcode"
+                  value={form.barcode}
+                  onChange={(e) => {
+                    const newBarcode = e.target.value
+                    updateForm("barcode", newBarcode)
+                    setTimeout(() => validateBarcode(newBarcode), 1000)
+                  }}
+                  placeholder="Escanea o ingresa el código"
+                  className="font-mono"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="ficha_tecnica">Ficha técnica (URL)</Label>
+                <Input
+                  id="ficha_tecnica"
+                  type="url"
+                  value={form.ficha_tecnica}
+                  onChange={(e) => updateForm("ficha_tecnica", e.target.value)}
+                  placeholder="https://ejemplo.com/ficha-tecnica.pdf"
+                />
+              </div>
+            </div>
 
-                   <div className="grid gap-4 md:grid-cols-2">
-                     <div className="space-y-2">
-                       <Label htmlFor="barcode" className="text-muted-foreground">Código de Barras</Label>
-                       <Input
-                         id="barcode"
-                         value={form.barcode}
-                         onChange={(e) => {
-                           const newBarcode = e.target.value
-                           updateForm("barcode", newBarcode)
-                           setTimeout(() => validateBarcode(newBarcode), 1000)
-                         }}
-                         placeholder="Escanea o ingresa el código"
-                         className="rounded-xl border-border bg-muted font-mono"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="location" className="text-muted-foreground">Ubicación</Label>
-                       <Input
-                         id="location"
-                         value={form.location}
-                         onChange={(e) => updateForm("location", e.target.value)}
-                         placeholder="Ej: Estante A-1"
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                 </CardContent>
-               </Card>
-            </motion.div>
+            <div className="space-y-1.5">
+              <Label htmlFor="manual">Manual del producto (URL)</Label>
+              <Input
+                id="manual"
+                type="url"
+                value={form.manual}
+                onChange={(e) => updateForm("manual", e.target.value)}
+                placeholder="https://ejemplo.com/manual-producto.pdf"
+              />
+            </div>
+          </ClarityFormSection>
+        </motion.div>
 
-            {/* Inventario */}
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
-                       <Layers className="h-5 w-5" />
-                     </div>
-                     Inventario
-                   </CardTitle>
-                   <CardDescription>Información de stock y unidades</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid gap-4 md:grid-cols-3">
-                     <div className="space-y-2">
-                       <Label htmlFor="unit_of_measure" className="text-muted-foreground">Unidad de Medida</Label>
-                       <Select
-                         value={form.unit_of_measure}
-                         onValueChange={(value) => updateForm("unit_of_measure", value)}
-                       >
-                         <SelectTrigger className="rounded-xl border-border bg-muted">
-                           <SelectValue />
-                         </SelectTrigger>
-                         <SelectContent>
-                           <SelectItem value="unidad">Unidad</SelectItem>
-                           <SelectItem value="kg">Kilogramo</SelectItem>
-                           <SelectItem value="g">Gramo</SelectItem>
-                           <SelectItem value="l">Litro</SelectItem>
-                           <SelectItem value="ml">Mililitro</SelectItem>
-                           <SelectItem value="caja">Caja</SelectItem>
-                           <SelectItem value="paquete">Paquete</SelectItem>
-                           <SelectItem value="botella">Botella</SelectItem>
-                           <SelectItem value="frasco">Frasco</SelectItem>
-                         </SelectContent>
-                       </Select>
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="current_stock" className="text-muted-foreground">Stock Actual</Label>
-                       <Input
-                         id="current_stock"
-                         type="number"
-                         min="0"
-                         value={form.current_stock}
-                         onChange={(e) => updateForm("current_stock", Number.parseInt(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="minimum_stock" className="text-muted-foreground">Stock Mínimo</Label>
-                       <Input
-                         id="minimum_stock"
-                         type="number"
-                         min="0"
-                         value={form.minimum_stock}
-                         onChange={(e) => updateForm("minimum_stock", Number.parseInt(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                 </CardContent>
-               </Card>
-            </motion.div>
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Inventario y precios"
+            description="Unidad de medida, niveles de stock y referencia de costo y venta."
+          >
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="unit_of_measure">Unidad de medida</Label>
+                <Select value={form.unit_of_measure} onValueChange={(value) => updateForm("unit_of_measure", value)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="unidad">Unidad</SelectItem>
+                    <SelectItem value="kg">Kilogramo</SelectItem>
+                    <SelectItem value="g">Gramo</SelectItem>
+                    <SelectItem value="l">Litro</SelectItem>
+                    <SelectItem value="ml">Mililitro</SelectItem>
+                    <SelectItem value="caja">Caja</SelectItem>
+                    <SelectItem value="paquete">Paquete</SelectItem>
+                    <SelectItem value="botella">Botella</SelectItem>
+                    <SelectItem value="frasco">Frasco</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="current_stock">Stock actual</Label>
+                <Input
+                  id="current_stock"
+                  type="number"
+                  min="0"
+                  value={form.current_stock}
+                  onChange={(e) => updateForm("current_stock", Number.parseInt(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="minimum_stock">Stock mínimo</Label>
+                <Input
+                  id="minimum_stock"
+                  type="number"
+                  min="0"
+                  value={form.minimum_stock}
+                  onChange={(e) => updateForm("minimum_stock", Number.parseInt(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+            </div>
 
-            {/* Precios */}
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg text-amber-600 dark:text-amber-400">
-                       <DollarSign className="h-5 w-5" />
-                     </div>
-                     Precios
-                   </CardTitle>
-                   <CardDescription>Costos y precios de venta</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid gap-4 md:grid-cols-2">
-                     <div className="space-y-2">
-                       <Label htmlFor="cost_price" className="text-muted-foreground">Costo Unitario (S/)</Label>
-                       <Input
-                         id="cost_price"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={form.cost_price}
-                         onChange={(e) => updateForm("cost_price", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="sale_price" className="text-muted-foreground">Precio de Venta (S/)</Label>
-                       <Input
-                         id="sale_price"
-                         type="number"
-                         min="0"
-                         step="0.01"
-                         value={form.sale_price}
-                         onChange={(e) => updateForm("sale_price", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                   {form.cost_price > 0 && form.sale_price > 0 && (
-                      <div className="p-3 bg-accent rounded-lg border border-indigo-100 dark:border-indigo-800 flex justify-between items-center">
-                         <span className="text-sm text-primary">Margen estimado:</span>
-                         <span className="font-bold text-primary">
-                            {(((form.sale_price - form.cost_price) / form.cost_price) * 100).toFixed(1)}%
-                         </span>
-                      </div>
-                   )}
-                 </CardContent>
-               </Card>
-            </motion.div>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="cost_price">Costo unitario (S/)</Label>
+                <Input
+                  id="cost_price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.cost_price}
+                  onChange={(e) => updateForm("cost_price", Number.parseFloat(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="sale_price">Precio de venta (S/)</Label>
+                <Input
+                  id="sale_price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={form.sale_price}
+                  onChange={(e) => updateForm("sale_price", Number.parseFloat(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+            </div>
 
-             {/* Dimensiones del Producto */}
-             <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-muted rounded-lg text-muted-foreground">
-                       <Box className="h-5 w-5" />
-                     </div>
-                     Dimensiones
-                   </CardTitle>
-                   <CardDescription>Especificaciones de tamaño (opcional)</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="grid gap-4 md:grid-cols-3">
-                     <div className="space-y-2">
-                       <Label htmlFor="total_height" className="text-muted-foreground">Alto (cm)</Label>
-                       <Input
-                         id="total_height"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={form.total_height}
-                         onChange={(e) => updateForm("total_height", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="total_width" className="text-muted-foreground">Ancho (cm)</Label>
-                       <Input
-                         id="total_width"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={form.total_width}
-                         onChange={(e) => updateForm("total_width", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                     <div className="space-y-2">
-                       <Label htmlFor="depth" className="text-muted-foreground">Profundidad (cm)</Label>
-                       <Input
-                         id="depth"
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={form.depth}
-                         onChange={(e) => updateForm("depth", Number.parseFloat(e.target.value) || 0)}
-                         className="rounded-xl border-border bg-muted"
-                       />
-                     </div>
-                   </div>
-                 </CardContent>
-               </Card>
-             </motion.div>
-          </div>
+            {form.cost_price > 0 && form.sale_price > 0 && (
+              <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm">
+                <span className="text-muted-foreground">Margen estimado</span>
+                <span className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  {(((form.sale_price - form.cost_price) / form.cost_price) * 100).toFixed(1)}%
+                </span>
+              </div>
+            )}
+          </ClarityFormSection>
+        </motion.div>
 
-          {/* Panel lateral */}
-          <div className="space-y-6">
-            {/* Imagen del producto */}
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg text-purple-600 dark:text-purple-400">
-                       <ImageIcon className="h-5 w-5" />
-                     </div>
-                     Imagen
-                   </CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6">
-                    <ProductImageUpload
-                      currentImageUrl={form.image_url}
-                      onImageChange={(imageUrl) => updateForm("image_url", imageUrl)}
-                      productCode={form.code || "TEMP"}
-                    />
-                 </CardContent>
-               </Card>
-            </motion.div>
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Clasificación e imagen"
+            description="Marca, categoría e imagen principal para catálogos y cotizaciones."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="brand">Marca</Label>
+                <Select
+                  value={form.brand_id}
+                  onValueChange={(value) => updateForm("brand_id", value === "none" ? "" : value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccionar marca" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Sin marca</SelectItem>
+                    {brands.filter((brand) => !brand.isExternal).length > 0 && (
+                      <>
+                        <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+                          Marcas de la empresa
+                        </div>
+                        {brands
+                          .filter((brand) => !brand.isExternal)
+                          .map((brand) => (
+                            <SelectItem key={brand.id} value={brand.id}>
+                              <div className="flex items-center gap-2">
+                                <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: brand.color }} />
+                                {brand.name}
+                              </div>
+                            </SelectItem>
+                          ))}
+                      </>
+                    )}
+                    {brands.filter((brand) => brand.isExternal).length > 0 && (
+                      <>
+                        <div className="mt-1 border-t px-2 py-1.5 pt-2 text-xs font-semibold text-muted-foreground">
+                          Marcas externas
+                        </div>
+                        {brands
+                          .filter((brand) => brand.isExternal)
+                          .map((brand) => (
+                            <SelectItem key={brand.id} value={brand.id}>
+                              <div className="flex items-center gap-2">
+                                <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: brand.color }} />
+                                {brand.name}
+                                <span className="ml-auto text-xs text-muted-foreground">Externa</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
+                <BrandCreatorDialog onBrandCreated={handleBrandCreated} />
+              </div>
 
-            {/* Clasificación */}
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                     <div className="p-2 bg-pink-50 dark:bg-pink-900/20 rounded-lg text-pink-600 dark:text-pink-400">
-                       <Tag className="h-5 w-5" />
-                     </div>
-                     Clasificación
-                   </CardTitle>
-                   <CardDescription>Marca y categoría</CardDescription>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-4">
-                   <div className="space-y-2">
-                     <Label htmlFor="brand" className="text-muted-foreground">Marca</Label>
-                     <div className="space-y-2">
-                       <Select
-                         value={form.brand_id}
-                         onValueChange={(value) => updateForm("brand_id", value === "none" ? "" : value)}
-                       >
-                         <SelectTrigger className="rounded-xl border-border bg-muted">
-                           <SelectValue placeholder="Seleccionar marca" />
-                         </SelectTrigger>
-                         <SelectContent>
-                           <SelectItem value="none">Sin marca</SelectItem>
+              <div className="space-y-1.5">
+                <Label htmlFor="category">Categoría</Label>
+                <Select
+                  value={form.category_id}
+                  onValueChange={(value) => updateForm("category_id", value === "none" ? "" : value)}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccionar categoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Sin categoría</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color }} />
+                          {category.name}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-                           {/* Marcas de la empresa */}
-                           {brands.filter((brand) => !brand.isExternal).length > 0 && (
-                             <>
-                               <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground">
-                                 Marcas de la empresa
-                               </div>
-                               {brands
-                                 .filter((brand) => !brand.isExternal)
-                                 .map((brand) => (
-                                   <SelectItem key={brand.id} value={brand.id}>
-                                     <div className="flex items-center gap-2">
-                                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
-                                       {brand.name}
-                                     </div>
-                                   </SelectItem>
-                                 ))}
-                             </>
-                           )}
+            <div className="pt-2">
+              <ProductImageUpload
+                currentImageUrl={form.image_url}
+                onImageChange={(imageUrl) => updateForm("image_url", imageUrl)}
+                productCode={form.code || "TEMP"}
+              />
+            </div>
+          </ClarityFormSection>
+        </motion.div>
 
-                           {/* Marcas externas */}
-                           {brands.filter((brand) => brand.isExternal).length > 0 && (
-                             <>
-                               <div className="px-2 py-1.5 text-sm font-semibold text-muted-foreground border-t mt-1 pt-2">
-                                 Marcas externas
-                               </div>
-                               {brands
-                                 .filter((brand) => brand.isExternal)
-                                 .map((brand) => (
-                                   <SelectItem key={brand.id} value={brand.id}>
-                                     <div className="flex items-center gap-2">
-                                       <div className="w-3 h-3 rounded-full" style={{ backgroundColor: brand.color }} />
-                                       {brand.name}
-                                       <span className="text-xs text-muted-foreground ml-auto">Externa</span>
-                                     </div>
-                                   </SelectItem>
-                                 ))}
-                             </>
-                           )}
-                         </SelectContent>
-                       </Select>
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Dimensiones y configuración"
+            description="Medidas opcionales, visibilidad en catálogo y notas internas."
+          >
+            <div className="grid gap-4 md:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="total_height">Alto (cm)</Label>
+                <Input
+                  id="total_height"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.total_height}
+                  onChange={(e) => updateForm("total_height", Number.parseFloat(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="total_width">Ancho (cm)</Label>
+                <Input
+                  id="total_width"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.total_width}
+                  onChange={(e) => updateForm("total_width", Number.parseFloat(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="depth">Profundidad (cm)</Label>
+                <Input
+                  id="depth"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value={form.depth}
+                  onChange={(e) => updateForm("depth", Number.parseFloat(e.target.value) || 0)}
+                  className="tabular-nums"
+                />
+              </div>
+            </div>
 
-                       {/* Botón para crear nueva marca */}
-                       <BrandCreatorDialog onBrandCreated={handleBrandCreated} />
-                     </div>
-                   </div>
-                   <div className="space-y-2">
-                     <Label htmlFor="category" className="text-muted-foreground">Categoría</Label>
-                     <Select
-                       value={form.category_id}
-                       onValueChange={(value) => updateForm("category_id", value === "none" ? "" : value)}
-                     >
-                       <SelectTrigger className="rounded-xl border-border bg-muted">
-                         <SelectValue placeholder="Seleccionar categoría" />
-                       </SelectTrigger>
-                       <SelectContent>
-                         <SelectItem value="none">Sin categoría</SelectItem>
-                         {categories.map((category) => (
-                           <SelectItem key={category.id} value={category.id}>
-                             <div className="flex items-center gap-2">
-                               <div className="w-3 h-3 rounded-full" style={{ backgroundColor: category.color }} />
-                               {category.name}
-                             </div>
-                           </SelectItem>
-                         ))}
-                       </SelectContent>
-                     </Select>
-                   </div>
-                 </CardContent>
-               </Card>
-            </motion.div>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/35 px-4 py-3.5">
+              <div>
+                <Label htmlFor="is_active" className="text-sm font-medium text-foreground">Producto activo</Label>
+                <p className="text-xs text-muted-foreground">Mostrar en catálogos, cotizaciones y búsquedas.</p>
+              </div>
+              <Switch
+                id="is_active"
+                checked={form.is_active}
+                onCheckedChange={(checked) => updateForm("is_active", checked)}
+              />
+            </div>
 
-            <motion.div variants={itemVariants}>
-               <Card className="bg-card overflow-hidden">
-                 <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                   <CardTitle className="text-lg text-foreground">Configuración</CardTitle>
-                 </CardHeader>
-                 <CardContent className="p-6 space-y-6">
-                   <div className="flex items-center justify-between space-x-2">
-                     <div className="space-y-1">
-                        <Label htmlFor="is_active" className="text-slate-700 dark:text-slate-300">Producto activo</Label>
-                        <p className="text-xs text-slate-500">
-                          Mostrar en catálogos y búsquedas
-                        </p>
-                     </div>
-                     <Switch
-                       id="is_active"
-                       checked={form.is_active}
-                       onCheckedChange={(checked) => updateForm("is_active", checked)}
-                     />
-                   </div>
-                   
-                   <div className="space-y-2">
-                     <Label className="text-muted-foreground">Notas internas</Label>
-                     <Textarea
-                       value={form.notes}
-                       onChange={(e) => updateForm("notes", e.target.value)}
-                       placeholder="Notas adicionales..."
-                       rows={4}
-                       className="rounded-xl border-border bg-muted resize-none"
-                     />
-                   </div>
-                 </CardContent>
-               </Card>
-            </motion.div>
-          </div>
-        </div>
+            <div className="space-y-1.5">
+              <Label>Notas internas</Label>
+              <Textarea
+                value={form.notes}
+                onChange={(e) => updateForm("notes", e.target.value)}
+                placeholder="Notas adicionales..."
+                rows={3}
+                className="resize-none"
+              />
+            </div>
+          </ClarityFormSection>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <ClarityFormFooter>
+            <Button type="button" variant="outline" asChild className="rounded-xl px-5">
+              <Link href="/warehouse/products">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={saving} className="rounded-xl px-6">
+              <Save className="mr-1.5 h-4 w-4" />
+              {saving ? "Guardando..." : "Guardar producto"}
+            </Button>
+          </ClarityFormFooter>
+        </motion.div>
       </form>
     </motion.div>
   )

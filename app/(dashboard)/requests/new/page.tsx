@@ -171,10 +171,11 @@ export default function NewRequestPage() {
                       {type.details}
                     </p>
                     <Button
-                      className="w-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-blue-600 dark:hover:bg-slate-200 border-0 shadow-lg shadow-slate-900/10 group-hover:shadow-primary/10 transition-all duration-300"
+                      variant="outline"
+                      className="w-full justify-between rounded-xl border-border group-hover:border-foreground group-hover:bg-foreground group-hover:text-background transition-colors"
                     >
-                      Iniciar Solicitud
-                      <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                      <span>Iniciar solicitud</span>
+                      <ChevronRight className="h-4 w-4 text-[#F49050] group-hover:text-background transition-colors" />
                     </Button>
                   </div>
                 </CardContent>

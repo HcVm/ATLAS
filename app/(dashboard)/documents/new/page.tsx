@@ -22,6 +22,7 @@ import { useAuth } from "@/lib/auth-context"
 import Link from "next/link"
 import { createNotification } from "@/lib/notifications"
 import { useCompany } from "@/lib/company-context"
+import { ClarityFormHeader, ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
@@ -320,278 +321,217 @@ export default function NewDocumentPage() {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 flex justify-center items-start"
+      className="min-w-0 mx-auto w-full max-w-5xl space-y-6"
     >
-      <div className="w-full max-w-4xl space-y-6">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <Button
-            variant="outline"
-            size="icon"
-            asChild
-            className="rounded-xl h-10 w-10 bg-card border-border hover:bg-slate-50 dark:hover:bg-slate-700 shadow-sm transition-all hover:-translate-x-1"
+      <ClarityFormHeader
+        backHref="/documents"
+        backLabel="Volver a Documentos"
+        eyebrow={user?.role === "admin" && selectedCompany ? selectedCompany.name : "Gestión documental"}
+        title="Nuevo documento"
+        description="El número correlativo y código QR se generan automáticamente al guardar."
+      />
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+          <ClarityFormSection
+            title="Información general"
+            description="Define el título, departamento de destino, visibilidad y resumen del expediente."
           >
-            <Link href="/documents">
-              <ArrowLeft className="h-5 w-5 text-muted-foreground" />
-            </Link>
-          </Button>
-          <div>
-            <h1 className="text-foreground atlas-heading">
-              Nuevo Documento
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              {user?.role === "admin" && selectedCompany
-                ? `Registrando para: ${selectedCompany.name}`
-                : "Completa la información para registrar un nuevo documento"}
-            </p>
-          </div>
-        </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              <motion.div variants={formItemVariants} className="md:col-span-2">
+                <FormField
+                  control={form.control}
+                  name="title"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Título del documento *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ej: Informe de Gestión 2026" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </motion.div>
 
-        {/* Form Card */}
-        <Card className="bg-card rounded-2xl overflow-hidden">
-          <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800 p-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-indigo-500/10 text-primary">
-                <FileText className="h-6 w-6" />
-              </div>
-              <div>
-                <CardTitle className="text-lg font-bold text-foreground">Información General</CardTitle>
-                <CardDescription>
-                  El número de documento se generará automáticamente al guardar.
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-
-          <CardContent className="p-6 lg:p-8">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-                <div className="grid gap-6 md:grid-cols-2">
-                  {/* Título */}
-                  <motion.div variants={formItemVariants} className="md:col-span-2">
-                    <FormField
-                      control={form.control}
-                      name="title"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Título del Documento</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="Ej: Informe de Gestión 2024"
-                              className="h-11 rounded-xl bg-muted border-border focus:ring-2 focus:ring-ring/20 transition-all"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-
-                  {/* Departamento */}
-                  <motion.div variants={formItemVariants}>
-                    <FormField
-                      control={form.control}
-                      name="department_id"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Departamento Destino</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="h-11 rounded-xl bg-muted border-border">
-                                <SelectValue placeholder="Seleccionar..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="rounded-xl">
-                              {loadingDepartments ? (
-                                <div className="flex items-center justify-center p-4 text-sm text-slate-500">
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Cargando...
-                                </div>
-                              ) : departments.length === 0 ? (
-                                <div className="p-4 text-sm text-slate-500 text-center">No hay departamentos</div>
-                              ) : (
-                                departments.map((dept) => (
-                                  <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
-                                ))
-                              )}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-
-                  {/* Visibilidad */}
-                  <motion.div variants={formItemVariants}>
-                    <FormField
-                      control={form.control}
-                      name="is_public"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Visibilidad</FormLabel>
-                          <div className="flex flex-row items-center justify-between rounded-xl border border-border px-3 bg-muted h-11">
-                            <span className="text-sm text-slate-700 dark:text-slate-300 font-medium">
-                              Acceso Público
-                            </span>
-                            <FormControl>
-                              <Checkbox
-                                checked={field.value}
-                                onCheckedChange={field.onChange}
-                                className="data-[state=checked]:bg-indigo-600 data-[state=checked]:border-indigo-600"
-                              />
-                            </FormControl>
-                          </div>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-
-                  {/* Descripción */}
-                  <motion.div variants={formItemVariants} className="md:col-span-2">
-                    <FormField
-                      control={form.control}
-                      name="description"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-slate-700 dark:text-slate-300 font-semibold">Descripción</FormLabel>
-                          <FormControl>
-                            <Textarea
-                              placeholder="Detalles adicionales sobre el documento..."
-                              className="min-h-[120px] rounded-xl bg-muted border-border resize-none focus:ring-2 focus:ring-ring/20 transition-all"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-                </div>
-
-                <div className="h-px bg-muted my-6" />
-
-                {/* Archivos */}
-                <div className="space-y-6">
-                  <div className="flex items-center gap-2 mb-4">
-                    <UploadCloud className="h-5 w-5 text-indigo-500" />
-                    <h3 className="font-semibold text-foreground">Archivos Adjuntos</h3>
-                  </div>
-
-                  {/* Archivo Principal */}
-                  <motion.div variants={formItemVariants}>
-                    <FormField
-                      control={form.control}
-                      name="file"
-                      render={({ field: { onChange, value, ...field } }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-muted-foreground">Archivo Principal</FormLabel>
-                          <FormControl>
-                            <div className="relative group">
-                              <Input
-                                type="file"
-                                className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-900/30 dark:file:text-indigo-300 transition-all bg-muted border-border rounded-xl"
-                                onChange={(e) => onChange(e.target.files)}
-                                {...field}
-                              />
+              <motion.div variants={formItemVariants}>
+                <FormField
+                  control={form.control}
+                  name="department_id"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Departamento destino *</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Seleccionar..." />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {loadingDepartments ? (
+                            <div className="flex items-center justify-center p-4 text-sm text-muted-foreground">
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Cargando...
                             </div>
-                          </FormControl>
-                          <FormDescription>Formato recomendado: PDF. Máx 10MB.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
+                          ) : departments.length === 0 ? (
+                            <div className="p-4 text-center text-sm text-muted-foreground">No hay departamentos</div>
+                          ) : (
+                            departments.map((dept) => (
+                              <SelectItem key={dept.id} value={dept.id}>{dept.name}</SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </motion.div>
 
-                  {/* Otros Adjuntos */}
-                  <motion.div variants={formItemVariants}>
-                    <div className="space-y-3">
-                      <label className="text-sm font-medium text-muted-foreground">Archivos Adicionales</label>
+              <motion.div variants={formItemVariants}>
+                <FormField
+                  control={form.control}
+                  name="is_public"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Visibilidad</FormLabel>
+                      <div className="flex h-10 flex-row items-center justify-between rounded-xl border border-border bg-background px-3.5">
+                        <span className="text-sm text-foreground">Acceso público</span>
+                        <FormControl>
+                          <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                        </FormControl>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </motion.div>
+
+              <motion.div variants={formItemVariants} className="md:col-span-2">
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Descripción</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Detalles adicionales sobre el documento..."
+                          className="min-h-[120px] resize-none"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </motion.div>
+            </div>
+          </ClarityFormSection>
+
+          <ClarityFormSection
+            title="Archivos adjuntos"
+            description="Sube el archivo principal en PDF y cualquier sustento complementario."
+            badge={
+              attachments.length > 0 ? (
+                <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                  {attachments.length} extra
+                </span>
+              ) : undefined
+            }
+          >
+            <motion.div variants={formItemVariants}>
+              <FormField
+                control={form.control}
+                name="file"
+                render={({ field: { onChange, value, ...field } }) => (
+                  <FormItem>
+                    <FormLabel>Archivo principal</FormLabel>
+                    <FormControl>
                       <Input
                         type="file"
-                        multiple
-                        className="h-14 pt-3 cursor-pointer file:mr-4 file:py-1 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 dark:file:bg-slate-800 dark:file:text-slate-300 transition-all bg-muted border-border rounded-xl"
-                        onChange={handleAttachmentAdd}
+                        className="h-12 cursor-pointer pt-2.5 file:mr-4 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-semibold file:text-foreground hover:file:bg-muted/80"
+                        onChange={(e) => onChange(e.target.files)}
+                        {...field}
                       />
-                    </div>
+                    </FormControl>
+                    <FormDescription>Formato recomendado: PDF. Máx 10 MB.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </motion.div>
 
-                    {/* Lista de adjuntos */}
-                    <AnimatePresence>
-                      {attachments.length > 0 && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="mt-4 grid gap-2"
+            <motion.div variants={formItemVariants} className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-[13px] font-medium leading-none text-foreground/90">Archivos adicionales</label>
+                <Input
+                  type="file"
+                  multiple
+                  className="h-12 cursor-pointer pt-2.5 file:mr-4 file:rounded-lg file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-semibold file:text-foreground hover:file:bg-muted/80"
+                  onChange={handleAttachmentAdd}
+                />
+              </div>
+
+              <AnimatePresence>
+                {attachments.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="divide-y divide-border overflow-hidden rounded-xl border border-border"
+                  >
+                    {attachments.map((file, index) => (
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0 }}
+                        className="flex items-center justify-between gap-3 bg-background px-3.5 py-2.5"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <File className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-foreground">{file.name}</p>
+                            <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeAttachment(index)}
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
                         >
-                          {attachments.map((file, index) => (
-                            <motion.div
-                              key={index}
-                              initial={{ opacity: 0, x: -10 }}
-                              animate={{ opacity: 1, x: 0 }}
-                              exit={{ opacity: 0, scale: 0.9 }}
-                              className="flex items-center justify-between p-3 rounded-xl bg-muted border border-slate-100 dark:border-slate-800"
-                            >
-                              <div className="flex items-center gap-3 overflow-hidden">
-                                <div className="p-2 rounded-lg bg-accent text-indigo-600">
-                                  <File className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0">
-                                  <p className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">{file.name}</p>
-                                  <p className="text-xs text-slate-500">{formatFileSize(file.size)}</p>
-                                </div>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => removeAttachment(index)}
-                                className="text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full"
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            </motion.div>
-                          ))}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </motion.div>
+                    ))}
                   </motion.div>
-                </div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+          </ClarityFormSection>
 
-                {/* Footer Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-6 border-t border-slate-100 dark:border-slate-800">
-                  <Button
-                    variant="ghost"
-                    type="button"
-                    asChild
-                    className="rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                  >
-                    <Link href="/documents">Cancelar</Link>
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={loading || uploading || uploadingAttachments}
-                    className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[140px]"
-                  >
-                    {loading || uploading || uploadingAttachments ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        <span>Procesando...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="mr-2 h-4 w-4" />
-                        <span>Crear Documento</span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </div>
+          <ClarityFormFooter note="Se notificará automáticamente al departamento destino.">
+            <Button variant="outline" type="button" asChild className="rounded-xl px-5">
+              <Link href="/documents">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={loading || uploading || uploadingAttachments} className="min-w-[160px] rounded-xl px-6">
+              {loading || uploading || uploadingAttachments ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Procesando...
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="mr-1.5 h-4 w-4" />
+                  Crear documento
+                </>
+              )}
+            </Button>
+          </ClarityFormFooter>
+        </form>
+      </Form>
     </motion.div>
   )
 }

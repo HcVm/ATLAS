@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
 import Link from "next/link"
 import { createNotification } from "@/lib/notifications"
+import { ClarityFormHeader, ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 
 const formSchema = z.object({
   name: z.string().min(3, {
@@ -168,176 +169,112 @@ export default function NewDepartmentPage() {
   }
 
   return (
-    <div className="min-w-0">
-      <div className="max-w-4xl mx-auto p-3 sm:p-4 lg:p-6">
-        {/* Header - Responsive */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 mb-4 sm:mb-6">
-          <Button variant="outline" size="icon" asChild className="self-start">
-            <Link href="/departments">
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-          </Button>
-          <div className="flex-1">
-            <h1 className="text-foreground atlas-heading">
-              Crear Nuevo Departamento
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground mt-1">
-              Crear departamento para <span className="font-semibold text-blue-600">{selectedCompany?.name}</span>
-            </p>
-          </div>
-        </div>
+    <div className="min-w-0 mx-auto w-full max-w-5xl space-y-6">
+      <ClarityFormHeader
+        backHref="/departments"
+        backLabel="Volver a Departamentos"
+        eyebrow={selectedCompany?.name || "Organización"}
+        title="Nuevo departamento"
+        description="El departamento se vinculará automáticamente a la empresa seleccionada."
+      />
 
-        {/* Información de la empresa */}
-        <Card className="mb-6 border-blue-200 bg-blue-50">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <Building2 className="h-5 w-5 text-blue-600 flex-shrink-0" />
-              <div>
-                <p className="text-sm font-medium text-blue-800">Empresa seleccionada: {selectedCompany?.name}</p>
-                <p className="text-xs text-blue-700 mt-1">
-                  El departamento se creará automáticamente vinculado a esta empresa.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+          <ClarityFormSection
+            title="Datos del departamento"
+            description="Nombre visible y resumen de funciones dentro de la organización."
+          >
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nombre *</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ej: Logística y Almacén" {...field} />
+                  </FormControl>
+                  <FormDescription>Nombre descriptivo del departamento.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-        {/* Form Card - Responsive */}
-        <Card className="shadow-lg border-slate-200/50 bg-gradient-to-br from-white to-slate-50/50">
-          <CardHeader className="p-4 sm:p-6">
-            <CardTitle className="flex flex-col sm:flex-row sm:items-center gap-2 text-lg sm:text-xl text-slate-700">
-              <Building2 className="h-5 w-5 self-start sm:self-center" />
-              <span>Información del Departamento</span>
-            </CardTitle>
-            <CardDescription className="text-sm sm:text-base mt-2 text-slate-600">
-              Ingresa los detalles del nuevo departamento para {selectedCompany?.name}.
-            </CardDescription>
-          </CardHeader>
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descripción</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      placeholder="Descripción detallada del departamento"
+                      className="min-h-[110px] resize-none"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormDescription>Información adicional sobre sus funciones (opcional).</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </ClarityFormSection>
 
-          <CardContent className="p-4 sm:p-6">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
-                {/* Name Field */}
-                <FormField
-                  control={form.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-700">Nombre</FormLabel>
-                      <FormControl>
+          <ClarityFormSection
+            title="Color identificador"
+            description="Se utiliza como punto sutil para distinguir el área en movimientos y tableros."
+          >
+            <FormField
+              control={form.control}
+              name="color"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Color hexadecimal</FormLabel>
+                  <FormControl>
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-3">
                         <Input
-                          placeholder="Nombre del departamento"
-                          {...field}
-                          className="border-slate-200 focus:border-slate-400 focus:ring-slate-400/20"
-                        />
-                      </FormControl>
-                      <FormDescription className="text-xs sm:text-sm">
-                        Nombre descriptivo del departamento.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* Description Field */}
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-700">Descripción</FormLabel>
-                      <FormControl>
-                        <Textarea
-                          placeholder="Descripción detallada del departamento"
-                          className="min-h-[100px] sm:min-h-[120px] resize-none border-slate-200 focus:border-slate-400 focus:ring-slate-400/20"
+                          type="color"
+                          className="h-10 w-14 shrink-0 cursor-pointer rounded-xl p-1"
                           {...field}
                         />
-                      </FormControl>
-                      <FormDescription className="text-xs sm:text-sm">
-                        Información adicional sobre el departamento (opcional).
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <Input placeholder="#3B82F6" className="font-mono" {...field} />
+                        <div
+                          className="h-10 w-10 shrink-0 rounded-xl border border-border"
+                          style={{ backgroundColor: field.value }}
+                        />
+                      </div>
 
-                {/* Color Field - Responsive */}
-                <FormField
-                  control={form.control}
-                  name="color"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="flex items-center gap-2 text-slate-700">
-                        <Palette className="h-4 w-4" />
-                        Color del Departamento
-                      </FormLabel>
-                      <FormControl>
-                        <div className="space-y-3 sm:space-y-4">
-                          {/* Color Input Row - Responsive */}
-                          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4">
-                            <Input
-                              type="color"
-                              className="w-16 h-10 p-1 border-slate-200 rounded flex-shrink-0"
-                              {...field}
-                            />
-                            <Input
-                              placeholder="#3B82F6"
-                              className="flex-1 min-w-0 border-slate-200 focus:border-slate-400 focus:ring-slate-400/20"
-                              {...field}
-                            />
-                            <div
-                              className="w-10 h-10 rounded border-2 border-gray-300 flex-shrink-0"
-                              style={{ backgroundColor: field.value }}
-                            />
-                          </div>
+                      <div className="grid grid-cols-6 gap-2 sm:grid-cols-12">
+                        {predefinedColors.map((color) => (
+                          <button
+                            key={color.value}
+                            type="button"
+                            className="h-8 w-8 rounded-lg border border-border transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-foreground/25"
+                            style={{ backgroundColor: color.value }}
+                            onClick={() => field.onChange(color.value)}
+                            title={color.name}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </ClarityFormSection>
 
-                          {/* Predefined Colors Grid - Responsive */}
-                          <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-12 gap-2">
-                            {predefinedColors.map((color) => (
-                              <button
-                                key={color.value}
-                                type="button"
-                                className="w-8 h-8 rounded border-2 border-gray-300 hover:border-gray-500 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1"
-                                style={{ backgroundColor: color.value }}
-                                onClick={() => field.onChange(color.value)}
-                                title={color.name}
-                              />
-                            ))}
-                          </div>
-                        </div>
-                      </FormControl>
-                      <FormDescription className="text-xs sm:text-sm">
-                        Color que identificará este departamento en los movimientos de documentos.
-                      </FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {/* Action Buttons - Responsive */}
-                <CardFooter className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 px-0 pt-4 sm:pt-6">
-                  <Button
-                    variant="outline"
-                    asChild
-                    className="w-full sm:w-auto order-2 sm:order-1 border-slate-300 text-slate-700 hover:bg-slate-50"
-                  >
-                    <Link href="/departments">Cancelar</Link>
-                  </Button>
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full sm:w-auto order-1 sm:order-2 bg-gradient-to-r from-slate-600 to-slate-700 hover:from-slate-700 hover:to-slate-800 text-white"
-                  >
-                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    <span className="hidden sm:inline">Crear Departamento</span>
-                    <span className="sm:hidden">Crear</span>
-                  </Button>
-                </CardFooter>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
-      </div>
+          <ClarityFormFooter note={`Empresa vinculada: ${selectedCompany?.name}`}>
+            <Button variant="outline" asChild className="rounded-xl px-5">
+              <Link href="/departments">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={loading} className="rounded-xl px-6">
+              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Crear departamento
+            </Button>
+          </ClarityFormFooter>
+        </form>
+      </Form>
     </div>
   )
 }

@@ -145,35 +145,35 @@ const KANBAN_COLUMNS: Omit<KanbanColumn, "deliveries">[] = [
     id: "entrega-pendiente",
     title: "Entrega Pendiente",
     deliveryStatus: "pending",
-    color: "bg-yellow-50/50 border-yellow-200/50 dark:bg-yellow-950/10 dark:border-yellow-800/50",
+    color: "bg-muted/35 border-border",
     icon: Clock,
   },
   {
     id: "en-preparacion",
     title: "En Preparación",
     deliveryStatus: "preparing",
-    color: "bg-blue-50/50 border-blue-200/50 dark:bg-blue-950/10 dark:border-blue-800/50",
+    color: "bg-muted/35 border-border",
     icon: Package,
   },
   {
     id: "enviado",
     title: "Enviado",
     deliveryStatus: "shipped",
-    color: "bg-purple-50/50 border-purple-200/50 dark:bg-purple-950/10 dark:border-purple-800/50",
+    color: "bg-muted/35 border-border",
     icon: Truck,
   },
   {
     id: "entregado",
     title: "Entregado",
     deliveryStatus: "delivered",
-    color: "bg-green-50/50 border-green-200/50 dark:bg-green-950/10 dark:border-green-800/50",
+    color: "bg-muted/35 border-border",
     icon: CheckCircle,
   },
   {
     id: "guia-firmada",
     title: "Guía Firmada",
     deliveryStatus: "signed_guide",
-    color: "bg-emerald-50/50 border-emerald-300/50 dark:bg-emerald-950/20 dark:border-emerald-700/50",
+    color: "bg-muted/35 border-border",
     icon: FileCheck,
   },
 ]
@@ -533,28 +533,25 @@ const DeliveryCard = memo(
     }
 
     const cardColorClass = isCancelled
-      ? "bg-red-50/50 dark:bg-red-950/10 border-red-200/60 dark:border-red-800/60 hover:border-red-300 dark:hover:border-red-700"
+      ? "bg-card border-red-200 dark:border-red-900/60"
       : isSignedGuide
-        ? "bg-emerald-50/50 dark:bg-emerald-950/10 border-emerald-200/60 dark:border-emerald-800/60 hover:border-emerald-300 dark:hover:border-emerald-700"
+        ? "bg-card border-emerald-200 dark:border-emerald-900/60"
         : isDelivered
-          ? "bg-green-50/50 dark:bg-green-950/10 border-green-200/60 dark:border-green-800/60 hover:border-green-300 dark:hover:border-green-700"
-          : "bg-white/80 dark:bg-slate-900/80 border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-700"
+          ? "bg-card border-border hover:border-emerald-400/60"
+          : "bg-card border-border hover:border-foreground/35"
 
     const cardContent = (provided?: any, snapshot?: any) => (
       <div
         ref={provided?.innerRef}
         {...(provided?.draggableProps || {})}
         {...(provided?.dragHandleProps || {})}
-        className={`group relative mb-3 rounded-2xl border backdrop-blur-xl transition-all duration-300 ease-out will-change-transform max-w-full overflow-hidden ${snapshot?.isDragging
-          ? "shadow-2xl scale-105 z-50 bg-white/95 dark:bg-slate-900/95 border-primary/50 ring-2 ring-primary/20"
-          : "hover:shadow-xl hover:shadow-slate-200/40 dark:hover:shadow-slate-900/40 hover:-translate-y-1 shadow-sm"
+        className={`group relative mb-2.5 rounded-2xl border transition-colors max-w-full overflow-hidden ${snapshot?.isDragging
+          ? "shadow-xl z-50 bg-card border-foreground ring-2 ring-foreground/15"
+          : "hover:bg-muted/20"
           } ${!canEditDeliveryStatus || !isDraggable ? "cursor-default" : "cursor-grab active:cursor-grabbing"} ${cardColorClass}`}
         style={provided?.draggableProps?.style}
       >
-        {/* Decorative Gradient Background on Hover */}
-        <div className={`absolute inset-0 bg-gradient-to-br from-white/0 to-white/0 group-hover:from-indigo-500/5 group-hover:to-purple-500/5 transition-all duration-500`} />
-
-        <div className={`relative ${isDelivered && !isSignedGuide ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}>
+        <div className={`relative ${isDelivered && !isSignedGuide ? "p-3 sm:p-3.5" : "p-3.5 sm:p-4"}`}>
           {/* Header: Sale Number & Date */}
           <div className="flex items-start justify-between gap-3 mb-3">
             <div className="flex items-center gap-2 min-w-0">
@@ -1132,19 +1129,19 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                           <div
                             ref={provided.innerRef}
                             {...provided.droppableProps}
-                            className={`rounded-xl border-2 ${column.color} flex flex-col h-full max-h-full transition-all duration-300 ${snapshot.isDraggingOver && canEditDeliveryStatus
-                              ? "ring-2 ring-primary/50 scale-[1.01] bg-slate-50/80 dark:bg-slate-900/80 z-10"
+                            className={`rounded-2xl border ${column.color} flex flex-col h-full max-h-full transition-colors ${snapshot.isDraggingOver && canEditDeliveryStatus
+                              ? "ring-2 ring-[#F49050]/50 bg-muted/60 z-10"
                               : ""
                               }`}
                           >
-                            <div className="flex-shrink-0 p-3 border-b border-black/5 dark:border-white/5 flex items-center justify-between">
-                              <h3 className="font-bold text-sm flex items-center gap-2 text-slate-700 dark:text-slate-200">
-                                <column.icon className="h-4 w-4" />
+                            <div className="flex-shrink-0 px-3.5 py-3 border-b border-border flex items-center justify-between">
+                              <h3 className="font-semibold text-xs uppercase tracking-wide flex items-center gap-2 text-foreground/85">
+                                <column.icon className="h-3.5 w-3.5 text-muted-foreground" />
                                 {column.title}
                               </h3>
-                              <Badge variant="secondary" className="bg-white/50 dark:bg-black/20 backdrop-blur-sm font-mono text-[10px] h-5 min-w-[1.25rem] flex items-center justify-center px-1">
+                              <span className="rounded-full border border-border bg-card font-mono text-[11px] font-medium h-5 min-w-[1.5rem] flex items-center justify-center px-1.5 text-muted-foreground tabular-nums">
                                 {column.deliveries.length}
-                              </Badge>
+                              </span>
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-2 min-h-0 scrollbar-thin scrollbar-thumb-slate-200 dark:scrollbar-thumb-slate-700">
@@ -1277,7 +1274,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                             size="icon"
                             title="Ver expediente de operación"
                             aria-label="Ver expediente de operación"
-                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => setDossierSaleId(delivery.sale_id)}
                           >
                             <FileText className="h-4 w-4" />
@@ -1287,7 +1284,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                             size="icon"
                             title="Editar entrega"
                             aria-label="Editar entrega"
-                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => handleEditDelivery(delivery)}
                           >
                             <Edit className="h-4 w-4" />
@@ -1297,7 +1294,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                             size="icon"
                             title="Ver detalles"
                             aria-label="Ver detalles"
-                            className="h-8 w-8 text-slate-500 hover:text-indigo-600 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => handleViewDetails(delivery)}
                           >
                             <Maximize2 className="h-4 w-4" />

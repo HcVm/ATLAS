@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { CompanyPrompt } from "@/components/layout/company-prompt"
 import { useEffect, useState, useMemo } from "react"
@@ -430,61 +430,38 @@ export default function LotsAndSerialsPage() {
       </motion.div>
 
       <Workbench title="Trazabilidad" summary={
-        <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-2 md:grid-cols-4">
-              <Card className="bg-card overflow-hidden relative">
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                   <Package className="h-16 w-16 text-slate-500" />
-                </div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Total Lotes</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-foreground">{lots.length}</div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-card overflow-hidden relative">
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                   <Calendar className="h-16 w-16 text-amber-500" />
-                </div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Pendientes</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                    {lots.filter((l) => l.status === "pending").length}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-card overflow-hidden relative">
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                   <TrendingUp className="h-16 w-16 text-emerald-500" />
-                </div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">En Inventario</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                    {lots.filter((l) => l.status === "in_inventory").length}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-card overflow-hidden relative">
-                <div className="absolute top-0 right-0 p-4 opacity-10">
-                   <Hash className="h-16 w-16 text-indigo-500" />
-                </div>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-primary">
-                    {lots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)}
-                  </div>
-                </CardContent>
-              </Card>
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <ClarityFilterCard
+            label="Total Lotes"
+            value={lots.length}
+            note="Registrados"
+            tone="neutral"
+            active={statusFilter === "all"}
+            onClick={() => setStatusFilter("all")}
+          />
+          <ClarityFilterCard
+            label="Pendientes"
+            value={lots.filter((l) => l.status === "pending").length}
+            note="Por ingresar"
+            tone="coral"
+            active={statusFilter === "pending"}
+            onClick={() => setStatusFilter("pending")}
+          />
+          <ClarityFilterCard
+            label="En Inventario"
+            value={lots.filter((l) => l.status === "in_inventory").length}
+            note="Disponibles"
+            tone="emerald"
+            active={statusFilter === "in_inventory"}
+            onClick={() => setStatusFilter("in_inventory")}
+          />
+          <ClarityFilterCard
+            label="Total Series"
+            value={lots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)}
+            note="Unidades rastreables"
+            tone="neutral"
+          />
+        </motion.div>
       }>
         <motion.div variants={itemVariants}>
           <Card className="bg-card overflow-hidden">
@@ -746,31 +723,26 @@ export default function LotsAndSerialsPage() {
                       return (
                         <div key={saleKey} className="space-y-3">
                           <div
-                            className={`p-4 rounded-xl border-2 cursor-pointer transition-all flex items-center justify-between ${
-                              isFullyDelivered
-                                ? "bg-blue-50/50 border-blue-100 hover:bg-blue-50 dark:bg-blue-900/10 dark:border-blue-900/30 dark:hover:bg-blue-900/20"
-                                : "bg-amber-50/50 border-amber-100 hover:bg-amber-50 dark:bg-amber-900/10 dark:border-amber-900/30 dark:hover:bg-amber-900/20"
-                            }`}
+                            className="p-4 rounded-xl border border-border bg-muted/40 hover:bg-muted/70 cursor-pointer transition-colors flex items-center justify-between"
                             onClick={() => toggleSaleGroupCollapse(saleKey)}
                           >
-                            <div className="flex items-center gap-4 flex-1">
-                              <div className={`p-2.5 rounded-xl ${isFullyDelivered ? 'bg-blue-100 text-blue-600' : 'bg-amber-100 text-amber-600'} dark:bg-slate-800 shadow-sm`}>
-                                 <ShoppingCart className="h-5 w-5" />
+                            <div className="flex items-center gap-3.5 flex-1">
+                              <div className={`p-2 rounded-lg border border-border bg-card ${isFullyDelivered ? "text-emerald-600" : "text-[#F49050]"}`}>
+                                 <ShoppingCart className="h-4 w-4" />
                               </div>
                               <div>
-                                <p className="font-semibold text-base text-foreground">
+                                <p className="font-semibold text-sm text-foreground">
                                   {saleKey === "sin-asignar" ? "Sin asignar a venta" : `Venta: ${saleKey}`}
                                 </p>
-                                <div className="flex items-center gap-2 mt-1 text-sm">
-                                  <span className="text-muted-foreground">{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
-                                  <span className="text-slate-300 dark:text-slate-600">•</span>
-                                  <span className="text-muted-foreground">{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
-                                  <span className="text-slate-300 dark:text-slate-600">•</span>
-                                  {isFullyDelivered ? (
-                                    <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800">Todos entregados</Badge>
-                                  ) : (
-                                    <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800">En proceso</Badge>
-                                  )}
+                                <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
+                                  <span>{saleLots.length} lote{saleLots.length !== 1 ? "s" : ""}</span>
+                                  <span>·</span>
+                                  <span>{saleLots.reduce((sum, lot) => sum + (lot.product_serials?.length || 0), 0)} series</span>
+                                  <span>·</span>
+                                  <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
+                                    <span className={`h-1.5 w-1.5 rounded-full ${isFullyDelivered ? "bg-emerald-500" : "bg-[#F49050]"}`} />
+                                    {isFullyDelivered ? "Todos entregados" : "En proceso"}
+                                  </span>
                                 </div>
                               </div>
                             </div>

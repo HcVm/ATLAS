@@ -452,8 +452,8 @@ body :where(button, a, input, textarea, select) { letter-spacing: inherit; }
 .atlas-editor [data-card-header],
 .atlas-workspace form [data-card-header] { border-bottom: 1px solid var(--line); padding-block: 1.1rem; }
 .atlas-workspace :is(.atlas-editor, form) [data-card-header] + [data-card-body] { padding-top: 1.25rem; }
-.atlas-workspace form label { font-weight: 600; }
-.atlas-workspace form :is(input, textarea).border { background-color: hsl(var(--background) / 0.65); }
+.atlas-workspace form label { font-weight: 500; }
+.atlas-workspace form :is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color]), textarea).border { background-color: hsl(var(--background)); }
 .atlas-workspace .atlas-tab-editor > [role=tablist] { border: 1px solid var(--line); border-radius: 0.75rem; padding: 0.6rem; gap: 0.2rem; background: var(--paper); }
 .atlas-workspace .atlas-tab-editor > [role=tablist] > [role=tab] { padding-inline: 0.85rem; border: none; border-radius: 0.5rem; }
 .atlas-workspace .atlas-tab-editor > [role=tablist] > [role=tab][data-state=active] { background: var(--tint); }
@@ -463,24 +463,6 @@ body :where(button, a, input, textarea, select) { letter-spacing: inherit; }
   .atlas-guide > .atlas-chapters { grid-column: 1; top: 7rem; }
   .atlas-library { grid-template-columns: minmax(14rem, 22%) minmax(0, 1fr); }
   .atlas-editor:not(.atlas-editor-profile) { grid-template-columns: minmax(0, 1.8fr) minmax(19rem, 1fr); }
-  .atlas-workspace > div:has(> form.space-y-6:not(.atlas-editor)):has(> div .atlas-heading) {
-    display: grid;
-    grid-template-columns: minmax(15rem, 26%) minmax(0, 1fr);
-    align-items: start;
-    gap: 2rem;
-    margin-inline: auto;
-    max-width: 80rem;
-  }
-  .atlas-workspace > div:has(> form.space-y-6:not(.atlas-editor)) > div:has(.atlas-heading) {
-    position: sticky;
-    top: 7rem;
-    flex-direction: column;
-    align-items: start;
-    padding: 1.25rem;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 0.875rem;
-  }
 }
 @container workspace (max-width: 45rem) {
   .atlas-guide .atlas-guide-cover { padding: 1.25rem; }

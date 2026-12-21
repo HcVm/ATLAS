@@ -185,53 +185,30 @@ export default function WarehousePage() {
                 ))
              ) : (
                 <>
-                   <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-blue-50/50 dark:bg-blue-900/10 backdrop-blur-md">
-                      <CardContent className="p-5 flex items-center justify-between">
-                         <div>
-                            <p className="text-sm font-medium text-muted-foreground">Total Productos</p>
-                            <h3 className="text-3xl font-bold text-foreground mt-1">{stats.totalProducts}</h3>
-                         </div>
-                         <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-blue-500">
-                            <Package className="h-6 w-6" />
-                         </div>
-                      </CardContent>
-                   </Card>
-
-                   <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-emerald-50/50 dark:bg-emerald-900/10 backdrop-blur-md">
-                      <CardContent className="p-5 flex items-center justify-between">
-                         <div>
-                            <p className="text-sm font-medium text-muted-foreground">Valor Total</p>
-                            <h3 className="text-3xl font-bold text-foreground mt-1">{formatCurrency(stats.totalValue)}</h3>
-                         </div>
-                         <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-emerald-500">
-                            <DollarSign className="h-6 w-6" />
-                         </div>
-                      </CardContent>
-                   </Card>
-
-                   <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-amber-50/50 dark:bg-amber-900/10 backdrop-blur-md">
-                      <CardContent className="p-5 flex items-center justify-between">
-                         <div>
-                            <p className="text-sm font-medium text-muted-foreground">Stock Bajo</p>
-                            <h3 className="text-3xl font-bold text-foreground mt-1">{stats.lowStockProducts}</h3>
-                         </div>
-                         <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-amber-500">
-                            <AlertTriangle className="h-6 w-6" />
-                         </div>
-                      </CardContent>
-                   </Card>
-
-                   <Card className="border-none shadow-sm hover:shadow-md transition-all duration-300 bg-red-50/50 dark:bg-red-900/10 backdrop-blur-md">
-                      <CardContent className="p-5 flex items-center justify-between">
-                         <div>
-                            <p className="text-sm font-medium text-muted-foreground">Sin Stock</p>
-                            <h3 className="text-3xl font-bold text-foreground mt-1">{stats.outOfStockProducts}</h3>
-                         </div>
-                         <div className="p-3 rounded-xl bg-white/60 dark:bg-white/10 text-red-500">
-                            <TrendingUp className="h-6 w-6" />
-                         </div>
-                      </CardContent>
-                   </Card>
+                   <ClarityFilterCard
+                      label="Total Productos"
+                      value={stats.totalProducts}
+                      note="Ítems en catálogo"
+                      tone="neutral"
+                   />
+                   <ClarityFilterCard
+                      label="Valor Total"
+                      value={formatCurrency(stats.totalValue)}
+                      note="Valorización actual"
+                      tone="emerald"
+                   />
+                   <ClarityFilterCard
+                      label="Stock Bajo"
+                      value={stats.lowStockProducts}
+                      note="Requieren reposición"
+                      tone="coral"
+                   />
+                   <ClarityFilterCard
+                      label="Sin Stock"
+                      value={stats.outOfStockProducts}
+                      note="Agotados"
+                      tone="red"
+                   />
                 </>
              )}
           </motion.div>

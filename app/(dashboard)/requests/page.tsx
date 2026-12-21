@@ -201,123 +201,81 @@ export default function RequestsPage() {
     })
   }
 
-  const RequestCard = ({ request }: { request: Request }) => {
+  const RequestRow = ({ request }: { request: Request }) => {
     const requestType = REQUEST_TYPES[request.request_type as keyof typeof REQUEST_TYPES]
     const status = STATUS_CONFIG[request.status as keyof typeof STATUS_CONFIG]
     const expired = isExpired(request.expires_at)
-    const Icon = requestType?.icon || MessageSquare
-    const StatusIcon = status?.icon || AlertCircle
-
-    const handleViewDetails = () => {
-      setSelectedRequest(request)
-      setShowDetailsDialog(true)
-    }
-
-    const renderTypeSpecificFields = () => {
-      switch (request.request_type) {
-        case "equipment_request":
-          return (
-            <div className="mt-3 p-3 bg-muted rounded-lg border border-slate-100 dark:border-slate-800 text-sm space-y-2">
-              {request.requerimiento_numero && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground text-xs uppercase tracking-wider">Requerimiento</span>
-                  <span className="font-mono font-medium">{request.requerimiento_numero}</span>
-                </div>
-              )}
-              {request.items_requeridos && request.items_requeridos.length > 0 && (
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground text-xs uppercase tracking-wider">Items</span>
-                  <Badge variant="secondary" className="bg-card">
-                    {request.items_requeridos.length} artículo(s)
-                  </Badge>
-                </div>
-              )}
-            </div>
-          )
-        default:
-          return null
-      }
-    }
+    const dotColor =
+      request.status === "APROBADA" || request.status === "EJECUTADA"
+        ? "bg-emerald-500"
+        : request.status === "INGRESADA"
+          ? "bg-[#F49050]"
+          : request.status === "DESAPROBADA" || request.status === "CANCELADA"
+            ? "bg-red-500"
+            : "bg-zinc-400"
 
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        whileHover={{ y: -5 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Card className="h-full border-border bg-card shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
-          <div className={`h-1.5 w-full bg-gradient-to-r ${requestType?.color || "from-slate-400 to-gray-400"}`} />
-          <CardContent className="p-5">
-            <div className="flex justify-between items-start mb-4">
-              <div className={`p-2.5 rounded-xl ${requestType?.bg} ${requestType?.text}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <Badge variant="outline" className={`${status?.color} border px-2.5 py-0.5 rounded-full font-medium`}>
-                <StatusIcon className="h-3 w-3 mr-1.5" />
-                {status?.label || request.status}
-              </Badge>
-            </div>
+      <div className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-foreground">
+              {requestType?.label || request.request_type}
+            </span>
+            {request.requerimiento_numero && (
+              <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                {request.requerimiento_numero}
+              </span>
+            )}
+            {expired && (
+              <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                Expirada
+              </span>
+            )}
+          </div>
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            {request.description || request.reason || "Sin descripción"}
+            {" · "}
+            {formatDate(request.created_at)}
+            {request.items_requeridos?.length ? ` · ${request.items_requeridos.length} artículo(s)` : ""}
+          </p>
+        </div>
 
-            <div className="space-y-2 mb-4">
-              <h3 className="font-semibold text-foreground line-clamp-1">
-                {requestType?.label || request.request_type}
-              </h3>
-              <p className="text-sm text-muted-foreground line-clamp-2 min-h-[2.5rem]">
-                {request.description || request.reason || "Sin descripción"}
-              </p>
-            </div>
+        <div className="flex items-center gap-2 sm:shrink-0">
+          <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+          <span className="text-xs font-medium text-foreground/85">{status?.label || request.status}</span>
+        </div>
 
-            {renderTypeSpecificFields()}
-
-            <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <CalendarIcon className="h-3.5 w-3.5" />
-                <span>{formatDate(request.created_at)}</span>
-              </div>
-
-              {expired && (
-                <div className="flex items-center gap-1.5 text-red-500 font-medium">
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>Expirado</span>
-                </div>
-              )}
-            </div>
-
-            <Button
-              onClick={handleViewDetails}
-              className="w-full mt-4 bg-slate-900/5 dark:bg-white/5 hover:bg-slate-900/10 dark:hover:bg-white/10 text-foreground border-0"
-              variant="outline"
-            >
-              <Eye className="h-4 w-4 mr-2" />
-              Ver Detalles
-            </Button>
-          </CardContent>
-        </Card>
-      </motion.div>
+        <div className="flex items-center justify-end sm:shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              setSelectedRequest(request)
+              setShowDetailsDialog(true)
+            }}
+            className="h-8 rounded-lg px-3 text-xs"
+          >
+            Ver detalles
+          </Button>
+        </div>
+      </div>
     )
   }
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <div className="relative">
-          <div className="h-16 w-16 rounded-full border-4 border-border border-t-blue-600 animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Loader2 className="h-6 w-6 text-blue-600" />
-          </div>
-        </div>
-        <p className="text-muted-foreground animate-pulse">Cargando tus solicitudes...</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
+        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">Cargando tus solicitudes...</p>
       </div>
     )
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.35 }}
       className="min-w-0 w-full space-y-5"
     >
       <ClarityPageHeader
@@ -355,95 +313,65 @@ export default function RequestsPage() {
           ))}
         </div>
       }>
-        {/* Filters */}
-        <Card className="border-border bg-card shadow-sm">
-          <CardContent className="p-5">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-                <Input
-                  placeholder="Buscar por asunto, descripción..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-card border-border focus:ring-blue-500/20"
-                />
-              </div>
-              <div className="flex gap-4">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full md:w-[180px] bg-card border-border">
-                    <div className="flex items-center gap-2">
-                      <Filter className="h-4 w-4 text-slate-400" />
-                      <SelectValue placeholder="Estado" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los estados</SelectItem>
-                    <SelectItem value="INGRESADA">Pendiente</SelectItem>
-                    <SelectItem value="EN_GESTION">En Proceso</SelectItem>
-                    <SelectItem value="APROBADA">Aprobada</SelectItem>
-                    <SelectItem value="EJECUTADA">Ejecutada</SelectItem>
-                    <SelectItem value="CANCELADA">Cancelada</SelectItem>
-                    <SelectItem value="DESAPROBADA">Rechazada</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger className="w-full md:w-[200px] bg-card border-border">
-                    <SelectValue placeholder="Tipo de Solicitud" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los tipos</SelectItem>
-                    {Object.entries(REQUEST_TYPES).map(([key, type]) => (
-                      <SelectItem key={key} value={key}>
-                        {type.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Inline Filter Strip */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por asunto, código o descripción..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={typeFilter} onValueChange={setTypeFilter}>
+              <SelectTrigger className="w-[210px] bg-card">
+                <SelectValue placeholder="Tipo de solicitud" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los tipos</SelectItem>
+                {Object.entries(REQUEST_TYPES).map(([key, type]) => (
+                  <SelectItem key={key} value={key}>
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {statusFilter !== "all" && (
+              <Button variant="ghost" size="sm" onClick={() => setStatusFilter("all")} className="h-9 text-muted-foreground">
+                Ver todas
+              </Button>
+            )}
+          </div>
+        </div>
 
-        {/* Requests Grid */}
-        <AnimatePresence mode="popLayout">
-          {filteredRequests.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-            >
-              <Card className="border-dashed border-2 border-border bg-muted">
-                <CardContent className="p-12 text-center flex flex-col items-center">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                    <FileCheck className="h-8 w-8 text-slate-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">
-                    No se encontraron solicitudes
-                  </h3>
-                  <p className="text-muted-foreground max-w-md mb-6">
-                    {requests.length === 0
-                      ? "Aún no has creado ninguna solicitud. ¡Comienza ahora!"
-                      : "No hay resultados que coincidan con tus filtros de búsqueda."}
-                  </p>
-                  {requests.length === 0 && (
-                    <Button asChild className="bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200">
-                      <Link href="/requests/new">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Crear Primera Solicitud
-                      </Link>
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            </motion.div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter])} rows={filteredRequests}>{(request) => (
-                <RequestCard key={request.id} request={request} />
-              )}</ProgressiveList>
-            </div>
-          )}
-        </AnimatePresence>
+        {/* Requests List */}
+        {filteredRequests.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+            <FileCheck className="mb-3 h-7 w-7 text-muted-foreground/60" />
+            <h3 className="text-base font-semibold text-foreground">No se encontraron solicitudes</h3>
+            <p className="mt-1 max-w-md text-sm text-muted-foreground">
+              {requests.length === 0
+                ? "Aún no has creado ninguna solicitud."
+                : "No hay resultados que coincidan con tus filtros actuales."}
+            </p>
+            {requests.length === 0 && (
+              <Button asChild size="sm" className="mt-4 rounded-xl">
+                <Link href="/requests/new">
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Crear primera solicitud
+                </Link>
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+            <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter])} rows={filteredRequests}>
+              {(request) => <RequestRow key={request.id} request={request} />}
+            </ProgressiveList>
+          </div>
+        )}
       </Workbench>
 
       <RequestDetailsDialog request={selectedRequest} open={showDetailsDialog} onOpenChange={setShowDetailsDialog} />

@@ -326,7 +326,7 @@ export default function EditDepartmentPage({ params }: { params: Promise<{ id: s
             Volver a Departamentos
           </Button>
           <div>
-            <h1 className="atlas-heading text-foreground">Editar Departamento</h1>
+            <h1 className="atlas-heading text-foreground">Editar Departamento<span className="text-[#F49050]">.</span></h1>
             <p className="text-muted-foreground">
               Modifica la información e identidad visual de <span className="font-semibold text-foreground">{department.name}</span>
             </p>

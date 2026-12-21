@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { useState, useEffect, useMemo } from "react"
 import { useLatestRead } from "@/lib/use-latest-read"
@@ -218,135 +218,106 @@ export default function NewsPage() {
         }
       />
 
-      <Card className="shadow-xl border-border bg-card overflow-hidden">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Buscar noticias por título o contenido..."
-                className="pl-10 h-10 bg-card border-border focus:ring-2 focus:ring-orange-500/20 transition-all duration-300 rounded-xl"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
+      {/* Summary Row */}
+      <div className="grid grid-cols-3 gap-3.5">
+        <ClarityFilterCard label="Total" value={news.length} note="Comunicados" tone="neutral" />
+        <ClarityFilterCard label="Publicadas" value={news.filter((n) => n.published).length} note="Visibles al equipo" tone="emerald" />
+        <ClarityFilterCard label="Borradores" value={news.filter((n) => !n.published).length} note="En edición" tone="coral" />
+      </div>
 
-          {loading ? (
-            <div className="text-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
-              <p className="mt-4 text-muted-foreground animate-pulse">Cargando noticias...</p>
-            </div>
-          ) : filteredNews.length === 0 ? (
-            <div className="text-center py-20 bg-muted rounded-2xl border border-dashed border-border">
-              <div className="p-4 rounded-full bg-orange-100/50 dark:bg-orange-900/20 w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-sm">
-                <Newspaper className="h-10 w-10 text-orange-600 dark:text-orange-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">No hay noticias publicadas</h3>
-              <p className="text-muted-foreground max-w-sm mx-auto">
-                No se encontraron noticias en el sistema. ¡Crea la primera para mantener informado al equipo!
-              </p>
-            </div>
-          ) : (
-            <div className="atlas-directory">
-              <ProgressiveList key={JSON.stringify([searchTerm])} rows={filteredNews}>{(item) => (
-                <div key={item.id} className="group relative bg-card rounded-2xl border border-border overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:-translate-y-1">
-                  {/* Image Area */}
-                  <div className="relative h-48 w-full bg-muted overflow-hidden">
-                    {item.image_url ? (
-                      <img
-                        src={item.image_url}
-                        alt={item.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-muted">
-                        <Newspaper className="h-12 w-12 text-slate-300 dark:text-slate-600" />
-                      </div>
-                    )}
-                    <div className="absolute top-3 right-3">
-                      <Badge
-                        variant={item.published ? "default" : "secondary"}
-                        className={`cursor-pointer backdrop-blur-md border-0 ${item.published
-                          ? "bg-emerald-500/90 hover:bg-emerald-600/90 text-white"
-                          : "bg-slate-500/90 hover:bg-slate-600/90 text-white"
-                          }`}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          togglePublished(item.id, item.published)
-                        }}
-                      >
-                        {item.published ? "Publicado" : "Borrador"}
-                      </Badge>
+      {/* Inline Search */}
+      <div className="relative max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar noticias por título o contenido..."
+          className="pl-9 bg-card"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
+
+      {loading ? (
+        <div className="rounded-2xl border border-border bg-card py-20 text-center">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-border border-t-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">Cargando noticias...</p>
+        </div>
+      ) : filteredNews.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+          <Newspaper className="mx-auto mb-3 h-7 w-7 text-muted-foreground/60" />
+          <h3 className="text-base font-semibold text-foreground">No hay noticias publicadas</h3>
+          <p className="mt-1 max-w-sm mx-auto text-sm text-muted-foreground">
+            Crea el primer comunicado para mantener informado al equipo.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <ProgressiveList key={JSON.stringify([searchTerm])} rows={filteredNews}>
+            {(item) => (
+              <div
+                key={item.id}
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/30"
+              >
+                <div className="relative h-44 w-full bg-muted overflow-hidden border-b border-border">
+                  {item.image_url ? (
+                    <img src={item.image_url} alt={item.title} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <Newspaper className="h-8 w-8 text-muted-foreground/40" />
                     </div>
-                  </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      togglePublished(item.id, item.published)
+                    }}
+                    className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-2.5 py-1 text-[11px] font-medium text-foreground backdrop-blur-sm"
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${item.published ? "bg-emerald-500" : "bg-[#F49050]"}`} />
+                    {item.published ? "Publicado" : "Borrador"}
+                  </button>
+                </div>
 
-                  {/* Content Area */}
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-3">
-                      <Calendar className="h-3.5 w-3.5" />
-                      <span>{new Date(item.created_at).toLocaleDateString("es-ES", { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-                    </div>
-
-                    <h3 className="font-bold text-lg text-foreground mb-2 line-clamp-2 leading-tight group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors">
-                      {item.title}
-                    </h3>
-
-                    <p className="text-sm text-muted-foreground line-clamp-3 mb-4 flex-1">
-                      {item.content || "Sin contenido de texto..."}
-                    </p>
-
-                    <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800 mt-auto">
-                      <div className="flex items-center gap-2">
-                        <div className="h-6 w-6 rounded-full bg-gradient-to-br from-orange-100 to-red-100 dark:from-orange-900/30 dark:to-red-900/30 flex items-center justify-center text-orange-700 dark:text-orange-300 text-xs font-bold">
-                          {item.profiles?.full_name?.charAt(0) || "U"}
-                        </div>
-                        <span className="text-xs font-medium text-muted-foreground truncate max-w-[100px]">
-                          {item.profiles?.full_name}
-                        </span>
-                      </div>
-
-                      <div className="flex gap-1">
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="mb-2 text-xs text-muted-foreground">
+                    {new Date(item.created_at).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}
+                  </p>
+                  <h3 className="mb-2 line-clamp-2 text-base font-semibold leading-snug text-foreground">
+                    {item.title}
+                  </h3>
+                  <p className="mb-4 flex-1 line-clamp-2 text-sm text-muted-foreground">
+                    {item.content || "Sin contenido de texto..."}
+                  </p>
+                  <div className="mt-auto flex items-center justify-between border-t border-border pt-3.5">
+                    <span className="truncate text-xs text-muted-foreground">
+                      {item.profiles?.full_name || "Equipo"}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground" asChild>
+                        <Link href={`/news/view/${item.id}`}><Eye className="h-4 w-4" /></Link>
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground" asChild>
+                        <Link href={`/news/edit/${item.id}`}><Edit className="h-4 w-4" /></Link>
+                      </Button>
+                      {(user?.role === "admin" || user?.role === "supervisor") && (
                         <Button
                           variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20"
-                          asChild
+                          size="icon"
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                          onClick={() => handleDeleteClick(item)}
                         >
-                          <Link href={`/news/view/${item.id}`}>
-                            <Eye className="h-4 w-4" />
-                          </Link>
+                          <Trash2 className="h-4 w-4" />
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 rounded-lg text-slate-400 hover:text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
-                          asChild
-                        >
-                          <Link href={`/news/edit/${item.id}`}>
-                            <Edit className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        {(user?.role === "admin" || user?.role === "supervisor") && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 w-8 p-0 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20"
-                            onClick={() => handleDeleteClick(item)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
+                      )}
                     </div>
                   </div>
                 </div>
-              )}</ProgressiveList>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            )}
+          </ProgressiveList>
+        </div>
+      )}
 
       <DeleteConfirmationDialog
         open={deleteDialog.open}

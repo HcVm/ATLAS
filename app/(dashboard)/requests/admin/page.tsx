@@ -511,188 +511,140 @@ export default function AdminRequestsPage() {
           <TabsTrigger value="approvers" className="flex-1 rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-800 data-[state=active]:shadow-sm transition-all">Aprobadores</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="requests" className="space-y-6">
-          {/* Filters */}
-          <Card className="border-border bg-card shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                <Filter className="h-5 w-5 text-slate-500" />
-                Filtros de Búsqueda
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                  <Input
-                    placeholder="Buscar por empleado o razón..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-card border-border"
-                  />
-                </div>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="bg-card border-border">
-                    <SelectValue placeholder="Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los Estados</SelectItem>
-                    <SelectItem value="ingresada">Ingresada</SelectItem>
-                    <SelectItem value="en_gestion">En Gestión</SelectItem>
-                    <SelectItem value="aprobada">Aprobada</SelectItem>
-                    <SelectItem value="desaprobada">Desaprobada</SelectItem>
-                    <SelectItem value="ejecutada">Ejecutada</SelectItem>
-                    <SelectItem value="cancelada">Cancelada</SelectItem>
-                    <SelectItem value="expired">Expirada</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={typeFilter} onValueChange={setTypeFilter}>
-                  <SelectTrigger className="bg-card border-border">
-                    <SelectValue placeholder="Tipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los Tipos</SelectItem>
-                    {Object.entries(REQUEST_TYPE_LABELS).map(([key, label]) => (
-                      <SelectItem key={key} value={key}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                  <SelectTrigger className="bg-card border-border">
-                    <SelectValue placeholder="Departamento" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los Departamentos</SelectItem>
-                    {departments.map((dept) => (
-                      <SelectItem key={dept.id} value={dept.name}>
-                        {dept.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+        <TabsContent value="requests" className="space-y-4">
+          {/* Inline Filter Strip */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="relative flex-1 max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por empleado o razón..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 bg-card"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[165px] bg-card">
+                  <SelectValue placeholder="Estado" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los estados</SelectItem>
+                  <SelectItem value="ingresada">Ingresada</SelectItem>
+                  <SelectItem value="en_gestion">En Gestión</SelectItem>
+                  <SelectItem value="aprobada">Aprobada</SelectItem>
+                  <SelectItem value="desaprobada">Desaprobada</SelectItem>
+                  <SelectItem value="ejecutada">Ejecutada</SelectItem>
+                  <SelectItem value="cancelada">Cancelada</SelectItem>
+                  <SelectItem value="expired">Expirada</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={typeFilter} onValueChange={setTypeFilter}>
+                <SelectTrigger className="w-[180px] bg-card">
+                  <SelectValue placeholder="Tipo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los tipos</SelectItem>
+                  {Object.entries(REQUEST_TYPE_LABELS).map(([key, label]) => (
+                    <SelectItem key={key} value={key}>{label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                <SelectTrigger className="w-[185px] bg-card">
+                  <SelectValue placeholder="Departamento" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos los departamentos</SelectItem>
+                  {departments.map((dept) => (
+                    <SelectItem key={dept.id} value={dept.name}>{dept.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
           {/* Requests List */}
-          <div className="grid gap-4">
-            {filteredRequests.length === 0 ? (
-              <Card className="border-dashed border-2 border-border bg-muted">
-                <CardContent className="p-12 text-center flex flex-col items-center">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mb-4">
-                    <Search className="h-8 w-8 text-slate-400" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground mb-2">
-                    No se encontraron solicitudes
-                  </h3>
-                  <p className="text-muted-foreground">
-                    {requests.length === 0
-                      ? "No hay solicitudes registradas en el sistema"
-                      : "No hay solicitudes que coincidan con los filtros aplicados"}
-                  </p>
-                </CardContent>
-              </Card>
-            ) : (
-              <AnimatePresence>
-                <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter, departmentFilter])} rows={filteredRequests}>{(request, index) => {
+          {filteredRequests.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+              <Search className="mb-3 h-7 w-7 text-muted-foreground/60" />
+              <h3 className="text-base font-semibold text-foreground">No se encontraron solicitudes</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {requests.length === 0
+                  ? "No hay solicitudes registradas en el sistema."
+                  : "No hay solicitudes que coincidan con los filtros aplicados."}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+              <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, typeFilter, departmentFilter])} rows={filteredRequests}>
+                {(request) => {
                   const statusConfig = STATUS_CONFIG[request.status.toLowerCase() as keyof typeof STATUS_CONFIG] || STATUS_CONFIG.ingresada
-                  const StatusIcon = statusConfig.icon
                   const typeConfig = REQUEST_TYPES_CONFIG[request.request_type as keyof typeof REQUEST_TYPES_CONFIG]
+                  const statusKey = request.status.toUpperCase()
+                  const dotColor =
+                    statusKey === "APROBADA" || statusKey === "EJECUTADA"
+                      ? "bg-emerald-500"
+                      : statusKey === "INGRESADA"
+                        ? "bg-[#F49050]"
+                        : statusKey === "DESAPROBADA" || statusKey === "CANCELADA"
+                          ? "bg-red-500"
+                          : "bg-zinc-400"
 
                   return (
-                    <motion.div
+                    <div
                       key={request.id}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
+                      className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 lg:flex-row lg:items-center lg:justify-between"
                     >
-                      <Card className="hover:shadow-md transition-all border-border bg-card">
-                        <CardContent className="p-6">
-                          <div className="flex flex-col md:flex-row items-start justify-between gap-4">
-                            <div className="space-y-3 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <Badge variant="outline" className={`${statusConfig.color} border`}>
-                                  <StatusIcon className="h-3 w-3 mr-1" />
-                                  {statusConfig.label}
-                                </Badge>
-                                <Badge variant={getPriorityBadgeVariant(request.priority)}>
-                                  {PRIORITY_LABELS[request.priority as keyof typeof PRIORITY_LABELS]}
-                                </Badge>
-                                <Badge variant="outline" className="bg-muted">
-                                  {typeConfig?.label || request.request_type}
-                                </Badge>
-                                {request.is_expired && (
-                                  <Badge variant="destructive" className="bg-red-500">Expirada</Badge>
-                                )}
-                              </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-foreground">{request.requester_name}</span>
+                          <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                            {typeConfig?.label || request.request_type}
+                          </span>
+                          {request.is_expired && (
+                            <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                              Expirada
+                            </span>
+                          )}
+                        </div>
+                        <p className="line-clamp-1 text-xs text-muted-foreground">
+                          {request.department_name} · “{request.reason}”
+                        </p>
+                        <p className="text-[11px] text-muted-foreground">
+                          Creada {format(new Date(request.created_at), "dd/MM/yyyy HH:mm", { locale: es })}
+                          {" · "}
+                          Expira {format(new Date(request.expires_at), "dd/MM/yyyy HH:mm", { locale: es })}
+                          {request.reviewer_name ? ` · Revisor: ${request.reviewer_name}` : ""}
+                        </p>
+                      </div>
 
-                              <div>
-                                <h3 className="text-lg font-semibold text-foreground">
-                                  {request.requester_name}
-                                </h3>
-                                <div className="flex items-center text-sm text-muted-foreground mt-1">
-                                  <span>{request.department_name}</span>
-                                  <span className="mx-2">•</span>
-                                  <span>{request.requester_email}</span>
-                                </div>
-                              </div>
+                      <div className="flex items-center gap-2.5 lg:shrink-0">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85">
+                          <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+                          {statusConfig.label}
+                        </span>
+                        <Badge variant={getPriorityBadgeVariant(request.priority)} className="rounded-full text-[11px]">
+                          {PRIORITY_LABELS[request.priority as keyof typeof PRIORITY_LABELS]}
+                        </Badge>
+                      </div>
 
-                              <div className="bg-muted p-3 rounded-lg border border-slate-100 dark:border-slate-800">
-                                <p className="text-sm text-slate-700 dark:text-slate-300 italic">
-                                  "{request.reason}"
-                                </p>
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                                <div className="flex items-center gap-1.5">
-                                  <Calendar className="h-3.5 w-3.5" />
-                                  <span>Creada: {format(new Date(request.created_at), "dd/MM/yyyy HH:mm", { locale: es })}</span>
-                                </div>
-                                <div className="flex items-center gap-1.5">
-                                  <Clock className="h-3.5 w-3.5" />
-                                  <span>Expira: {format(new Date(request.expires_at), "dd/MM/yyyy HH:mm", { locale: es })}</span>
-                                </div>
-                                {request.reviewer_name && (
-                                  <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-                                    <User className="h-3.5 w-3.5" />
-                                    <span>Revisor: {request.reviewer_name}</span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-
-                            <div className="flex gap-2 w-full md:w-auto">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => setSelectedRequest(request)}
-                                className="flex-1 md:flex-none"
-                              >
-                                <Eye className="h-4 w-4 mr-2" />
-                                Ver Detalles
-                              </Button>
-                              {(request.status === "INGRESADA" || request.status === "EN_GESTION") && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setSelectedRequest(request)}
-                                  className="flex-1 md:flex-none"
-                                >
-                                  Reasignar
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    </motion.div>
+                      <div className="flex items-center justify-end gap-1.5 lg:shrink-0">
+                        <Button variant="outline" size="sm" onClick={() => setSelectedRequest(request)} className="h-8 rounded-lg px-3 text-xs">
+                          Ver detalles
+                        </Button>
+                        {(request.status === "INGRESADA" || request.status === "EN_GESTION") && (
+                          <Button variant="ghost" size="sm" onClick={() => setSelectedRequest(request)} className="h-8 rounded-lg px-3 text-xs">
+                            Reasignar
+                          </Button>
+                        )}
+                      </div>
+                    </div>
                   )
-                }}</ProgressiveList>
-              </AnimatePresence>
-            )}
-          </div>
+                }}
+              </ProgressiveList>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="analytics" className="space-y-6">

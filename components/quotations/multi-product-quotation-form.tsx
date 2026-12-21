@@ -29,6 +29,7 @@ import { supabase } from "@/lib/supabase"
 import { toast } from "sonner"
 import { EntitySelector } from "@/components/ui/entity-selector"
 import { ProductSelector } from "@/components/ui/product-selector"
+import { ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 import { cn } from "@/lib/utils"
 
 interface Product {
@@ -528,478 +529,431 @@ export default function MultiProductQuotationForm({
         </div>
       )}
       {/* Información de la Empresa y Cliente */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-muted backdrop-blur-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
-              <Building2 className="h-4 w-4 text-indigo-500" /> Información de la Empresa
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
+      <motion.div variants={itemVariants}>
+        <ClarityFormSection
+          variant="compact"
+          title="Empresa y cliente"
+          description="Datos base y serie correlativa de la cotización"
+          badge={
+            selectedCompany?.code ? (
+              <span className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted-foreground">
+                COT-{new Date().getFullYear()}-{selectedCompany.code}
+              </span>
+            ) : undefined
+          }
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_1.4fr]">
+            <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
               <div>
-                <Label className="text-xs uppercase text-slate-500">Empresa</Label>
-                <div className="font-medium">{selectedCompany?.name || "---"}</div>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Empresa</p>
+                <p className="mt-0.5 text-sm font-semibold text-foreground">{selectedCompany?.name || "---"}</p>
               </div>
               <div>
-                <Label className="text-xs uppercase text-slate-500">RUC</Label>
-                <div className="font-mono">{selectedCompany?.ruc || "---"}</div>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">RUC</p>
+                <p className="mt-0.5 font-mono text-sm text-foreground/85">{selectedCompany?.ruc || "---"}</p>
               </div>
             </div>
-            {selectedCompany?.code && (
-              <div className="p-3 bg-blue-50/80 dark:bg-blue-900/20 rounded-xl border border-blue-100 dark:border-blue-800">
-                <p className="text-xs text-blue-700 dark:text-blue-300 flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>
-                    Cotizaciones con prefijo: <strong>COT-{new Date().getFullYear()}-{selectedCompany.code}</strong>
-                  </span>
-                </p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="border-none shadow-sm bg-card border-border">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-200">
-              <Users className="h-4 w-4 text-emerald-500" /> Información del Cliente
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <EntitySelector
-              value={formData.entity_id}
-              onSelect={(entity) => {
-                setFormData((prev) => ({
-                  ...prev,
-                  entity_id: entity.id,
-                  entity_name: entity.name,
-                  entity_ruc: entity.ruc,
-                }))
-              }}
-              label="Entidad (Cliente)"
-              placeholder="Buscar o crear entidad..."
-              required
-            />
-            {formData.entity_ruc && (
-              <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 px-3 py-2 rounded-lg">
-                <Check className="h-3 w-3" />
-                RUC: {formData.entity_ruc}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            <div className="space-y-3">
+              <EntitySelector
+                value={formData.entity_id}
+                onSelect={(entity) => {
+                  setFormData((prev) => ({
+                    ...prev,
+                    entity_id: entity.id,
+                    entity_name: entity.name,
+                    entity_ruc: entity.ruc,
+                  }))
+                }}
+                label="Entidad (Cliente)"
+                placeholder="Buscar o crear entidad..."
+                required
+              />
+              {formData.entity_ruc && (
+                <div className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-300">
+                  <Check className="h-3.5 w-3.5" />
+                  RUC: <span className="font-mono">{formData.entity_ruc}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </ClarityFormSection>
       </motion.div>
 
       {/* Información de Comisión */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-card overflow-hidden">
-          <div className="h-1 w-full bg-gradient-to-r from-violet-500 to-fuchsia-500" />
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Percent className="h-5 w-5 text-violet-500" />
-              Gestión de Comisiones
-            </CardTitle>
-            <CardDescription>Define el contacto comercial y los porcentajes de comisión aplicables</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="contact_person">Nombre del Contacto/Vendedor</Label>
-                  <div className="relative mt-1">
-                    <Users className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                    <Input
-                      id="contact_person"
-                      className="pl-9 rounded-xl"
-                      value={formData.contact_person}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, contact_person: e.target.value }))}
-                      placeholder="Ej: Juan Pérez"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="commission_percentage">Porcentaje (%)</Label>
-                  <div className="relative mt-1">
-                    <Input
-                      id="commission_percentage"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="100"
-                      className="rounded-xl pr-9"
-                      value={formData.commission_percentage}
-                      onChange={(e) => setFormData((prev) => ({ ...prev, commission_percentage: e.target.value }))}
-                      placeholder="Ej: 5.0"
-                    />
-                    <Percent className="absolute right-3 top-2.5 h-4 w-4 text-slate-400" />
-                  </div>
+        <ClarityFormSection
+          variant="compact"
+          title="Contacto y comisión"
+          description="Define el contacto comercial y el porcentaje de comisión aplicable"
+        >
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="contact_person">Contacto o vendedor</Label>
+                <div className="relative">
+                  <Users className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="contact_person"
+                    className="pl-9"
+                    value={formData.contact_person}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, contact_person: e.target.value }))}
+                    placeholder="Ej: Juan Pérez"
+                  />
                 </div>
               </div>
-
-              <div className="bg-muted rounded-xl p-4 space-y-3 border border-slate-100 dark:border-slate-700">
-                <Label className="text-slate-500">Resumen de Comisión</Label>
-                {totals.commission_base_amount > 0 ? (
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="p-2 bg-card rounded-lg shadow-sm">
-                      <p className="text-[10px] uppercase text-slate-400 font-bold mb-1">Base (Sin IGV)</p>
-                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">S/ {totals.commission_base_amount.toLocaleString("es-PE", { maximumFractionDigits: 0 })}</p>
-                    </div>
-                    <div className="p-2 bg-card rounded-lg shadow-sm">
-                      <p className="text-[10px] uppercase text-slate-400 font-bold mb-1">Tasa</p>
-                      <p className="text-sm font-bold text-violet-600">{formData.commission_percentage || "0"}%</p>
-                    </div>
-                    <div className="p-2 bg-violet-50 dark:bg-violet-900/20 rounded-lg border border-violet-100 dark:border-violet-800/50">
-                      <p className="text-[10px] uppercase text-violet-400 font-bold mb-1">A Pagar</p>
-                      <p className="text-sm font-bold text-violet-700 dark:text-violet-300">S/ {totals.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-24 text-slate-400 text-sm italic">
-                    <AlertCircle className="h-8 w-8 mb-2 opacity-20" />
-                    Agrega productos y define % para calcular
-                  </div>
-                )}
+              <div className="space-y-1.5">
+                <Label htmlFor="commission_percentage">Porcentaje (%)</Label>
+                <div className="relative">
+                  <Input
+                    id="commission_percentage"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    className="pr-9 tabular-nums"
+                    value={formData.commission_percentage}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, commission_percentage: e.target.value }))}
+                    placeholder="Ej: 5.0"
+                  />
+                  <Percent className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
               </div>
             </div>
 
-            <div>
-              <Label htmlFor="commission_notes">Notas Internas</Label>
-              <Textarea
-                id="commission_notes"
-                className="mt-1 rounded-xl resize-none"
-                rows={2}
-                value={formData.commission_notes}
-                onChange={(e) => setFormData((prev) => ({ ...prev, commission_notes: e.target.value }))}
-                placeholder="Detalles sobre el acuerdo de comisión..."
-              />
+            <div className="flex flex-col justify-center rounded-xl border border-border bg-muted/35 p-4 space-y-3">
+              <p className="text-xs font-medium text-muted-foreground">Resumen de comisión</p>
+              {totals.commission_base_amount > 0 ? (
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-lg border border-border bg-card p-2.5">
+                    <p className="text-[11px] text-muted-foreground">Base sin IGV</p>
+                    <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
+                      S/ {totals.commission_base_amount.toLocaleString("es-PE", { maximumFractionDigits: 0 })}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-2.5">
+                    <p className="text-[11px] text-muted-foreground">Tasa</p>
+                    <p className="mt-0.5 text-sm font-semibold tabular-nums text-foreground">
+                      {formData.commission_percentage || "0"}%
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-card p-2.5">
+                    <p className="text-[11px] text-muted-foreground">A pagar</p>
+                    <p className="mt-0.5 text-sm font-bold tabular-nums text-[#C2410C] dark:text-[#FDBA74]">
+                      S/ {totals.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Agrega productos y define un porcentaje para calcular la comisión estimada.
+                </p>
+              )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="commission_notes">Notas internas</Label>
+            <Textarea
+              id="commission_notes"
+              className="min-h-[72px] resize-none"
+              rows={2}
+              value={formData.commission_notes}
+              onChange={(e) => setFormData((prev) => ({ ...prev, commission_notes: e.target.value }))}
+              placeholder="Detalles sobre el acuerdo de comisión..."
+            />
+          </div>
+        </ClarityFormSection>
       </motion.div>
 
       {/* Agregar Productos */}
       <motion.div variants={itemVariants}>
-        <Card className="border-none shadow-md bg-card overflow-hidden">
-          <div className="h-1 w-full bg-gradient-to-r from-blue-500 to-indigo-500" />
-          <CardHeader className="pb-3">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <Package className="h-5 w-5 text-blue-500" />
-              Productos
-            </CardTitle>
-            <CardDescription>Agrega los items que formarán parte de esta cotización</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="p-5 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                <div className="md:col-span-8">
-                  <ProductSelector
-                    value={currentItem.product_id || ""}
-                    onSelect={(product) => {
-                      const priceWithTax = (product.sale_price ?? 0) * 1.18
-                      setCurrentItem((prev) => ({
-                        ...prev,
-                        product_id: product.id,
-                        product_code: product.code,
-                        product_name: product.name,
-                        product_description: product.description || product.name,
-                        product_brand: product.brands?.name || "",
-                        platform_unit_price_with_tax: priceWithTax,
-                        reference_image_url: product.image_url || null,
-                      }))
-                      setMarketRef(null)
-                    }}
-                    label="Seleccionar Producto"
-                    placeholder="Buscar por nombre o código..."
-                    required
-                    showStock={true}
-                    showPrice={true}
-                  />
+        <ClarityFormSection
+          variant="compact"
+          title="Productos y precios"
+          description="Agrega los ítems, compara referencias y ajusta el precio ofertado"
+          badge={
+            items.length > 0 ? (
+              <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                {items.length} {items.length === 1 ? "ítem" : "ítems"}
+              </span>
+            ) : undefined
+          }
+        >
+          <div className="rounded-xl border border-border bg-muted/35 p-4 space-y-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+              <div className="md:col-span-8">
+                <ProductSelector
+                  value={currentItem.product_id || ""}
+                  onSelect={(product) => {
+                    const priceWithTax = (product.sale_price ?? 0) * 1.18
+                    setCurrentItem((prev) => ({
+                      ...prev,
+                      product_id: product.id,
+                      product_code: product.code,
+                      product_name: product.name,
+                      product_description: product.description || product.name,
+                      product_brand: product.brands?.name || "",
+                      platform_unit_price_with_tax: priceWithTax,
+                      reference_image_url: product.image_url || null,
+                    }))
+                    setMarketRef(null)
+                  }}
+                  label="Seleccionar producto"
+                  placeholder="Buscar por nombre o código..."
+                  required
+                  showStock={true}
+                  showPrice={true}
+                />
+              </div>
+              <div className="md:col-span-4 space-y-1.5">
+                <Label htmlFor="quantity">Cantidad</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  value={currentItem.quantity || ""}
+                  onChange={(e) =>
+                    setCurrentItem((prev) => ({
+                      ...prev,
+                      quantity: Number.parseInt(e.target.value) || 0,
+                    }))
+                  }
+                />
+              </div>
+            </div>
+
+            {currentItem.product_id && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs">
+                <div className="min-w-0">
+                  {!marketRef ? (
+                    <span className="text-muted-foreground">
+                      Consulta el rango referencial de Perú Compras (últimos 180 días) para este producto.
+                    </span>
+                  ) : marketRef.sampleSize === 0 ? (
+                    <span className="text-muted-foreground">
+                      Sin órdenes comparables en Perú Compras para los últimos 180 días.
+                    </span>
+                  ) : (
+                    <span className="text-foreground">
+                      <strong>Muestra:</strong> {marketRef.sampleSize} órd. ·{" "}
+                      <strong>Mediana:</strong> S/ {marketRef.median?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} ·{" "}
+                      <strong>Rango:</strong> S/ {marketRef.min?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} – S/ {marketRef.max?.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                      {marketRef.latestDate ? ` · Corte: ${marketRef.latestDate.slice(0, 10)}` : ""}
+                      {marketRef.lowSampleWarning ? " (muestra reducida)" : ""}
+                    </span>
+                  )}
                 </div>
-                <div className="md:col-span-4">
-                  <Label htmlFor="quantity">Cantidad</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLookupMarketRef}
+                  disabled={loadingMarketRef}
+                  className="h-8 rounded-lg text-xs shrink-0"
+                >
+                  {loadingMarketRef ? "Consultando..." : "Referencia Perú Compras"}
+                </Button>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Precio plataforma</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">S/</span>
                   <Input
-                    id="quantity"
                     type="number"
-                    min="1"
-                    className="mt-1 rounded-xl"
-                    value={currentItem.quantity || ""}
+                    step="0.0001"
+                    className="pl-8 tabular-nums"
+                    value={currentItem.platform_unit_price_with_tax || ""}
                     onChange={(e) =>
                       setCurrentItem((prev) => ({
                         ...prev,
-                        quantity: Number.parseInt(e.target.value) || 0,
+                        platform_unit_price_with_tax: Number.parseFloat(e.target.value) || 0,
                       }))
                     }
                   />
                 </div>
               </div>
-
-              {currentItem.product_id && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/70 bg-sky-50/50 px-3 py-2 text-xs dark:border-sky-900/50 dark:bg-sky-950/20">
-                  <div className="min-w-0">
-                    {!marketRef ? (
-                      <span className="text-sky-800 dark:text-sky-300">
-                        Consulta el rango referencial de Perú Compras (últimos 180 días) para este producto.
-                      </span>
-                    ) : marketRef.sampleSize === 0 ? (
-                      <span className="text-muted-foreground">
-                        Sin órdenes comparables en Perú Compras para los últimos 180 días.
-                      </span>
-                    ) : (
-                      <span className="text-slate-700 dark:text-slate-200">
-                        <strong>Muestra:</strong> {marketRef.sampleSize} órd. ·{" "}
-                        <strong>Mediana:</strong> S/ {marketRef.median?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} ·{" "}
-                        <strong>Rango:</strong> S/ {marketRef.min?.toLocaleString("es-PE", { minimumFractionDigits: 2 })} – S/ {marketRef.max?.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                        {marketRef.latestDate ? ` · Corte: ${marketRef.latestDate.slice(0, 10)}` : ""}
-                        {marketRef.lowSampleWarning ? " (muestra reducida)" : ""}
-                      </span>
-                    )}
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleLookupMarketRef}
-                    disabled={loadingMarketRef}
-                    className="h-7 rounded-lg text-xs shrink-0"
-                  >
-                    {loadingMarketRef ? "Consultando..." : "Referencia Perú Compras"}
-                  </Button>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div>
-                  <Label className="text-xs text-slate-500">Precio Plataforma</Label>
-                  <div className="relative mt-1">
-                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs">S/</span>
-                    <Input
-                      type="number"
-                      step="0.0001"
-                      className="pl-7 rounded-xl"
-                      value={currentItem.platform_unit_price_with_tax || ""}
-                      onChange={(e) =>
-                        setCurrentItem((prev) => ({
-                          ...prev,
-                          platform_unit_price_with_tax: Number.parseFloat(e.target.value) || 0,
-                        }))
-                      }
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-xs text-slate-500">Precio Proveedor (Opc)</Label>
-                  <div className="relative mt-1">
-                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs">S/</span>
-                    <Input
-                      type="number"
-                      step="0.0001"
-                      className="pl-7 rounded-xl"
-                      value={currentItem.supplier_unit_price_with_tax || ""}
-                      onChange={(e) =>
-                        setCurrentItem((prev) => ({
-                          ...prev,
-                          supplier_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
-                        }))
-                      }
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-xs text-slate-500">Precio Oferta (Opc)</Label>
-                  <div className="relative mt-1">
-                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs">S/</span>
-                    <Input
-                      type="number"
-                      step="0.0001"
-                      className="pl-7 rounded-xl border-blue-200 focus:border-blue-400"
-                      value={currentItem.offer_unit_price_with_tax || ""}
-                      onChange={(e) =>
-                        setCurrentItem((prev) => ({
-                          ...prev,
-                          offer_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
-                        }))
-                      }
-                      placeholder="0.00"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <Label className="text-xs text-slate-500">Techo Presupuestal</Label>
-                  <div className="relative mt-1">
-                    <span className="absolute left-3 top-2.5 text-slate-400 text-xs">S/</span>
-                    <Input
-                      type="number"
-                      step="0.0001"
-                      className="pl-7 rounded-xl"
-                      value={currentItem.budget_ceiling_unit_price_with_tax || ""}
-                      onChange={(e) =>
-                        setCurrentItem((prev) => ({
-                          ...prev,
-                          budget_ceiling_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
-                        }))
-                      }
-                      placeholder="Max"
-                    />
-                  </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Costo proveedor</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">S/</span>
+                  <Input
+                    type="number"
+                    step="0.0001"
+                    className="pl-8 tabular-nums"
+                    value={currentItem.supplier_unit_price_with_tax || ""}
+                    onChange={(e) =>
+                      setCurrentItem((prev) => ({
+                        ...prev,
+                        supplier_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="0.00"
+                  />
                 </div>
               </div>
-
-              <Button
-                type="button"
-                onClick={addItem}
-                className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 text-white dark:bg-slate-100 dark:text-slate-900 shadow-lg shadow-slate-900/10"
-                disabled={!currentItem.product_id || !currentItem.quantity}
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                Agregar a la Lista
-              </Button>
+              <div className="space-y-1.5">
+                <Label className="text-xs text-foreground">Precio oferta</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">S/</span>
+                  <Input
+                    type="number"
+                    step="0.0001"
+                    className="pl-8 tabular-nums border-foreground/30"
+                    value={currentItem.offer_unit_price_with_tax || ""}
+                    onChange={(e) =>
+                      setCurrentItem((prev) => ({
+                        ...prev,
+                        offer_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="0.00"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Techo presupuestal</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">S/</span>
+                  <Input
+                    type="number"
+                    step="0.0001"
+                    className="pl-8 tabular-nums"
+                    value={currentItem.budget_ceiling_unit_price_with_tax || ""}
+                    onChange={(e) =>
+                      setCurrentItem((prev) => ({
+                        ...prev,
+                        budget_ceiling_unit_price_with_tax: e.target.value ? Number.parseFloat(e.target.value) : null,
+                      }))
+                    }
+                    placeholder="Máx."
+                  />
+                </div>
+              </div>
             </div>
 
-            {/* Lista de Productos */}
-            <AnimatePresence>
-              {items.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="space-y-4"
-                >
-                  <div className="rounded-xl border border-border overflow-hidden">
-                    <Table>
-                      <TableHeader className="bg-muted">
-                        <TableRow>
-                          <TableHead className="pl-4">Producto</TableHead>
-                          <TableHead className="text-center">Cant.</TableHead>
-                          <TableHead className="text-right">Unitario</TableHead>
-                          <TableHead className="text-right">Oferta</TableHead>
-                          <TableHead className="text-right">Total</TableHead>
-                          <TableHead className="w-[50px]"></TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {items.map((item, index) => (
-                          <TableRow key={index} className="hover:bg-slate-50/50">
-                            <TableCell className="pl-4">
-                              <div className="font-medium text-foreground">{item.product_name}</div>
-                              <div className="text-xs text-slate-500 font-mono">{item.product_code}</div>
-                            </TableCell>
-                            <TableCell className="text-center font-medium">{item.quantity}</TableCell>
-                            <TableCell className="text-right text-slate-500">
-                              S/ {item.platform_unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {item.offer_unit_price_with_tax ? (
-                                <span className="text-blue-600 font-bold">
-                                  S/ {item.offer_unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                                </span>
-                              ) : (
-                                <span className="text-slate-300">-</span>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right font-bold text-foreground">
-                              S/ {(item.offer_total_with_tax || item.platform_total).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                            </TableCell>
-                            <TableCell>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => removeItem(index)}
-                                className="h-8 w-8 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
-                  </div>
+            <Button
+              type="button"
+              onClick={addItem}
+              className="w-full rounded-xl"
+              disabled={!currentItem.product_id || !currentItem.quantity}
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Agregar a la lista
+            </Button>
+          </div>
 
-                  {/* Totales Cards */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Card className="border-none bg-muted shadow-sm">
-                      <CardContent className="p-4 text-center">
-                        <p className="text-xs uppercase text-slate-500 font-bold">Items</p>
-                        <p className="text-2xl font-bold text-slate-700 dark:text-slate-300">{totals.total_items}</p>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-none bg-muted shadow-sm">
-                      <CardContent className="p-4 text-center">
-                        <p className="text-xs uppercase text-slate-500 font-bold">Total Plataforma</p>
-                        <p className="text-lg font-bold text-slate-600">S/ {totals.platform_total.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-none bg-blue-50 dark:bg-blue-900/20 shadow-sm">
-                      <CardContent className="p-4 text-center">
-                        <p className="text-xs uppercase text-blue-500 font-bold">Total Ofertado</p>
-                        <p className="text-xl font-bold text-blue-700 dark:text-blue-300">S/ {totals.offer_total_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
-                      </CardContent>
-                    </Card>
-                    <Card className="border-none bg-emerald-50 dark:bg-emerald-900/20 shadow-sm">
-                      <CardContent className="p-4 text-center">
-                        <p className="text-xs uppercase text-emerald-600 font-bold">Comisión Estimada</p>
-                        <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">S/ {totals.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
-                      </CardContent>
-                    </Card>
+          {/* Lista de Productos */}
+          <AnimatePresence>
+            {items.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="space-y-3"
+              >
+                <div className="overflow-hidden rounded-xl border border-border divide-y divide-border">
+                  {items.map((item, index) => (
+                    <div key={index} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-foreground">{item.product_name}</p>
+                        <p className="mt-0.5 font-mono text-xs text-muted-foreground">
+                          {item.product_code} · Cant. {item.quantity} · Plat. S/ {item.platform_unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                          {item.offer_unit_price_with_tax ? ` · Oferta S/ ${item.offer_unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
+                        <span className="text-sm font-semibold tabular-nums text-foreground">
+                          S/ {(item.offer_total_with_tax || item.platform_total).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeItem(index)}
+                          className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Totales monocromos */}
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                    <p className="text-xs text-muted-foreground">Ítems</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-foreground">{totals.total_items}</p>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </CardContent>
-        </Card>
+                  <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                    <p className="text-xs text-muted-foreground">Total plataforma</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      S/ {totals.platform_total.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-3.5">
+                    <p className="text-xs text-muted-foreground">Total ofertado</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-foreground">
+                      S/ {totals.offer_total_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-border bg-card p-3.5">
+                    <p className="text-xs text-muted-foreground">Comisión estimada</p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      S/ {totals.commission_amount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </ClarityFormSection>
       </motion.div>
 
       {/* Información de Entrega y Estado */}
-      <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-none shadow-sm bg-card border-border">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-orange-500" /> Logística
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Label htmlFor="delivery_location">Lugar de Entrega *</Label>
-            <Textarea
-              id="delivery_location"
-              className="mt-1 rounded-xl resize-none"
-              rows={3}
-              value={formData.delivery_location}
-              onChange={(e) => setFormData((prev) => ({ ...prev, delivery_location: e.target.value }))}
-              placeholder="Dirección exacta de entrega..."
-              required
-            />
-          </CardContent>
-        </Card>
+      <motion.div variants={itemVariants}>
+        <ClarityFormSection
+          variant="compact"
+          title="Logística y condiciones"
+          description="Dirección de entrega, estado inicial, validez y notas"
+        >
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="delivery_location">Lugar de entrega *</Label>
+              <Textarea
+                id="delivery_location"
+                className="min-h-[112px] resize-none"
+                rows={4}
+                value={formData.delivery_location}
+                onChange={(e) => setFormData((prev) => ({ ...prev, delivery_location: e.target.value }))}
+                placeholder="Dirección exacta de entrega..."
+                required
+              />
+            </div>
 
-        <Card className="border-none shadow-sm bg-card border-border">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base flex items-center gap-2">
-              <FileText className="h-4 w-4 text-slate-500" /> Detalles Finales
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Estado</Label>
-                <Select
-                  value={formData.status}
-                  onValueChange={(value) => setFormData((prev) => ({ ...prev, status: value }))}
-                >
-                  <SelectTrigger className="mt-1 rounded-xl">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">Borrador</SelectItem>
-                    <SelectItem value="sent">Enviada</SelectItem>
-                    <SelectItem value="approved">Aprobada</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Válida Hasta</Label>
-                <div className="mt-1">
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Estado</Label>
+                  <Select
+                    value={formData.status}
+                    onValueChange={(value) => setFormData((prev) => ({ ...prev, status: value }))}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="draft">Borrador</SelectItem>
+                      <SelectItem value="sent">Enviada</SelectItem>
+                      <SelectItem value="approved">Aprobada</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Válida hasta</Label>
                   <DatePickerImproved
                     date={formData.valid_until}
                     setDate={(date) => setFormData((prev) => ({ ...prev, valid_until: date }))}
@@ -1007,111 +961,104 @@ export default function MultiProductQuotationForm({
                   />
                 </div>
               </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="observations">Observaciones</Label>
+                <Input
+                  id="observations"
+                  value={formData.observations}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, observations: e.target.value }))}
+                  placeholder="Notas adicionales..."
+                />
+              </div>
             </div>
-            <div>
-              <Label htmlFor="observations">Observaciones</Label>
-              <Input
-                id="observations"
-                className="mt-1 rounded-xl"
-                value={formData.observations}
-                onChange={(e) => setFormData((prev) => ({ ...prev, observations: e.target.value }))}
-                placeholder="Notas adicionales..."
-              />
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </ClarityFormSection>
       </motion.div>
 
       {/* Resumen económico y alertas de margen */}
       {items.length > 0 && (
         <motion.div variants={itemVariants}>
-          <Card className="border border-border bg-muted">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-emerald-600" /> Resumen económico y alertas
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                <div className="rounded-lg bg-card p-3 border border-border">
-                  <p className="text-xs text-muted-foreground">Total Oferta</p>
-                  <p className="font-bold">S/ {economics.finalTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div className="rounded-lg bg-card p-3 border border-border">
-                  <p className="text-xs text-muted-foreground">Costo Proveedor</p>
-                  <p className="font-bold">
-                    {economics.supplierTotal > 0
-                      ? `S/ ${economics.supplierTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
-                      : "Sin registrar"}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-card p-3 border border-border">
-                  <p className="text-xs text-muted-foreground">Margen Bruto Est.</p>
-                  <p className="font-bold text-emerald-700 dark:text-emerald-400">
-                    {economics.estimatedGrossMargin !== null && economics.estimatedMarginPct !== null
-                      ? `S/ ${economics.estimatedGrossMargin.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.estimatedMarginPct.toFixed(1)}%)`
-                      : "—"}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-card p-3 border border-border">
-                  <p className="text-xs text-muted-foreground">Contribución Neta</p>
-                  <p className={cn(
-                    "font-bold",
-                    economics.netMarginPct !== null && economics.netMarginPct < 0
-                      ? "text-red-600 dark:text-red-400"
-                      : economics.netMarginPct !== null && economics.netMarginPct < 10
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-indigo-700 dark:text-indigo-400",
-                  )}>
-                    {economics.netContribution !== null && economics.netMarginPct !== null
-                      ? `S/ ${economics.netContribution.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.netMarginPct.toFixed(1)}%)`
-                      : "—"}
-                  </p>
-                </div>
+          <ClarityFormSection
+            variant="compact"
+            title="Resumen económico"
+            description="Estimación automática de margen bruto y contribución neta"
+          >
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 text-sm">
+              <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                <p className="text-xs text-muted-foreground">Total oferta</p>
+                <p className="mt-1 font-bold tabular-nums text-foreground">
+                  S/ {economics.finalTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                </p>
               </div>
-              {economics.warnings.length > 0 && (
-                <div
-                  role="status"
-                  className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-1"
-                >
-                  {economics.warnings.map((w, idx) => (
-                    <p key={idx} className="flex items-start gap-2">
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                      <span>{w}</span>
-                    </p>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+              <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                <p className="text-xs text-muted-foreground">Costo proveedor</p>
+                <p className="mt-1 font-bold tabular-nums text-foreground">
+                  {economics.supplierTotal > 0
+                    ? `S/ ${economics.supplierTotal.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`
+                    : "Sin registrar"}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                <p className="text-xs text-muted-foreground">Margen bruto est.</p>
+                <p className="mt-1 font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                  {economics.estimatedGrossMargin !== null && economics.estimatedMarginPct !== null
+                    ? `S/ ${economics.estimatedGrossMargin.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.estimatedMarginPct.toFixed(1)}%)`
+                    : "—"}
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-muted/35 p-3.5">
+                <p className="text-xs text-muted-foreground">Contribución neta</p>
+                <p className={cn(
+                  "mt-1 font-bold tabular-nums",
+                  economics.netMarginPct !== null && economics.netMarginPct < 0
+                    ? "text-red-600 dark:text-red-400"
+                    : economics.netMarginPct !== null && economics.netMarginPct < 10
+                      ? "text-[#C2410C] dark:text-[#FDBA74]"
+                      : "text-emerald-700 dark:text-emerald-400",
+                )}>
+                  {economics.netContribution !== null && economics.netMarginPct !== null
+                    ? `S/ ${economics.netContribution.toLocaleString("es-PE", { minimumFractionDigits: 2 })} (${economics.netMarginPct.toFixed(1)}%)`
+                    : "—"}
+                </p>
+              </div>
+            </div>
+            {economics.warnings.length > 0 && (
+              <div
+                role="status"
+                className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200 space-y-1"
+              >
+                {economics.warnings.map((w, idx) => (
+                  <p key={idx} className="flex items-start gap-2">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                    <span>{w}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+          </ClarityFormSection>
         </motion.div>
       )}
 
       {/* Footer Actions */}
-      <motion.div variants={itemVariants} className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel || onSuccess}
-          className="rounded-xl px-6"
+      <motion.div variants={itemVariants}>
+        <ClarityFormFooter
+          note={items.length === 0 ? "Agrega al menos un producto para crear la cotización." : `${totals.total_items} unidad(es) en la propuesta.`}
         >
-          Cancelar
-        </Button>
-        <Button
-          type="submit"
-          disabled={loading || items.length === 0}
-          className="rounded-xl px-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10"
-        >
-          {loading ? (
-            <>
-              <span className="animate-spin mr-2">⟳</span> Procesando...
-            </>
-          ) : (
-            <>
-              <Check className="h-4 w-4 mr-2" /> Crear Cotización
-            </>
-          )}
-        </Button>
+          <Button type="button" variant="outline" onClick={onCancel || onSuccess} className="rounded-xl px-5">
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={loading || items.length === 0} className="rounded-xl px-6">
+            {loading ? (
+              <>
+                <span className="animate-spin mr-2">⟳</span> Procesando...
+              </>
+            ) : (
+              <>
+                <Check className="h-4 w-4 mr-1.5" /> Crear Cotización
+              </>
+            )}
+          </Button>
+        </ClarityFormFooter>
       </motion.div>
     </motion.form>
   )

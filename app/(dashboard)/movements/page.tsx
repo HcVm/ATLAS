@@ -313,165 +313,113 @@ export default function MovementsPage() {
             />
          </motion.div>
 
-         {/* Filters Card */}
-         <motion.div variants={itemVariants}>
-            <Card className="bg-card border-border overflow-hidden">
-               <CardContent className="p-4 sm:p-5">
-                  <div className="flex flex-col md:flex-row gap-3 md:items-center">
-                     <div className="relative flex-1">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input
-                           placeholder="Buscar por título, número o persona..."
-                           className="pl-9 h-9 bg-background border-input"
-                           value={searchQuery}
-                           onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                     </div>
-                     <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
-                        <SelectTrigger className="h-9 md:w-[240px] bg-background border-input">
-                           <SelectValue placeholder="Todos los departamentos" />
-                        </SelectTrigger>
-                        <SelectContent>
-                           <SelectItem value="all">Todos los departamentos</SelectItem>
-                           {departments.map((department) => (
-                              <SelectItem key={department.id} value={department.id}>
-                                 <div className="flex items-center gap-2">
-                                    <div className="w-2 h-2 rounded-full" style={{ backgroundColor: department.color || "#6B7280" }} />
-                                    {department.name}
-                                 </div>
-                              </SelectItem>
-                           ))}
-                        </SelectContent>
-                     </Select>
-                     <Badge variant="outline" className="w-fit rounded-full text-xs tabular-nums">
-                        {filteredMovements.length} movimientos
-                     </Badge>
-                  </div>
-               </CardContent>
-            </Card>
-         </motion.div>
-
-         {/* Legend Card */}
-         <motion.div variants={itemVariants}>
-            <Card className="shadow-sm bg-card rounded-xl">
-               <CardContent className="p-4">
-                  <div className="flex flex-wrap gap-2 items-center">
-                     <span className="text-xs font-semibold text-slate-500 uppercase mr-2">Departamentos:</span>
-                     {STANDARD_DEPARTMENTS.map((department) => (
-                        <DepartmentBadge key={`legend-${department.id}`} department={department} />
+         {/* Inline Filter Strip */}
+         <motion.div variants={itemVariants} className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 max-w-md">
+               <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+               <Input
+                  placeholder="Buscar por título, número o persona..."
+                  className="pl-9 bg-card"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+               />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+               <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                  <SelectTrigger className="w-[220px] bg-card">
+                     <SelectValue placeholder="Todos los departamentos" />
+                  </SelectTrigger>
+                  <SelectContent>
+                     <SelectItem value="all">Todos los departamentos</SelectItem>
+                     {departments.map((department) => (
+                        <SelectItem key={department.id} value={department.id}>
+                           <div className="flex items-center gap-2">
+                              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: department.color || "#6B7280" }} />
+                              {department.name}
+                           </div>
+                        </SelectItem>
                      ))}
-                  </div>
-               </CardContent>
-            </Card>
+                  </SelectContent>
+               </Select>
+               <span className="rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium tabular-nums text-muted-foreground">
+                  {filteredMovements.length} movimientos
+               </span>
+            </div>
          </motion.div>
 
-         {/* Content */}
-         <motion.div variants={itemVariants} className="space-y-4">
+         {/* Content Feed */}
+         <motion.div variants={itemVariants}>
             {loading ? (
-               Array.from({ length: 3 }).map((_, i) => (
-                  <Card key={i} className="shadow-sm bg-card rounded-xl overflow-hidden">
-                     <CardContent className="p-6 flex gap-4">
-                        <Skeleton className="h-12 w-12 rounded-full" />
+               <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                     <div key={i} className="flex items-center gap-4 px-5 py-4">
                         <div className="space-y-2 flex-1">
-                           <Skeleton className="h-4 w-[200px]" />
-                           <Skeleton className="h-4 w-[150px]" />
+                           <Skeleton className="h-4 w-[240px]" />
+                           <Skeleton className="h-3.5 w-[180px]" />
                         </div>
-                     </CardContent>
-                  </Card>
-               ))
-            ) : filteredMovements.length === 0 ? (
-               <Card className="bg-card rounded-2xl p-12 text-center">
-                  <div className="flex flex-col items-center justify-center gap-4">
-                     <div className="p-4 bg-muted rounded-full">
-                        <RefreshCw className="h-8 w-8 text-slate-400" />
+                        <Skeleton className="h-6 w-28 rounded-full" />
                      </div>
-                     <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-200">No se encontraron movimientos</h3>
-                     <p className="text-slate-500 max-w-md mx-auto">
-                        No hay registros que coincidan con tus filtros. Intenta ajustar la búsqueda o actualizar la lista.
-                     </p>
-                     <Button variant="outline" onClick={() => { setSearchQuery(""); setDepartmentFilter("all"); }} className="mt-4 rounded-xl">
-                        Limpiar Filtros
-                     </Button>
-                  </div>
-               </Card>
-            ) : (
-               <AnimatePresence>
-                  {filteredMovements.map((movement, index) => (
-                     <motion.div
-                        key={movement.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                     >
-                        <Card className="group hover:shadow-md transition-all duration-300 bg-card rounded-xl overflow-hidden hover:-translate-y-[2px]">
-                           <CardContent className="p-0">
-                              <div className="flex flex-col md:flex-row">
-                                 {/* Left Status Stripe */}
-                                 <div className="w-full md:w-2 bg-slate-200 dark:bg-slate-700 group-hover:bg-indigo-500 transition-colors" />
-
-                                 <div className="flex-1 p-5 sm:p-6">
-                                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-4">
-                                       <div className="space-y-1">
-                                          {movement.documents ? (
-                                             <Link href={`/documents/${movement.document_id}`} className="flex items-center gap-2 group/link">
-                                                <h3 className="text-lg font-bold text-foreground group-hover/link:text-indigo-600 transition-colors">
-                                                   {movement.documents.title || "Documento sin título"}
-                                                </h3>
-                                                <ArrowUpRight className="h-4 w-4 text-slate-400 opacity-0 group-hover/link:opacity-100 transition-opacity" />
-                                             </Link>
-                                          ) : (
-                                             <span className="text-slate-400 italic">Documento eliminado</span>
-                                          )}
-                                          <div className="flex items-center gap-3 text-sm text-slate-500">
-                                             <Badge variant="outline" className="font-mono text-[10px] h-5">
-                                                #{movement.documents?.document_number || "S/N"}
-                                             </Badge>
-                                             <span className="flex items-center gap-1">
-                                                <Calendar className="h-3 w-3" />
-                                                {format(new Date(movement.created_at), "dd MMM, HH:mm", { locale: es })}
-                                             </span>
-                                          </div>
-                                       </div>
-
-                                       {movement.documents && (
-                                          <Button variant="ghost" size="sm" asChild className="rounded-lg text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-900/20">
-                                             <Link href={`/documents/${movement.document_id}`}>
-                                                Ver Detalles
-                                             </Link>
-                                          </Button>
-                                       )}
-                                    </div>
-
-                                    <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-800/50 mb-4">
-                                       <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start">
-                                          <DepartmentBadge department={movement.from_departments} />
-                                          <ArrowRight className="h-4 w-4 text-slate-400" />
-                                          <DepartmentBadge department={movement.to_departments} isDestination />
-                                       </div>
-                                    </div>
-
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm">
-                                       <div className="flex items-center gap-2 text-muted-foreground">
-                                          <div className="w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center">
-                                             <User className="h-3 w-3" />
-                                          </div>
-                                          <span className="font-medium">{movement.profiles?.full_name || "Usuario desconocido"}</span>
-                                       </div>
-
-                                       {movement.notes && (
-                                          <div className="flex items-start gap-2 max-w-md bg-amber-50 dark:bg-amber-900/10 text-amber-800 dark:text-amber-200 px-3 py-1.5 rounded-lg text-xs">
-                                             <MessageSquare className="h-3 w-3 mt-0.5 shrink-0" />
-                                             <span className="italic line-clamp-1">{movement.notes}</span>
-                                          </div>
-                                       )}
-                                    </div>
-                                 </div>
-                              </div>
-                           </CardContent>
-                        </Card>
-                     </motion.div>
                   ))}
-               </AnimatePresence>
+               </div>
+            ) : filteredMovements.length === 0 ? (
+               <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+                  <RefreshCw className="mb-3 h-7 w-7 text-muted-foreground/60" />
+                  <h3 className="text-base font-semibold text-foreground">No se encontraron movimientos</h3>
+                  <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                     No hay registros que coincidan con tus filtros actuales.
+                  </p>
+                  <Button variant="outline" size="sm" onClick={() => { setSearchQuery(""); setDepartmentFilter("all"); }} className="mt-4 rounded-xl">
+                     Limpiar filtros
+                  </Button>
+               </div>
+            ) : (
+               <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                  <AnimatePresence>
+                     {filteredMovements.map((movement) => (
+                        <div
+                           key={movement.id}
+                           className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 lg:flex-row lg:items-center lg:justify-between"
+                        >
+                           <div className="min-w-0 flex-1 space-y-1">
+                              {movement.documents ? (
+                                 <Link href={`/documents/${movement.document_id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground hover:underline">
+                                    <span className="truncate">{movement.documents.title || "Documento sin título"}</span>
+                                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                 </Link>
+                              ) : (
+                                 <span className="text-sm italic text-muted-foreground">Documento eliminado</span>
+                              )}
+                              <p className="truncate text-xs text-muted-foreground">
+                                 <span className="font-mono">#{movement.documents?.document_number || "S/N"}</span>
+                                 {" · "}
+                                 {movement.profiles?.full_name || "Usuario desconocido"}
+                                 {" · "}
+                                 {format(new Date(movement.created_at), "dd MMM, HH:mm", { locale: es })}
+                              </p>
+                              {movement.notes && (
+                                 <p className="line-clamp-1 text-xs italic text-muted-foreground">
+                                    “{movement.notes}”
+                                 </p>
+                              )}
+                           </div>
+
+                           <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                              <DepartmentBadge department={movement.from_departments} />
+                              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                              <DepartmentBadge department={movement.to_departments} isDestination />
+                           </div>
+
+                           <div className="flex items-center justify-end lg:shrink-0">
+                              {movement.documents && (
+                                 <Button variant="outline" size="sm" asChild className="h-8 rounded-lg px-3 text-xs">
+                                    <Link href={`/documents/${movement.document_id}`}>Ver documento</Link>
+                                 </Button>
+                              )}
+                           </div>
+                        </div>
+                     ))}
+                  </AnimatePresence>
+               </div>
             )}
          </motion.div>
       </motion.div>

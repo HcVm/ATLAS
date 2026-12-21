@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
@@ -272,12 +272,11 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 space-y-5">
       <ClarityPageHeader
         eyebrow="Actividad"
         title="Notificaciones"
         description="Avisos del sistema y actualizaciones pendientes"
-        className="mb-6"
         actions={
           <>
             <Button variant="outline" size="sm" onClick={handleRefresh} className="h-9">
@@ -295,169 +294,120 @@ export default function NotificationsPage() {
         }
       />
 
-      <Card className="border-border bg-card">
-        <CardHeader className="pb-3 p-4 sm:p-6">
-          <CardTitle className="flex items-center gap-2 text-lg sm:text-xl">
-            <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-slate-600 to-slate-700 text-white shadow-lg self-start">
-              <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
-            </div>
-            <span className="sm:hidden text-slate-700 dark:text-slate-200">Notificaciones</span>
-            <span className="hidden sm:inline text-slate-700 dark:text-slate-200">Centro de notificaciones</span>
-          </CardTitle>
-          <CardDescription className="text-sm sm:text-base text-muted-foreground">
-            Revisa tus notificaciones y actualizaciones del sistema
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-4 sm:p-6">
-          <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="mb-4 bg-muted w-full grid grid-cols-3">
-              <TabsTrigger
-                value="all"
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-600 data-[state=active]:to-slate-700 data-[state=active]:text-white transition-all duration-300 text-xs sm:text-sm text-slate-600"
-              >
-                <span className="sm:hidden">Todas</span>
-                <span className="hidden sm:inline">Todas</span>
-                {counts.all > 0 && (
-                  <Badge
-                    variant="secondary"
-                    className="ml-1 bg-slate-200 text-slate-700 dark:bg-slate-600 dark:text-slate-200 text-xs"
-                  >
-                    {counts.all}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger
-                value="unread"
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-700 data-[state=active]:to-slate-800 data-[state=active]:text-white transition-all duration-300 text-xs sm:text-sm text-slate-600"
-              >
-                <span className="sm:hidden">No leídas</span>
-                <span className="hidden sm:inline">No leídas</span>
-                {counts.unread > 0 && (
-                  <Badge
-                    variant="destructive"
-                    className="ml-1 bg-gradient-to-r from-slate-700 to-slate-800 text-white shadow-md text-xs"
-                  >
-                    {counts.unread}
-                  </Badge>
-                )}
-              </TabsTrigger>
-              <TabsTrigger
-                value="read"
-                className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-slate-500 data-[state=active]:to-slate-600 data-[state=active]:text-white transition-all duration-300 text-xs sm:text-sm text-slate-600"
-              >
-                <span className="sm:hidden">Leídas</span>
-                <span className="hidden sm:inline">Leídas</span>
-                {counts.read > 0 && (
-                  <Badge
-                    variant="outline"
-                    className="ml-1 border-slate-300 text-slate-600 dark:border-slate-600 dark:text-slate-400 text-xs"
-                  >
-                    {counts.read}
-                  </Badge>
-                )}
-              </TabsTrigger>
-            </TabsList>
+      {/* Interactive Filter Cards */}
+      <div className="grid grid-cols-3 gap-3.5">
+        <ClarityFilterCard
+          label="Todas"
+          value={counts.all}
+          note="Historial reciente"
+          tone="neutral"
+          active={activeTab === "all"}
+          onClick={() => setActiveTab("all")}
+        />
+        <ClarityFilterCard
+          label="No leídas"
+          value={counts.unread}
+          note="Por revisar"
+          tone="coral"
+          active={activeTab === "unread"}
+          onClick={() => setActiveTab("unread")}
+        />
+        <ClarityFilterCard
+          label="Leídas"
+          value={counts.read}
+          note="Revisadas"
+          tone="emerald"
+          active={activeTab === "read"}
+          onClick={() => setActiveTab("read")}
+        />
+      </div>
 
-            {["all", "unread", "read"].map((tab) => (
-              <TabsContent key={tab} value={tab} className="space-y-4">
-                {loading ? (
-                  <div className="flex items-center justify-center py-10">
-                    <div className="flex flex-col items-center gap-3">
-                      <Loader2 className="h-8 w-8 animate-spin text-slate-600" />
-                      <p className="text-slate-500">Cargando notificaciones...</p>
-                    </div>
+      {/* Clean Monochrome Feed */}
+      {loading ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-border bg-card py-16 gap-3">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <p className="text-sm text-muted-foreground">Cargando notificaciones...</p>
+        </div>
+      ) : notifications.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+          <Bell className="mb-3 h-7 w-7 text-muted-foreground/60" />
+          <p className="text-sm font-medium text-foreground">
+            No hay notificaciones {activeTab === "unread" ? "no leídas" : activeTab === "read" ? "leídas" : ""}
+          </p>
+        </div>
+      ) : (
+        <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+          {notifications.map((notification) => (
+            <div
+              key={notification.id}
+              onClick={() => isNavigable(notification) && handleNotificationClick(notification)}
+              className={`flex items-start justify-between gap-4 px-5 py-4 transition-colors ${
+                isNavigable(notification) ? "cursor-pointer hover:bg-muted/40" : ""
+              } ${!notification.read ? "bg-card" : "bg-muted/15"}`}
+            >
+              <div className="flex min-w-0 flex-1 items-start gap-3">
+                <span
+                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${
+                    !notification.read ? "bg-[#F49050]" : "bg-zinc-300 dark:bg-zinc-700"
+                  }`}
+                />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className={`truncate text-sm ${!notification.read ? "font-semibold text-foreground" : "font-medium text-foreground/80"}`}>
+                      {notification.title}
+                    </h3>
+                    {notification.type && (
+                      <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        {getNotificationTypeLabel(notification.type)}
+                      </span>
+                    )}
+                    {isNavigable(notification) && (
+                      <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                    )}
                   </div>
-                ) : notifications.length === 0 ? (
-                  <div className="text-center py-10">
-                    <div className="p-3 sm:p-4 rounded-full bg-muted w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 flex items-center justify-center">
-                      <Bell className="h-8 w-8 sm:h-12 sm:w-12 text-slate-400 opacity-60" />
-                    </div>
-                    <p className="mt-2 text-slate-500 text-base sm:text-lg">
-                      No hay notificaciones {tab === "unread" ? "no leídas" : tab === "read" ? "leídas" : ""}
+                  <p className="text-xs leading-relaxed text-muted-foreground break-words">
+                    {notification.message}
+                  </p>
+                  {notification.created_at && (
+                    <p className="text-[11px] text-muted-foreground/80">
+                      {format(new Date(notification.created_at), "d 'de' MMMM, yyyy 'a las' HH:mm", { locale: es })}
                     </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3 sm:space-y-4">
-                    {notifications.map((notification) => (
-                      <div
-                        key={notification.id}
-                        className={`p-3 sm:p-4 rounded-lg border transition-all duration-300 hover:shadow-lg hover:scale-[1.02] ${
-                          notification.read
-                            ? "bg-gradient-to-r from-slate-50/50 to-slate-100/50 dark:from-slate-900/20 dark:to-slate-800/20 border-slate-200 dark:border-slate-700"
-                            : "bg-gradient-to-r from-white via-slate-50/30 to-slate-100/50 dark:from-slate-900/40 dark:via-slate-800/20 dark:to-slate-700/20 border-slate-300 dark:border-slate-600 shadow-md"
-                        } ${
-                          isNavigable(notification)
-                            ? "cursor-pointer hover:bg-gradient-to-r hover:from-slate-100/50 hover:to-slate-200/50 dark:hover:from-slate-800/30 dark:hover:to-slate-700/30"
-                            : ""
-                        }`}
-                        onClick={() => isNavigable(notification) && handleNotificationClick(notification)}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="space-y-1 flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="font-medium text-sm sm:text-lg truncate text-slate-700">
-                                {notification.title}
-                              </h3>
-                              {notification.type && (
-                                <Badge
-                                  className={`text-xs shadow-sm transition-all duration-300 hover:scale-105 ${getNotificationTypeColor(notification.type)}`}
-                                >
-                                  {getNotificationTypeLabel(notification.type)}
-                                </Badge>
-                              )}
-                              {isNavigable(notification) && (
-                                <div className="p-1 rounded-md bg-gradient-to-br from-slate-600 to-slate-700 text-white">
-                                  <ExternalLink className="h-3 w-3" />
-                                </div>
-                              )}
-                            </div>
-                            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed break-words">
-                              {notification.message}
-                            </p>
-                            <div className="text-xs text-slate-400 flex items-center gap-1">
-                              <span className="w-1 h-1 rounded-full bg-slate-400"></span>
-                              {notification.created_at &&
-                                format(new Date(notification.created_at), "d 'de' MMMM, yyyy 'a las' HH:mm", {
-                                  locale: es,
-                                })}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-1 flex-shrink-0">
-                            {!notification.read && (
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 hover:bg-slate-100 hover:text-slate-700 transition-all duration-300 hover:scale-110 text-slate-500"
-                                onClick={(e) => {
-                                  e.stopPropagation()
-                                  handleMarkAsRead(notification.id)
-                                }}
-                              >
-                                <Check className="h-4 w-4" />
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all duration-300 hover:scale-110"
-                              onClick={(e) => {
-                                e.stopPropagation()
-                                handleDelete(notification.id)
-                              }}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                {!notification.read && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground"
+                    title="Marcar como leída"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      handleMarkAsRead(notification.id)
+                    }}
+                  >
+                    <Check className="h-4 w-4" />
+                  </Button>
                 )}
-              </TabsContent>
-            ))}
-          </Tabs>
-        </CardContent>
-      </Card>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 rounded-lg text-muted-foreground hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/30"
+                  title="Eliminar"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDelete(notification.id)
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

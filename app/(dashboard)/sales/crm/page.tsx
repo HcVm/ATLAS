@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { AlertDialogContent } from "@/components/ui/alert-dialog"
 import { AlertDialogAction } from "@/components/ui/alert-dialog"
@@ -394,29 +394,36 @@ export default function CRMPage() {
             />
           </motion.div>
 
-          {/* Search Bar */}
-          <motion.div variants={itemVariants}>
-            <div className="relative max-w-2xl mx-auto">
-              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl blur-lg opacity-20 dark:opacity-40" />
-              <Card className="relative bg-card border-border rounded-2xl overflow-hidden">
-                <CardContent className="p-2">
-                  <div className="relative flex items-center">
-                    <Search className="absolute left-4 h-5 w-5 text-slate-400" />
-                    <Input
-                      placeholder="Buscar por nombre, RUC, dirección, email o contacto..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-12 bg-transparent border-none h-12 text-lg focus-visible:ring-0 placeholder:text-slate-400"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+          {/* Clean Search Bar */}
+          <motion.div variants={itemVariants} className="relative max-w-lg">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre, RUC, dirección, email o contacto..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
           </motion.div>
 
-          {/* Stats Overview (Optional enhancement) */}
-          <motion.div variants={itemVariants} className="grid grid-cols-2 md:grid-cols-4 gap-4">
-             {/* Simple stats could go here if we calculated them, for now we skip to keep it clean */}
+          {/* Status Overview */}
+          <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
+            {Object.entries(statusOrder)
+              .sort(([, a], [, b]) => a - b)
+              .slice(0, 4)
+              .map(([status]) => (
+                <ClarityFilterCard
+                  key={status}
+                  label={statusLabels[status as keyof typeof statusLabels]}
+                  value={groupedClients[status]?.length || 0}
+                  tone={
+                    status === "contactado" || status === "cliente"
+                      ? "emerald"
+                      : status === "por_contactar" || status === "negociando"
+                        ? "coral"
+                        : "neutral"
+                  }
+                />
+              ))}
           </motion.div>
 
           {/* Clients by Status */}
@@ -469,18 +476,13 @@ export default function CRMPage() {
                     const statusClientsCount = groupedClients[status]?.length || 0
                     return (
                       <motion.div key={status} variants={itemVariants} className="space-y-3">
-                        <div className="flex items-center gap-3">
-                          <div className="p-2 rounded-lg bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm shadow-sm">
-                            <h2 className="text-xl font-bold text-foreground">
-                              {statusLabels[status as keyof typeof statusLabels]}
-                            </h2>
-                          </div>
-                          <Badge
-                            variant="secondary"
-                            className="bg-accent text-primary font-bold px-3 py-1 rounded-full border border-indigo-200 dark:border-indigo-800"
-                          >
+                        <div className="flex items-center gap-2.5">
+                          <h2 className="text-base font-semibold tracking-tight text-foreground">
+                            {statusLabels[status as keyof typeof statusLabels]}
+                          </h2>
+                          <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
                             {statusClientsCount}
-                          </Badge>
+                          </span>
                         </div>
 
                         {statusClientsCount === 0 ? (
@@ -516,71 +518,60 @@ export default function CRMPage() {
                               ))}
                             </div>
                            ) : (
-                              <div className="bg-card rounded-xl border border-border overflow-hidden">
-                                 <Table>
-                                    <TableHeader className="bg-muted">
-                                       <TableRow>
-                                          <TableHead>Cliente</TableHead>
-                                          <TableHead>RUC</TableHead>
-                                          <TableHead>Contacto</TableHead>
-                                          <TableHead>Email</TableHead>
-                                          <TableHead className="text-right">Acciones</TableHead>
-                                       </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                       {(groupedClients[status] || []).map((client, index) => (
-                                          <TableRow key={client.id} className="hover:bg-white/50 dark:hover:bg-slate-800/50">
-                                             <TableCell className="font-medium text-slate-700 dark:text-slate-200">
-                                                {client.name}
-                                             </TableCell>
-                                             <TableCell className="font-mono text-xs text-slate-500">{client.ruc}</TableCell>
-                                             <TableCell className="text-muted-foreground">{client.contact_person || "---"}</TableCell>
-                                             <TableCell className="text-slate-500 text-xs">{client.email || "---"}</TableCell>
-                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-2">
-                                                   <Button 
-                                                      size="sm" 
-                                                      variant="ghost" 
-                                                      onClick={() => setFollowUpClient(client)}
-                                                      className="h-8 px-2 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 dark:text-slate-400 dark:hover:bg-indigo-900/20"
-                                                   >
-                                                      <MessageSquare className="h-4 w-4 mr-2" />
-                                                      Seguimiento
-                                                   </Button>
-                                                   
-                                                   <DropdownMenu>
-                                                      <DropdownMenuTrigger asChild>
-                                                         <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">
-                                                            <MoreHorizontal className="h-4 w-4" />
-                                                         </Button>
-                                                      </DropdownMenuTrigger>
-                                                      <DropdownMenuContent align="end">
-                                                         <DropdownMenuItem onClick={() => handleGenerateLetter(client)}>
-                                                            <FileText className="h-4 w-4 mr-2" />
-                                                            Generar Carta
-                                                         </DropdownMenuItem>
-                                                         <DropdownMenuItem onClick={() => {
-                                                            setEditingClient(client)
-                                                            setShowCreateForm(true)
-                                                         }}>
-                                                            <Edit className="h-4 w-4 mr-2" />
-                                                            Editar
-                                                         </DropdownMenuItem>
-                                                         <DropdownMenuItem 
-                                                            onClick={() => setDeletingClient(client)}
-                                                            className="text-red-600 focus:text-red-600"
-                                                         >
-                                                            <Trash2 className="h-4 w-4 mr-2" />
-                                                            Eliminar
-                                                         </DropdownMenuItem>
-                                                      </DropdownMenuContent>
-                                                   </DropdownMenu>
-                                                </div>
-                                             </TableCell>
-                                          </TableRow>
-                                       ))}
-                                    </TableBody>
-                                 </Table>
+                              <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                                {(groupedClients[status] || []).map((client) => (
+                                  <div
+                                    key={client.id}
+                                    className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                                  >
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                      <p className="truncate text-sm font-semibold text-foreground">{client.name}</p>
+                                      <p className="truncate font-mono text-xs text-muted-foreground">
+                                        RUC {client.ruc}
+                                        {client.contact_person ? ` · ${client.contact_person}` : ""}
+                                        {client.email ? ` · ${client.email}` : ""}
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center justify-end gap-1.5 sm:shrink-0">
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => setFollowUpClient(client)}
+                                        className="h-8 rounded-lg px-3 text-xs"
+                                      >
+                                        <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
+                                        Seguimiento
+                                      </Button>
+                                      <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground">
+                                            <MoreHorizontal className="h-4 w-4" />
+                                          </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end" className="rounded-xl">
+                                          <DropdownMenuItem onClick={() => handleGenerateLetter(client)}>
+                                            <FileText className="h-4 w-4 mr-2" />
+                                            Generar Carta
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem onClick={() => {
+                                            setEditingClient(client)
+                                            setShowCreateForm(true)
+                                          }}>
+                                            <Edit className="h-4 w-4 mr-2" />
+                                            Editar
+                                          </DropdownMenuItem>
+                                          <DropdownMenuItem
+                                            onClick={() => setDeletingClient(client)}
+                                            className="text-red-600 focus:text-red-600"
+                                          >
+                                            <Trash2 className="h-4 w-4 mr-2" />
+                                            Eliminar
+                                          </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                      </DropdownMenu>
+                                    </div>
+                                  </div>
+                                ))}
                               </div>
                            )
                         )}

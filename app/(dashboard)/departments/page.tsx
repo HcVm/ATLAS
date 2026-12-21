@@ -251,249 +251,118 @@ export default function DepartmentsPage() {
         </Card>
       )}
 
-      <Card className="shadow-xl border-border bg-card overflow-hidden">
-        <CardContent className="p-6">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-              <Input
-                placeholder="Buscar departamentos..."
-                className="pl-10 h-10 bg-card border-border focus:ring-2 focus:ring-slate-500/20 transition-all duration-300 rounded-xl"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-          </div>
+      {/* Inline Search */}
+      <div className="relative max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar departamentos..."
+          className="pl-9 bg-card"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </div>
 
-          {failed ? (
-            <div role="alert" className="p-6">No se pudieron cargar los departamentos.
-              <Button onClick={fetchDepartments}>Reintentar</Button></div>
-          ) : loading ? (
-            <div className="text-center py-20">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-600 dark:border-slate-400 mx-auto"></div>
-              <p className="mt-4 text-muted-foreground animate-pulse">Cargando departamentos...</p>
-            </div>
-          ) : filteredDepartments.length === 0 ? (
-            <div className="text-center py-20 bg-muted rounded-2xl border border-dashed border-border">
-              <div className="p-4 rounded-full bg-muted w-20 h-20 mx-auto mb-4 flex items-center justify-center shadow-sm">
-                <Building2 className="h-10 w-10 text-slate-400" />
-              </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">
-                No hay departamentos
-              </h3>
-              <p className="text-muted-foreground max-w-sm mx-auto">
-                {isGeneralView
-                  ? "No se encontraron departamentos en el sistema."
-                  : `No hay departamentos para ${selectedCompany?.name || "esta empresa"}.`}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-10">
-              {sortedCompanyIds.map((companyId) => {
-                const group = groupedDepartments[companyId]
-                return (
-                  <div key={companyId} className="space-y-4">
-                    {/* Company Header - Only show if in General View or if there are multiple companies (which shouldn't happen in single view but safe to keep) */}
-                    {isGeneralView && (
-                      <div className="flex items-center gap-3 pb-2 border-b border-slate-100 dark:border-slate-800">
-                        <div className="h-8 w-8 rounded-lg bg-muted flex items-center justify-center text-slate-500">
-                           <Building2 className="h-4 w-4" />
-                        </div>
-                        <div>
-                           <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
-                             {group.name}
-                             <Badge variant="secondary" className="text-xs font-normal bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                                {group.departments[0].groupTotal}
-                             </Badge>
-                           </h3>
-                           {group.code && <p className="text-xs text-slate-400 font-mono">{group.code}</p>}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Vista de Tabla para Escritorio (md y superior) */}
-                    <div className="hidden md:block rounded-xl border border-border overflow-hidden shadow-sm bg-card">
-                      <div className="overflow-x-auto">
-                        <Table>
-                          <TableHeader>
-                            <TableRow className="bg-muted border-b border-border hover:bg-slate-100/50 dark:hover:bg-slate-800/50">
-                              <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4 pl-6">
-                                Departamento
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4">
-                                Descripción
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4">
-                                Color
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4">
-                                Usuarios
-                              </TableHead>
-                              <TableHead className="font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4">
-                                Fecha de creación
-                              </TableHead>
-                              <TableHead className="text-right font-semibold text-slate-700 dark:text-slate-200 text-xs uppercase tracking-wider py-4 pr-6">
-                                Acciones
-                              </TableHead>
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {group.departments.map((dept) => (
-                              <TableRow
-                                key={dept.id}
-                                className="border-b border-slate-100/60 dark:border-slate-800/60 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors duration-200 group"
-                              >
-                                <TableCell className="p-4 pl-6">
-                                  <div className="flex items-center space-x-3">
-                                    <div
-                                      className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-lg shadow-black/10 transition-transform duration-300 group-hover:scale-105 flex-shrink-0"
-                                      style={{
-                                        background: `linear-gradient(135deg, ${dept.color || "#6B7280"}, ${dept.color ? dept.color + "dd" : "#4B5563"})`,
-                                      }}
-                                    >
-                                      <Building2 className="h-5 w-5" />
-                                    </div>
-                                    <div className="font-semibold text-foreground text-sm">
-                                      {dept.name}
-                                    </div>
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-muted-foreground text-sm p-4 max-w-xs truncate font-medium">
-                                  {dept.description || <span className="text-slate-300 dark:text-slate-600 italic">Sin descripción</span>}
-                                </TableCell>
-                                <TableCell className="p-4">
-                                  <div className="flex items-center gap-2">
-                                    <div
-                                      className="w-4 h-4 rounded-full border border-border shadow-sm ring-1 ring-white dark:ring-slate-950"
-                                      style={{ backgroundColor: dept.color || "#6B7280" }}
-                                    />
-                                    <span className="text-xs text-muted-foreground font-mono hidden lg:inline bg-muted px-1.5 py-0.5 rounded">
-                                      {dept.color || "#6B7280"}
-                                    </span>
-                                  </div>
-                                </TableCell>
-                                <TableCell className="p-4">
-                                  <div className="flex items-center gap-2">
-                                    <div className="p-1.5 rounded-lg bg-muted text-muted-foreground">
-                                      <Users className="h-3.5 w-3.5" />
-                                    </div>
-                                    <span className="font-semibold text-slate-700 dark:text-slate-200 text-sm">
-                                      {dept.userCount || 0}
-                                    </span>
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-muted-foreground text-xs p-4">
-                                  <div className="flex items-center gap-2">
-                                      <Calendar className="h-3.5 w-3.5 opacity-70" />
-                                      {new Date(dept.created_at).toLocaleDateString("es-ES", { day: '2-digit', month: 'short', year: 'numeric' })}
-                                  </div>
-                                </TableCell>
-                                <TableCell className="text-right p-4 pr-6">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all"
-                                      >
-                                        <MoreHorizontal className="h-4 w-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent
-                                      align="end"
-                                      className="w-48 p-1 shadow-xl border-border bg-card rounded-xl"
-                                    >
-                                      <DropdownMenuItem
-                                        onClick={() => router.push(`/departments/edit/${dept.id}`)}
-                                        className="rounded-lg focus:bg-slate-100 dark:focus:bg-slate-800 cursor-pointer py-2"
-                                      >
-                                        <Edit className="mr-2 h-4 w-4 text-blue-500" />
-                                        <span className="font-medium">Editar</span>
-                                      </DropdownMenuItem>
-                                      <DropdownMenuSeparator className="bg-slate-200/50 dark:bg-slate-800/50" />
-                                      <DropdownMenuItem
-                                        onClick={() => handleDeleteClick(dept)}
-                                        className="rounded-lg text-red-600 focus:text-red-600 focus:bg-red-50 dark:focus:bg-red-950/30 cursor-pointer py-2"
-                                      >
-                                        <Trash2 className="mr-2 h-4 w-4" />
-                                        <span className="font-medium">Eliminar</span>
-                                      </DropdownMenuItem>
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    </div>
-
-                    {/* Vista de Tarjetas para Móvil (hasta md) */}
-                    <div className="grid grid-cols-1 gap-4 md:hidden">
-                      {group.departments.map((dept) => (
-                        <div key={dept.id} className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-sm">
-                          <div className="flex justify-between items-start gap-4">
-                            <div className="flex items-center gap-3 font-bold">
-                              <div
-                                className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-lg flex-shrink-0"
-                                style={{
-                                  background: `linear-gradient(135deg, ${dept.color || "#6B7280"}, ${dept.color ? dept.color + "dd" : "#4B5563"})`,
-                                }}
-                              >
-                                <Building2 className="h-5 w-5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                  <h3 className="flex-1 break-words text-base font-bold text-foreground leading-tight">{dept.name}</h3>
-                                  {dept.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-1">{dept.description}</p>}
-                              </div>
-                            </div>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="-mt-1 -mr-1 h-8 w-8 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
-                                  <MoreHorizontal className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end" className="w-48 shadow-xl border-border bg-card rounded-xl">
-                                <DropdownMenuItem onClick={() => router.push(`/departments/edit/${dept.id}`)} className="py-2.5">
-                                  <Edit className="mr-2 h-4 w-4 text-blue-500" /> Editar
-                                </DropdownMenuItem>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  onClick={() => handleDeleteClick(dept)}
-                                  className="text-red-600 focus:text-red-600 focus:bg-red-50 py-2.5"
-                                >
-                                  <Trash2 className="mr-2 h-4 w-4" /> Eliminar
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-
-                          <div className="border-t border-slate-100/60 dark:border-slate-800/60 pt-3 space-y-2 text-sm">
-                            <div className="flex justify-between items-center">
-                              <span className="text-muted-foreground text-xs flex items-center gap-1.5">
-                                <Users className="h-3.5 w-3.5" />
-                                Usuarios
-                              </span>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">{dept.userCount || 0}</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                              <span className="text-muted-foreground text-xs flex items-center gap-1.5">
-                                  <Calendar className="h-3.5 w-3.5" />
-                                  Creado
-                              </span>
-                              <span className="font-medium text-slate-700 dark:text-slate-200">{new Date(dept.created_at).toLocaleDateString("es-ES")}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+      {failed ? (
+        <div role="alert" className="rounded-2xl border border-border bg-card p-8 text-center">
+          <p className="text-sm text-foreground">No se pudieron cargar los departamentos.</p>
+          <Button variant="outline" size="sm" className="mt-3 rounded-xl" onClick={fetchDepartments}>Reintentar</Button>
+        </div>
+      ) : loading ? (
+        <div className="rounded-2xl border border-border bg-card py-20 text-center">
+          <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-border border-t-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">Cargando departamentos...</p>
+        </div>
+      ) : filteredDepartments.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+          <Building2 className="mx-auto mb-3 h-7 w-7 text-muted-foreground/60" />
+          <h3 className="text-base font-semibold text-foreground">No hay departamentos</h3>
+          <p className="mt-1 max-w-sm mx-auto text-sm text-muted-foreground">
+            {isGeneralView
+              ? "No se encontraron departamentos en el sistema."
+              : `No hay departamentos para ${selectedCompany?.name || "esta empresa"}.`}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {sortedCompanyIds.map((companyId) => {
+            const group = groupedDepartments[companyId]
+            return (
+              <div key={companyId} className="space-y-3">
+                {isGeneralView && (
+                  <div className="flex items-center gap-2.5">
+                    <h3 className="text-base font-semibold tracking-tight text-foreground">{group.name}</h3>
+                    <span className="rounded-full border border-border bg-muted/60 px-2 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
+                      {group.departments[0].groupTotal}
+                    </span>
+                    {group.code && <span className="font-mono text-xs text-muted-foreground">{group.code}</span>}
                   </div>
-                )
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                )}
+
+                <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                  {group.departments.map((dept) => (
+                    <div
+                      key={dept.id}
+                      className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                        <span
+                          className="h-3 w-3 shrink-0 rounded-full border border-black/10"
+                          style={{ backgroundColor: dept.color || "#71717A" }}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-foreground">{dept.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {dept.description || "Sin descripción"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-xs text-muted-foreground sm:shrink-0">
+                        <span className="tabular-nums font-medium text-foreground/85">
+                          {dept.userCount || 0} usuario{dept.userCount === 1 ? "" : "s"}
+                        </span>
+                        <span className="hidden sm:inline tabular-nums">
+                          {new Date(dept.created_at).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" })}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-1.5 sm:shrink-0">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-8 rounded-lg px-3 text-xs"
+                          onClick={() => router.push(`/departments/edit/${dept.id}`)}
+                        >
+                          Editar
+                        </Button>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-44 rounded-xl">
+                            <DropdownMenuItem onClick={() => router.push(`/departments/edit/${dept.id}`)}>
+                              <Edit className="mr-2 h-4 w-4" /> Editar
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onClick={() => handleDeleteClick(dept)}
+                              className="text-red-600 focus:text-red-600"
+                            >
+                              <Trash2 className="mr-2 h-4 w-4" /> Eliminar
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       <CommercialPagination {...pagination} label="departamentos" />
       <DeleteConfirmationDialog

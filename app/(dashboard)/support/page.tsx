@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
@@ -209,206 +209,172 @@ export default function SupportPage() {
         />
       </motion.div>
 
-      {/* Stats Cards */}
+      {/* Interactive Status Filter Cards */}
       <Workbench title="Tickets" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            <Card className="bg-card overflow-hidden hover:scale-[1.02] transition-transform duration-300">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total</CardTitle>
-                <Ticket className="h-4 w-4 text-slate-400" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{stats.total}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden hover:scale-[1.02] transition-transform duration-300">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Abiertos</CardTitle>
-                <AlertCircle className="h-4 w-4 text-blue-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-blue-600">{stats.open}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden hover:scale-[1.02] transition-transform duration-300">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">En Progreso</CardTitle>
-                <Clock className="h-4 w-4 text-yellow-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">{stats.in_progress}</div>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden hover:scale-[1.02] transition-transform duration-300">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Resueltos</CardTitle>
-                <CheckCircle className="h-4 w-4 text-green-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
-              </CardContent>
-            </Card>
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <ClarityFilterCard
+            label="Total"
+            value={stats.total}
+            note="Tickets visibles"
+            tone="neutral"
+            active={statusFilter === "all"}
+            onClick={() => setStatusFilter("all")}
+          />
+          <ClarityFilterCard
+            label="Abiertos"
+            value={stats.open}
+            note="Pendientes de atención"
+            tone="coral"
+            active={statusFilter === "open"}
+            onClick={() => setStatusFilter("open")}
+          />
+          <ClarityFilterCard
+            label="En Progreso"
+            value={stats.in_progress}
+            note="En diagnóstico"
+            tone="neutral"
+            active={statusFilter === "in_progress"}
+            onClick={() => setStatusFilter("in_progress")}
+          />
+          <ClarityFilterCard
+            label="Resueltos"
+            value={stats.resolved}
+            note="Cerrados con éxito"
+            tone="emerald"
+            active={statusFilter === "resolved"}
+            onClick={() => setStatusFilter("resolved")}
+          />
+        </motion.div>
       }>
-        {/* Filters */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card">
-            <CardHeader>
-              <CardTitle>Filtros</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-                    <Input
-                      placeholder="Buscar tickets..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 bg-white/50 dark:bg-slate-800/50 border-border"
-                    />
-                  </div>
-                </div>
-
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-[180px] bg-white/50 dark:bg-slate-800/50 border-border">
-                    <SelectValue placeholder="Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los estados</SelectItem>
-                    <SelectItem value="open">Abierto</SelectItem>
-                    <SelectItem value="in_progress">En Progreso</SelectItem>
-                    <SelectItem value="resolved">Resuelto</SelectItem>
-                    <SelectItem value="closed">Cerrado</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-                  <SelectTrigger className="w-full sm:w-[180px] bg-white/50 dark:bg-slate-800/50 border-border">
-                    <SelectValue placeholder="Prioridad" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas las prioridades</SelectItem>
-                    <SelectItem value="low">Baja</SelectItem>
-                    <SelectItem value="medium">Media</SelectItem>
-                    <SelectItem value="high">Alta</SelectItem>
-                    <SelectItem value="urgent">Urgente</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                  <SelectTrigger className="w-full sm:w-[180px] bg-white/50 dark:bg-slate-800/50 border-border">
-                    <SelectValue placeholder="Categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas las categorías</SelectItem>
-                    <SelectItem value="hardware">Hardware</SelectItem>
-                    <SelectItem value="software">Software</SelectItem>
-                    <SelectItem value="network">Red</SelectItem>
-                    <SelectItem value="email">Email</SelectItem>
-                    <SelectItem value="system">Sistema</SelectItem>
-                    <SelectItem value="other">Otro</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Inline Filter Strip */}
+        <motion.div variants={itemVariants} className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar tickets por asunto o código..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+              <SelectTrigger className="w-[165px] bg-card">
+                <SelectValue placeholder="Prioridad" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas las prioridades</SelectItem>
+                <SelectItem value="low">Baja</SelectItem>
+                <SelectItem value="medium">Media</SelectItem>
+                <SelectItem value="high">Alta</SelectItem>
+                <SelectItem value="urgent">Urgente</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-[170px] bg-card">
+                <SelectValue placeholder="Categoría" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas las categorías</SelectItem>
+                <SelectItem value="hardware">Hardware</SelectItem>
+                <SelectItem value="software">Software</SelectItem>
+                <SelectItem value="network">Red</SelectItem>
+                <SelectItem value="email">Email</SelectItem>
+                <SelectItem value="system">Sistema</SelectItem>
+                <SelectItem value="other">Otro</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </motion.div>
 
         {/* Tabs */}
         <motion.div variants={itemVariants}>
           <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm p-1 rounded-xl border border-border mb-6">
-              <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Todos</TabsTrigger>
-              <TabsTrigger value="my" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Mis Tickets</TabsTrigger>
-              {canViewAllTickets && <TabsTrigger value="assigned" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Asignados a mí</TabsTrigger>}
+            <TabsList className="mb-4">
+              <TabsTrigger value="all">Todos</TabsTrigger>
+              <TabsTrigger value="my">Mis Tickets</TabsTrigger>
+              {canViewAllTickets && <TabsTrigger value="assigned">Asignados a mí</TabsTrigger>}
             </TabsList>
 
-            <TabsContent value={activeTab} className="space-y-4">
+            <TabsContent value={activeTab} className="mt-0">
               {filteredTickets.length === 0 ? (
-                <Card className="bg-card">
-                  <CardContent className="flex flex-col items-center justify-center py-12">
-                    <Ticket className="h-12 w-12 text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-semibold mb-2 text-foreground">No hay tickets</h3>
-                    <p className="text-muted-foreground text-center mb-4">
-                      {searchTerm || statusFilter !== "all" || priorityFilter !== "all" || categoryFilter !== "all"
-                        ? "No se encontraron tickets con los filtros aplicados."
-                        : selectedCompany
-                          ? `No hay tickets de soporte para ${selectedCompany.name}.`
-                          : "No tienes tickets de soporte aún."}
-                    </p>
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card py-16 px-4 text-center">
+                  <Ticket className="mb-3 h-7 w-7 text-muted-foreground/60" />
+                  <h3 className="text-base font-semibold text-foreground">No hay tickets</h3>
+                  <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                    {searchTerm || statusFilter !== "all" || priorityFilter !== "all" || categoryFilter !== "all"
+                      ? "No se encontraron tickets con los filtros aplicados."
+                      : selectedCompany
+                        ? `No hay tickets de soporte para ${selectedCompany.name}.`
+                        : "No tienes tickets de soporte aún."}
+                  </p>
+                  <Button asChild size="sm" className="mt-4 rounded-xl">
                     <Link href="/support/new">
-                      <Button className="shadow-lg shadow-primary/10 bg-primary hover:bg-primary/90 text-primary-foreground border-none">
-                        <Plus className="h-4 w-4 mr-2" />
-                        Crear primer ticket
-                      </Button>
+                      <Plus className="mr-1.5 h-4 w-4" />
+                      Crear primer ticket
                     </Link>
-                  </CardContent>
-                </Card>
+                  </Button>
+                </div>
               ) : (
-                <div className="grid gap-4">
-                  <ProgressiveList key={JSON.stringify([searchTerm, statusFilter, priorityFilter, categoryFilter, activeTab, user?.id, canViewAllTickets])} rows={filteredTickets}>{(ticket) => {
-                    const status = statusConfig[ticket.status as keyof typeof statusConfig]
-                    const priority = priorityConfig[ticket.priority as keyof typeof priorityConfig]
-                    const category = categoryConfig[ticket.category as keyof typeof categoryConfig]
-                    const StatusIcon = status?.icon ?? Ticket
-                    return (
-                      <Card key={ticket.id} className="hover:shadow-md transition-all duration-300 bg-card overflow-hidden group">
-                        <CardHeader>
-                          <div className="flex items-start justify-between">
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <CardTitle className="text-lg">
-                                  <Link href={`/support/${ticket.id}`} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                                    {ticket.title}
-                                  </Link>
-                                </CardTitle>
-                                <Badge variant="outline" className="text-xs bg-muted">
-                                  {ticket.ticket_number}
-                                </Badge>
-                              </div>
-                              <CardDescription className="line-clamp-2">{ticket.description}</CardDescription>
+                <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
+                  <ProgressiveList
+                    key={JSON.stringify([searchTerm, statusFilter, priorityFilter, categoryFilter, activeTab, user?.id, canViewAllTickets])}
+                    rows={filteredTickets}
+                  >
+                    {(ticket) => {
+                      const status = statusConfig[ticket.status as keyof typeof statusConfig]
+                      const priority = priorityConfig[ticket.priority as keyof typeof priorityConfig]
+                      const category = categoryConfig[ticket.category as keyof typeof categoryConfig]
+                      const dotColor =
+                        ticket.status === "resolved" || ticket.status === "closed"
+                          ? "bg-emerald-500"
+                          : ticket.status === "open"
+                            ? "bg-[#F49050]"
+                            : "bg-zinc-400"
+                      return (
+                        <div
+                          key={ticket.id}
+                          className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                        >
+                          <div className="min-w-0 flex-1 space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link href={`/support/${ticket.id}`} className="truncate text-sm font-semibold text-foreground hover:underline">
+                                {ticket.title}
+                              </Link>
+                              <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                                {ticket.ticket_number}
+                              </span>
                             </div>
-                            <div className="flex flex-col items-end gap-2">
-                              <div className="flex items-center gap-2">
-                                <Badge className={`${priority?.color ?? "bg-slate-500"} text-white border-none shadow-sm`}>
-                                  {priority?.label ?? ticket.priority}
-                                </Badge>
-                                <Badge variant="secondary" className="bg-muted text-slate-700 dark:text-slate-300">
-                                  {category?.label ?? ticket.category}
-                                </Badge>
-                              </div>
-                            </div>
+                            <p className="truncate text-xs text-muted-foreground">
+                              {category?.label ?? ticket.category}
+                              {" · "}
+                              Por {ticket.profiles?.full_name || "Usuario"}
+                              {ticket.assigned_profile ? ` → ${ticket.assigned_profile.full_name}` : ""}
+                              {ticket.created_at
+                                ? ` · ${formatDistanceToNow(new Date(ticket.created_at), { addSuffix: true, locale: es })}`
+                                : ""}
+                            </p>
                           </div>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted">
-                                <StatusIcon className={`h-3.5 w-3.5 ${
-                                  ticket.status === 'open' ? 'text-blue-500' :
-                                  ticket.status === 'in_progress' ? 'text-yellow-500' :
-                                  ticket.status === 'resolved' ? 'text-green-500' : 'text-slate-500'
-                                }`} />
-                                <span className="font-medium text-slate-700 dark:text-slate-300">{status?.label ?? ticket.status}</span>
-                              </div>
-                              <span>Por: <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.profiles?.full_name || "Usuario"}</span></span>
-                              {ticket.assigned_profile && <span>Asignado a: <span className="font-medium text-slate-700 dark:text-slate-300">{ticket.assigned_profile.full_name}</span></span>}
-                            </div>
-                            <div className="text-sm text-muted-foreground font-medium">
-                              {ticket.created_at && formatDistanceToNow(new Date(ticket.created_at), {
-                                addSuffix: true,
-                                locale: es,
-                              })}
-                            </div>
+
+                          <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/85">
+                              <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+                              {status?.label ?? ticket.status}
+                            </span>
+                            <span className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                              {priority?.label ?? ticket.priority}
+                            </span>
                           </div>
-                        </CardContent>
-                      </Card>
-                    )
-                  }}</ProgressiveList>
+
+                          <div className="flex items-center justify-end sm:shrink-0">
+                            <Button variant="outline" size="sm" asChild className="h-8 rounded-lg px-3 text-xs">
+                              <Link href={`/support/${ticket.id}`}>Ver ticket</Link>
+                            </Button>
+                          </div>
+                        </div>
+                      )
+                    }}
+                  </ProgressiveList>
                 </div>
               )}
             </TabsContent>

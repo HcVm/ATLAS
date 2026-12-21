@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { movementAmount } from "@/lib/movement-amount"
 import { csvRecords, downloadCsv } from "@/lib/csv"
 
@@ -508,142 +508,92 @@ export default function InventoryPage() {
         />
       </motion.div>
 
-      <motion.div variants={itemVariants}>
-        <Card className="bg-card overflow-hidden">
-          <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-            <div className="flex flex-col sm:flex-row gap-4 justify-between sm:items-center">
-              <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                <div className="p-2 bg-muted rounded-lg text-muted-foreground">
-                  <Filter className="h-5 w-5" />
-                </div>
-              {exporting ? "Exportando…" : "Filtros y Búsqueda"}
-              </CardTitle>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={exportToCSV}
-                  disabled={!canExport}
-                  className="rounded-lg border-border hover:bg-slate-50 dark:hover:bg-slate-800 text-muted-foreground"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  CSV
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={exportToExcel}
-                  disabled={!canExport}
-                  className="rounded-lg border-border hover:bg-slate-50 dark:hover:bg-slate-800 text-muted-foreground"
-                >
-                  <Download className="h-4 w-4 mr-2" />
-                  Excel
+      {/* Interactive Movement Type Filter Cards */}
+      <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        {[
+          { label: "Todos", value: pagination.total || filteredMovements.length, filter: "all", tone: "neutral" as const, note: "Historial completo" },
+          { label: "Entradas", value: filteredMovements.filter((m) => m.movement_type === "entrada").length, filter: "entrada", tone: "emerald" as const, note: "En esta vista" },
+          { label: "Salidas", value: filteredMovements.filter((m) => m.movement_type === "salida").length, filter: "salida", tone: "coral" as const, note: "En esta vista" },
+          { label: "Ajustes", value: filteredMovements.filter((m) => m.movement_type === "ajuste").length, filter: "ajuste", tone: "neutral" as const, note: "Correcciones" },
+        ].map((stat) => (
+          <ClarityFilterCard
+            key={stat.filter}
+            label={stat.label}
+            value={loading ? "—" : stat.value}
+            note={stat.note}
+            tone={stat.tone}
+            active={movementTypeFilter === stat.filter}
+            onClick={() => setMovementTypeFilter(stat.filter)}
+          />
+        ))}
+      </motion.div>
+
+      <motion.div variants={itemVariants} className="space-y-3">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por producto, orden, entidad..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              className="h-9 rounded-xl"
+            >
+              <Settings className="mr-1.5 h-3.5 w-3.5" />
+              {showAdvancedFilters ? "Ocultar fechas" : "Filtrar fechas"}
+            </Button>
+            <Button variant="outline" size="sm" onClick={exportToCSV} disabled={!canExport} className="h-9 rounded-xl">
+              <Download className="mr-1.5 h-3.5 w-3.5" />
+              CSV
+            </Button>
+            <Button variant="outline" size="sm" onClick={exportToExcel} disabled={!canExport} className="h-9 rounded-xl">
+              <Download className="mr-1.5 h-3.5 w-3.5" />
+              Excel
+            </Button>
+          </div>
+        </div>
+
+        {showAdvancedFilters && (
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-muted-foreground">Desde</span>
+                <Input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-muted-foreground">Hasta</span>
+                <Input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+              </div>
+              <div className="space-y-1">
+                <span className="text-xs font-medium text-muted-foreground">Período rápido</span>
+                <Select value={dateFilter} onValueChange={setDateFilter} disabled={!!(dateFrom || dateTo)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Período" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los períodos</SelectItem>
+                    <SelectItem value="today">Hoy</SelectItem>
+                    <SelectItem value="week">Última semana</SelectItem>
+                    <SelectItem value="month">Último mes</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-end">
+                <Button variant="ghost" onClick={clearDateFilters} className="w-full rounded-xl text-muted-foreground">
+                  <X className="mr-1.5 h-4 w-4" />
+                  Limpiar fechas
                 </Button>
               </div>
             </div>
-          </CardHeader>
-          <CardContent className="p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row gap-4">
-              <div className="flex-1">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
-                  <Input
-                    placeholder="Buscar por producto, orden, entidad..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 rounded-xl border-border bg-muted"
-                  />
-                </div>
-              </div>
-              <Select value={movementTypeFilter} onValueChange={setMovementTypeFilter}>
-                <SelectTrigger className="w-full sm:w-48 rounded-xl border-border bg-muted">
-                  <SelectValue placeholder="Tipo de movimiento" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los tipos</SelectItem>
-                  <SelectItem value="entrada">Entradas</SelectItem>
-                  <SelectItem value="salida">Salidas</SelectItem>
-                  <SelectItem value="ajuste">Ajustes</SelectItem>
-                </SelectContent>
-              </Select>
-              <Button
-                variant="outline"
-                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                className={`w-full sm:w-auto rounded-xl border-slate-200 dark:border-slate-700 ${showAdvancedFilters ? 'bg-indigo-50 text-indigo-600 border-indigo-200 dark:bg-indigo-900/20 dark:text-indigo-400 dark:border-indigo-800' : 'hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'}`}
-              >
-                <Settings className="h-4 w-4 mr-2" />
-                {showAdvancedFilters ? "Ocultar Filtros" : "Filtros Avanzados"}
-              </Button>
-            </div>
-
-            {showAdvancedFilters && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                className="p-4 bg-muted rounded-xl border border-slate-100 dark:border-slate-800"
-              >
-                <div className="space-y-4">
-                  <div className="flex items-center gap-2 mb-3 text-slate-700 dark:text-slate-300 font-medium">
-                    <Calendar className="h-4 w-4 text-indigo-500" />
-                    Filtros de Fecha
-                  </div>
-
-                  <div className="atlas-metrics">
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Desde</div>
-                      <Input
-                        type="date"
-                        value={dateFrom}
-                        onChange={(e) => setDateFrom(e.target.value)}
-                        className="rounded-lg border-border bg-card"
-                      />
-                    </div>
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Hasta</div>
-                      <Input
-                        type="date"
-                        value={dateTo}
-                        onChange={(e) => setDateTo(e.target.value)}
-                        className="rounded-lg border-border bg-card"
-                      />
-                    </div>
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground mb-1.5">Filtros Rápidos</div>
-                      <Select value={dateFilter} onValueChange={setDateFilter} disabled={!!(dateFrom || dateTo)}>
-                        <SelectTrigger className="rounded-lg border-border bg-card">
-                          <SelectValue placeholder="Período" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Todos los períodos</SelectItem>
-                          <SelectItem value="today">Hoy</SelectItem>
-                          <SelectItem value="week">Última semana</SelectItem>
-                          <SelectItem value="month">Último mes</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="flex items-end">
-                      <Button
-                        variant="ghost"
-                        onClick={clearDateFilters}
-                        className="w-full text-slate-500 hover:text-slate-700 hover:bg-slate-200/50 dark:hover:bg-slate-700/50"
-                      >
-                        <X className="h-4 w-4 mr-2" />
-                        Limpiar Fechas
-                      </Button>
-                    </div>
-                  </div>
-
-                  {(dateFrom || dateTo) && (
-                    <div className="text-xs text-primary font-medium bg-accent p-2 rounded-lg inline-block">
-                      Rango: {dateFrom || "Inicio"} → {dateTo || "Fin"}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </CardContent>
-        </Card>
+          </div>
+        )}
       </motion.div>
 
       <motion.div variants={itemVariants}>

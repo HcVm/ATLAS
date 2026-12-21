@@ -399,85 +399,61 @@ export default function ApprovalsPage() {
       }
     }
 
+    const dotColor =
+      request.status === "APROBADA" || request.status === "EJECUTADA"
+        ? "bg-emerald-500"
+        : request.status === "INGRESADA"
+          ? "bg-[#F49050]"
+          : request.status === "DESAPROBADA" || request.status === "CANCELADA"
+            ? "bg-red-500"
+            : "bg-zinc-400"
+
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        whileHover={{ y: -5 }}
-        transition={{ duration: 0.2 }}
-      >
-        <Card className="h-full border-border bg-card shadow-sm hover:shadow-lg transition-all duration-300">
-          <CardHeader className="pb-3">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className={`p-2 rounded-lg ${requestType?.color.split(' ')[0]} bg-slate-100 dark:bg-slate-800`}>
-                  <Icon className="h-5 w-5" />
-                </div>
-                <div>
-                  <CardTitle className="text-base font-bold">{requestType?.label || request.request_type}</CardTitle>
-                  <CardDescription className="text-xs">
-                    {request.department_name}
-                  </CardDescription>
-                </div>
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <Badge variant="outline" className={`${status?.color} border`}>
-                  <StatusIcon className="h-3 w-3 mr-1" />
-                  {status?.label || request.status}
-                </Badge>
-                {expired && (
-                  <Badge variant="destructive" className="text-[10px]">
-                    Expirada
-                  </Badge>
-                )}
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center gap-2 p-2 rounded-lg bg-muted">
-              <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center">
-                <User className="h-4 w-4 text-slate-500" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{request.requester_name}</p>
-                <p className="text-xs text-muted-foreground truncate">{request.requester_email}</p>
-              </div>
-            </div>
+      <div className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-foreground">{request.requester_name}</span>
+            <span className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+              {requestType?.label || request.request_type}
+            </span>
+            {expired && (
+              <span className="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                Expirada
+              </span>
+            )}
+          </div>
+          <p className="line-clamp-1 text-xs text-muted-foreground">
+            {request.department_name} · “{request.reason}”
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            {formatDate(request.created_at)}
+            {request.supporting_documents && request.supporting_documents.length > 0
+              ? ` · ${request.supporting_documents.length} adjunto(s)`
+              : ""}
+            {request.items_requeridos?.length ? ` · ${request.items_requeridos.length} artículo(s)` : ""}
+          </p>
+        </div>
 
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground line-clamp-2 italic">"{request.reason}"</p>
-              {renderTypeSpecificFields()}
-            </div>
+        <div className="flex items-center gap-2 lg:shrink-0">
+          <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+          <span className="text-xs font-medium text-foreground/85">{status?.label || request.status}</span>
+        </div>
 
-            <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-slate-100 dark:border-slate-800">
-              <span>{formatDate(request.created_at)}</span>
-              {request.supporting_documents && request.supporting_documents.length > 0 && (
-                <div className="flex items-center gap-1 text-blue-600 dark:text-blue-400">
-                  <FileText className="h-3 w-3" />
-                  <span>{request.supporting_documents.length} adjuntos</span>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              <Button size="sm" variant="outline" onClick={handleViewDetails} className="w-full">
-                <Eye className="h-3 w-3 mr-1" />
-                Detalles
-              </Button>
-              {(request.status === "INGRESADA" || request.status === "EN_GESTION" || request.status === "APROBADA") && (
-                <Button
-                  size="sm"
-                  onClick={() => handleApprovalAction(request, "approve")}
-                  className="w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-white dark:text-slate-900"
-                >
-                  <CheckCircle className="h-3 w-3 mr-1" />
-                  Evaluar
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </motion.div>
+        <div className="flex items-center justify-end gap-1.5 lg:shrink-0">
+          <Button size="sm" variant="outline" onClick={handleViewDetails} className="h-8 rounded-lg px-3 text-xs">
+            Detalles
+          </Button>
+          {(request.status === "INGRESADA" || request.status === "EN_GESTION" || request.status === "APROBADA") && (
+            <Button
+              size="sm"
+              onClick={() => handleApprovalAction(request, "approve")}
+              className="h-8 rounded-lg px-3 text-xs"
+            >
+              Evaluar
+            </Button>
+          )}
+        </div>
+      </div>
     )
   }
 
@@ -550,38 +526,29 @@ export default function ApprovalsPage() {
           ))}
         </div>
       }>
-        {/* Filters */}
-        <Card className="border-border bg-card shadow-sm">
-          <CardContent className="p-5">
-            <div className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1 relative group">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-blue-500 transition-colors" />
-                <Input
-                  placeholder="Buscar por solicitante, razón..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-card border-border focus:ring-blue-500/20"
-                />
-              </div>
-              <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger className="w-full md:w-[250px] bg-card border-border">
-                  <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-slate-400" />
-                    <SelectValue placeholder="Filtrar por Tipo" />
-                  </div>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los tipos</SelectItem>
-                  {Object.entries(REQUEST_TYPES).map(([key, type]) => (
-                    <SelectItem key={key} value={key}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </CardContent>
-        </Card>
+        {/* Inline Filter Strip */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por solicitante, razón..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <Select value={typeFilter} onValueChange={setTypeFilter}>
+            <SelectTrigger className="w-full sm:w-[230px] bg-card">
+              <SelectValue placeholder="Filtrar por tipo" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los tipos</SelectItem>
+              {Object.entries(REQUEST_TYPES).map(([key, type]) => (
+                <SelectItem key={key} value={key}>{type.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
         <Tabs defaultValue="INGRESADA" className="space-y-6">
           <TabsList className="bg-card p-1 border border-border backdrop-blur-sm rounded-xl w-full flex overflow-x-auto">
@@ -641,7 +608,7 @@ export default function ApprovalsPage() {
                     </Card>
                   </motion.div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
                     <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={getRequestsByStatus(status)}>{(request) => (
                       <RequestCard key={request.id} request={request} />
                     )}</ProgressiveList>
@@ -672,7 +639,7 @@ export default function ApprovalsPage() {
                     </CardContent>
                   </Card>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  <div className="overflow-hidden rounded-2xl border border-border bg-card divide-y divide-border">
                     <ProgressiveList key={JSON.stringify([searchTerm, typeFilter])} rows={filteredHistory}>{(request) => (
                       <RequestCard key={request.id} request={request} />
                     )}</ProgressiveList>

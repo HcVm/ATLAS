@@ -136,171 +136,136 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-card border-border shadow-2xl p-0">
-        <DialogHeader className="p-6 pb-2 border-b border-slate-100 dark:border-slate-800">
-          <DialogTitle className="text-xl font-bold bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400 bg-clip-text text-transparent">
-            {isEditing ? "Editar Cliente" : "Crear Nuevo Cliente"}
+      <DialogContent className="atlas-dialog sm:max-w-2xl">
+        <DialogHeader className="atlas-dialog-header">
+          <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+            {isEditing ? "Editar cliente" : "Nuevo cliente"}
+            <span className="text-[#F49050]">.</span>
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
-            {isEditing ? "Actualiza la información del cliente" : "Registra un nuevo cliente (entidad) en el sistema"}
+          <DialogDescription className="text-sm text-muted-foreground">
+            {isEditing ? "Actualiza la información fiscal y de contacto." : "Registra una nueva entidad en el directorio comercial."}
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 p-6 pt-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem className="col-span-2">
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Nombre de la Entidad *</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Nombre completo de la entidad"
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="ruc"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">RUC *</FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="20123456789" 
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg font-mono"
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="client_type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Tipo de Cliente *</FormLabel>
-                    <Select value={field.value || "private"} onValueChange={field.onChange}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 min-h-0">
+            <div className="atlas-dialog-body space-y-5">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Nombre de la entidad *</FormLabel>
                       <FormControl>
-                        <SelectTrigger className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg">
-                          <SelectValue placeholder="Selecciona un tipo" />
-                        </SelectTrigger>
+                        <Input placeholder="Razón social o nombre completo" {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="private">Privado</SelectItem>
-                        <SelectItem value="government">Gubernamental</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="executing_unit"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Unidad Ejecutora (Opcional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Ej: 001, 002, etc."
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="ruc"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>RUC *</FormLabel>
+                      <FormControl>
+                        <Input placeholder="20123456789" className="font-mono" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="fiscal_address"
-                render={({ field }) => (
-                  <FormItem className="col-span-2">
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Dirección Fiscal (Opcional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Dirección fiscal de la entidad"
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="client_type"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tipo de cliente *</FormLabel>
+                      <Select value={field.value || "private"} onValueChange={field.onChange}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecciona un tipo" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="private">Privado</SelectItem>
+                          <SelectItem value="government">Gubernamental</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Correo Electrónico (Opcional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="correo@ejemplo.com"
-                        type="email"
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="executing_unit"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Unidad ejecutora</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Ej: 001, 002" {...field} value={field.value || ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
 
-              <FormField
-                control={form.control}
-                name="contact_person"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-slate-700 dark:text-slate-300 font-medium">Persona de Contacto (Opcional)</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="Nombre de la persona de contacto"
-                        className="bg-muted border-border h-10 focus:ring-2 focus:ring-ring/20 rounded-lg"
-                        {...field}
-                        value={field.value || ""}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                  control={form.control}
+                  name="fiscal_address"
+                  render={({ field }) => (
+                    <FormItem className="md:col-span-2">
+                      <FormLabel>Dirección fiscal</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Dirección fiscal de la entidad" {...field} value={field.value || ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Correo electrónico</FormLabel>
+                      <FormControl>
+                        <Input placeholder="correo@entidad.gob.pe" type="email" {...field} value={field.value || ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="contact_person"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Persona de contacto</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Nombre completo" {...field} value={field.value || ""} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
 
-            <div className="flex gap-3 justify-end pt-6 border-t border-slate-100 dark:border-slate-800 mt-6">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                className="border-border hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg px-6"
-              >
+            <div className="atlas-dialog-footer flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="rounded-xl px-5">
                 Cancelar
               </Button>
-              <Button
-                type="submit"
-                disabled={form.formState.isSubmitting}
-                className="bg-slate-900 hover:bg-slate-800 dark:bg-slate-50 dark:hover:bg-slate-200 dark:text-slate-900 rounded-lg px-6 shadow-lg shadow-slate-900/10 transition-all hover:scale-[1.02]"
-              >
+              <Button type="submit" disabled={form.formState.isSubmitting} className="rounded-xl px-6">
                 {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditing ? "Actualizar" : "Crear"} Cliente
+                {isEditing ? "Guardar cambios" : "Crear cliente"}
               </Button>
             </div>
           </form>
