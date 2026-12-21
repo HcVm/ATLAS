@@ -47,7 +47,7 @@ export default function ContractsManagementDoc() {
                       <CardContent className="sm:ml-11">
                           <div className="flex flex-col gap-4">
                               <p className="text-sm text-muted-foreground">
-                                  Acceda al perfil del colaborador y seleccione <strong>"Editar Datos"</strong> para configurar:
+                                  Acceda al perfil del colaborador y seleccione <strong>&quot;Editar Datos&quot;</strong> para configurar:
                               </p>
                               <div className="grid sm:grid-cols-2 gap-4">
                                   <div className="p-3 bg-muted rounded border border-border">
@@ -76,7 +76,7 @@ export default function ContractsManagementDoc() {
                               <div>
                                   <h4 className="font-semibold text-indigo-900 dark:text-indigo-200">Almacenamiento Seguro</h4>
                                   <p className="text-sm text-primary mt-1">
-                                      Use la sección <strong>"Gestionar Documentos"</strong> para subir PDFs de contratos firmados, adendas o declaraciones juradas. El sistema garantiza la privacidad de estos archivos.
+                                      Use la sección <strong>&quot;Gestionar Documentos&quot;</strong> para subir PDFs de contratos firmados, adendas o declaraciones juradas. El sistema garantiza la privacidad de estos archivos.
                                   </p>
                               </div>
                           </div>

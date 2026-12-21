@@ -1119,7 +1119,7 @@ export default function InternalProductsPage() {
                 Sticker ya ha sido impreso
               </AlertDialogTitle>
               <AlertDialogDescription className="space-y-4 pt-2 text-muted-foreground">
-                <p>El sticker para el producto <span className="font-semibold text-foreground">"{reprintConfirmDialog.product?.name}"</span> ya ha sido impreso anteriormente.</p>
+                <p>El sticker para el producto <span className="font-semibold text-foreground">&quot;{reprintConfirmDialog.product?.name}&quot;</span> ya ha sido impreso anteriormente.</p>
                 {reprintConfirmDialog.lastPrintData && (
                   <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-xl p-3 text-sm">
                     <p className="font-semibold text-amber-900 dark:text-amber-400 mb-1">Última impresión:</p>

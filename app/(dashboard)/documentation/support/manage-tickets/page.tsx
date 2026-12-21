@@ -47,7 +47,7 @@ export default function ManageTicketsPage() {
             <div>
               <h4 className="font-semibold text-slate-700 dark:text-slate-200">Vista General</h4>
               <p className="text-sm text-muted-foreground mt-1">
-                Accede a la sección <strong>"Soporte"</strong> para ver un listado completo de todos los tickets que has creado o que te han sido asignados. Cada fila muestra el estado actual, la prioridad y la fecha de creación.
+                Accede a la sección <strong>&quot;Soporte&quot;</strong> para ver un listado completo de todos los tickets que has creado o que te han sido asignados. Cada fila muestra el estado actual, la prioridad y la fecha de creación.
               </p>
             </div>
           </div>

@@ -96,7 +96,7 @@ export default function BrandAlertsDoc() {
                               <div>
                                   <h4 className="font-semibold text-indigo-900 dark:text-indigo-200">Generación Automática</h4>
                                   <p className="text-sm text-primary mt-1">
-                                      Vaya a la pestaña "Reportes", seleccione marcas y fechas. Si existen alertas observadas, el sistema solicitará el motivo para incluirlo en el informe legal/comercial.
+                                      Vaya a la pestaña &quot;Reportes&quot;, seleccione marcas y fechas. Si existen alertas observadas, el sistema solicitará el motivo para incluirlo en el informe legal/comercial.
                                   </p>
                               </div>
                           </div>

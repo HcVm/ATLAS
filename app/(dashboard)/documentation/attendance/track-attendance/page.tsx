@@ -52,7 +52,7 @@ export default function TrackAttendancePage() {
               </div>
               <div>
                 <h4 className="font-semibold text-foreground">Desde la App/Web</h4>
-                <p className="text-sm text-slate-500">Usa el botón "Marcar Asistencia" en el dashboard principal.</p>
+                <p className="text-sm text-slate-500">Usa el botón &quot;Marcar Asistencia&quot; en el dashboard principal.</p>
               </div>
             </div>
             <div className="flex-1 p-4 bg-card rounded-lg border border-border flex items-center gap-3 shadow-sm">

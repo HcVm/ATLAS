@@ -107,7 +107,7 @@ export default function RemoteMonitoringDoc() {
                                   <div>
                                       <h4 className="font-semibold text-purple-900 dark:text-purple-200">Asignación Directa</h4>
                                       <p className="text-sm text-purple-700 dark:text-purple-300">
-                                          Intervenga enviando tareas directamente al tablero de un empleado desde el botón "Asignar Tarea" en su perfil.
+                                          Intervenga enviando tareas directamente al tablero de un empleado desde el botón &quot;Asignar Tarea&quot; en su perfil.
                                       </p>
                                   </div>
                               </div>

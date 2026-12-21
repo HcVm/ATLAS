@@ -874,7 +874,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                 Palabras Clave Adicionales (Opcional)
                                             </Label>
                                             <p className="text-xs text-muted-foreground">
-                                                Agrega características específicas (ej: "14 dientes", "3kg") para filtrar los resultados encontrados.
+                                                Agrega características específicas (ej: &quot;14 dientes&quot;, &quot;3kg&quot;) para filtrar los resultados encontrados.
                                             </p>
                                             <Input
                                                 id="extra-keywords"
@@ -898,7 +898,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                     <div className="flex flex-col items-center justify-center h-full space-y-4 py-12">
                                         <Loader2 className="h-12 w-12 text-indigo-500 animate-spin" />
                                         <p className="text-sm text-muted-foreground animate-pulse">
-                                            Buscando "{extraKeywords}" en Truper, Kamasa, Sodimac y MercadoLibre...
+                                            Buscando &quot;{extraKeywords}&quot; en Truper, Kamasa, Sodimac y MercadoLibre...
                                         </p>
                                     </div>
                                 ) : scanResults.length > 0 ? (
@@ -983,7 +983,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                         <Search className="h-12 w-12 text-slate-200 mb-3" />
                                         <h3 className="text-lg font-medium text-foreground">No se encontraron productos</h3>
                                         <p className="text-sm text-muted-foreground max-w-xs mb-4">
-                                            No encontramos coincidencias para "{verifyingProduct?.description}" con los filtros actuales.
+                                            No encontramos coincidencias para &quot;{verifyingProduct?.description}&quot; con los filtros actuales.
                                         </p>
                                         <Button variant="outline" onClick={handleRetry}>
                                             Intentar con otras palabras clave

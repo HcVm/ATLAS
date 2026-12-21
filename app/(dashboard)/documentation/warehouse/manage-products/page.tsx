@@ -88,7 +88,7 @@ export default function ManageProductsPage() {
             </div>
             <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
               <AlertCircle className="h-4 w-4" />
-              <p>El estado cambia automáticamente según el nivel de "Stock Mínimo" configurado.</p>
+              <p>El estado cambia automáticamente según el nivel de &quot;Stock Mínimo&quot; configurado.</p>
             </div>
           </CardContent>
         </Card>

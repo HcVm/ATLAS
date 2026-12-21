@@ -68,7 +68,7 @@ export default function MarketAnalysisDoc() {
                           <div className="grid gap-3 sm:grid-cols-2">
                               <div className="p-3 border rounded-lg bg-card flex flex-col gap-2">
                                   <span className="text-sm font-semibold text-foreground">Histórico de Adjudicaciones</span>
-                                  <p className="text-xs text-slate-500">Busque un producto (ej: "Silla Giratoria") para ver los precios ganadores de los últimos meses.</p>
+                                  <p className="text-xs text-slate-500">Busque un producto (ej: &quot;Silla Giratoria&quot;) para ver los precios ganadores de los últimos meses.</p>
                               </div>
                               <div className="p-3 border rounded-lg bg-green-50 dark:bg-green-900/10 flex items-center justify-center">
                                   <div className="text-center">

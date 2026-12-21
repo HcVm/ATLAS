@@ -69,7 +69,7 @@ export default function AddTicketCommentsPage() {
                   Historial y Nueva Entrada
                 </h4>
                 <p className="text-sm text-muted-foreground">
-                  Desplázate hacia abajo hasta la sección <strong>"Actividad"</strong> o <strong>"Comentarios"</strong>. Encontrarás un cuadro de texto para escribir tu mensaje.
+                  Desplázate hacia abajo hasta la sección <strong>&quot;Actividad&quot;</strong> o <strong>&quot;Comentarios&quot;</strong>. Encontrarás un cuadro de texto para escribir tu mensaje.
                 </p>
               </div>
               <div className="grid sm:grid-cols-2 gap-3 text-sm">
@@ -105,7 +105,7 @@ export default function AddTicketCommentsPage() {
               <div>
                 <h4 className="font-semibold text-slate-700 dark:text-slate-200">Notificación Instantánea</h4>
                 <p className="text-sm text-muted-foreground">
-                  Al hacer clic en <strong>"Enviar Comentario"</strong>, el equipo de soporte será notificado y tu mensaje quedará registrado permanentemente en el historial del caso.
+                  Al hacer clic en <strong>&quot;Enviar Comentario&quot;</strong>, el equipo de soporte será notificado y tu mensaje quedará registrado permanentemente en el historial del caso.
                 </p>
               </div>
             </div>

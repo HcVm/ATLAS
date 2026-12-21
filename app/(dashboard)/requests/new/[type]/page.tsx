@@ -360,7 +360,7 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
         <Alert variant="destructive" className="max-w-md">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            Tipo de solicitud no válido: "{resolvedParams.type}". Por favor, selecciona un tipo de solicitud válido.
+            Tipo de solicitud no válido: &quot;{resolvedParams.type}&quot;. Por favor, selecciona un tipo de solicitud válido.
           </AlertDescription>
         </Alert>
         <Button variant="outline" asChild>

@@ -45,7 +45,7 @@ export default function TrackMovementsPage() {
           <div className="flex items-center gap-4 p-4 bg-card rounded-lg border border-border">
             <Search className="h-6 w-6 text-blue-500" />
             <p className="text-sm text-muted-foreground">
-              Accede a la pestaña <strong>"Movimientos"</strong> para ver el registro cronológico. Puedes filtrar por rango de fechas, tipo de operación (Compra, Venta, Ajuste) o usuario responsable.
+              Accede a la pestaña <strong>&quot;Movimientos&quot;</strong> para ver el registro cronológico. Puedes filtrar por rango de fechas, tipo de operación (Compra, Venta, Ajuste) o usuario responsable.
             </p>
           </div>
         </CardContent>

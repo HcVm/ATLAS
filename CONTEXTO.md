@@ -4,7 +4,9 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se completó el segundo bloque del [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md): auditoría npm de producción en **0 críticos, 0 altos, 0 moderados y 2 bajos**, migración de `xlsx` a `fflate` + `lib/spreadsheet.ts` y blindaje de rutas API y Server Actions con `lib/server-auth.ts`. ATLASedu conserva 19 migraciones sin cambios SQL en esta entrega. Mantener el piloto con datos ficticios hasta completar los controles de salida.
+El 21 de diciembre de 2026 se completó el tercer bloque del [P0 de seguridad y calidad](docs/INFORME_PRODUCCION.md): **0 errores de ESLint** (resueltos los 129 errores previos), controles obligatorios activos en `next.config.mjs` (`ignoreDuringBuilds: false`, `ignoreBuildErrors: false`), flujo `.github/workflows/ci.yml` (Node 24), fuentes variables en `app/layout.tsx` para compilación reproducible, **180/180 pruebas** y documentación completa de las 19 migraciones, las 4 excepciones `SECURITY DEFINER` y el protocolo de restauración aislada en [docs/MIGRACIONES_Y_RESTAURACION.md](docs/MIGRACIONES_Y_RESTAURACION.md). ATLASedu conserva 19 migraciones sin cambios SQL en esta entrega. Mantener el piloto con datos ficticios hasta completar los controles de salida.
+
+El 21 de diciembre de 2026 se completó el segundo bloque del [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md): auditoría npm de producción en **0 críticos, 0 altos, 0 moderados y 2 bajos**, migración de `xlsx` a `fflate` + `lib/spreadsheet.ts` y blindaje de rutas API y Server Actions con `lib/server-auth.ts`.
 
 El 21 de diciembre de 2026 se completó la prueba de concurrencia de Cobranzas con dos sesiones ficticias en Chrome. Se corrigieron el registro simultáneo de notas, la recuperación ante cambios de estado incompatibles y la actualización del detalle bajo filtros.
 
@@ -54,6 +56,22 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · P0 controles obligatorios de calidad, lint sin errores y trazabilidad de migraciones
+
+- **Lint a 0 errores (129 corregidos sin relajar `.eslintrc.json`)**:
+  - `lib/database.types.ts` convertido sin pérdida de UTF-16LE con BOM (504.496 bytes) a UTF-8 sin BOM (252.247 bytes), eliminando `Parsing error: File appears to be binary.` Actualizado `gen:types` en `package.json` para escribir en UTF-8 con Node (sin redirección `>` de shell) y añadidos scripts `typecheck` y `test`.
+  - Añadido `displayName` a `DeliveryDetailsDialog` y `DeliveryCard` en `app/(dashboard)/sales/kanban/page.tsx` (2 errores `react/display-name`).
+  - Escapadas exactamente 126 comillas dobles literales en texto JSX (`&quot;`) en los 37 archivos `.tsx` reportados (`react/no-unescaped-entities`), sin alterar atributos ni dependencias de hooks.
+- **Controles obligatorios de compilación y CI**:
+  - `next.config.mjs` exige ahora `eslint: { ignoreDuringBuilds: false }` y `typescript: { ignoreBuildErrors: false }`, preservando la guarda `bvjzlwecejogzbsxwhhs`.
+  - Creado `.github/workflows/ci.yml` (`ATLAS Quality Gates`, Node 24) con `npm ci --legacy-peer-deps`, instalación de `tests/`, `npm audit --omit=dev --audit-level=moderate`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true` y placeholders seguros de compilación.
+  - En `app/layout.tsx`, `DM_Sans` y `JetBrains_Mono` pasaron a fuentes variables nativas (sin array `weight` discreto) tras detectar que Google Fonts v24 devolvía URLs `/l/font?kit=...` sin extensión `.woff2` para `JetBrains Mono` con pesos discretos, rompiendo `next/font/google` en Next.js `15.5.31`.
+  - Añadida la suite `tests/release-gates.test.cjs` (7 pruebas de regresión sobre `next.config.mjs`, UTF-8 de `database.types.ts`, `.eslintrc.json`, `package.json`, `.github/workflows/ci.yml`, `app/layout.tsx` y trazabilidad de SQL).
+- **Trazabilidad de migraciones y protocolo de restauración**: creado [docs/MIGRACIONES_Y_RESTAURACION.md](docs/MIGRACIONES_Y_RESTAURACION.md) con la correspondencia de las 19 migraciones de ATLASedu y los 17 SQL de `database/` (detallando las 8 marcas de tiempo remotas distintas), el inventario de los 8 scripts `*-verify.sql` / `phase1-checks.sql`, la justificación de las 4 excepciones `SECURITY DEFINER` (`is_admin`, `is_hr_admin_or_manager`, `is_ticket_closed`, `generate_document_number`), las 3 revisiones pendientes de consola/Supabase y el protocolo con plantilla de RTO/RPO para el ensayo de restauración aislada.
+- **Decisiones y resguardos**: sin cambios en Supabase ni migraciones nuevas (se mantienen las 19 migraciones de ATLASedu). No se desactivaron reglas de ESLint ni se tocaron dependencias de `useEffect`.
+- **Verificación**: `npm.cmd audit --omit=dev --audit-level=moderate` (exit `0`, 2 avisos bajos de `katex`/`mermaid`), `npm.cmd run lint` (exit `0`, 0 errores), `npm.cmd run typecheck` (exit `0`), `npm.cmd test` (**180/180 aprobadas**), prueba negativa con sonda temporal `app/__gate_probe_temp.tsx` confirmando que `next build` falla en `Type error` con código `1` (archivo eliminado en `finally`) y compilación limpia en modo CI con `BUILD_EXIT=0` (`193/193` páginas).
+- **Siguiente paso P0**: recorrido comercial autenticado en navegador con DM1 y DM2 (incluyendo PDF privado con `puppeteer-core` 26.3.0 y exportación/importación `.xlsx` con `lib/spreadsheet.ts`), ejecución práctica del ensayo de restauración aislada (rellenando la plantilla RTO/RPO) y pruebas de carga/alertas/reversión. No habilitar datos reales.
 
 ### 2026-12-21 · main · P0 dependencias sin avisos altos y blindaje de servidor
 

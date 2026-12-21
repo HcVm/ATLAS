@@ -75,7 +75,7 @@ export function SecurePdfViewer({ pdfUrl, title }: SecurePdfViewerProps) {
         <div className="flex items-center justify-center gap-2">
           <Lock className="h-4 w-4" />
           <span>
-            Para descargar este documento con marca de agua y seguimiento, utilice el botón "Descargar Documento"
+            Para descargar este documento con marca de agua y seguimiento, utilice el botón &quot;Descargar Documento&quot;
           </span>
         </div>
       </div>

@@ -48,7 +48,7 @@ export default function AddEventPage() {
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="p-4 bg-card border border-border rounded-lg text-center">
               <span className="block text-2xl font-bold text-primary mb-1">+</span>
-              <p className="text-sm text-muted-foreground">Botón flotante "Nuevo Evento"</p>
+              <p className="text-sm text-muted-foreground">Botón flotante &quot;Nuevo Evento&quot;</p>
             </div>
             <div className="p-4 bg-card border border-border rounded-lg text-center">
               <span className="block text-2xl font-bold text-primary mb-1">Click</span>

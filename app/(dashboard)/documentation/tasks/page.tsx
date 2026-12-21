@@ -41,7 +41,7 @@ export default function TasksDoc() {
                               <CardTitle className="text-xl">Tablero Personal</CardTitle>
                           </div>
                           <CardDescription className="sm:ml-11">
-                              ATLAS genera automáticamente un "Tablero del Día" nuevo cada madrugada.
+                              ATLAS genera automáticamente un &quot;Tablero del Día&quot; nuevo cada madrugada.
                           </CardDescription>
                       </CardHeader>
                       <CardContent className="sm:ml-11">

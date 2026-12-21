@@ -326,7 +326,7 @@ export default function StorageSetupPage() {
             <Alert className="mt-2">
               <Database className="h-4 w-4" />
               <AlertDescription className="text-sm">
-                El bucket "documents" será privado por seguridad. El bucket "news-images" será público para mostrar
+                El bucket &quot;documents&quot; será privado por seguridad. El bucket &quot;news-images&quot; será público para mostrar
                 imágenes.
               </AlertDescription>
             </Alert>
@@ -355,7 +355,7 @@ export default function StorageSetupPage() {
               <Alert>
                 <Database className="h-4 w-4" />
                 <AlertDescription className="text-sm">
-                  Crea un bucket público para almacenar imágenes. Nombres recomendados: "images", "news-images", "media"
+                  Crea un bucket público para almacenar imágenes. Nombres recomendados: &quot;images&quot;, &quot;news-images&quot;, &quot;media&quot;
                 </AlertDescription>
               </Alert>
             </div>

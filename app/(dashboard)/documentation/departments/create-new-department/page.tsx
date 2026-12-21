@@ -47,7 +47,7 @@ export default function CreateNewDepartmentPage() {
               <Plus className="h-6 w-6" />
             </div>
             <p className="text-sm text-muted-foreground">
-              En el módulo de Departamentos, haz clic en el botón principal <strong>"Nuevo Departamento"</strong> ubicado en la esquina superior derecha.
+              En el módulo de Departamentos, haz clic en el botón principal <strong>&quot;Nuevo Departamento&quot;</strong> ubicado en la esquina superior derecha.
             </p>
           </div>
         </CardContent>
@@ -67,7 +67,7 @@ export default function CreateNewDepartmentPage() {
                 <div>
                   <h4 className="font-semibold text-slate-700 dark:text-slate-200">Nombre del Departamento</h4>
                   <p className="text-sm text-slate-500">
-                    Ej. "Recursos Humanos", "Logística", "TI". Este nombre será visible en todos los selectores del sistema.
+                    Ej. &quot;Recursos Humanos&quot;, &quot;Logística&quot;, &quot;TI&quot;. Este nombre será visible en todos los selectores del sistema.
                   </p>
                 </div>
               </div>

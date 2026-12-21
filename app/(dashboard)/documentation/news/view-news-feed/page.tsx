@@ -47,7 +47,7 @@ export default function ViewNewsFeedPage() {
             <div>
               <h4 className="font-semibold text-slate-700 dark:text-slate-200">Centro de Novedades</h4>
               <p className="text-sm text-muted-foreground mt-1">
-                Encuentra la sección <strong>"Noticias"</strong> en el menú lateral. Aquí se centralizan todos los comunicados oficiales, actualizaciones del sistema y anuncios importantes de la empresa.
+                Encuentra la sección <strong>&quot;Noticias&quot;</strong> en el menú lateral. Aquí se centralizan todos los comunicados oficiales, actualizaciones del sistema y anuncios importantes de la empresa.
               </p>
             </div>
           </div>

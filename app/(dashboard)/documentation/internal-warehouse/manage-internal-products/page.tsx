@@ -119,7 +119,7 @@ export default function ManageInternalProductsPage() {
                   <Tag className="h-4 w-4" /> Individual
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Haz clic en el indicador de la columna "Sticker" para imprimir una sola etiqueta.
+                  Haz clic en el indicador de la columna &quot;Sticker&quot; para imprimir una sola etiqueta.
                 </p>
               </div>
               <div className="p-4 rounded-xl bg-gradient-to-br from-purple-50 to-white dark:from-purple-900/20 dark:to-slate-900 border border-purple-100 dark:border-purple-900/50">
@@ -127,7 +127,7 @@ export default function ManageInternalProductsPage() {
                   <Printer className="h-4 w-4" /> Masiva
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Selecciona múltiples ítems y usa el botón "Imprimir Seleccionados" para generar un PDF en lote.
+                  Selecciona múltiples ítems y usa el botón &quot;Imprimir Seleccionados&quot; para generar un PDF en lote.
                 </p>
               </div>
             </div>

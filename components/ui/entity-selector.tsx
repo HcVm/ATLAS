@@ -279,7 +279,7 @@ export function EntitySelector({
                   {filteredEntities.length === 0 && searchValue.trim() !== "" ? (
                     <CommandEmpty>
                       <div className="text-center p-4">
-                        <p className="text-sm text-muted-foreground mb-3">No se encontró "{searchValue}"</p>
+                        <p className="text-sm text-muted-foreground mb-3">No se encontró &quot;{searchValue}&quot;</p>
                         <Button size="sm" onClick={handleCreateFromSearch} className="w-full">
                           <Plus className="h-4 w-4 mr-2" />
                           Crear nueva entidad

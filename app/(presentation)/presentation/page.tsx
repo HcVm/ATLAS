@@ -240,7 +240,7 @@ const slides = [
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-pink-500/20 p-1 rounded"><UserCheck className="w-4 h-4 text-pink-400" /></div>
-                            <span><strong>Contratación en un Clic:</strong> Convierta un postulante en "Empleado" automáticamente, transfiriendo todos sus datos al legajo.</span>
+                            <span><strong>Contratación en un Clic:</strong> Convierta un postulante en &quot;Empleado&quot; automáticamente, transfiriendo todos sus datos al legajo.</span>
                         </li>
                     </ul>
                 </div>
@@ -327,7 +327,7 @@ const slides = [
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-emerald-500/20 p-1 rounded"><Lock className="w-4 h-4 text-emerald-400" /></div>
-                            <span><strong>Reserva de Stock:</strong> Al emitir una cotización, el sistema puede "congelar" el inventario temporalmente para evitar sobreventas.</span>
+                            <span><strong>Reserva de Stock:</strong> Al emitir una cotización, el sistema puede &quot;congelar&quot; el inventario temporalmente para evitar sobreventas.</span>
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-emerald-500/20 p-1 rounded"><Zap className="w-4 h-4 text-emerald-400" /></div>
@@ -1026,7 +1026,7 @@ const slides = [
                     <ul className="space-y-4 text-lg text-slate-300">
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-slate-700/50 p-1 rounded"><PlusCircle className="w-4 h-4 text-white" /></div>
-                            <span><strong>Alta de Catálogos:</strong> Cree nuevos Acuerdos Marco (ej. "IM-CE-2026-3") al instante. Defina colores, iconos y nombres.</span>
+                            <span><strong>Alta de Catálogos:</strong> Cree nuevos Acuerdos Marco (ej. &quot;IM-CE-2026-3&quot;) al instante. Defina colores, iconos y nombres.</span>
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-slate-700/50 p-1 rounded"><Archive className="w-4 h-4 text-white" /></div>
@@ -1034,7 +1034,7 @@ const slides = [
                         </li>
                         <li className="flex items-start gap-3">
                             <div className="mt-1 bg-slate-700/50 p-1 rounded"><Calendar className="w-4 h-4 text-white" /></div>
-                            <span><strong>Transición Fiscal:</strong> Cambie el "Año Actual" con un clic para actualizar todos los reportes y filtros del sistema.</span>
+                            <span><strong>Transición Fiscal:</strong> Cambie el &quot;Año Actual&quot; con un clic para actualizar todos los reportes y filtros del sistema.</span>
                         </li>
                     </ul>
                 </div>
@@ -1301,7 +1301,7 @@ const slides = [
                                 <Zap className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
                                 <div>
                                     <div className="text-sm font-bold text-blue-400">Migración Automática Ejecutada</div>
-                                    <div className="text-xs text-slate-400">00:00 AM &bull; 12 tareas movidas a "Hoy"</div>
+                                    <div className="text-xs text-slate-400">00:00 AM &bull; 12 tareas movidas a &quot;Hoy&quot;</div>
                                 </div>
                             </div>
                         </div>

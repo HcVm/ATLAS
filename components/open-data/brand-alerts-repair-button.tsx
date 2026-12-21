@@ -109,7 +109,7 @@ export function BrandAlertsRepairButton({ onRepairComplete }: BrandAlertsRepairB
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-2">
             <p>
-              Esta acción buscará todas las alertas que tienen valores "N/A" o vacíos en los campos de proveedor y
+              Esta acción buscará todas las alertas que tienen valores &quot;N/A&quot; o vacíos en los campos de proveedor y
               estado, y intentará completarlos con los datos correctos desde la base de datos de open data.
             </p>
             <p className="text-sm text-muted-foreground">

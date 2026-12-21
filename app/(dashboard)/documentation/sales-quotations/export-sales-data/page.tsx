@@ -47,7 +47,7 @@ export default function ExportSalesDataPage() {
             <div>
               <h4 className="font-semibold text-slate-700 dark:text-slate-200">Aplica Filtros Previos</h4>
               <p className="text-sm text-muted-foreground">
-                El sistema exportará lo que ves en pantalla. Si solo necesitas las ventas de "Agosto 2024" o de un "Vendedor X", filtra la tabla antes de exportar.
+                El sistema exportará lo que ves en pantalla. Si solo necesitas las ventas de &quot;Agosto 2024&quot; o de un &quot;Vendedor X&quot;, filtra la tabla antes de exportar.
               </p>
             </div>
           </div>

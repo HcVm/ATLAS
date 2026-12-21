@@ -187,7 +187,7 @@ export default function UserDebugPage() {
       {user?.role !== "admin" && (
         <Alert variant="destructive">
           <AlertDescription>
-            Tu rol actual es "{user?.role}" pero necesitas ser "admin" para acceder a ciertas funciones. Usa el botón de
+            Tu rol actual es &quot;{user?.role}&quot; pero necesitas ser &quot;admin&quot; para acceder a ciertas funciones. Usa el botón de
             arriba para actualizar tu rol.
           </AlertDescription>
         </Alert>

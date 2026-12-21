@@ -106,7 +106,7 @@ export default function ViewInventoryPage() {
               <div>
                 <h4 className="font-semibold text-orange-800 dark:text-orange-200">Reabastecimiento Necesario</h4>
                 <p className="text-sm text-orange-700 dark:text-orange-300 mt-1">
-                  Los productos con stock por debajo del mínimo configurado aparecerán resaltados en rojo o en la pestaña "Por Comprar" para facilitar la reposición.
+                  Los productos con stock por debajo del mínimo configurado aparecerán resaltados en rojo o en la pestaña &quot;Por Comprar&quot; para facilitar la reposición.
                 </p>
               </div>
             </div>

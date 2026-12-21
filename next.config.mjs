@@ -13,8 +13,8 @@ if (process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_ATLAS_DEVE
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: { ignoreDuringBuilds: true },
-  typescript: { ignoreBuildErrors: true },
+  eslint: { ignoreDuringBuilds: false },
+  typescript: { ignoreBuildErrors: false },
   webpack: (config, { isServer }) => {
     config.module.rules.push({
       test: /\.map$/,

@@ -402,7 +402,7 @@ export function ProductSelector({
                       <div className="text-center p-4">
                         <Search className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
                         <p className="text-sm text-muted-foreground mb-2">
-                          No se encontraron productos para "{searchValue}"
+                          No se encontraron productos para &quot;{searchValue}&quot;
                         </p>
                         <p className="text-xs text-muted-foreground">
                           Intenta con otro término de búsqueda o contacta al área de inventario.

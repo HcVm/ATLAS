@@ -704,7 +704,7 @@ export default function InventoryPage() {
                           )}
                           {movement.reason && (
                             <div className="text-muted-foreground text-xs italic bg-muted p-1.5 rounded border border-slate-100 dark:border-slate-800">
-                              "{movement.reason}"
+                              &quot;{movement.reason}&quot;
                             </div>
                           )}
                           {movement.notes && <div className="text-[10px] text-slate-400 truncate max-w-[180px]">{movement.notes}</div>}

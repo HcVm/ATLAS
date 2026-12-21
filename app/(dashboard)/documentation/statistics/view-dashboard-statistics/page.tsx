@@ -47,7 +47,7 @@ export default function ViewDashboardStatisticsPage() {
             <div>
               <h4 className="font-semibold text-slate-700 dark:text-slate-200">Navegación</h4>
               <p className="text-sm text-muted-foreground mt-1">
-                En el menú lateral principal, selecciona la opción <strong>"Estadísticas"</strong> o <strong>"Dashboard"</strong>. Esto cargará la vista general con los indicadores más relevantes de tu área.
+                En el menú lateral principal, selecciona la opción <strong>&quot;Estadísticas&quot;</strong> o <strong>&quot;Dashboard&quot;</strong>. Esto cargará la vista general con los indicadores más relevantes de tu área.
               </p>
             </div>
           </div>

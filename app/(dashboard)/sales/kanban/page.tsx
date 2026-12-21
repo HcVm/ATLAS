@@ -497,6 +497,7 @@ const DeliveryDetailsDialog = memo(
     )
   },
 )
+DeliveryDetailsDialog.displayName = "DeliveryDetailsDialog"
 
 const DeliveryCard = memo(
   ({
@@ -700,6 +701,7 @@ const DeliveryCard = memo(
     return cardContent()
   },
 )
+DeliveryCard.displayName = "DeliveryCard"
 
 export default function SalesKanbanPage() {
   const { user } = useAuth()

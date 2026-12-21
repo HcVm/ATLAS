@@ -368,7 +368,7 @@ export default function DashboardPage() {
                                   </span>
                                 </div>
                                 {movement.notes && (
-                                  <p className="text-xs text-muted-foreground mt-1.5 italic">"{movement.notes}"</p>
+                                  <p className="text-xs text-muted-foreground mt-1.5 italic">&quot;{movement.notes}&quot;</p>
                                 )}
                               </div>
                               {movement.documents && (

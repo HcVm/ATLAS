@@ -47,7 +47,7 @@ export default function CreateNewsPostPage() {
             <div>
               <h4 className="font-semibold text-slate-700 dark:text-slate-200">Botón de Creación</h4>
               <p className="text-sm text-muted-foreground mt-1">
-                En el módulo de Noticias, busca el botón <strong>"Crear Noticia"</strong> (generalmente un icono <span className="inline-flex items-center justify-center w-5 h-5 bg-slate-200 rounded text-xs font-bold">+</span>). Esto abrirá el editor de contenido.
+                En el módulo de Noticias, busca el botón <strong>&quot;Crear Noticia&quot;</strong> (generalmente un icono <span className="inline-flex items-center justify-center w-5 h-5 bg-slate-200 rounded text-xs font-bold">+</span>). Esto abrirá el editor de contenido.
               </p>
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function CreateNewsPostPage() {
               <div>
                 <h4 className="font-semibold text-slate-700 dark:text-slate-200">Lanzamiento</h4>
                 <p className="text-sm text-muted-foreground">
-                  Al hacer clic en <strong>"Publicar"</strong>, la noticia será visible inmediatamente para todos los usuarios en su Feed. Verifica el contenido antes de confirmar.
+                  Al hacer clic en <strong>&quot;Publicar&quot;</strong>, la noticia será visible inmediatamente para todos los usuarios en su Feed. Verifica el contenido antes de confirmar.
                 </p>
               </div>
             </div>

@@ -152,7 +152,7 @@ export default function TermsAndConditionsPage() {
 
             <h4 className="font-semibold mt-6">Limitación de Responsabilidad:</h4>
             <p>
-              El sistema se proporciona "tal como está". No garantizamos la disponibilidad continua del servicio ni la
+              El sistema se proporciona &quot;tal como está&quot;. No garantizamos la disponibilidad continua del servicio ni la
               exactitud absoluta de todos los documentos. El uso del sistema es bajo su propia responsabilidad.
             </p>
           </CardContent>
@@ -220,7 +220,7 @@ export default function TermsAndConditionsPage() {
         {/* Footer */}
         <div className="text-center text-sm text-muted-foreground pt-8 border-t">
           <p>
-            Al hacer clic en "Acepto los términos y condiciones" en el formulario de descarga, usted confirma que ha
+            Al hacer clic en &quot;Acepto los términos y condiciones&quot; en el formulario de descarga, usted confirma que ha
             leído, entendido y acepta estos términos en su totalidad.
           </p>
           <p className="mt-2">Fecha de última actualización: {getCurrentDateLong()}</p>

@@ -72,7 +72,7 @@ export function AnonymousDownloadForm({
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Descarga controlada</AlertTitle>
             <AlertDescription>
-              Para descargar "{documentTitle}", necesitamos registrar su información. Esto nos ayuda a mantener un
+              Para descargar &quot;{documentTitle}&quot;, necesitamos registrar su información. Esto nos ayuda a mantener un
               control sobre quién accede a nuestros documentos.
             </AlertDescription>
           </Alert>

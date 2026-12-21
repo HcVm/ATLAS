@@ -72,13 +72,13 @@ export default function ViewInternalInventoryPage() {
               <div className="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
                 <Search className="h-5 w-5 text-primary" />
                 <p className="text-sm text-purple-900 dark:text-purple-200">
-                  Busca por código interno (ej. "SUM-001") o descripción.
+                  Busca por código interno (ej. &quot;SUM-001&quot;) o descripción.
                 </p>
               </div>
               <div className="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
                 <Filter className="h-5 w-5 text-primary" />
                 <p className="text-sm text-purple-900 dark:text-purple-200">
-                  Filtra por "Categoría" (Limpieza, Oficina) o "Estado" (Disponible, Asignado, En reparación).
+                  Filtra por &quot;Categoría&quot; (Limpieza, Oficina) o &quot;Estado&quot; (Disponible, Asignado, En reparación).
                 </p>
               </div>
             </div>

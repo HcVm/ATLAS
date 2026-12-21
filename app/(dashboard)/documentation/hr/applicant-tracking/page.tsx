@@ -83,7 +83,7 @@ export default function ApplicantTrackingDoc() {
                               <div className="flex items-center gap-3 p-3 bg-accent rounded-lg">
                                   <UserPlus className="h-5 w-5 text-primary" />
                                   <p className="text-sm text-indigo-900 dark:text-indigo-200">
-                                      Use <strong>"Nueva Vacante"</strong> para definir título, departamento, salario y ubicación. Cada vacante genera un enlace público único.
+                                      Use <strong>&quot;Nueva Vacante&quot;</strong> para definir título, departamento, salario y ubicación. Cada vacante genera un enlace público único.
                                   </p>
                               </div>
                               <div className="flex gap-2">
@@ -105,7 +105,7 @@ export default function ApplicantTrackingDoc() {
                       <CardContent className="sm:ml-11">
                           <div className="flex flex-col gap-3">
                               <p className="text-sm text-muted-foreground">
-                                  La pestaña <strong>"Lista Candidatos"</strong> funciona como un repositorio histórico completo.
+                                  La pestaña <strong>&quot;Lista Candidatos&quot;</strong> funciona como un repositorio histórico completo.
                               </p>
                               <div className="grid grid-cols-2 gap-4">
                                   <div className="p-3 border rounded bg-muted text-sm">

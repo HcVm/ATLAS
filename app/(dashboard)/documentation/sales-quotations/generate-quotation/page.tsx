@@ -123,7 +123,7 @@ export default function GenerateQuotationPage() {
           <CardContent className="sm:ml-11">
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                Una vez creada la cotización, accede a la pestaña <strong>"Ruta"</strong> para calcular la logística de entrega:
+                Una vez creada la cotización, accede a la pestaña <strong>&quot;Ruta&quot;</strong> para calcular la logística de entrega:
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4">

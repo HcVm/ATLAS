@@ -79,7 +79,7 @@ export default function VacationControlDoc() {
                                   <div>
                                       <h4 className="font-semibold text-red-900 dark:text-red-200">Proceso Irreversible</h4>
                                       <p className="text-sm text-red-700 dark:text-red-300 mt-1">
-                                          Al cambiar el estado a <strong>"Cesado"</strong> e ingresar la <strong>Fecha de Fin</strong>, el sistema bloqueará automáticamente el acceso del usuario y lo moverá al archivo histórico.
+                                          Al cambiar el estado a <strong>&quot;Cesado&quot;</strong> e ingresar la <strong>Fecha de Fin</strong>, el sistema bloqueará automáticamente el acceso del usuario y lo moverá al archivo histórico.
                                       </p>
                                   </div>
                               </div>

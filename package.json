@@ -7,7 +7,9 @@
     "dev": "next dev",
     "lint": "next lint",
     "start": "next start",
-    "gen:types": "supabase gen types typescript --project-id bvjzlwecejogzbsxwhhs --schema public > lib/database.types.ts"
+    "typecheck": "tsc --noEmit --incremental false",
+    "test": "node --test tests/*.test.cjs",
+    "gen:types": "node -e \"const {execSync}=require('node:child_process'),{writeFileSync}=require('node:fs');writeFileSync('lib/database.types.ts',execSync('npx supabase gen types typescript --project-id bvjzlwecejogzbsxwhhs --schema public',{encoding:'utf8'}),'utf8')\""
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
