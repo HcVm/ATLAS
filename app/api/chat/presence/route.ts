@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
         )
       `)
       .eq("is_online", true)
+      .gte("last_seen", new Date(Date.now() - 180_000).toISOString())
 
     if (userIds && userIds.length > 0) {
       query = query.in("user_id", userIds)
@@ -71,6 +72,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
     const { is_online = true, status = "available" } = body
+    if (typeof is_online !== "boolean") return NextResponse.json({ error: "Estado inválido" }, { status: 400 })
 
     const { data, error } = await supabase
       .from("chat_user_presence")

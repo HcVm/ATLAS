@@ -56,38 +56,34 @@ async function fetchBrandOwnership(
   companyName: string | null
   letterheadUrl: string | null
 }> {
-  try {
-    const { data } = await supabase
-      .from("brands")
-      .select("name, company_id, letterhead_url, companies(id, code, name)")
-      .ilike("name", brandName.trim())
-      .maybeSingle()
+  // ilike interpreta % y _ como comodines. La marca debe coincidir por nombre completo.
+  const exact = brandName.trim().replace(/[\\%_]/g, char => "\\" + char)
+  const { data, error } = await supabase
+    .from("brands")
+    .select("name, company_id, letterhead_url, companies(id, code, name)")
+    .ilike("name", exact)
+    .maybeSingle()
 
-    if (!data) {
-      return { companyId: null, companyCode: null, companyName: null, letterheadUrl: null }
-    }
-
-    const company = (data as any).companies
-    return {
-      companyId: (data as any).company_id || company?.id || null,
-      companyCode: company?.code || null,
-      companyName: company?.name || null,
-      letterheadUrl: (data as any).letterhead_url || null,
-    }
-  } catch {
-    return { companyId: null, companyCode: null, companyName: null, letterheadUrl: null }
+  if (error || (data?.company_id && !data.companies?.name)) {
+    throw new Error("No se pudo verificar el titular de la marca " + brandName + ". Revisa la ficha antes de emitir la garantía.")
+  }
+  return {
+    companyId: data?.company_id ?? null,
+    companyCode: data?.companies?.code ?? null,
+    companyName: data?.companies?.name ?? null,
+    letterheadUrl: data?.letterhead_url ?? null,
   }
 }
 
 export const generateWarrantyLetters = async (data: WarrantyLetterData): Promise<void> => {
   const productsByBrand = (data.products || []).reduce(
     (acc, product) => {
-      const brand = (product.brand || "GENERICO").toUpperCase()
+      const brand = (product.brand?.trim() || "GENERICO").toUpperCase()
       if (!acc[brand]) acc[brand] = []
       acc[brand].push(product)
       return acc
     },
-    {} as Record<string, typeof data.products>,
+    Object.create(null) as Record<string, typeof data.products>,
   )
 
   for (const [brand, products] of Object.entries(productsByBrand)) {
@@ -116,10 +112,8 @@ const generateSingleWarrantyLetter = async (data: WarrantyLetterData, brand: str
   )
   const ownerName = brandOwner.companyName || effectiveSellerName
 
-  // Prioridad de membrete: marca (si es garantía directa) -> empresa vendedora -> diseño limpio
-  const letterheadUrl = isReseller
-    ? sellerProfile?.letterhead_url || brandOwner.letterheadUrl || undefined
-    : brandOwner.letterheadUrl || sellerProfile?.letterhead_url || undefined
+  // El membrete identifica la marca del grupo. La firma corresponde a la empresa que vende.
+  const letterheadUrl = brandOwner.letterheadUrl || sellerProfile?.letterhead_url || undefined
 
   const signedProfile = sellerProfile ? { ...sellerProfile, signatureUrl: await loadLetterSignature(sellerProfile.signatureUrl) } : null
   const htmlContent = isReseller
@@ -148,6 +142,7 @@ const generateSingleWarrantyLetter = async (data: WarrantyLetterData, brand: str
 
   try {
     await Promise.all(Array.from(tempDiv.querySelectorAll("img")).map(img => img.decode().catch(error => {
+      if (img.alt === "Membrete") throw new Error("No se pudo cargar el membrete de " + brand + ".")
       if (img.alt === "Firma") throw error
     })))
     const contentHeight = tempDiv.scrollHeight || 1123
@@ -361,7 +356,7 @@ function createSupplierWarrantyLetterHTML(
               .map(
                 (product) => `
               <p style="margin: 0 0 5px 0; font-size: 10.5px; font-weight: 700;">
-                • ${product.quantity} UND. ${escapeHtml(getProductDisplayText(product).toUpperCase())} (MARCA: ${escapeHtml(product.brand.toUpperCase())})
+                • ${product.quantity} UND. ${escapeHtml(getProductDisplayText(product).toUpperCase())} (MARCA: ${escapeHtml((product.brand?.trim() || "GENERICO").toUpperCase())})
               </p>
             `,
               )

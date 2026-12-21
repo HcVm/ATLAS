@@ -1,11 +1,22 @@
 // API Route para limpiar mensajes expirados
 
 import { NextResponse } from "next/server"
-import { createClient } from "@supabase/supabase-js"
+import { supabaseAdmin } from "@/lib/supabase-admin"
+import { isAuthorizedAutomationRequest } from "@/lib/automation-engine"
 
-const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
+function authorized(request: Request) {
+  return isAuthorizedAutomationRequest({
+    authorizationHeader: request.headers.get("authorization"),
+    cronSecret: process.env.CRON_SECRET,
+  })
+}
+
+function presenceCutoff() {
+  return new Date(Date.now() - 180_000).toISOString()
+}
 
 export async function POST(request: Request) {
+  if (!authorized(request)) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   try {
     const { data: deletedMessages, error: deleteError } = await supabaseAdmin
       .from("chat_messages")
@@ -36,8 +47,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
-    await supabaseAdmin.from("chat_user_presence").update({ is_online: false }).lt("last_seen", twentyFourHoursAgo)
+    await supabaseAdmin.from("chat_user_presence").update({ is_online: false }).lt("last_seen", presenceCutoff())
 
     return NextResponse.json({
       success: true,
@@ -50,7 +60,8 @@ export async function POST(request: Request) {
   }
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!authorized(request)) return NextResponse.json({ error: "No autorizado" }, { status: 401 })
   try {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
     const { count: expiringCount } = await supabaseAdmin
@@ -68,6 +79,7 @@ export async function GET() {
       .from("chat_user_presence")
       .select("user_id", { count: "exact", head: true })
       .eq("is_online", true)
+      .gte("last_seen", presenceCutoff())
 
     return NextResponse.json({
       status: "healthy",

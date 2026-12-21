@@ -149,7 +149,19 @@ function SessionChat({ children }: { children: React.ReactNode }) {
     conversationsRef.current = conversations
   }, [conversations])
 
-  const loadConversations = useCallback(async () => {
+  const notified = useRef(new Set<string>())
+  const notifyNew = useCallback((messages: ChatMessage[]) => {
+    let play = false
+    for (const message of messages) {
+      if (message.sender_id === user?.id || notified.current.has(message.id)) continue
+      notified.current.add(message.id)
+      if (notified.current.size > 500) notified.current.delete(notified.current.values().next().value!)
+      play = true
+    }
+    if (play) playNotificationSound()
+  }, [user?.id, playNotificationSound])
+
+  const loadConversations = useCallback(async (recovering = false) => {
     if (!user) return
     inboxRequest.current?.abort()
     const request = new AbortController()
@@ -160,14 +172,23 @@ function SessionChat({ children }: { children: React.ReactNode }) {
       if (!response.ok) throw new Error("Failed to load conversations")
       const { conversations: data } = await response.json()
       if (request.signal.aborted) return
-      conversationsRef.current = data ?? []
-      setConversations(data ?? [])
+      const inbox: ChatConversation[] = data ?? []
+      if (recovering) {
+        const previous = new Map(conversationsRef.current.map(c => [c.id, c]))
+        // Un único aviso por lote, aunque también se reanude el canal en tiempo real.
+        notifyNew(inbox.flatMap(c => {
+          const last = c.last_message
+          return c.unread_count && last && last.id !== previous.get(c.id)?.last_message?.id ? [last] : []
+        }))
+      }
+      conversationsRef.current = inbox
+      setConversations(inbox)
     } catch (error) {
       if (!request.signal.aborted) console.error("Error loading conversations:", error)
     } finally {
       if (!request.signal.aborted) setIsLoading(false)
     }
-  }, [user?.id])
+  }, [user?.id, notifyNew])
 
   const loadMessages = useCallback(async (conversationId: string, offset = 0, reconnect = false) => {
     if (offset && historyRequest.current) return false
@@ -407,13 +428,15 @@ function SessionChat({ children }: { children: React.ReactNode }) {
       if (!user) return
 
       try {
-        await fetch("/api/chat/presence", {
+        const response = await fetch("/api/chat/presence", {
+          keepalive: !isOnline,
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ is_online: isOnline }),
         })
+        if (!response.ok) throw new Error("No se pudo actualizar la presencia")
       } catch (error) {
         console.error("Error updating presence:", error)
       }
@@ -518,8 +541,11 @@ function SessionChat({ children }: { children: React.ReactNode }) {
     const recover = async () => {
       if (disposed) return
       const room = currentConversationRef.current?.id
-      void loadConversations()
-      if (!room || !(await loadMessages(room, 0, true))) return
+      void updatePresence(!document.hidden)
+      const inbox = loadConversations(true)
+      if (!room) return
+      const [loaded] = await Promise.all([loadMessages(room, 0, true), inbox])
+      if (!loaded) return
       if (!disposed && currentConversationRef.current?.id === room && !document.hidden &&
           (isChatOpenRef.current || window.location.pathname === "/chat")) {
         await markAsRead(room)
@@ -561,11 +587,11 @@ function SessionChat({ children }: { children: React.ReactNode }) {
           if (seen.size > 500) seen.delete(seen.values().next().value!)
           const conversation = conversationsRef.current.find(c => c.id === newMessage.conversation_id)
           if (!conversation) {
-            await loadConversations()
+            await loadConversations(true)
             return
           }
           const incoming = newMessage.sender_id !== user.id
-          if (incoming) playNotificationSound()
+          if (incoming) notifyNew([newMessage])
           const participant = conversation.participants?.find(p => p.user_id === newMessage.sender_id)
           const message: ChatMessage = {
             ...newMessage,
@@ -595,10 +621,11 @@ function SessionChat({ children }: { children: React.ReactNode }) {
         }
       })
 
-    presenceChannelRef.current = supabase
+    const presenceChannel = supabase
       .channel("online_users")
       .on("presence", { event: "sync" }, () => {
-        const state = presenceChannelRef.current?.presenceState()
+        if (disposed) return
+        const state = presenceChannel.presenceState()
         if (state) {
           const newOnlineUsers = new Map<string, UserPresence>()
           Object.values(state).forEach((presences: any) => {
@@ -616,37 +643,50 @@ function SessionChat({ children }: { children: React.ReactNode }) {
       })
       .subscribe(async (status) => {
         if (status === "SUBSCRIBED") {
-          await presenceChannelRef.current?.track({
+          if (disposed || document.hidden) return
+          await presenceChannel.track({
             user_id: user.id,
             status: "available",
           })
         }
       })
 
+    presenceChannelRef.current = presenceChannel
     loadConversations()
 
-    updatePresence(true)
+    updatePresence(!document.hidden)
 
     return () => {
       disposed = true
       window.removeEventListener?.("online", recover)
       participantsChannel?.unsubscribe()
       channelRef.current?.unsubscribe()
-      presenceChannelRef.current?.unsubscribe()
+      presenceChannel.unsubscribe()
       updatePresence(false)
     }
-  }, [user?.id, loadConversations, loadMessages, updatePresence, markAsRead, playNotificationSound])
+  }, [user?.id, loadConversations, loadMessages, updatePresence, markAsRead, notifyNew])
 
   useEffect(() => {
     const handleVisibilityChange = () => {
+      const presence = presenceChannelRef.current
+      if (document.hidden) void presence?.untrack()
+      else if (user) void presence?.track({ user_id: user.id, status: "available" })
       updatePresence(!document.hidden)
     }
 
+    // Renovar solo pestañas visibles. La API descarta sesiones sin señal durante tres minutos.
+    const heartbeat = window.setInterval?.(() => {
+      if (!document.hidden) void updatePresence(true)
+    }, 60_000)
+    const leave = () => { void updatePresence(false) }
+    window.addEventListener?.("pagehide", leave)
     document.addEventListener("visibilitychange", handleVisibilityChange)
     return () => {
+      window.clearInterval?.(heartbeat)
+      window.removeEventListener?.("pagehide", leave)
       document.removeEventListener("visibilitychange", handleVisibilityChange)
     }
-  }, [updatePresence])
+  }, [updatePresence, user?.id])
 
   const value: ChatContextType = {
     conversations,

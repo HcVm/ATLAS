@@ -164,3 +164,66 @@ test("Campana agrupa eventos, omite el sondeo en segundo plano y libera la suscr
   await act(async()=>root.unmount())
   assert.equal(listener,null)
 })
+
+test("La reconexión notifica una vez por lote y la presencia sigue la pestaña", async t => {
+  const visible = []
+  const listeners = {}
+  const user = { id: "reader" }
+  const events = {}
+  let sounds = 0
+  let inbox = [{ id: "room", participants: [], unread_count: 0 }]
+  const browser = {
+    addEventListener(name, fn) { (listeners[name] ??= new Set()).add(fn) },
+    removeEventListener(name, fn) { listeners[name].delete(fn) },
+    hidden: false, location: { pathname: "/dashboard" },
+  }
+  const fire = event => act(async () => {
+    await Promise.all([...listeners[event]].map(listener => listener()))
+  })
+  const supabase = {
+    channel(name) {
+      return {
+        on(event, opts, fn) { events[name] = fn; return this },
+        subscribe() { return this }, unsubscribe() {},
+        track() { visible.push(true) }, untrack() { visible.push(false) },
+      }
+    },
+  }
+  const module = mountModule("lib/chat-context.tsx", {
+    "./auth-context": { useAuth: () => ({ user }) }, "./supabase": { supabase },
+  }, {
+    fetch: async () => ({ ok: true, json: async () => ({ conversations: inbox }) }),
+    Audio: class { async play() { sounds++ } }, window: browser, document: browser,
+  })
+  let root, state
+  function Screen() { state = module.useChat(); return null }
+  await act(async () => { root = create(React.createElement(module.ChatProvider, null, React.createElement(Screen))) })
+  t.after(() => act(() => root.unmount()))
+  browser.hidden = true
+  await fire("visibilitychange")
+  browser.hidden = false
+  await fire("visibilitychange")
+  assert.deepEqual(visible, [false, true])
+  const last = { id: "missed", sender_id: "other", conversation_id: "room", created_at: "2026-12-20" }
+  inbox = [{ ...inbox[0], unread_count: 2, last_message: last }]
+  await fire("online")
+  await fire("online")
+  await act(async () => events.chat_messages_reader({ new: last }))
+  assert.equal(sounds, 1)
+  assert.equal(state.unreadTotal, 2)
+  await act(async () => events.chat_messages_reader({ new: { ...last, id: "fresh" } }))
+  assert.equal(sounds, 2)
+  assert.equal(state.unreadTotal, 3)
+})
+
+test("El mantenimiento del chat rechaza solicitudes sin credencial antes de consultar la base", async () => {
+  const route = mountModule("app/api/chat/cleanup/route.ts", {
+    "next/server": { NextResponse: Response },
+    "@/lib/supabase-admin": { supabaseAdmin: {} },
+    "@/lib/automation-engine": { isAuthorizedAutomationRequest: opts => !!opts.authorizationHeader },
+  }, { process: { env: {} } })
+  for (const method of ["GET", "POST"]) {
+    const result = await route[method](new Request("https://example.org/api/chat/cleanup", { method }))
+    assert.equal(result.status, 401)
+  }
+})
