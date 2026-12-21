@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({ users: data })
 }
 
-// POST: crear usuario (solo administrador; el registro público usa /api/register)
+// Las altas de usuarios requieren una sesión administrativa.
 export async function POST(request: NextRequest) {
   const denied = await requireAdmin()
   if (denied) return denied

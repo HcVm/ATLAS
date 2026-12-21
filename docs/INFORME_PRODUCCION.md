@@ -4,6 +4,14 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Cierre de altas públicas y restricciones de acceso · 21 de diciembre de 2026
+
+El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opción de altas en Auth y se verificó `disable_signup=true` por HTTP. El alta administrativa se mantiene en `/api/users`. El servidor local de producción respondió 403 a `POST /api/register`, 404 a `/register` y 200 a `/login`. Las altas administrativas sin sesión respondieron 401.
+
+**Datos Abiertos.** La importación de este catálogo compartido queda reservada a administradores. El servidor comprueba la sesión y el perfil antes de procesar archivos, lotes o URL. La ruta de compatibilidad de Blob mantiene acceso público al archivo publicado, por lo que solo se deben enviar catálogos públicos. El panel normal importa por lotes. No se publicó ningún archivo de prueba. La [migración 20](../database/20261221224332_atlas_edu_open_data_admin.sql) restringe también las escrituras directas en la tabla. Se verificaron lectura, inserción, edición y rechazo de borrado no autorizado con datos ficticios y reversión.
+
+**Diagnóstico.** Las once páginas de instalación y pruebas usan `page.dev.tsx` y solo se reconocen en desarrollo. No aparecen en el manifiesto de producción y sus once URL devolvieron 404. La compilación generó 181 páginas. Repetir la comprobación en el despliegue de destino y verificar con una sesión administrativa la importación de un catálogo ficticio.
+
 ## Verificación independiente · 21 de diciembre de 2026 · main · 51013a7
 
 **Salida aplazada.** Se confirmaron los cambios de `6db3c48` y `51013a7`. Esta sección actualiza la evaluación inicial y distingue las comprobaciones locales de las que necesitan un entorno de despliegue.
@@ -19,9 +27,7 @@
 
 ### Hallazgos adicionales y criterios de aceptación
 
-- **Altas y archivos.** En ATLASedu `disable_signup=false`. La ruta de registro solicita la creación de cuentas confirmadas con privilegios de servidor sin exigir sesión. No se creó ninguna cuenta. Acordar y probar altas administradas o por invitación tanto en Auth como en la aplicación. La carga de datos abiertos exige sesión, usa Blob público y carece de comprobación de rol en esa ruta. Verificar autorización y destino antes de admitir archivos.
 - **Preferencias.** Se reprodujo un rechazo 42501 al guardar notificaciones con un perfil demo. Configuración omite el error de Supabase y puede confirmar un cambio inexistente. Aplicar permisos solo sobre la fila propia, resolver el conflicto por `user_id`, comprobar el error y repetir guardado, recarga y denegación a terceros.
-- **Rutas auxiliares.** Las once páginas de diagnóstico e instalación figuran en el manifiesto del build. Comprobar que estén excluidas o bloqueadas en el destino. La inclusión en el paquete no demuestra acceso externo.
 - **Validación QR.** La ruta de series utiliza el rol anónimo sin permiso de lectura sobre `product_serials`. Definir si será interna o pública. La validación de cotizaciones usa permisos de servidor. Acordar datos mínimos, límites de solicitudes y respuestas para códigos inválidos en ambas rutas.
 - **Entorno y privacidad.** El servidor local envía protección de marcos y tipos MIME. Validar en el destino las cabeceras de transporte, contenido, referencia y permisos, las claves propias del entorno, la configuración de cron y Blob y las escrituras atómicas. Sustituir los contactos de ejemplo en términos y aprobar la retención de datos y respaldos.
 

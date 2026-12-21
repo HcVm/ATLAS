@@ -2,8 +2,8 @@ import { NextResponse } from "next/server"
 import { importSession, saveLines, validEntry } from "@/lib/open-data-import"
 
 export async function POST(request: Request) {
-  const db = await importSession()
-  if (!db) return NextResponse.json({ message: "Inicia sesión para importar" }, { status: 401 })
+  const { db, denied } = await importSession()
+  if (denied) return denied
   const body = await request.json().catch(() => null)
   const entries = body?.entries
   if (!Array.isArray(entries) || !entries.length || entries.length > 500 || !entries.every(validEntry)) {

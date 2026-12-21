@@ -7,7 +7,7 @@ const parser = load("lib/open-data-processing.ts", {
 })
 const importer = load("lib/open-data-import.ts", {
   "@/lib/open-data-processing": parser,
-  "@/lib/supabase-server": {},
+  "@/lib/server-auth": { getAuthenticatedActor: async () => null },
   "@/lib/company-config-reads": { fetchMonitoredBrands: async () => ({ brands: [], aliases: {} }) },
 })
 
@@ -52,9 +52,51 @@ test("Una orden multilínea conserva productos distintos y los reintentos no sob
 
 test("La API de lotes rechaza una petición sin sesión antes de leer el cuerpo", async () => {
   const { POST } = load("app/api/open-data/upload-chunk/route.ts", {
-    "@/lib/open-data-import": { importSession: async () => null },
+    "@/lib/open-data-import": importer,
     "next/server": { NextResponse: Response },
   })
   const res = await POST({})
   assert.equal(res.status, 401)
+})
+
+test("Datos Abiertos comprueba el perfil antes de cargar, procesar o publicar archivos", async () => {
+  let actor = null
+  const api = load("lib/open-data-import.ts", {
+    "@/lib/server-auth": { getAuthenticatedActor: async () => actor },
+    "@/lib/open-data-processing": parser,
+    "@/lib/company-config-reads": {},
+  })
+  let writes = 0
+  const routes = ["upload-url", "upload", "upload-chunk", "process"].map(route =>
+    load("app/api/open-data/" + route + "/route.ts", {
+      "@/lib/open-data-import": api,
+      "@/lib/open-data-processing": parser,
+      "@/lib/spreadsheet": load("lib/spreadsheet.ts"),
+      "@vercel/blob": { put: async () => { writes++; return {} } },
+      "next/server": { NextResponse: Response },
+    }).POST)
+  for (const role of [null, "user", "supervisor"]) {
+    actor = role && { isAdmin: false, profile: { role } }
+    for (const post of routes) assert.equal((await post({})).status, role ? 403 : 401)
+  }
+  assert.equal(writes, 0)
+  actor = { isAdmin: true, client: {} }
+  assert.equal((await api.importSession()).db, actor.client)
+  const previous = process.env.BLOB_READ_WRITE_TOKEN
+  process.env.BLOB_READ_WRITE_TOKEN = "ficticio"
+  try {
+    const form = new FormData()
+    form.set("acuerdoMarco", "DEMO")
+    form.set("file", new File(["texto"], "invalido.csv", { type: "text/csv" }))
+    assert.equal((await routes[0]({ formData: async () => form })).status, 400)
+    assert.equal(writes, 0)
+    const head = parser.IMPORT_COLUMNS.map(key => parser.COLUMN_MAPPING[key][0]).join(";")
+    form.set("file", new File([head + "\n" + parser.IMPORT_COLUMNS.map(() => "Demo").join(";")],
+      "prueba.csv", { type: "text/csv" }))
+    assert.equal((await routes[0]({ formData: async () => form })).status, 200)
+    assert.equal(writes, 1)
+  } finally {
+    if (previous == null) delete process.env.BLOB_READ_WRITE_TOKEN
+    else process.env.BLOB_READ_WRITE_TOKEN = previous
+  }
 })

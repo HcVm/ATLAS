@@ -2,8 +2,8 @@ import { readSpreadsheetRows } from "@/lib/spreadsheet"
 import { importSession, importSheet } from "@/lib/open-data-import"
 
 export async function POST(request: Request) {
-  const db = await importSession()
-  if (!db) return Response.json({ success: false, message: "Inicia sesión para importar" }, { status: 401 })
+  const { db, denied } = await importSession()
+  if (denied) return denied
   const body = await request.json().catch(() => null)
   const agreement = typeof body?.acuerdoMarco === "string" && body.acuerdoMarco.trim()
   const url = typeof body?.blobUrl === "string" && URL.canParse(body.blobUrl) ? new URL(body.blobUrl) : null

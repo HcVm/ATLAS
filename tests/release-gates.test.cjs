@@ -3,6 +3,34 @@ const assert = require("node:assert/strict")
 const { readFileSync, readdirSync, existsSync } = require("node:fs")
 const path = require("node:path")
 
+test("El registro público no recibe credenciales ni crea cuentas", async () => {
+  const { load } = require("./phase2-fixtures.cjs")
+  assert.equal(existsSync("app/register/page.tsx"), false)
+  const { POST } = load("app/api/register/route.ts")
+  assert.equal((await POST({})).status, 403)
+})
+
+test("Next excluye las once páginas auxiliares fuera de desarrollo", async () => {
+  const { createValidFileMatcher } = require("next/dist/server/lib/find-page-file")
+  const pages = ["admin-setup","user-debug","setup","storage-setup","admin-user-creator","debug","paneldiag","system-diagnostics","test","test-maps","test-route-maps"]
+  const saved = process.env
+  try {
+    for (const mode of ["development", "production"]) {
+      process.env = { ...saved, NODE_ENV: mode, NEXT_PUBLIC_ATLAS_DEVELOPMENT: "true",
+        NEXT_PUBLIC_SUPABASE_URL: "https://bvjzlwecejogzbsxwhhs.supabase.co" }
+      const { default: config } = await import("../next.config.mjs?routes=" + mode)
+      const matcher = createValidFileMatcher(config.pageExtensions, path.resolve("app"))
+      for (const page of pages) {
+        const dir = path.resolve("app", page)
+        const matches = readdirSync(dir).filter(file => matcher.isAppRouterPage(path.join(dir, file)))
+        assert.deepEqual(matches, mode === "development" ? ["page.dev.tsx"] : [], page)
+      }
+    }
+  } finally {
+    process.env = saved
+  }
+})
+
 test("next.config.mjs exige lint y tipos al compilar y conserva la guarda de ATLASedu", () => {
   const config = readFileSync("next.config.mjs", "utf8")
   assert.match(config, /const\s+project\s*=\s*["']bvjzlwecejogzbsxwhhs["']/)

@@ -8,7 +8,7 @@ This module provides access to public government data, specifically related to "
 - **Analysis**:
   - `brand-alerts`: Monitor specific brands.
   - `rankings`: Top suppliers or products.
-- **Upload**: Import official data dumps into the system (`upload`).
+- **Upload**: Only administrators may import official public datasets. Enforce the role on the server and preserve the restrictive policies on `open_data_entries`. The legacy Blob route publishes files publicly.
 
 ## Key Files
 - `page.tsx`: Dashboard for open data insights.

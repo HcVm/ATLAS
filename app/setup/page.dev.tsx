@@ -258,9 +258,6 @@ export default function SetupPage() {
               <Button onClick={() => (window.location.href = "/login")} variant="outline" className="w-full">
                 Ir al Login
               </Button>
-              <Button onClick={() => (window.location.href = "/register")} variant="outline" className="w-full">
-                Ir al Registro
-              </Button>
             </div>
           </div>
         </CardContent>

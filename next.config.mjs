@@ -13,6 +13,10 @@ if (process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_ATLAS_DEVE
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Las páginas de instalación y diagnóstico solo son rutas durante next dev.
+  pageExtensions: process.env.NODE_ENV === "development"
+    ? ["dev.tsx", "tsx", "ts", "jsx", "js"]
+    : ["tsx", "ts", "jsx", "js"],
   eslint: { ignoreDuringBuilds: false },
   typescript: { ignoreBuildErrors: false },
   webpack: (config, { isServer }) => {

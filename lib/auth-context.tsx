@@ -20,13 +20,6 @@ export interface AuthContextType {
   refreshUser: () => Promise<void>
   signOut: () => Promise<void>
   signIn: (email: string, password: string) => Promise<{ data: any; error: any }>
-  signUp: (
-    email: string,
-    password: string,
-    fullName: string,
-    departmentId: string,
-    phone?: string,
-  ) => Promise<{ data: any; error: any }>
   setSelectedCompanyId: (companyId: string | null) => void
 }
 
@@ -209,44 +202,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const signUpUser = async (
-    email: string,
-    password: string,
-    fullName: string,
-    departmentId: string,
-    phone?: string,
-  ) => {
-    try {
-      setLoading(true)
-      setError(null)
-
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: {
-            full_name: fullName,
-            department_id: departmentId,
-            phone: phone || null,
-          },
-        },
-      })
-
-      if (error) {
-        console.error("SignUp error:", error)
-      }
-
-      return { data, error }
-    } catch (err: any) {
-      console.error("Unexpected signup error:", err)
-      return { data: null, error: err }
-    } finally {
-      if (mounted.current) {
-        setLoading(false)
-      }
-    }
-  }
-
   useEffect(() => {
     mounted.current = true
 
@@ -339,7 +294,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshUser,
     signOut: signOutUser,
     signIn: signInUser,
-    signUp: signUpUser,
     setSelectedCompanyId,
   }
 

@@ -9,11 +9,11 @@ Este documento respalda las **condiciones 2 y 4** del [informe de evaluación pa
 | 1 | Esquema base clonado (solo metadatos) | Recreación estructural de metadatos de origen sin datos reales: **84 tablas públicas con RLS activo**, **14 vistas**, **106 funciones**, **54 triggers**, **352 índices**, **335 restricciones** y **12 buckets de Storage sin archivos** (tras el endurecimiento de Storage: 2 públicos `images` y `avatars`, y 10 privados). Las extensiones/esquemas de webhooks (`pg_net`, `net`, `supabase_functions`) se omitieron deliberadamente en desarrollo para impedir conexiones externas. |
 | 2 | `20261218163513` · `atlas_demo_policy_compatibility` | Políticas de compatibilidad del entorno demo. Actúa como **marca de seguridad**: todos los scripts SQL de `database/` incluyen un bloque `do $guard$` que aborta si no existe esta migración en `supabase_migrations.schema_migrations` (evitando ejecuciones accidentales fuera de ATLASedu). |
 
-> **Nota sobre reconstrucción desde cero:** Los dos registros iniciales anteriores no tienen un archivo `.sql` equivalente en `database/`. Para reconstruir una instancia aislada desde cero es necesario restaurar el volcado de esquema base (ver sección 4) junto con la tabla `supabase_migrations.schema_migrations` o crear la marca antes de reproducir las migraciones #3 a #19.
+> **Nota sobre reconstrucción desde cero:** Los dos registros iniciales anteriores no tienen un archivo `.sql` equivalente en `database/`. Para reconstruir una instancia aislada desde cero es necesario restaurar el volcado de esquema base (ver sección 4) junto con la tabla `supabase_migrations.schema_migrations` o crear la marca antes de reproducir las migraciones #3 a #20.
 
-## 2. Correspondencia completa de las 19 migraciones de ATLASedu
+## 2. Correspondencia completa de las 20 migraciones de ATLASedu
 
-Las 17 migraciones posteriores (#3 a #19) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #19 coinciden exactamente.
+Las 18 migraciones posteriores (#3 a #20) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #20 coinciden exactamente.
 
 | # | Versión remota (`schema_migrations`) | Nombre remoto | Archivo local en `database/` | Alcance resumido |
 |---|---|---|---|---|
@@ -36,10 +36,11 @@ Las 17 migraciones posteriores (#3 a #19) sí están versionadas en `database/`.
 | 17 | `20261221155703` | `atlas_edu_products_sales_read_only` | [`20261221155703_atlas_edu_products_sales_read_only.sql`](../database/20261221155703_atlas_edu_products_sales_read_only.sql) | Acceso de solo lectura a Productos para el departamento Ventas. |
 | 18 | `20261221160821` | `atlas_edu_collection_notes` | [`20261221160821_atlas_edu_collection_notes.sql`](../database/20261221160821_atlas_edu_collection_notes.sql) | Función `atlas_add_collection_note` con bloqueo por fila e idempotencia. |
 | 19 | `20261221163010` | `atlas_edu_tenant_security` | [`20261221163010_atlas_edu_tenant_security.sql`](../database/20261221163010_atlas_edu_tenant_security.sql) | Políticas restrictivas multi-empresa, `atlas_private`, validación de vínculos, `search_path` fijo y revocación de `SECURITY DEFINER`. |
+| 20 | `20261221224332` | `atlas_edu_open_data_admin` | [`20261221224332_atlas_edu_open_data_admin.sql`](../database/20261221224332_atlas_edu_open_data_admin.sql) | Restringe las escrituras de Datos Abiertos a administradores. |
 
 ### Scripts de verificación SQL (no alteran estado permanente)
 
-Los ocho archivos siguientes en `database/` son de solo lectura (`begin read only`) o ejecutan comprobaciones transaccionales que finalizan en `rollback`. Incluyen la guarda de entorno ATLASedu (excepto `phase1-checks.sql` que es solo lectura).
+Los nueve archivos siguientes en `database/` son de solo lectura (`begin read only`) o ejecutan comprobaciones transaccionales que finalizan en `rollback`. Incluyen la guarda de entorno ATLASedu (excepto `phase1-checks.sql` que es solo lectura).
 
 | Archivo | Propósito |
 |---|---|
@@ -51,6 +52,7 @@ Los ocho archivos siguientes en `database/` son de solo lectura (`begin read onl
 | [`activity-verify.sql`](../database/activity-verify.sql) | Con `rollback`: comprueba funciones de lectura de Documentos, Asistencia, Notificaciones y Chat. |
 | [`people-verify.sql`](../database/people-verify.sql) | Con `rollback`: valida funciones de lectura de RR. HH., Personal, Departamentos y Usuarios. |
 | [`tenant-security-verify.sql`](../database/tenant-security-verify.sql) | Con `rollback`: verifica permisos de las 4 excepciones `SECURITY DEFINER` y aislamiento bidireccional DM1/DM2 en `sales`, `quotations`, `products`, `profiles` y `generate_document_number`. |
+| [`open-data-admin-verify.sql`](../database/open-data-admin-verify.sql) | Prueba con reversión de importación administrativa y consulta sin modificación en DM1 y DM2. |
 
 ## 3. Auditoría de las 4 excepciones `SECURITY DEFINER` en `public`
 
@@ -71,7 +73,7 @@ Adicionalmente, el esquema **no expuesto** `atlas_private` contiene dos funcione
 
 ### Revisión de ATLASedu del 21 de diciembre de 2026
 
-1. Supabase confirma que la protección contra contraseñas filtradas está desactivada. Revisar su activación y las altas públicas antes de admitir usuarios reales.
+1. Supabase confirma que la protección contra contraseñas filtradas está desactivada. Revisar su activación antes de admitir usuarios reales. El registro público se cerró en Auth y en la aplicación. Al restaurar, verificar por separado que `disable_signup=true`.
 2. La extensión en `public` es `vector`. Evaluar dependencias de índices, tipos y operadores antes de moverla.
 3. Las tres tablas con RLS sin políticas son `document_verifications`, `suspicious_download_attempts` y `user_settings`. Confirmar si las dos primeras deben seguir reservadas al servidor. La tercera sí se usa desde Configuración. Con un perfil ficticio autenticado se reprodujo el rechazo de escritura por RLS (42501) y se revirtió la transacción. Probar lectura y guardado sobre el propio usuario, denegación sobre terceros y gestión visible del error en la interfaz.
 
@@ -87,12 +89,12 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
    - Registrar hora de inicio `T0` y fecha/hora del punto de corte de los datos (RPO base).
 
 2. **Restauración en entorno aislado**
-   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 19 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
-   - Si se parte del esquema base previo a la migración #3, aplicar los 17 archivos `.sql` de `database/` en orden estricto (#3 → #19). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
+   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 20 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
+   - Si se parte del esquema base previo a la migración #3, aplicar los 18 archivos `.sql` de `database/` en orden estricto (#3 → #20). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
    - Restaurar los datos ficticios y recrear los 12 buckets (solo `images` y `avatars` con `public = true`; los 10 restantes con `public = false`).
 
 3. **Verificación posterior a la restauración**
-   - Ejecutar `database/phase1-checks.sql` (0 duplicados) y los 7 scripts transaccionales `*-verify.sql` (`phase1-verify.sql`, `phase1-chat-verify.sql`, `commercial-pages-verify.sql`, `warehouse-dashboard-verify.sql`, `activity-verify.sql`, `people-verify.sql`, `tenant-security-verify.sql`). Todos deben concluir en `ok` y revertir sus escrituras.
+   - Ejecutar `database/phase1-checks.sql` (0 duplicados) y los 8 scripts transaccionales `*-verify.sql` (`phase1-verify.sql`, `phase1-chat-verify.sql`, `commercial-pages-verify.sql`, `warehouse-dashboard-verify.sql`, `activity-verify.sql`, `people-verify.sql`, `tenant-security-verify.sql`, `open-data-admin-verify.sql`). Todos deben concluir en `ok` y revertir sus escrituras.
    - Compilar y apuntar una copia local aislada de la aplicación al entorno restaurado con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`.
    - Ejecutar la [primera prueba de aceptación](INFORME_PRODUCCION.md#primera-prueba-de-aceptación) con DM1/DM2 (incluyendo descarga privada de PDF y subida/descarga de un adjunto en bucket privado).
    - Registrar `T1` (instancia restaurada, verificada y operativa) y calcular **RTO observado = T1 − T0** y **RPO observado = antigüedad del respaldo al corte**.
@@ -104,9 +106,9 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
 | Fecha y responsable | *(pendiente)* |
 | Origen del respaldo (solo ATLASedu) | *(pendiente)* |
 | Entorno aislado de destino | *(pendiente)* |
-| Migraciones verificadas (19/19) | *(pendiente)* |
+| Migraciones verificadas (20/20) | *(pendiente)* |
 | Buckets verificados (2 públicos / 10 privados) | *(pendiente)* |
-| Diagnóstico `phase1-checks.sql` y siete scripts `*-verify.sql` en el destino | *(pendiente)* |
+| Diagnóstico `phase1-checks.sql` y ocho scripts `*-verify.sql` en el destino | *(pendiente)* |
 | Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | *(pendiente)* |
 | RTO observado / objetivo acordado | *(pendiente)* |
 | RPO observado / objetivo acordado | *(pendiente)* |
@@ -115,4 +117,4 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
 ## 5. Criterios de aceptación para cerrar las condiciones 2 y 4
 
 - Las **4 excepciones `SECURITY DEFINER`** y los 3 avisos de consola/extensión/tablas sin políticas están revisados y aceptados por escrito.
-- Un ensayo completo de restauración aislada queda ejecutado con la plantilla anterior completada, `8/8` verificaciones SQL en verde y RTO/RPO dentro de los umbrales aprobados por Operaciones.
+- Un ensayo completo de restauración aislada queda ejecutado con la plantilla anterior completada, `9/9` verificaciones SQL en verde y RTO/RPO dentro de los umbrales aprobados por Operaciones.

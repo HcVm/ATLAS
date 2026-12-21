@@ -6,7 +6,7 @@ This directory contains the Next.js API Routes (server-side endpoints). These en
 ## Capabilities
 - **Authentication & Admin**:
   - `admin-create-user` / `admin-register`: User management bypassing client-side restrictions.
-  - `register`: Public registration flow.
+  - `register`: Public signup is closed. Account creation requires an administrator via `users`.
 - **Module backends**:
   - `chat`: Message handling, likely real-time setup or webhooks.
   - `calendar` / `check-calendar-notifications`: Event management and alerts.

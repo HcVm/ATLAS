@@ -3,8 +3,8 @@ import { readSpreadsheetRows } from "@/lib/spreadsheet"
 import { importSession, importSheet } from "@/lib/open-data-import"
 
 export async function POST(request: Request) {
-  const db = await importSession()
-  if (!db) return NextResponse.json({ success: false, message: "Inicia sesión para importar" }, { status: 401 })
+  const { db, denied } = await importSession()
+  if (denied) return denied
   try {
     const form = await request.formData()
     const file = form.get("file")

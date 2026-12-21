@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Database, FileText, Eye, Calendar, AlertTriangle, TrendingUp, ArrowUpRight, FileSpreadsheet, CheckCircle2 } from "lucide-react"
 import Link from "next/link"
 import { createServerClient } from "@/lib/supabase-server"
+import { getAuthenticatedActor } from "@/lib/server-auth"
 import { BrandAlertsPreview } from "@/components/open-data/brand-alerts-preview"
 import { SettingsDialog } from "./_components/settings-dialog"
 import { OpenDataCatalog } from "@/types/open-data"
@@ -173,7 +174,9 @@ function AcuerdoMarcoCard({ acuerdo, count }: { acuerdo: OpenDataCatalog; count:
 }
 
 export default async function OpenDataPage() {
-  const { catalogs, currentYear, totalRecords, acuerdosCount } = await getOpenDataStats()
+  const [{ catalogs, currentYear, totalRecords, acuerdosCount }, actor] = await Promise.all([
+    getOpenDataStats(), getAuthenticatedActor(),
+  ])
 
   return (
     <div className="min-w-0 w-full space-y-5">
@@ -185,12 +188,14 @@ export default async function OpenDataPage() {
         actions={
           <>
             <SettingsDialog initialConfig={{ year: currentYear, catalogs }} />
-            <Button asChild size="sm" className="h-9 px-4">
-              <Link href="/open-data/upload">
-                <Database className="h-4 w-4 mr-1.5" />
-                Subir dataset
-              </Link>
-            </Button>
+            {actor?.isAdmin && (
+              <Button asChild size="sm" className="h-9 px-4">
+                <Link href="/open-data/upload">
+                  <Database className="h-4 w-4 mr-1.5" />
+                  Subir dataset
+                </Link>
+              </Button>
+            )}
           </>
         }
       />

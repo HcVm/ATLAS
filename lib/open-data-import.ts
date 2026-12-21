@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto"
-import { createAuthenticatedServerClient } from "@/lib/supabase-server"
+import type { createAuthenticatedServerClient } from "@/lib/supabase-server"
+import { getAuthenticatedActor } from "@/lib/server-auth"
 import { fetchMonitoredBrands } from "@/lib/company-config-reads"
 import { COLUMN_MAPPING, detectTargetBrands, findOpenDataHeader, MAX_ROWS_PER_CHUNK, processDataChunk, IMPORT_COLUMNS, validateRow } from "@/lib/open-data-processing"
 import type { Database } from "@/lib/database.types"
@@ -8,9 +9,12 @@ type Entry = Database["public"]["Tables"]["open_data_entries"]["Insert"]
 type Client = Awaited<ReturnType<typeof createAuthenticatedServerClient>>
 
 export async function importSession() {
-  const db = await createAuthenticatedServerClient()
-  const { data, error } = await db.auth.getUser()
-  return error || !data.user ? null : db
+  const actor = await getAuthenticatedActor()
+  if (!actor?.isAdmin) {
+    const message = actor ? "Solo un administrador puede importar datos" : "Inicia sesión para importar"
+    return { denied: Response.json({ success: false, message, error: message }, { status: actor ? 403 : 401 }) }
+  }
+  return { db: actor.client }
 }
 
 // Identidad estable por línea del catálogo compartido, incluso al reintentar en otro lote.

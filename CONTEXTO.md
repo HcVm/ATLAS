@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+El 21 de diciembre de 2026 se cerró el registro público en ATLASedu y en la aplicación, se restringió la importación de Datos Abiertos a administradores y se excluyeron once rutas de diagnóstico de producción. Hay 20 migraciones. Sigue pendiente el arreglo de preferencias de notificación y la validación completa del [plan de salida](docs/INFORME_PRODUCCION.md).
+
 El 21 de diciembre de 2026 se verificó `51013a7` en GitHub y ATLASedu. [El plan de salida sigue abierto](docs/INFORME_PRODUCCION.md). Se recuperó el acceso de lectura al proyecto. Los controles locales pasaron, pero falta acreditar el bloqueo de publicación y se reprodujo un fallo en preferencias de notificación.
 
 El 21 de diciembre de 2026 se completó el tercer bloque del [P0 de seguridad y calidad](docs/INFORME_PRODUCCION.md): **0 errores de ESLint** (resueltos los 129 errores previos), controles obligatorios activos en `next.config.mjs` (`ignoreDuringBuilds: false`, `ignoreBuildErrors: false`), flujo `.github/workflows/ci.yml` (Node 24), fuentes variables en `app/layout.tsx` para compilación reproducible, **180/180 pruebas** y documentación completa de las 19 migraciones, las 4 excepciones `SECURITY DEFINER` y el protocolo de restauración aislada en [docs/MIGRACIONES_Y_RESTAURACION.md](docs/MIGRACIONES_Y_RESTAURACION.md). ATLASedu conserva 19 migraciones sin cambios SQL en esta entrega. Mantener el piloto con datos ficticios hasta completar los controles de salida.
@@ -59,11 +61,18 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Altas, importación y diagnóstico
+
+- Desactivadas las altas públicas en Auth de Atlas de ATLASedu y verificado `disable_signup=true`. Formulario retirado y API de registro cerrada. Altas por administrador en Usuarios.
+- Aplicada `20261221224332_atlas_edu_open_data_admin` en ATLASedu. El catálogo compartido conserva su lectura. Las cuatro rutas de importación y la escritura directa requieren administrador. La prueba `database/open-data-admin-verify.sql` pasó antes y después con perfiles ficticios de DM1 y DM2 y reversión. La ruta de compatibilidad de Blob es solo para catálogos públicos. Pruebas de publicación simuladas.
+- Build 181/181, 183/183 pruebas, lint sin errores con advertencias. En el servidor de producción local, 404 en las once páginas auxiliares y el formulario, 403 en el registro público, 200 en login y 401 sin sesión en las cuatro rutas de Datos Abiertos y las dos altas administrativas verificadas.
+- Siguiente paso — corregir la persistencia de preferencias propias y comprobar el rechazo a terceros. Verificar en el despliegue de prueba los bloqueos y la importación administrativa autenticada. Siguen pendientes la validación comercial completa, recuperación y carga.
+
 ### 2026-12-21 · main · Verificación independiente de los avances de seguridad y calidad
 
 - Confirmados `6db3c48` y `51013a7`. Auditoría con dos avisos bajos, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193. PDF privado y carga sin sesión devolvieron 401. GitHub mostraba el flujo activo sin ejecuciones registradas y main sin protección al evaluar `51013a7`.
 - ATLASedu con 19 migraciones, 84 tablas con RLS, 14 vistas y una materializada. Diagnóstico y siete pruebas SQL correctos. Se completó en el inventario el identificador de la primera migración. Sin cambios de Supabase ni migraciones aplicadas. Las escrituras de prueba se revirtieron.
-- Hallazgo reproducido en `user_settings` con un perfil ficticio. RLS rechaza el guardado con 42501 y la interfaz puede anunciar éxito. Siguiente paso de seguridad — acordar y probar la política de altas y restringir la carga pública por rol. Corregir las preferencias propias y verificar denegación a terceros. Pendientes el recorrido comercial autenticado, la restauración aislada y las pruebas de carga, alerta y reversión.
+- Hallazgo reproducido en `user_settings` con un perfil ficticio. RLS rechaza el guardado con 42501 y la interfaz puede anunciar éxito. Corregir las preferencias propias y verificar denegación a terceros. Pendientes el recorrido comercial autenticado, la restauración aislada y las pruebas de carga, alerta y reversión.
 
 ### 2026-12-21 · main · P0 controles obligatorios de calidad, lint sin errores y trazabilidad de migraciones
 
