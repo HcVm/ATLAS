@@ -52,11 +52,12 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
       (3,6,'Cable','HDMI','Marca','A3',null,25,now(),0,null);
   `)
   await db.exec(readFileSync("database/20261219000453_atlas_edu_commercial_pages.sql","utf8"))
-  const load = async (module, search="", page=1, own=false, year=2026, target=null) => {
-    const args = [company,year,search,page,own]
+  await db.exec(readFileSync("database/20261221153941_atlas_edu_commercial_stages.sql","utf8"))
+  const load = async (module, search="", page=1, own=false, year=2026, target=null, stage="all") => {
+    const args = [company,year,search,page,own,stage]
     if (target) args.push(target)
     const params = args.map((_,i) => "$"+(i+1)).join(",")
-    return (await db.query("select atlas_"+module+"_page("+params+") data",args)).rows[0].data
+    return (await db.query("select atlas_"+module+"_page_v2("+params+") data",args)).rows[0].data
   }
   for (const m of ["sales","quotations"]) {
     const first=await load(m)
@@ -74,6 +75,18 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
     assert.deepEqual(matched.stats,first.stats)
     assert.equal(matched.total,1)
     assert.equal(matched.rows[0].profiles.full_name,"Demo")
+  }
+  for (const [module,stage,id,amount] of [["sales","rechazada",3,10],["quotations","approved",5,150]]) {
+    const filtered=await load(module,"",20,false,2026,null,stage)
+    assert.equal(filtered.page,1)
+    assert.equal(filtered.total,1)
+    assert.deepEqual(filtered.rows.map(row=>row.id),[id])
+    assert.deepEqual(filtered.stages[stage],{count:1,amount})
+    assert.deepEqual(filtered.stages.all,{count:1201,amount:module==="sales"?12010:175})
+    const search=await load(module,"Monitor",1,true,2026,null,stage)
+    assert.equal(search.stages.all.count,1)
+    assert.equal(search.total,module==="sales"?0:1)
+    assert.deepEqual((await load(module,"nonexistent")).stages,{all:{count:0,amount:0}})
   }
   const sale=await load("sales","",1,false,2026,voucher)
   assert.equal(sale.rows[0].payment_vouchers[0].id,voucher)

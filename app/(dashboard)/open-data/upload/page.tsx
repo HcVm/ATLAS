@@ -274,7 +274,7 @@ export default function OpenDataUploadPage() {
           <Card className="border-border bg-card shadow-sm overflow-hidden">
             <CardHeader className="border-b border-border">
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                <Upload className="h-4 w-4 text-[#F49050]" />
+                <Upload className="h-4 w-4 text-coral-ink" />
                 Nueva importación
               </CardTitle>
               <CardDescription>

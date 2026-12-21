@@ -535,7 +535,7 @@ export default function NewFixedAssetPage() {
 
             {selectedAccount && (
               <Alert className="bg-muted/40 border-border">
-                <Info className="h-4 w-4 text-[#F49050]" />
+                <Info className="h-4 w-4 text-coral-ink" />
                 <AlertDescription className="text-foreground">
                   <span className="font-mono font-semibold">{selectedAccount.code}</span> · Tasa:{" "}
                   <span className="tabular-nums font-medium">{selectedAccount.depreciation_rate}%</span> anual · Vida útil:{" "}
@@ -585,7 +585,7 @@ export default function NewFixedAssetPage() {
               </div>
               <div className="flex justify-between items-center px-4 py-3 bg-card rounded-b-xl">
                 <span className="font-medium text-foreground flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                  <span className="h-2 w-2 rounded-full bg-coral" />
                   Depreciación mensual est.
                 </span>
                 <span className="font-bold tabular-nums text-foreground">
@@ -628,7 +628,7 @@ export default function NewFixedAssetPage() {
             {formData.create_inventory_product && (
               <div className="space-y-4">
                 <Alert className="bg-muted/35 border-border">
-                  <AlertCircle className="h-4 w-4 text-[#F49050]" />
+                  <AlertCircle className="h-4 w-4 text-coral-ink" />
                   <AlertTitle className="font-medium text-foreground">Detección inteligente de duplicados</AlertTitle>
                   <AlertDescription className="text-muted-foreground">
                     El sistema verificará si existe un producto similar antes de crear uno nuevo. Podrás elegir agregar

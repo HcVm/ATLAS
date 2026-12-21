@@ -242,7 +242,7 @@ export default function EditNewsPage({ params }: { params: Promise<{ id: string 
             Volver a Noticias
           </Button>
           <div>
-            <h1 className="atlas-heading">Editar Noticia<span className="text-[#F49050]">.</span></h1>
+            <h1 className="atlas-heading">Editar Noticia<span className="text-coral" aria-hidden="true">.</span></h1>
             <p className="text-muted-foreground">Actualiza el contenido, la portada y la visibilidad de la publicación</p>
           </div>
         </div>

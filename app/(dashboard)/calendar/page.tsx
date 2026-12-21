@@ -345,7 +345,7 @@ export default function CalendarPage() {
     return (
       <div className="min-h-screen p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#F49050]"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-coral"></div>
           <p className="text-muted-foreground font-medium">Cargando calendario...</p>
         </div>
       </div>
@@ -381,7 +381,7 @@ export default function CalendarPage() {
               <div className="space-y-4">
                 <div>
                   <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#F49050]" /> Importancia
+                    <Check className="h-4 w-4 text-coral-ink" /> Importancia
                   </h4>
                   <div className="space-y-2">
                     {Object.keys(importanceLabels).map((key) => (
@@ -402,7 +402,7 @@ export default function CalendarPage() {
 
                 <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                   <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-[#F49050]" /> Categoría
+                    <Filter className="h-4 w-4 text-coral-ink" /> Categoría
                   </h4>
                   <div className="space-y-2">
                     {Object.keys(eventCategoryLabels).map((key) => (
@@ -456,7 +456,7 @@ export default function CalendarPage() {
                         px-3 py-1.5 rounded-lg cursor-pointer transition-all duration-200 text-xs font-medium border
                         ${importanceColors[key]}
                         ${filterImportance.includes(key)
-                          ? "ring-1 ring-offset-1 ring-offset-background ring-[#F49050]/60"
+                          ? "ring-1 ring-offset-1 ring-offset-background ring-coral/60"
                           : "opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
                         }
                       `}
@@ -479,7 +479,7 @@ export default function CalendarPage() {
                         px-3 py-1.5 rounded-lg cursor-pointer transition-all duration-200 text-xs font-medium border
                         ${eventCategoryColors[key]}
                         ${filterCategory.includes(key)
-                          ? "ring-1 ring-offset-1 ring-offset-background ring-[#F49050]/60"
+                          ? "ring-1 ring-offset-1 ring-offset-background ring-coral/60"
                           : "opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
                         }
                       `}
@@ -570,7 +570,7 @@ export default function CalendarPage() {
                             ? "bg-card border-border hover:border-foreground/30"
                             : "bg-muted/25 border-transparent text-muted-foreground/50"
                           }
-                          ${isTodayDate ? "ring-1 ring-[#F49050] border-[#F49050]/50 bg-[#F49050]/5" : ""}
+                          ${isTodayDate ? "ring-1 ring-coral border-coral/50 bg-coral/5" : ""}
                         `}
                         onClick={() => handleOpenEventForm(undefined, day)}
                       >
@@ -578,7 +578,7 @@ export default function CalendarPage() {
                           className={`
                             text-xs font-semibold w-7 h-7 flex items-center justify-center rounded-full mb-1.5 tabular-nums
                             ${isTodayDate
-                              ? "bg-[#F49050] text-white"
+                              ? "bg-coral text-zinc-950"
                               : isCurrentMonth ? "text-foreground bg-muted/60" : "text-muted-foreground/50"
                             }
                           `}

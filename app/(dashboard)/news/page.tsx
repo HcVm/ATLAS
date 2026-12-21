@@ -274,7 +274,7 @@ export default function NewsPage() {
                     }}
                     className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card/95 px-2.5 py-1 text-[11px] font-medium text-foreground backdrop-blur-sm"
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${item.published ? "bg-emerald-500" : "bg-[#F49050]"}`} />
+                    <span className={`h-1.5 w-1.5 rounded-full ${item.published ? "bg-emerald-500" : "bg-coral"}`} />
                     {item.published ? "Publicado" : "Borrador"}
                   </button>
                 </div>

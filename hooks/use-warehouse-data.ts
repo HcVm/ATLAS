@@ -9,7 +9,7 @@ import { collectWarehouseRows } from "@/lib/warehouse-pages"
 type List = "atlas_products_page" | "atlas_movements_page"
 type Summary = "atlas_warehouse_summary" | "atlas_dashboard_summary"
 type Option = { id: string; name: string; color: string }
-type Page<Row> = { rows: Row[]; total: number; page: number; brands?: Option[]; categories?: Option[] }
+type Page<Row> = { stockCounts?: Record<"all" | "available" | "low" | "out", number>; rows: Row[]; total: number; page: number; brands?: Option[]; categories?: Option[] }
 
 async function read<T>(name: List | Summary, args: Record<string, unknown>, signal: AbortSignal) {
   const client: SupabaseClient = supabase

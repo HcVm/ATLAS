@@ -226,7 +226,7 @@ export default function SettingsPage() {
           <Card className="border-border bg-card overflow-hidden">
             <CardHeader className="border-b border-border bg-muted/30">
               <CardTitle className="text-foreground flex items-center gap-2 text-base">
-                <Monitor className="h-4 w-4 text-[#F49050]" />
+                <Monitor className="h-4 w-4 text-coral-ink" />
                 Apariencia
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -288,7 +288,7 @@ export default function SettingsPage() {
           <Card className="border-border bg-card overflow-hidden">
             <CardHeader className="border-b border-border bg-muted/30">
               <CardTitle className="text-foreground flex items-center gap-2 text-base">
-                <Bell className="h-4 w-4 text-[#F49050]" />
+                <Bell className="h-4 w-4 text-coral-ink" />
                 Notificaciones
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -407,7 +407,7 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="p-6 space-y-6">
               <Alert className="border-border bg-muted/35">
-                <Shield className="h-4 w-4 text-[#F49050]" />
+                <Shield className="h-4 w-4 text-coral-ink" />
                 <AlertDescription className="text-foreground text-sm">
                   <strong>Privacidad garantizada:</strong> Tus datos están protegidos con encriptación de nivel
                   empresarial. No compartimos información con terceros sin tu consentimiento.
@@ -480,7 +480,7 @@ export default function SettingsPage() {
           <Card className="border-border bg-card overflow-hidden h-fit">
             <CardHeader className="border-b border-border bg-muted/30">
               <CardTitle className="text-foreground flex items-center gap-2 text-base">
-                <Shield className="h-4 w-4 text-[#F49050]" />
+                <Shield className="h-4 w-4 text-coral-ink" />
                 Cuenta
               </CardTitle>
               <CardDescription className="text-muted-foreground">

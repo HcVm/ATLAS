@@ -29,7 +29,7 @@ export function ClarityPageHeader({
         )}
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
           {title}
-          <span className="text-[#F49050]">.</span>
+          <span className="text-coral" aria-hidden="true">.</span>
         </h1>
         {description && (
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
@@ -46,14 +46,14 @@ export type ClarityTone = "neutral" | "coral" | "emerald" | "red"
 
 const DOT_CLASSES: Record<ClarityTone, string> = {
   neutral: "bg-zinc-400",
-  coral: "bg-[#F49050]",
+  coral: "bg-coral",
   emerald: "bg-emerald-500",
   red: "bg-red-500",
 }
 
 const ACTIVE_RING_CLASSES: Record<ClarityTone, string> = {
   neutral: "border-foreground ring-1 ring-foreground",
-  coral: "border-[#F49050] ring-1 ring-[#F49050]",
+  coral: "border-coral-ink ring-1 ring-coral-ink",
   emerald: "border-emerald-500 ring-1 ring-emerald-500",
   red: "border-red-500 ring-1 ring-red-500",
 }
@@ -79,7 +79,7 @@ export function ClarityFilterCard({
 }: ClarityFilterCardProps) {
   const baseClassName = cn(
     "rounded-2xl border bg-card px-5 py-4 text-left transition-colors",
-    onClick && "cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+    onClick && "cursor-pointer hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:ring-ring",
     active ? ACTIVE_RING_CLASSES[tone] : "border-border",
     className,
   )

@@ -180,7 +180,7 @@ export default function BrandRankings({ data }: BrandRankingsProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:divide-x md:divide-border">
            <div className="space-y-1.5">
               <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                 <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                 <span className="h-2 w-2 rounded-full bg-coral" />
                  Estructura del mercado
               </span>
               <p className="text-sm text-foreground leading-relaxed">

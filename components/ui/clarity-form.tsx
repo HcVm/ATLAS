@@ -38,7 +38,7 @@ export function ClarityFormHeader({
           )}
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
             {title}
-            <span className="text-[#F49050]">.</span>
+            <span className="text-coral" aria-hidden="true">.</span>
           </h1>
           {description && (
             <p className="mt-1 text-sm text-muted-foreground">{description}</p>

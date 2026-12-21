@@ -116,7 +116,7 @@ export default function NewRequestPage() {
       </div>
 
       {/* Info Alert */}
-      <Card className="border-[#F49050]/30 bg-[#F49050]/10">
+      <Card className="border-coral/30 bg-coral/10">
         <CardContent className="p-4 flex items-start gap-3">
           <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#C2410C] dark:text-[#FDBA74]" />
           <p className="text-sm text-foreground leading-relaxed">
@@ -141,12 +141,12 @@ export default function NewRequestPage() {
               <Card className="h-full cursor-pointer group border-border bg-card transition-colors hover:border-foreground overflow-hidden relative">
                 <CardHeader className="pb-4">
                   <div className="flex items-start justify-between mb-2">
-                    <div className="p-2.5 rounded-xl border border-border bg-background text-foreground group-hover:border-[#F49050]/50 transition-colors">
+                    <div className="p-2.5 rounded-xl border border-border bg-background text-foreground group-hover:border-coral/50 transition-colors">
                       <Icon className="h-5 w-5" />
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
                       {type.urgent && (
-                        <Badge variant="outline" className="text-[10px] rounded-full border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74]">
+                        <Badge variant="outline" className="text-[10px] rounded-full border-coral/40 bg-coral/10 text-[#C2410C] dark:text-[#FDBA74]">
                           <AlertCircle className="h-3 w-3 mr-1" />
                           Urgente
                         </Badge>
@@ -175,7 +175,7 @@ export default function NewRequestPage() {
                       className="w-full justify-between rounded-xl border-border group-hover:border-foreground group-hover:bg-foreground group-hover:text-background transition-colors"
                     >
                       <span>Iniciar solicitud</span>
-                      <ChevronRight className="h-4 w-4 text-[#F49050] group-hover:text-background transition-colors" />
+                      <ChevronRight className="h-4 w-4 text-coral-ink group-hover:text-background transition-colors" />
                     </Button>
                   </div>
                 </CardContent>

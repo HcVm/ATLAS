@@ -576,8 +576,8 @@ return (
             </div>
           </div>
           {totals.budget_ceiling_total > 0 && (
-            <div className="mt-4 p-3 bg-[#F49050]/10 rounded-lg border border-[#F49050]/25">
-              <Label className="text-xs font-medium uppercase tracking-wide text-[#d46f2c] dark:text-[#F49050]">Total Techo Presupuestal</Label>
+            <div className="mt-4 p-3 bg-coral/10 rounded-lg border border-coral/25">
+              <Label className="text-xs font-medium uppercase tracking-wide text-coral-ink">Total Techo Presupuestal</Label>
               <p className="mt-0.5 text-lg font-semibold tabular-nums text-foreground">
                 S/ {totals.budget_ceiling_total.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
 
@@ -630,7 +630,7 @@ return (
               </div>
               <div className="text-center">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Porcentaje</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-[#F49050]">{formData.commission_percentage || "0"}%</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-coral-ink">{formData.commission_percentage || "0"}%</p>
               </div>
               <div className="text-center">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Comisión a Pagar</p>

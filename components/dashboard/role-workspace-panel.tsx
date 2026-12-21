@@ -44,7 +44,7 @@ export function RoleWorkspacePanel({
                 variant="outline"
                 className="max-w-full rounded-full border-border bg-background text-xs font-medium text-muted-foreground"
               >
-                <Building2 className="mr-1 h-3 w-3 shrink-0 text-[#F49050]" />
+                <Building2 className="mr-1 h-3 w-3 shrink-0 text-coral-ink" />
                 <span className="truncate">{companyName}</span>
               </Badge>
             )}
@@ -86,7 +86,7 @@ export function RoleWorkspacePanel({
                     {action.description}
                   </p>
                 </div>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#F49050]" />
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-coral-ink" />
               </Link>
             )
           })}

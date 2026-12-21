@@ -1819,7 +1819,7 @@ export default function TechnicalDocsPage() {
                     description="Arquitectura interna, diagramas de flujo y componentes de ATLAS"
                     actions={
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-medium text-foreground">
-                            <Lock className="w-3.5 h-3.5 text-[#F49050]" />
+                            <Lock className="w-3.5 h-3.5 text-coral-ink" />
                             Admin Only
                         </span>
                     }

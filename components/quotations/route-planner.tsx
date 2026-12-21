@@ -264,7 +264,7 @@ export default function RoutePlanner({
       <Card className="rounded-2xl border border-border bg-card shadow-none">
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
-            <Route className="h-4 w-4 text-[#F49050]" />
+            <Route className="h-4 w-4 text-coral-ink" />
             Planificador de ruta
           </CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -295,7 +295,7 @@ export default function RoutePlanner({
                 Destino
               </Label>
               <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#F49050]" />
+                <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-coral-ink" />
                 <Input
                   id="route-destination"
                   value={destination}
@@ -401,7 +401,7 @@ export default function RoutePlanner({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-xl border border-border bg-muted/40 p-4">
                 <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                  <span className="h-2 w-2 rounded-full bg-coral" />
                   Distancia total
                 </div>
                 <div className="mt-2 flex items-center gap-2">
@@ -438,7 +438,7 @@ export default function RoutePlanner({
               </div>
               <div className="rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
                 <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-coral" />
                   Destino
                 </p>
                 <p className="mt-1 text-sm text-foreground">{routeInfo.destination}</p>

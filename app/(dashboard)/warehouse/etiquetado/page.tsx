@@ -801,7 +801,7 @@ export default function EtiquetadoPage() {
                             {expandedSale === sale.id && (
                               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
                                 <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                  <FileText className="h-4 w-4 text-[#F49050]" />
+                                  <FileText className="h-4 w-4 text-coral-ink" />
                                   Productos
                                 </div>
                                 {sale.sale_items.map((item) => (
@@ -959,7 +959,7 @@ export default function EtiquetadoPage() {
                                   <TableCell colSpan={8} className="p-0 border-b border-border">
                                     <div className="p-6 space-y-4">
                                       <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
-                                        <FileText className="h-4 w-4 text-[#F49050]" />
+                                        <FileText className="h-4 w-4 text-coral-ink" />
                                         Detalle de Productos
                                       </div>
                                       <div className="rounded-xl border border-border bg-card overflow-hidden">

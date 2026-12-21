@@ -29,6 +29,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -126,6 +128,20 @@ export default function DashboardLayoutClient({
   const { selectedCompany } = useCompany()
   const router = useRouter()
   const pathname = usePathname()
+  const [density, setDensity] = useState("comfortable")
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("atlas:density") === "compact") setDensity("compact")
+    } catch { /* La preferencia sigue disponible durante esta sesión. */ }
+  }, [])
+
+  function changeDensity(value: string) {
+    setDensity(value)
+    try {
+      localStorage.setItem("atlas:density", value)
+    } catch { /* El navegador puede bloquear el almacenamiento local. */ }
+  }
+
   const [redirecting, setRedirecting] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -447,7 +463,7 @@ export default function DashboardLayoutClient({
                     className={cn(
                       "inline-flex h-14 items-center border-b-2 px-3 text-[13.5px] transition-colors",
                       isActive
-                        ? "border-[#F49050] font-semibold text-foreground"
+                        ? "border-coral font-semibold text-foreground"
                         : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -464,7 +480,7 @@ export default function DashboardLayoutClient({
                       className={cn(
                         "inline-flex h-14 items-center gap-1 border-b-2 px-3 text-[13.5px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         activeDomainId === "mas"
-                          ? "border-[#F49050] font-semibold text-foreground"
+                          ? "border-coral font-semibold text-foreground"
                           : "border-transparent font-medium text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -594,6 +610,12 @@ export default function DashboardLayoutClient({
                     </Suspense>
                   </div>
                 )}
+                <DropdownMenuLabel className="text-xs text-muted-foreground">Densidad de listas</DropdownMenuLabel>
+                <DropdownMenuRadioGroup aria-label="Densidad de listas" value={density} onValueChange={changeDensity}>
+                  <DropdownMenuRadioItem value="comfortable">Cómoda</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="compact">Compacta</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4 text-primary" />
                   <span>Perfil</span>
@@ -641,7 +663,7 @@ export default function DashboardLayoutClient({
                   {isActive ? (
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F49050]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-coral"
                     />
                   ) : (
                     <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
@@ -655,7 +677,7 @@ export default function DashboardLayoutClient({
           <div className="hidden shrink-0 items-center gap-2 text-xs text-muted-foreground xl:flex">
             {selectedCompany?.name && (
               <span className="inline-flex items-center gap-1 text-foreground">
-                <Building2 className="h-3.5 w-3.5 text-[#F49050]" />
+                <Building2 className="h-3.5 w-3.5 text-coral-ink" />
                 {selectedCompany.name}
               </span>
             )}
@@ -668,6 +690,7 @@ export default function DashboardLayoutClient({
       {/* Main Workspace */}
       <main
         className="atlas-shell mx-auto flex w-full max-w-[1360px] flex-1 flex-col px-4 py-7 sm:px-6 sm:py-8 lg:px-8"
+        data-density={density}
         data-module={pathname?.split("/")[1]}
       >
         <div className="atlas-workspace w-full flex-1" data-page={pathname}>

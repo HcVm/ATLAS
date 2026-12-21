@@ -411,7 +411,7 @@ export default function ChatPage() {
         >
           <div>
             <h1 className="text-xl flex items-center gap-2 text-foreground atlas-heading">
-              <MessageCircle className="h-5 w-5 text-[#F49050]" />
+              <MessageCircle className="h-5 w-5 text-coral-ink" />
               Chat ATLAS
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
@@ -460,7 +460,7 @@ export default function ChatPage() {
               <ScrollArea className="h-full pr-2">
                 {isLoading ? (
                   <div className="flex items-center justify-center p-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F49050]" />
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-coral" />
                   </div>
                 ) : filteredConversations.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-8 text-center h-full">
@@ -471,7 +471,7 @@ export default function ChatPage() {
                       {searchQuery ? "No se encontraron resultados" : "No tienes conversaciones"}
                     </p>
                     {!searchQuery && (
-                      <Button variant="link" size="sm" onClick={() => setShowNewChatDialog(true)} className="mt-2 text-[#F49050]">
+                      <Button variant="link" size="sm" onClick={() => setShowNewChatDialog(true)} className="mt-2 text-coral-ink">
                         Iniciar una nueva
                       </Button>
                     )}
@@ -540,7 +540,7 @@ export default function ChatPage() {
                               </p>
                               {(conv.unread_count || 0) > 0 && (
                                 <Badge
-                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-[#F49050] text-white border-none tabular-nums"
+                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-coral text-zinc-950 border-none tabular-nums"
                                 >
                                   {conv.unread_count}
                                 </Badge>
@@ -660,7 +660,7 @@ export default function ChatPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-xl border-slate-100 dark:border-slate-800">
                           <DropdownMenuItem onClick={() => setShowInfoDialog(true)} className="py-2.5">
-                            <Info className="h-4 w-4 mr-2 text-[#F49050]" />
+                            <Info className="h-4 w-4 mr-2 text-coral-ink" />
                             Ver detalles
                           </DropdownMenuItem>
                           {currentConversation.is_group && (
@@ -706,7 +706,7 @@ export default function ChatPage() {
                       {messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
                           <div className="w-20 h-20 bg-muted border border-border rounded-full flex items-center justify-center mb-5">
-                            <MessageCircle className="h-8 w-8 text-[#F49050]" />
+                            <MessageCircle className="h-8 w-8 text-coral-ink" />
                           </div>
                           <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200">Comienza la conversación</h3>
                           <p className="text-muted-foreground max-w-xs mt-2">
@@ -888,7 +888,7 @@ export default function ChatPage() {
 
                 {/* Input de mensaje */}
                 <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-card">
-                  <div className="flex items-end gap-2.5 bg-muted/40 p-2 rounded-xl border border-border focus-within:border-[#F49050]/60 transition-colors">
+                  <div className="flex items-end gap-2.5 bg-muted/40 p-2 rounded-xl border border-border focus-within:border-coral/60 transition-colors">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -940,7 +940,7 @@ export default function ChatPage() {
             ) : (
               <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted/20">
                 <div className="w-20 h-20 rounded-full bg-muted border border-border flex items-center justify-center mb-5">
-                  <MessageCircle className="h-9 w-9 text-[#F49050]" />
+                  <MessageCircle className="h-9 w-9 text-coral-ink" />
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-2">Bienvenido al Chat ATLAS</h3>
                 <p className="text-muted-foreground max-w-md mb-6 text-sm leading-relaxed">
@@ -957,7 +957,7 @@ export default function ChatPage() {
           <Card className="w-full lg:w-[22%] shrink-0 flex flex-col bg-card border border-border rounded-2xl hidden xl:flex">
             <CardHeader className="pb-3 border-b border-border">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#F49050]" />
+                <Users className="h-4 w-4 text-coral-ink" />
                 Usuarios disponibles
               </CardTitle>
               <CardDescription className="text-xs">Haz clic para iniciar chat</CardDescription>

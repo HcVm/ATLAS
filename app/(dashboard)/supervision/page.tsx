@@ -243,7 +243,7 @@ export default function SupervisionPage() {
         description="Monitorea las tareas y el avance de cada empleado"
         actions={
           <Badge variant="outline" className="h-9 rounded-full px-3.5 text-xs font-medium gap-1.5">
-            <Users className="h-3.5 w-3.5 text-[#F49050]" />
+            <Users className="h-3.5 w-3.5 text-coral-ink" />
             {employees.length} empleados
           </Badge>
         }

@@ -187,7 +187,7 @@ export default function HumanResourcesPage() {
                       <Card className="border-border bg-card">
                           <CardHeader className="pb-2">
                               <div className="flex items-center gap-2">
-                                  <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                                  <span className="h-2 w-2 rounded-full bg-coral" />
                                   <CardTitle className="text-base">Atención requerida</CardTitle>
                               </div>
                           </CardHeader>

@@ -163,7 +163,7 @@ function AcuerdoMarcoCard({ acuerdo, count }: { acuerdo: OpenDataCatalog; count:
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
             {isActive ? "Ver datos" : "Consultar"}
-            <ArrowUpRight className="h-3.5 w-3.5 text-[#F49050]" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-coral-ink" />
           </span>
         </div>
         <p className="mt-2 truncate font-mono text-[10px] text-muted-foreground">{acuerdo.id}</p>
@@ -222,7 +222,7 @@ export default async function OpenDataPage() {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">Catálogo de Acuerdos</h2>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-coral" />
         </div>
         <div className="atlas-directory">
           {catalogs.map((acuerdo) => (
@@ -307,7 +307,7 @@ export default async function OpenDataPage() {
             <div className="space-y-2.5">
               <div className="flex items-center gap-3">
                 <div className="rounded-xl border border-border bg-muted/50 p-2.5">
-                  <FileSpreadsheet className="h-6 w-6 text-[#F49050]" />
+                  <FileSpreadsheet className="h-6 w-6 text-coral-ink" />
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-foreground">Análisis Semanal de Ventas</h3>

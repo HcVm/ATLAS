@@ -102,7 +102,7 @@ export default function DashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="rounded-full border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74]"
+            className="rounded-full border-coral/40 bg-coral/10 text-[#C2410C] dark:text-[#FDBA74]"
           >
             Pendiente
           </Badge>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
       <motion.header variants={itemVariants} className="atlas-welcome">
         <div className="min-w-0">
           <p className="atlas-date">
-            <CalendarDays size={14} className="text-[#F49050]" />
+            <CalendarDays size={14} className="text-coral-ink" />
             {format(new Date(), "EEEE, d 'de' MMMM 'de' yyyy", { locale: es })}
           </p>
           <h1>

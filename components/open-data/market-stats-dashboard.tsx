@@ -51,7 +51,7 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
   }
 
   if (loading && !initialStats) {
-    return <div className="h-[400px] flex items-center justify-center"><div className="animate-spin h-8 w-8 border-2 border-[#F49050] rounded-full border-t-transparent"></div></div>
+    return <div className="h-[400px] flex items-center justify-center"><div className="animate-spin h-8 w-8 border-2 border-coral rounded-full border-t-transparent"></div></div>
   }
 
   if (!stats) {
@@ -63,7 +63,7 @@ export function MarketStatsDashboard({ initialStats }: { initialStats?: MarketSt
       <div className="rounded-2xl border border-border bg-card p-6">
         <div className="flex items-center justify-between gap-3 mb-3">
           <span className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+            <span className="h-2 w-2 rounded-full bg-coral" />
             Monto total
           </span>
           <DollarSign className="h-4 w-4 text-muted-foreground" />

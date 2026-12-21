@@ -830,7 +830,7 @@ export default function TasksPage() {
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                               <motion.div
-                                className="h-full bg-[#F49050]"
+                                className="h-full bg-coral"
                                 initial={{ width: 0 }}
                                 animate={{ width: `${progress}%` }}
                                 transition={{ duration: 0.6, ease: "easeOut" }}
@@ -866,7 +866,7 @@ export default function TasksPage() {
                     <div className="flex-1 min-w-[300px]">
                       <div className="flex items-center justify-between mb-3 px-3 py-2.5 bg-muted/40 rounded-xl border border-border">
                         <h3 className="font-semibold text-sm text-foreground flex items-center gap-2">
-                          <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                          <span className="h-2 w-2 rounded-full bg-coral" />
                           Pendientes
                         </h3>
                         <Badge variant="outline" className="bg-card text-foreground border-border font-mono tabular-nums">
@@ -879,7 +879,7 @@ export default function TasksPage() {
                             {...provided.droppableProps}
                             ref={provided.innerRef}
                             className={`p-3 rounded-2xl min-h-[500px] transition-colors border ${snapshot.isDraggingOver
-                                ? "bg-muted/60 border-dashed border-[#F49050]"
+                                ? "bg-muted/60 border-dashed border-coral"
                                 : "bg-muted/25 border-border/60"
                               }`}
                           >
@@ -894,7 +894,7 @@ export default function TasksPage() {
                                       className={`
                                         bg-card p-4 rounded-xl border border-border
                                         hover:border-foreground/30 transition-colors group relative
-                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-[#F49050] z-50" : ""}
+                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-coral z-50" : ""}
                                       `}
                                     >
                                       <div className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full priority-${task.priority}`} />
@@ -981,7 +981,7 @@ export default function TasksPage() {
                                       className={`
                                         bg-card p-4 rounded-xl border border-border
                                         hover:border-foreground/30 transition-colors group relative
-                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-[#F49050] z-50" : ""}
+                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-coral z-50" : ""}
                                       `}
                                     >
                                       <div className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full priority-${task.priority}`} />

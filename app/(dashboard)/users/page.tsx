@@ -215,7 +215,7 @@ export default function UsersPage() {
         description={selectedCompany ? `Gestión de cuentas para ${selectedCompany.name}` : "Administración global de usuarios"}
         actions={
           <div className="text-xs bg-muted border border-border rounded-full px-3.5 py-2 text-muted-foreground inline-flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 text-[#F49050]" />
+            <Users className="h-3.5 w-3.5 text-coral-ink" />
             Alta desde la página pública de registro
           </div>
         }

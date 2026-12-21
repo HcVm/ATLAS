@@ -243,7 +243,7 @@ export default function WarehousePage() {
                        stats.topProducts.map((product, index) => (
                          <div
                            key={product.id}
-                           className="flex items-center justify-between p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                           className="atlas-record flex items-center justify-between p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                          >
                            <div className="flex items-center gap-4">
                              <div className="w-8 h-8 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-bold shadow-inner">
@@ -300,7 +300,7 @@ export default function WarehousePage() {
                        stats.recentMovements.map((movement) => (
                          <div
                            key={movement.id}
-                           className="flex items-center justify-between p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
+                           className="atlas-record flex items-center justify-between p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors"
                          >
                            <div className="flex items-center gap-4">
                              <div

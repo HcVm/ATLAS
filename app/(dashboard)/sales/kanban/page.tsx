@@ -1130,7 +1130,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                             ref={provided.innerRef}
                             {...provided.droppableProps}
                             className={`rounded-2xl border ${column.color} flex flex-col h-full max-h-full transition-colors ${snapshot.isDraggingOver && canEditDeliveryStatus
-                              ? "ring-2 ring-[#F49050]/50 bg-muted/60 z-10"
+                              ? "ring-2 ring-coral/50 bg-muted/60 z-10"
                               : ""
                               }`}
                           >
@@ -1206,7 +1206,7 @@ function DeliveryBoard({ selectedYear, setSelectedYear, viewMode, setViewMode }:
                           #{delivery.sales.sale_number || "S/N"}
                         </div>
                         {delivery.sales.ocam && (
-                          <span className="text-[10px] text-[#d46f2c] dark:text-[#F49050] bg-[#F49050]/10 px-1.5 py-0.5 rounded border border-[#F49050]/25">
+                          <span className="text-[10px] text-coral-ink bg-coral/10 px-1.5 py-0.5 rounded border border-coral/25">
                             OCAM: {delivery.sales.ocam}
                           </span>
                         )}

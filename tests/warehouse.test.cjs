@@ -56,6 +56,7 @@ before(async () => {
     insert into document_movements select id,id,title,created_at,current_department_id,null,created_by from documents;
   `)
   await db.exec(readFileSync("database/20261219035402_atlas_edu_warehouse_dashboard.sql", "utf8"))
+  await db.exec(readFileSync("database/20261221154522_atlas_edu_stock_counts.sql", "utf8"))
 })
 after(() => db.close())
 
@@ -79,6 +80,14 @@ test("Paginación y exportación completa con nombres y fechas repetidos", async
     assert.deepEqual(all.slice(-3).map(row=>row.id),last.rows.map(row=>row.id))
     assert.equal(await list(name,{},1,true,other),null)
   }
+})
+
+test("Las tarjetas de stock cuentan todo el catálogo filtrado antes de paginar", async () => {
+  const totals = (await list("products", {stock:"low"}, 2)).stockCounts
+  for (const stock of ["all", "available", "low", "out"]) {
+    assert.equal(totals[stock], (await list("products", {stock})).total)
+  }
+  assert.equal((await list("products", {brand:dept, search:"b-1"})).stockCounts.all, 1)
 })
 
 test("Inventario distingue agotados, mínimos e inactivos", async () => {

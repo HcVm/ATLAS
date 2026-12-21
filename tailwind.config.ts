@@ -15,7 +15,9 @@ const config: Config = {
   			mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
   		},
   		colors: {
-  			background: 'hsl(var(--background))',
+          coral: 'rgb(var(--coral-rgb) / <alpha-value>)',
+          'coral-ink': 'var(--coral-ink)',
+          background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {
   				DEFAULT: 'hsl(var(--card))',

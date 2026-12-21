@@ -804,10 +804,10 @@ export default function EquipmentByDepartmentPage() {
 
             {/* Unassigned Equipment Card */}
             {unassignedCount > 0 && (
-              <Card className="bg-card border border-[#F49050]/40 h-fit">
+              <Card className="bg-card border border-coral/40 h-fit">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-base text-foreground flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                    <span className="h-2 w-2 rounded-full bg-coral" />
                     Sin asignar
                   </CardTitle>
                   <CardDescription className="text-xs text-muted-foreground tabular-nums">

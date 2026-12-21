@@ -13,7 +13,7 @@ const areas = [
 
 const workflowSteps = [
   { code: "01", label: "Cotización", status: "Aprobada", tone: "text-emerald-400" },
-  { code: "02", label: "Pedido y OCAM", status: "Devengado", tone: "text-[#F49050]" },
+  { code: "02", label: "Pedido y OCAM", status: "Devengado", tone: "text-coral" },
   { code: "03", label: "Lotes y series", status: "Verificado", tone: "text-emerald-400" },
   { code: "04", label: "Cobranza", status: "Seguimiento", tone: "text-[#e5a94c]" },
 ]
@@ -36,14 +36,14 @@ export default function HomePage() {
           {/* Left Editorial Column */}
           <div className="flex flex-col items-start justify-center px-7 py-10 sm:p-12 lg:col-span-7 xl:p-16">
             <p className="inline-flex items-center gap-2.5 rounded border border-border bg-background px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-coral" />
               ERP multiempresa · Perú
             </p>
             <h1 className="mt-6 text-[2.5rem] font-bold leading-[1.03] tracking-[-0.045em] text-foreground sm:text-5xl xl:text-[3.85rem]">
               Tu operación,
               <br />
               en un solo plano
-              <span className="text-[#F49050]">.</span>
+              <span className="text-coral">.</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
               Conecta ventas, almacén, trazabilidad y finanzas con una interfaz editorial de alta precisión para cada empresa del grupo.
@@ -83,7 +83,7 @@ export default function HomePage() {
                   <p className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
                     Cumplimiento
                   </p>
-                  <p className="mt-1 font-mono text-2xl font-bold text-[#F49050]">96%</p>
+                  <p className="mt-1 font-mono text-2xl font-bold text-coral">96%</p>
                 </div>
               </div>
 

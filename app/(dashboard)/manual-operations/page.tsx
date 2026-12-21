@@ -111,7 +111,7 @@ export default function ManualOperationsPage() {
           <Card className="h-full border-border bg-card overflow-hidden">
             <CardHeader>
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/40">
-                <FileText className="h-5 w-5 text-[#F49050]" />
+                <FileText className="h-5 w-5 text-coral-ink" />
               </div>
               <CardTitle className="text-lg text-foreground">Cartas CCI manuales</CardTitle>
               <CardDescription>
@@ -168,7 +168,7 @@ export default function ManualOperationsPage() {
                   </p>
                 </div>
               </div>
-              <div className="rounded-xl border border-[#F49050]/30 bg-[#F49050]/10 p-4">
+              <div className="rounded-xl border border-coral/30 bg-coral/10 p-4">
                 <h4 className="mb-1 flex items-center gap-2 text-xs font-semibold text-foreground">
                   <AlertTriangle className="h-3.5 w-3.5 text-[#C2410C] dark:text-[#FDBA74]" />
                   Datos requeridos

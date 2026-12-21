@@ -100,7 +100,7 @@ type Column = {
 const COLUMNS: Column[] = [
     { id: "applied", title: "Nuevos", color: "bg-muted text-foreground border-border" },
     { id: "screening", title: "En Revisión", color: "bg-muted text-foreground border-border" },
-    { id: "interview", title: "Entrevista", color: "bg-[#F49050]/10 text-[#F49050] border-[#F49050]/30" },
+    { id: "interview", title: "Entrevista", color: "bg-coral/10 text-coral-ink border-coral/30" },
     { id: "offer", title: "Oferta", color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
     { id: "hired", title: "Contratado", color: "bg-foreground text-background border-foreground" },
 ]
@@ -389,7 +389,7 @@ export default function RecruitmentPage() {
                                                   {/* Column Header */}
                                                   <div className={`p-4 border-b border-border flex items-center justify-between sticky top-0 rounded-t-2xl z-10 ${column.id === 'hired' ? 'bg-foreground text-background' : 'bg-muted/60 text-foreground'}`}>
                                                       <div className="flex items-center gap-2">
-                                                          <div className={`h-2 w-2 rounded-full ${column.id === 'hired' ? 'bg-[#10B981]' : column.id === 'interview' ? 'bg-[#F49050]' : column.id === 'offer' ? 'bg-[#10B981]' : 'bg-muted-foreground'}`} />
+                                                          <div className={`h-2 w-2 rounded-full ${column.id === 'hired' ? 'bg-[#10B981]' : column.id === 'interview' ? 'bg-coral' : column.id === 'offer' ? 'bg-[#10B981]' : 'bg-muted-foreground'}`} />
                                                           <span className="font-semibold text-sm">{column.title}</span>
                                                           <Badge variant="outline" className="ml-1 bg-background/10 text-current border-current/20 tabular-nums">
                                                               {columnCandidates.length}
@@ -538,7 +538,7 @@ export default function RecruitmentPage() {
                                                   <div className="space-y-1">
                                                       <div className="flex gap-2 mb-2">
                                                           <Badge variant="secondary" className="w-fit">{job.departments?.name || 'General'}</Badge>
-                                                          {job.status === 'closed' && <Badge variant="outline" className="text-[#d46f2c] dark:text-[#F49050] border-[#F49050]/30 bg-[#F49050]/10">Pausada</Badge>}
+                                                          {job.status === 'closed' && <Badge variant="outline" className="text-coral-ink border-coral/30 bg-coral/10">Pausada</Badge>}
                                                       </div>
                                                       <CardTitle className="text-xl group-hover:text-primary transition-colors">{job.title}</CardTitle>
                                                   </div>

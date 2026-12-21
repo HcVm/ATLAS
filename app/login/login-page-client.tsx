@@ -53,8 +53,8 @@ export default function LoginPageClient() {
         </Link>
 
         <div className="my-8 space-y-4">
-          <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F49050]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+          <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-coral">
+            <span className="h-1.5 w-1.5 rounded-full bg-coral" />
             Plataforma Operativa
           </p>
           <h2 className="text-2xl font-bold leading-snug tracking-[-0.03em] text-[#FAFAFA] sm:text-3xl">
@@ -71,7 +71,7 @@ export default function LoginPageClient() {
         </div>
       </aside>
 
-      <main className="flex flex-col justify-between px-6 py-7 sm:px-10 lg:py-10">
+      <main className="flex flex-col justify-between px-5 py-5 sm:px-10 sm:py-7 lg:py-10">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex lg:invisible">
             <AtlasLogo className="text-foreground" size="sm" />
@@ -79,7 +79,7 @@ export default function LoginPageClient() {
           <ThemeToggle />
         </div>
 
-        <div className="mx-auto w-full max-w-[380px] py-8">
+        <div className="mx-auto w-full max-w-[380px] py-5 sm:py-8">
           <div className="mb-7 space-y-1.5">
             <h1 className="text-3xl font-bold tracking-[-0.04em] text-foreground">
               Iniciar sesión

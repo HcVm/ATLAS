@@ -228,7 +228,7 @@ export default function CollectionsPage() {
             {selectedCompany?.name || "Finanzas"} · Seguimiento de cobros
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Cobranzas<span className="text-[#F49050]">.</span>
+            Cobranzas<span className="text-coral" aria-hidden="true">.</span>
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -262,7 +262,7 @@ export default function CollectionsPage() {
         {[
           { label: "A Espera", status: "pendiente", desc: "Pendiente de iniciar gestión", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
           { label: "En Plazo", status: "verde", desc: "Dentro del plazo normal", dot: "bg-emerald-500", ring: "ring-emerald-500 border-emerald-500" },
-          { label: "Atención", status: "amarillo", desc: "Próxima a vencer u observada", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
+          { label: "Atención", status: "amarillo", desc: "Próxima a vencer u observada", dot: "bg-coral", ring: "ring-coral border-coral" },
           { label: "Vencidos", status: "rojo", desc: "Superó el plazo de cobro", dot: "bg-red-500", ring: "ring-red-500 border-red-500" },
         ].map((stat) => {
           const count = current?.counts[stat.status] ?? "—"
@@ -270,6 +270,7 @@ export default function CollectionsPage() {
           return (
             <button
               key={stat.status}
+              aria-pressed={active}
               type="button"
               onClick={() => {
                 setPage(1)
@@ -299,6 +300,7 @@ export default function CollectionsPage() {
               <div className="relative w-full md:max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
+                  aria-label="Buscar cobranzas"
                   placeholder="Buscar por cliente, RUC o N° venta..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -383,12 +385,12 @@ export default function CollectionsPage() {
                           setSelectedCollection(collection)
                           setShowDetailsModal(true)
                         }}
-                        className="grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
+                        className="atlas-record grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[14.5px] font-semibold text-foreground">
+                          <button type="button" className="block max-w-full truncate rounded text-left text-[14.5px] font-semibold text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">
                             {collection.sales?.entity_name || "Cliente"}
-                          </p>
+                          </button>
                           <p className="mt-0.5 truncate text-xs text-muted-foreground">
                             <span className="font-mono">{collection.sales?.sale_number || "S/N"}</span>
                             {collection.sales?.entity_ruc ? ` · RUC ${collection.sales.entity_ruc}` : ""}
@@ -422,7 +424,7 @@ export default function CollectionsPage() {
                               aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
                               className="h-8 px-2.5 text-xs"
                             >
-                              <FolderOpen className="mr-1 h-3.5 w-3.5 text-[#F49050]" />
+                              <FolderOpen className="mr-1 h-3.5 w-3.5 text-coral-ink" />
                               Expediente
                             </Button>
                             <Button

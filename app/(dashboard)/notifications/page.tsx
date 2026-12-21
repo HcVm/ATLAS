@@ -348,7 +348,7 @@ export default function NotificationsPage() {
               <div className="flex min-w-0 flex-1 items-start gap-3">
                 <span
                   className={`mt-2 h-2 w-2 shrink-0 rounded-full ${
-                    !notification.read ? "bg-[#F49050]" : "bg-zinc-300 dark:bg-zinc-700"
+                    !notification.read ? "bg-coral" : "bg-zinc-300 dark:bg-zinc-700"
                   }`}
                 />
                 <div className="min-w-0 flex-1 space-y-1">

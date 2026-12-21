@@ -586,7 +586,7 @@ export default function AdminRequestsPage() {
                     statusKey === "APROBADA" || statusKey === "EJECUTADA"
                       ? "bg-emerald-500"
                       : statusKey === "INGRESADA"
-                        ? "bg-[#F49050]"
+                        ? "bg-coral"
                         : statusKey === "DESAPROBADA" || statusKey === "CANCELADA"
                           ? "bg-red-500"
                           : "bg-zinc-400"

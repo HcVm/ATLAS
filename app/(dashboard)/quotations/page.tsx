@@ -9,6 +9,7 @@ import { getCommercialPermissions } from "@/lib/role-capabilities"
 import type React from "react"
 import { useEffect, useState } from "react"
 import { useCommercialPage } from "@/hooks/use-commercial-page"
+import { CommercialStageFilters } from "@/components/commercial-stage-filters"
 import { CommercialPagination } from "@/components/commercial-pagination"
 import { useRouter } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
@@ -277,27 +278,16 @@ export default function QuotationsPage() {
     setShowDetailsDialog(false)
     setSelectedQuotation(null)
   }, [companyId, selectedYear, user?.id])
-  const { rows: filteredQuotations, stats: summary, loading, failed, refresh, pagination } =
+  const { rows: visibleQuotations, stages, loading, failed, refresh, pagination } =
     useCommercialPage<Quotation, QuotationsStats>({
       module: "quotations", companyId: hasQuotationsAccess ? companyId : null, userId: user?.id,
-      year: selectedYear, own: !canViewAllQuotations,
+      year: selectedYear, stage: statusFilter, own: !canViewAllQuotations,
     }, searchTerm)
-  const stats = summary ?? {
-    totalQuotations: 0,
-    draftQuotations: 0,
-    sentQuotations: 0,
-    approvedQuotations: 0,
-    totalQuotedAmount: 0,
-    averageQuotation: 0,
-  }
-  const visibleQuotations = statusFilter === "all"
-    ? filteredQuotations
-    : filteredQuotations.filter((q) => q.status === statusFilter)
   const quotationStages = [
-    { id: "draft", label: "Borrador", dot: "bg-zinc-400", ring: "ring-foreground border-foreground" },
-    { id: "sent", label: "Enviada", dot: "bg-[#F49050]", ring: "ring-[#F49050] border-[#F49050]" },
-    { id: "approved", label: "Aprobada", dot: "bg-emerald-500", ring: "ring-emerald-500 border-emerald-500" },
-    { id: "rejected", label: "Rechazada", dot: "bg-red-500", ring: "ring-red-500 border-red-500" },
+    { id: "draft", label: "Borrador", dot: "bg-zinc-400", tone: "neutral" as const },
+    { id: "sent", label: "Enviada", dot: "bg-coral", tone: "coral" as const },
+    { id: "approved", label: "Aprobada", dot: "bg-emerald-500", tone: "emerald" as const },
+    { id: "rejected", label: "Rechazada", dot: "bg-red-500", tone: "red" as const },
   ]
 
   const handleDuplicateQuotation = async (quotation: Quotation) => {
@@ -552,7 +542,7 @@ export default function QuotationsPage() {
             {!canViewAllQuotations ? " · Mis cotizaciones" : ""}
           </p>
           <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Cotizaciones<span className="text-[#F49050]">.</span>
+            Cotizaciones<span className="text-coral" aria-hidden="true">.</span>
           </h1>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -577,52 +567,9 @@ export default function QuotationsPage() {
         </div>
       </motion.div>
 
-      {/* Interactive Stage Filter Cards */}
-      <motion.div variants={itemVariants} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-        <button
-          type="button"
-          onClick={() => setStatusFilter("all")}
-          className={cn(
-            "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
-            statusFilter === "all" ? "border-foreground ring-1 ring-foreground" : "border-border",
-          )}
-        >
-          <div className="text-xs font-medium text-muted-foreground">Todas</div>
-          <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
-            {summary ? `S/ ${stats.totalQuotedAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}` : "—"}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {summary ? `${stats.totalQuotations} cotizaciones` : "Cargando..."}
-          </p>
-        </button>
-
-        {quotationStages.map((st) => {
-          const items = filteredQuotations.filter((q) => q.status === st.id)
-          const sum = items.reduce((acc, q) => acc + getQuotationDisplayData(q).totalAmount, 0)
-          const active = statusFilter === st.id
-          return (
-            <button
-              key={st.id}
-              type="button"
-              onClick={() => setStatusFilter(active ? "all" : st.id)}
-              className={cn(
-                "text-left rounded-2xl border bg-card px-4 py-4 transition-colors hover:bg-muted/50",
-                active ? `ring-1 ${st.ring}` : "border-border",
-              )}
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
-                <span>{st.label}</span>
-                <span className={cn("h-2 w-2 rounded-full", st.dot)} />
-              </div>
-              <p className="mt-2 text-lg font-bold tabular-nums text-foreground truncate">
-                S/ {sum.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-              </p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {items.length} en página
-              </p>
-            </button>
-          )
-        })}
+      <motion.div variants={itemVariants}>
+        <CommercialStageFilters module="quotations" stages={quotationStages} totals={stages}
+          selected={statusFilter} onSelect={setStatusFilter} failed={failed} />
       </motion.div>
 
       {/* Simple Toolbar */}
@@ -631,6 +578,7 @@ export default function QuotationsPage() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
+              aria-label="Buscar cotizaciones"
               placeholder="Buscar por cliente, RUC o número..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -651,10 +599,11 @@ export default function QuotationsPage() {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-border bg-muted p-0.5" role="group" aria-label="Formato de vista">
             <button
               type="button"
+              aria-pressed={viewMode === "list"}
               onClick={() => setViewMode("list")}
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-medium transition-colors",
@@ -665,6 +614,7 @@ export default function QuotationsPage() {
             </button>
             <button
               type="button"
+              aria-pressed={viewMode === "board"}
               onClick={() => setViewMode("board")}
               className={cn(
                 "rounded-md px-3 py-1 text-xs font-medium transition-colors",
@@ -720,12 +670,12 @@ export default function QuotationsPage() {
                   <div
                     key={quotation.id}
                     onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}
-                    className="grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
+                    className="atlas-record grid cursor-pointer grid-cols-1 gap-3 px-5 py-4 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] sm:items-center"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[14.5px] font-semibold text-foreground" title={quotation.entity_name}>
+                      <button type="button" className="block max-w-full truncate rounded text-left text-[14.5px] font-semibold text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring" title={quotation.entity_name}>
                         {quotation.entity_name}
-                      </p>
+                      </button>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
                         {displayData.productDescription} ·{" "}
                         <span className="font-mono">{quotation.quotation_number || `#${quotation.id.slice(0, 8)}`}</span> ·{" "}
@@ -754,7 +704,7 @@ export default function QuotationsPage() {
                       </p>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button aria-label="Acciones de cotización" variant="ghost" size="icon" className="h-8 w-8">
                             <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -781,7 +731,7 @@ export default function QuotationsPage() {
                               disabled={duplicatingId === quotation.id}
                               onClick={() => void handleDuplicateQuotation(quotation)}
                             >
-                              <Copy className="mr-2 h-4 w-4 text-[#F49050]" />
+                              <Copy className="mr-2 h-4 w-4 text-coral-ink" />
                               {duplicatingId === quotation.id ? "Duplicando..." : "Duplicar Cotización"}
                             </DropdownMenuItem>
                           )}
@@ -840,21 +790,21 @@ export default function QuotationsPage() {
             </div>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {quotationStages.map((st) => {
+          <div className={cn("grid grid-cols-1 gap-4", statusFilter === "all" && "md:grid-cols-2 xl:grid-cols-4")}>
+            {quotationStages.filter(st => statusFilter === "all" || statusFilter === st.id).map((st) => {
               const items = visibleQuotations.filter((q) => q.status === st.id)
               return (
-                <div key={st.id} className="rounded-2xl border border-border bg-muted/50 p-3 flex flex-col gap-2.5 min-h-[260px]">
+                <div key={st.id} className="min-w-0 rounded-2xl border border-border bg-muted/50 p-3 flex flex-col gap-2.5 min-h-[260px]">
                   <div className="flex items-center justify-between px-1 pb-1">
                     <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
                       <span className={cn("h-2 w-2 rounded-full", st.dot)} />
                       {st.label}
                     </span>
-                    <span className="text-xs tabular-nums text-muted-foreground">{items.length}</span>
+                    <span className="text-xs tabular-nums text-muted-foreground">{items.length} en página</span>
                   </div>
                   {items.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border py-8 text-center text-xs text-muted-foreground">
-                      Sin cotizaciones
+                      Sin cotizaciones en esta página
                     </div>
                   ) : (
                     items.map((quotation) => {
@@ -865,9 +815,9 @@ export default function QuotationsPage() {
                           onClick={() => { setSelectedQuotation(quotation); setShowDetailsDialog(true); }}
                           className="cursor-pointer rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-foreground space-y-2"
                         >
-                          <p className="text-sm font-semibold text-foreground line-clamp-2">{quotation.entity_name}</p>
+                          <button type="button" className="line-clamp-2 text-left text-sm font-semibold text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring">{quotation.entity_name}</button>
                           <p className="text-xs text-muted-foreground truncate">{d.productDescription}</p>
-                          <div className="flex items-center justify-between gap-2 pt-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                             <span className="text-sm font-bold tabular-nums text-foreground">
                               S/ {d.totalAmount.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                             </span>
@@ -1083,7 +1033,7 @@ export default function QuotationsPage() {
                         <div className="grid grid-cols-2 gap-3 pt-1">
                           <div className="p-2.5 bg-muted/40 rounded-lg border border-border">
                             <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-medium">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+                              <span className="h-1.5 w-1.5 rounded-full bg-coral" />
                               Distancia
                             </span>
                             <span className="mt-0.5 block text-sm font-semibold tabular-nums text-foreground">

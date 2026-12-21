@@ -83,7 +83,7 @@ export default function ProductsPage() {
     ["Almacén", "Contabilidad", "Operaciones", "Acuerdos Marco", "Administración", "Ventas", "Gerencia Logística", "Jefatura de Ventas"].some(dept =>
       (user as any)?.departments?.name?.toLowerCase() === dept.toLowerCase()
     )
-  const { rows: filteredProducts, loading, refreshing, failed, refresh, pagination,
+  const { data, rows: filteredProducts, loading, refreshing, failed, refresh, pagination,
     brands, categories, canExport, exporting, exportRows } = useWarehousePage<Product>(
     "atlas_products_page", hasWarehouseAccess ? user?.id : undefined, companyId, searchTerm,
     { brand: selectedBrand, category: selectedCategory, stock: stockFilter },
@@ -191,7 +191,7 @@ export default function ProductsPage() {
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button disabled={!canExport} variant="outline" size="sm" className="h-9 gap-1.5">
+                  <Button aria-label="Exportar productos" disabled={!canExport} variant="outline" size="sm" className="h-9 gap-1.5">
                     <FileDown className="h-4 w-4 text-muted-foreground" />
                     <span className="hidden sm:inline">{exporting ? "Exportando…" : "Exportar"}</span>
                   </Button>
@@ -228,7 +228,7 @@ export default function ProductsPage() {
       {isSalesUser && (
         <motion.div variants={itemVariants} className="p-4 bg-muted/60 border border-border rounded-2xl flex items-center gap-3">
           <div className="p-2 bg-card border border-border rounded-lg">
-            <Eye className="h-4 w-4 text-[#F49050]" />
+            <Eye className="h-4 w-4 text-coral-ink" />
           </div>
           <div>
             <h4 className="font-semibold text-foreground text-sm">Modo Consulta</h4>
@@ -240,19 +240,19 @@ export default function ProductsPage() {
       {/* Interactive Stock Filter Cards */}
       <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
         {[
-          { label: "Todos", value: pagination.total || filteredProducts.length, filter: "all", tone: "neutral" as const, note: "Catálogo completo" },
-          { label: "Disponibles", value: filteredProducts.filter((p) => p.current_stock > p.minimum_stock).length, filter: "available", tone: "emerald" as const, note: "En esta vista" },
-          { label: "Stock bajo", value: filteredProducts.filter((p) => p.current_stock > 0 && p.current_stock <= p.minimum_stock).length, filter: "low", tone: "coral" as const, note: "Revisar reposición" },
-          { label: "Sin stock", value: filteredProducts.filter((p) => p.current_stock <= 0).length, filter: "out", tone: "red" as const, note: "Agotados" },
+          { label: "Todos", value: data?.stockCounts?.all, filter: "all", tone: "neutral" as const, note: "Según filtros" },
+          { label: "Disponibles", value: data?.stockCounts?.available, filter: "available", tone: "emerald" as const, note: "Con existencias" },
+          { label: "Stock bajo", value: data?.stockCounts?.low, filter: "low", tone: "coral" as const, note: "Incluye agotados" },
+          { label: "Sin stock", value: data?.stockCounts?.out, filter: "out", tone: "red" as const, note: "Agotados" },
         ].map((stat) => (
           <ClarityFilterCard
             key={stat.filter}
             label={stat.label}
-            value={loading ? "—" : stat.value}
+            value={stat.value ?? "—"}
             note={stat.note}
             tone={stat.tone}
             active={stockFilter === stat.filter}
-            onClick={() => setStockFilter(stat.filter)}
+            onClick={() => setStockFilter(stockFilter === stat.filter ? "all" : stat.filter)}
           />
         ))}
       </motion.div>
@@ -262,6 +262,7 @@ export default function ProductsPage() {
         <div className="relative flex-1 max-w-md">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
+            aria-label="Buscar productos"
             placeholder="Buscar por nombre, código o código de barras..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -329,13 +330,13 @@ export default function ProductsPage() {
                 product.current_stock <= 0
                   ? "bg-red-500"
                   : product.current_stock <= product.minimum_stock
-                    ? "bg-[#F49050]"
+                    ? "bg-coral"
                     : "bg-emerald-500"
 
               return (
                 <div
                   key={product.id}
-                  className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+                  className="atlas-record flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -382,7 +383,7 @@ export default function ProductsPage() {
                     </Button>
                     {!isSalesUser && (
                       <Button variant="ghost" size="icon" asChild className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground">
-                        <Link href={`/warehouse/products/edit/${product.id}`}>
+                        <Link aria-label={`Editar ${product.name}`} href={`/warehouse/products/edit/${product.id}`}>
                           <Edit className="h-4 w-4" />
                         </Link>
                       </Button>

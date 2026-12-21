@@ -295,7 +295,7 @@ export default function AutomationPage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-coral-ink mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa para generar acciones prioritarias y consultar el Copiloto Operativo ATLAS.
@@ -520,7 +520,7 @@ export default function AutomationPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Bot className="h-5 w-5 text-[#F49050]" /> Copiloto Operativo ATLAS
+                  <Bot className="h-5 w-5 text-coral-ink" /> Copiloto Operativo ATLAS
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Responde al instante sobre las cifras reales de {companyName} sin enviar datos a terceros ni requerir claves externas.

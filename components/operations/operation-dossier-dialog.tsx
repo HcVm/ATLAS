@@ -422,7 +422,7 @@ export function OperationDossierDialog({
               {/* Chronological Timeline Column */}
               <div className="space-y-3 border-t border-border pt-5 min-w-0">
                 <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                  <Clock className="h-4 w-4 text-[#F49050]" />
+                  <Clock className="h-4 w-4 text-coral-ink" />
                   Línea de tiempo ({dossier.timeline.length})
                 </h3>
                 <ol className="relative border-l border-border ml-2.5 space-y-3">

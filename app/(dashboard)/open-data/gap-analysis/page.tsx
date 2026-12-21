@@ -105,7 +105,7 @@ export default function ProductGapAnalysisPage() {
                                 </SelectItem>
                                 <SelectItem value="visual">
                                     <div className="flex items-center gap-2">
-                                        <Armchair className="h-4 w-4 text-[#F49050]" />
+                                        <Armchair className="h-4 w-4 text-coral-ink" />
                                         <span>Visual (Mobiliario)</span>
                                     </div>
                                 </SelectItem>
@@ -574,7 +574,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                     `}>
                                         <TableCell className="align-top relative">
                                             {isInGroup && (
-                                                <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-[#F49050]/70" />
+                                                <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-coral/70" />
                                             )}
                                             <div className="flex flex-col">
                                                 <span className="font-semibold text-xs text-slate-700 dark:text-slate-200">{product.brandName}</span>
@@ -816,13 +816,13 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                             className={`
                                                         relative flex items-center p-3 rounded-lg border cursor-pointer transition-all duration-200
                                                         ${isSelected
-                                                                    ? 'border-[#F49050] bg-muted/50 shadow-none'
+                                                                    ? 'border-coral bg-muted/50 shadow-none'
                                                                     : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'}
                                                     `}
                                                         >
                                                             <div className={`
                                                         w-4 h-4 rounded-full border mr-3 flex items-center justify-center transition-colors
-                                                        ${isSelected ? 'border-[#F49050] bg-[#F49050]' : 'border-border'}
+                                                        ${isSelected ? 'border-coral bg-coral' : 'border-border'}
                                                     `}>
                                                                 {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                                             </div>
@@ -838,14 +838,14 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                     className={`
                                                 relative p-3 rounded-lg border cursor-pointer transition-all duration-200
                                                 ${useCustomQuery
-                                                            ? 'border-[#F49050] bg-muted/50 shadow-none'
+                                                            ? 'border-coral bg-muted/50 shadow-none'
                                                             : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'}
                                             `}
                                                 >
                                                     <div className="flex items-center mb-2">
                                                         <div className={`
                                                     w-4 h-4 rounded-full border mr-3 flex items-center justify-center transition-colors
-                                                    ${useCustomQuery ? 'border-[#F49050] bg-[#F49050]' : 'border-border'}
+                                                    ${useCustomQuery ? 'border-coral bg-coral' : 'border-border'}
                                                 `}>
                                                             {useCustomQuery && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                                         </div>

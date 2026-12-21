@@ -324,7 +324,7 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
         const colors: Record<string, string> = {
             cv: "bg-muted/60 text-foreground border-border",
             contract: "bg-muted/60 text-foreground border-border",
-            id: "bg-[#F49050]/10 text-[#F49050] border-[#F49050]/30",
+            id: "bg-coral/10 text-coral-ink border-coral/30",
             background_check: "bg-muted text-foreground border-border",
             medical: "bg-destructive/10 text-destructive border-destructive/20",
             loan: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",

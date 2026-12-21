@@ -354,7 +354,7 @@ export default function FixedAssetDetailPage({ params }: { params: Promise<{ id:
                 </div>
                 <div className="flex justify-between items-center px-5 py-3">
                   <span className="text-muted-foreground">Depreciación acumulada</span>
-                  <span className="font-mono font-medium text-[#d46f2c] dark:text-[#F49050] tabular-nums">
+                  <span className="font-mono font-medium text-coral-ink tabular-nums">
                     − S/ {asset.accumulated_depreciation.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                   </span>
                 </div>

@@ -307,7 +307,7 @@ export default function DepreciationCalculatorPage() {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border bg-muted/30 px-4 py-3">
               <div className="flex items-center gap-2.5 text-sm text-foreground">
-                <Info className="h-4 w-4 text-[#F49050] shrink-0" />
+                <Info className="h-4 w-4 text-coral-ink shrink-0" />
                 {calculationMethod === "monthly" ? (
                   <span>
                     <strong className="font-semibold">Fórmula:</strong> Depreciación anual ÷ 12 meses
@@ -343,7 +343,7 @@ export default function DepreciationCalculatorPage() {
       {/* Información */}
       <motion.div variants={itemVariants}>
         <Alert className="bg-card border-border">
-          <FileSpreadsheet className="h-4 w-4 text-[#F49050]" />
+          <FileSpreadsheet className="h-4 w-4 text-coral-ink" />
           <AlertTitle className="font-semibold text-foreground">Métodos de depreciación</AlertTitle>
           <AlertDescription className="space-y-1.5 text-muted-foreground">
             <p>
@@ -394,7 +394,7 @@ export default function DepreciationCalculatorPage() {
           {results.calculation_info && (
             <motion.div variants={itemVariants}>
               <Alert className="bg-muted/30 border-border">
-                <Info className="h-4 w-4 text-[#F49050]" />
+                <Info className="h-4 w-4 text-coral-ink" />
                 <AlertDescription className="text-foreground">
                   Período: {MONTHS[results.calculation_info.month - 1]?.label} {results.calculation_info.year} · Días
                   del mes: {results.calculation_info.days_in_month} · Días del año:{" "}
@@ -441,7 +441,7 @@ export default function DepreciationCalculatorPage() {
                           <TableCell className="font-medium text-foreground">
                             {result.asset_name}
                             {result.is_first_month && (
-                              <Badge variant="outline" className="ml-2 text-[11px] font-medium border-[#F49050]/40 text-foreground">
+                              <Badge variant="outline" className="ml-2 text-[11px] font-medium border-coral/40 text-foreground">
                                 1er mes
                               </Badge>
                             )}

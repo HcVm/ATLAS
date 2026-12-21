@@ -414,7 +414,7 @@ export default function EditProductPage() {
               </Link>
             </Button>
             <div className="min-w-0">
-              <h1 className="atlas-heading text-foreground">Editar Producto<span className="text-[#F49050]">.</span></h1>
+              <h1 className="atlas-heading text-foreground">Editar Producto<span className="text-coral" aria-hidden="true">.</span></h1>
               <p className="text-muted-foreground mt-1 truncate">{product.name}</p>
             </div>
           </div>

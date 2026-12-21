@@ -489,7 +489,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
               <TabsTrigger value="alerts">
                 Alertas de Stock
                 {stockAlerts.length > 0 && (
-                  <Badge variant="outline" className="ml-2 border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74] text-[10px] px-1.5 py-0">
+                  <Badge variant="outline" className="ml-2 border-coral/40 bg-coral/10 text-[#C2410C] dark:text-[#FDBA74] text-[10px] px-1.5 py-0">
                     {stockAlerts.length}
                   </Badge>
                 )}
@@ -684,7 +684,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                           <div className="flex items-start gap-3">
                             <div className="p-2 bg-muted border border-border rounded-lg shrink-0">
-                              <AlertTriangle className="h-5 w-5 text-[#F49050]" />
+                              <AlertTriangle className="h-5 w-5 text-coral-ink" />
                             </div>
                             <div>
                               <h4 className="text-base font-semibold text-foreground">{product.name}</h4>

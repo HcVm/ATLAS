@@ -256,7 +256,7 @@ export default function FinancePage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-coral-ink mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa en el encabezado para consultar sus márgenes, cartera y excepciones financieras.

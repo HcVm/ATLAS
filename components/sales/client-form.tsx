@@ -140,7 +140,7 @@ export function ClientForm({ open, onOpenChange, entity, companyId, onSuccess }:
         <DialogHeader className="atlas-dialog-header">
           <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
             {isEditing ? "Editar cliente" : "Nuevo cliente"}
-            <span className="text-[#F49050]">.</span>
+            <span className="text-coral" aria-hidden="true">.</span>
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">
             {isEditing ? "Actualiza la información fiscal y de contacto." : "Registra una nueva entidad en el directorio comercial."}

@@ -267,7 +267,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
 
           <div className="relative group">
             <Label htmlFor="movement-attachments" className="cursor-pointer block">
-              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-[#F49050]/60 hover:bg-muted/40 transition-colors bg-muted/25">
+              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-coral/60 hover:bg-muted/40 transition-colors bg-muted/25">
                 <div className="w-11 h-11 bg-background border border-border rounded-full flex items-center justify-center mx-auto mb-3">
                   <Upload className="h-5 w-5 text-foreground" />
                 </div>

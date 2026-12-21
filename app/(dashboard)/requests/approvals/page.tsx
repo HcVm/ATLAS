@@ -403,7 +403,7 @@ export default function ApprovalsPage() {
       request.status === "APROBADA" || request.status === "EJECUTADA"
         ? "bg-emerald-500"
         : request.status === "INGRESADA"
-          ? "bg-[#F49050]"
+          ? "bg-coral"
           : request.status === "DESAPROBADA" || request.status === "CANCELADA"
             ? "bg-red-500"
             : "bg-zinc-400"

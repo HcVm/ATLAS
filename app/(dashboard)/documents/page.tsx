@@ -436,7 +436,7 @@ export default function DocumentsPage() {
                     document.status === "completed"
                       ? "bg-emerald-500"
                       : document.status === "pending"
-                        ? "bg-[#F49050]"
+                        ? "bg-coral"
                         : document.status === "cancelled"
                           ? "bg-red-500"
                           : "bg-zinc-400"

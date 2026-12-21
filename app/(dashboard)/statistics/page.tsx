@@ -638,7 +638,7 @@ export default function StatisticsPage() {
           <Card className="bg-card border-border overflow-hidden">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-foreground text-base">
-                <Layers className="h-4 w-4 text-[#F49050]" />
+                <Layers className="h-4 w-4 text-coral-ink" />
                 Documentos por Departamento
               </CardTitle>
               <CardDescription>Distribución de carga de trabajo</CardDescription>
@@ -772,11 +772,11 @@ export default function StatisticsPage() {
 
         {/* Low Stock Alert */}
         {warehouseStats.lowStockProducts.length > 0 && (
-          <Card className="bg-card border-[#F49050]/40">
+          <Card className="bg-card border-coral/40">
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-muted border border-border rounded-lg">
-                  <AlertTriangle className="h-4 w-4 text-[#F49050]" />
+                  <AlertTriangle className="h-4 w-4 text-coral-ink" />
                 </div>
                 <div>
                   <CardTitle className="text-base text-foreground">Alerta de stock bajo</CardTitle>
@@ -795,7 +795,7 @@ export default function StatisticsPage() {
                       <p className="text-xs font-mono text-muted-foreground">{product.code}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[#F49050] font-semibold tabular-nums text-lg">{product.current}</p>
+                      <p className="text-coral-ink font-semibold tabular-nums text-lg">{product.current}</p>
                       <p className="text-xs text-muted-foreground tabular-nums">Min: {product.minimum}</p>
                     </div>
                   </div>

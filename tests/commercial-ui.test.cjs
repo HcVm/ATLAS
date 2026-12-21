@@ -13,7 +13,7 @@ for (const moduleName of ["sales","quotations"]) {
       rpc(name, args) {
         return { abortSignal: signal => new Promise(resolve => {
           requests.push({name,args,signal,done: id => resolve({data:{
-            rows:[{id}],page:args.p_page,total:70,stats:{amount:123}
+            stages:{all:{amount:123,count:70}},rows:[{id}],page:args.p_page,total:70,stats:{amount:123}
           }})})
         }) }
       }
@@ -37,11 +37,12 @@ for (const moduleName of ["sales","quotations"]) {
     await act(async()=>{root=create(screen())})
     t.after(()=>act(()=>root.unmount()))
     assert.equal(requests.length,1)
-    assert.equal(requests[0].name,"atlas_"+moduleName+"_page")
+    assert.equal(requests[0].name,"atlas_"+moduleName+"_page_v2")
     assert.equal(requests[0].args.p_own,true)
     await act(async()=>requests[0].done(1))
     await act(async()=>state.pagination.onChange(2))
     assert.equal(requests[1].args.p_page,2)
+    assert.equal(requests[1].args.p_stage,"all")
     assert.equal(state.stats.amount,123)
     await act(async()=>root.update(screen({...base,companyId:"B"})))
     assert.ok(requests[1].signal.aborted)
@@ -63,5 +64,8 @@ for (const moduleName of ["sales","quotations"]) {
     assert.ok(requests[5].signal.aborted)
     assert.equal(state.rows.length,0)
     assert.equal(requests.length,6)
+    await act(async()=>root.update(screen({...base,stage:"approved"})))
+    assert.equal(requests.at(-1).args.p_stage,"approved")
+    assert.equal(requests.at(-1).args.p_page,1)
   })
 }

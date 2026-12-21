@@ -317,7 +317,7 @@ export default function ProfilePage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-[#F49050]" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-coral" />
           <p className="text-muted-foreground animate-pulse">Cargando perfil...</p>
         </div>
       </div>
@@ -386,7 +386,7 @@ export default function ProfilePage() {
               <Card className="border-border overflow-hidden">
                 <CardHeader className="bg-muted/30 border-b border-border">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                    <User className="h-4 w-4 text-[#F49050]" />
+                    <User className="h-4 w-4 text-coral-ink" />
                     Datos personales
                   </CardTitle>
                   <CardDescription>
@@ -461,7 +461,7 @@ export default function ProfilePage() {
               <Card className="border-border overflow-hidden">
                 <CardHeader className="bg-muted/30 border-b border-border">
                   <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                    <Lock className="h-4 w-4 text-[#F49050]" />
+                    <Lock className="h-4 w-4 text-coral-ink" />
                     Contraseña y seguridad
                   </CardTitle>
                   <CardDescription>

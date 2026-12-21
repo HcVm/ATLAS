@@ -500,7 +500,7 @@ return (
               </div>
               <div className="text-center">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Porcentaje</p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-[#F49050]">{formData.commission_percentage || "0"}%</p>
+                <p className="mt-1 text-lg font-semibold tabular-nums text-coral-ink">{formData.commission_percentage || "0"}%</p>
               </div>
               <div className="text-center">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Comisión a Pagar</p>
@@ -673,7 +673,7 @@ return (
                   <TableHead>Producto</TableHead>
                   <TableHead>Cantidad</TableHead>
                   <TableHead>P. Plataforma</TableHead>
-                  <TableHead className={isSalesHeadReview ? "bg-[#F49050]/10 text-[#d46f2c] dark:text-[#F49050] font-semibold" : ""}>
+                  <TableHead className={isSalesHeadReview ? "bg-coral/10 text-coral-ink font-semibold" : ""}>
                     P. Oferta {isSalesHeadReview && "(Revisar)"}
                   </TableHead>
                   <TableHead>Techo Presup.</TableHead>
@@ -702,7 +702,7 @@ return (
                     <TableCell>
                       S/ {item.platform_unit_price_with_tax.toLocaleString("es-PE", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}
                     </TableCell>
-                    <TableCell className={isSalesHeadReview ? "bg-[#F49050]/10" : ""}>
+                    <TableCell className={isSalesHeadReview ? "bg-coral/10" : ""}>
                       {/* Editable offer price input */}
                       <Input
                         type="number"
@@ -772,8 +772,8 @@ return (
                   S/ {totals.supplier_total.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                 </p>
               </div>
-              <div className="text-center p-3 bg-[#F49050]/10 border border-[#F49050]/25 rounded-xl">
-                <p className="text-xs font-medium text-[#d46f2c] dark:text-[#F49050]">Total Ofertado</p>
+              <div className="text-center p-3 bg-coral/10 border border-coral/25 rounded-xl">
+                <p className="text-xs font-medium text-coral-ink">Total Ofertado</p>
                 <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                   S/ {totals.offer_total_with_tax.toLocaleString("es-PE", { maximumFractionDigits: 2 })}
                 </p>

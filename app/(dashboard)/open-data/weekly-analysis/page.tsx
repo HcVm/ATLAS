@@ -601,7 +601,7 @@ function WeeklyReport() {
                 <CardContent className="pt-6">
                     <div
                         {...getRootProps()}
-                        className={`flex flex-col items-center justify-center p-10 transition-colors cursor-pointer rounded-xl border border-dashed ${isDragActive ? 'bg-muted/60 border-[#F49050]' : 'border-border hover:bg-muted/35'
+                        className={`flex flex-col items-center justify-center p-10 transition-colors cursor-pointer rounded-xl border border-dashed ${isDragActive ? 'bg-muted/60 border-coral' : 'border-border hover:bg-muted/35'
                             }`}
                     >
                         <input {...getInputProps()} />

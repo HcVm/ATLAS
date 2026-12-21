@@ -329,7 +329,7 @@ export default function SupportPage() {
                         ticket.status === "resolved" || ticket.status === "closed"
                           ? "bg-emerald-500"
                           : ticket.status === "open"
-                            ? "bg-[#F49050]"
+                            ? "bg-coral"
                             : "bg-zinc-400"
                       return (
                         <div

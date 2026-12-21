@@ -383,7 +383,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#F49050]"></div>
+        <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-coral"></div>
       </div>
     )
   }
@@ -397,7 +397,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
           description="Monitorea y analiza la asistencia de los empleados"
           actions={
             <Badge variant="outline" className="h-9 rounded-full px-3.5 text-xs gap-1.5 font-normal tabular-nums">
-              <Clock className="h-3.5 w-3.5 text-[#F49050]" />
+              <Clock className="h-3.5 w-3.5 text-coral-ink" />
               {format(new Date(), "dd/MM/yyyy HH:mm")}
             </Badge>
           }
@@ -653,7 +653,7 @@ function PeriodReport({ userId, companyId }: { userId?: string; companyId?: stri
                     </div>
                     <div className="text-center p-2.5 bg-muted/40 border border-border rounded-xl">
                       <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-coral" />
                         Tarde
                       </div>
                       <div className="mt-0.5 font-semibold tabular-nums text-foreground">{dept.late}</div>

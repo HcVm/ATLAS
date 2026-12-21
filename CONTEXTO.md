@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se completó la **corrección integral de contraste en modo oscuro (Noir) y refinamiento de disposición en vistas restantes** en `main` (`route-planner.tsx`, `quotations/page.tsx`, barrido transversal de superficies/botones sin `dark:` o `text-white`, y rediseño de disposición en `attendance`, `hr/personnel`, `open-data/rankings` + 3 componentes, y `warehouse/internal/fixed-assets/[id]`). Se conservan intactos `AtlasLogo`/`AtlasMark`, lógica de Google Maps, chat Realtime/borradores, consultas de Supabase, permisos, contenedores blancos intencionales (logos, imágenes de producto, QR/iframes/impresión), `open-data/test-automation`, guías estáticas `/documentation/*/*` y `next.config.mjs`. Validado con TypeScript (`0` errores), `152/152` pruebas automatizadas y compilación de producción (`BUILD_EXIT=0`). Queda pendiente la revisión visual interactiva en navegador con cuentas ficticias.
+El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `main`. Ventas, Cotizaciones y Productos muestran recuentos globales de la búsqueda. El menú de cuenta permite cambiar la densidad de las listas. Se simplificó el acceso móvil y se ajustó el contraste en claro y Noir. Las pruebas con varias páginas se ejecutaron en PostgreSQL local con datos ficticios. Ver el alcance de las pruebas de navegador en la bitácora.
 
 - **Objetivo** — Desarrollar ATLAS de forma independiente en el entorno de pruebas de ATLASedu. Mantenerlo separado de la base operativa original.
 - **Base de datos** — ATLASedu tiene 84 tablas públicas con RLS activo y 12 buckets creados sin archivos (dos públicos, `images` y `avatars`, y diez privados). Usar únicamente datos y archivos ficticios. Existen dos empresas demo (`DM1`/`DM2`) y nueve cuentas ficticias.
@@ -50,6 +50,14 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · Filtros globales, densidad y acceso móvil
+
+- Ventas y Cotizaciones calculan importes y cantidades por etapa antes de paginar, dentro de la empresa, el ejercicio, los permisos y la búsqueda. Cambiar de etapa reinicia la página. El tablero incorpora las ventas rechazadas e identifica los recuentos de cada página.
+- En ATLASedu se aplicaron y verificaron `20261221153941_atlas_edu_commercial_stages` (consultas v2 con las anteriores disponibles) y `20261221154522_atlas_edu_stock_counts` (recuentos de Productos por empresa, búsqueda, marca y categoría). Se conservaron los filtros de exportación y los permisos de ejecución. Stock bajo incluye agotados y Disponibles cuenta existencias positivas.
+- Coral Solar se mantiene en los acentos. Los textos usan una variante por tema. Se mejoraron las etiquetas accesibles, el foco y la navegación por teclado. El acceso muestra solo el formulario por debajo de 1024 px. La densidad Cómoda o Compacta se guarda por navegador y se aplica a tablas y listados operativos.
+- TypeScript sin errores, compilación de producción correcta y 153/153 pruebas. Las pruebas locales de varias páginas incluyen 1.201 registros comerciales por módulo y 1.203 productos ficticios.
+- Chrome local con administrador ficticio de DM1. Se comprobaron el acceso móvil, Ventas, Cotizaciones, Cobranzas y Productos en claro y Noir. En Ventas se midieron filas de 72 y 56 px, con persistencia al navegar. Siguiente paso de control: repetir con perfil de Ventas restringido en DM2 y más de 25 registros por módulo en navegador.
 
 ### 2026-12-21 · main · Evaluación de Claridad Monocroma en 30282fa
 

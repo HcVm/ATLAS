@@ -616,7 +616,7 @@ export function TaskAnalyticsDashboard({ dateRange = "week", refreshTrigger }: T
                   <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold ${
                     index === 0 ? "bg-amber-500/15 text-amber-700 dark:text-amber-400" :
                     index === 1 ? "bg-muted text-foreground" :
-                    index === 2 ? "bg-[#F49050]/15 text-[#d46f2c] dark:text-[#F49050]" :
+                    index === 2 ? "bg-coral/15 text-coral-ink" :
                     "bg-muted/60 text-muted-foreground"
                   }`}>
                     {index + 1}

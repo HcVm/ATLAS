@@ -254,7 +254,7 @@ export default function BrandAlertsPage() {
                 <Card className="border border-border shadow-none bg-muted/25">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-base font-semibold">
-                      <FileDown className="h-4 w-4 text-[#F49050]" />
+                      <FileDown className="h-4 w-4 text-coral-ink" />
                       Generador de reportes
                     </CardTitle>
                     <CardDescription>
@@ -379,7 +379,7 @@ export default function BrandAlertsPage() {
                       <div className="text-sm text-center min-h-[24px]">
                         {loadingReport ? (
                           <p className="flex items-center gap-2 text-foreground">
-                            <Loader2 className="h-4 w-4 animate-spin text-[#F49050]" />
+                            <Loader2 className="h-4 w-4 animate-spin text-coral-ink" />
                             <span>Analizando {selectedBrands.length} marca{selectedBrands.length > 1 ? "s" : ""}...</span>
                           </p>
                         ) : selectedBrands.length === 0 ? (
@@ -448,7 +448,7 @@ export default function BrandAlertsPage() {
                   <div key={alertId} className="space-y-2 p-4 bg-muted border border-border rounded-xl">
                     <div className="flex items-center justify-between mb-2">
                       <Badge variant="outline" className={`
-                        ${isObserved ? "bg-[#F49050]/10 text-[#d46f2c] dark:text-[#F49050] border-[#F49050]/25" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"}
+                        ${isObserved ? "bg-coral/10 text-coral-ink border-coral/25" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25"}
                       `}>
                         Orden: {order?.orden_electronica}
                       </Badge>
