@@ -1,13 +1,27 @@
 "use client"
 
 import type React from "react"
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { AppSidebar } from "@/components/layout/app-sidebar"
-import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
+import {
+  menuSections,
+  filterMenuItemsForUser,
+  type MenuItem,
+} from "@/components/layout/app-sidebar"
 import { useAuth } from "@/lib/auth-context"
 import { useCompany } from "@/lib/company-context"
-import { Cog, User, RefreshCw, Building2, Search, ScanBarcode, LogOut } from "lucide-react"
+import {
+  Cog,
+  User,
+  RefreshCw,
+  Search,
+  ScanBarcode,
+  LogOut,
+  Menu,
+  ChevronDown,
+  Building2,
+} from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
@@ -18,12 +32,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { NotificationBadge } from "@/components/notifications/notification-badge"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { CompanySelector } from "@/components/layout/company-selector"
-import { GlobalCommandPalette, OPEN_COMMAND_PALETTE_EVENT } from "@/components/layout/global-command-palette"
-import { AtlasMark } from "@/components/brand/atlas-logo"
+import {
+  GlobalCommandPalette,
+  OPEN_COMMAND_PALETTE_EVENT,
+} from "@/components/layout/global-command-palette"
+import { AtlasLogo, AtlasMark } from "@/components/brand/atlas-logo"
+import { cn } from "@/lib/utils"
 
 const MODULE_TITLES: Array<{ prefix: string; title: string }> = [
   { prefix: "/documentation", title: "Centro de ayuda" },
@@ -71,6 +96,27 @@ function resolveModuleTitle(pathname: string | null): string {
   return match?.title ?? "ATLAS"
 }
 
+type DomainDef = {
+  id: string
+  label: string
+  sectionKeys: string[]
+}
+
+const PRIMARY_DOMAINS: DomainDef[] = [
+  { id: "inicio", label: "Inicio", sectionKeys: ["main"] },
+  { id: "comercial", label: "Comercial", sectionKeys: ["sales"] },
+  { id: "almacen", label: "Almacén", sectionKeys: ["warehouse", "internal_warehouse"] },
+  { id: "documentos", label: "Documentos", sectionKeys: ["documents", "requests"] },
+  { id: "analisis", label: "Análisis", sectionKeys: ["analytics"] },
+]
+
+const MORE_SECTION_KEYS = ["support", "admin", "help"]
+
+function pathMatchesItem(pathname: string | null, url: string): boolean {
+  if (!pathname) return false
+  return pathname === url || pathname.startsWith(`${url}/`)
+}
+
 export default function DashboardLayoutClient({
   children,
 }: {
@@ -82,6 +128,7 @@ export default function DashboardLayoutClient({
   const pathname = usePathname()
   const [redirecting, setRedirecting] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
+  const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => {
     if (!loading && !user && !error && !redirecting) {
@@ -89,6 +136,89 @@ export default function DashboardLayoutClient({
       router.push("/login")
     }
   }, [user, loading, error, router, redirecting])
+
+  useEffect(() => {
+    setMobileNavOpen(false)
+  }, [pathname])
+
+  const filteredSections = useMemo(() => {
+    const map: Record<string, MenuItem[]> = {}
+    for (const [key, section] of Object.entries(menuSections)) {
+      const allowed = filterMenuItemsForUser(section.items, user)
+      if (allowed.length > 0) {
+        map[key] = allowed
+      }
+    }
+    return map
+  }, [user])
+
+  const availableDomains = useMemo(() => {
+    return PRIMARY_DOMAINS.map((domain) => {
+      const items = domain.sectionKeys.flatMap((key) => filteredSections[key] || [])
+      return {
+        ...domain,
+        items,
+        defaultUrl: items[0]?.url ?? "/dashboard",
+      }
+    }).filter((domain) => domain.items.length > 0)
+  }, [filteredSections])
+
+  const moreSections = useMemo(() => {
+    return MORE_SECTION_KEYS.map((key) => {
+      const section = menuSections[key]
+      const items = filteredSections[key] || []
+      if (!section || items.length === 0) return null
+      return {
+        key,
+        title: section.title.charAt(0) + section.title.slice(1).toLowerCase(),
+        items,
+      }
+    }).filter((s): s is NonNullable<typeof s> => Boolean(s))
+  }, [filteredSections])
+
+  // Longest-prefix match to identify exact active item & domain
+  const { activeDomainId, activeMoreSectionKey, activeItemUrl } = useMemo(() => {
+    let bestLen = -1
+    let bestDomain = availableDomains[0]?.id ?? "inicio"
+    let bestMoreKey: string | null = null
+    let bestUrl: string | null = null
+
+    for (const domain of availableDomains) {
+      for (const item of domain.items) {
+        if (pathMatchesItem(pathname, item.url) && item.url.length > bestLen) {
+          bestLen = item.url.length
+          bestDomain = domain.id
+          bestMoreKey = null
+          bestUrl = item.url
+        }
+      }
+    }
+
+    for (const sec of moreSections) {
+      for (const item of sec.items) {
+        if (pathMatchesItem(pathname, item.url) && item.url.length > bestLen) {
+          bestLen = item.url.length
+          bestDomain = "mas"
+          bestMoreKey = sec.key
+          bestUrl = item.url
+        }
+      }
+    }
+
+    return {
+      activeDomainId: bestDomain,
+      activeMoreSectionKey: bestMoreKey,
+      activeItemUrl: bestUrl,
+    }
+  }, [pathname, availableDomains, moreSections])
+
+  const subbarItems = useMemo(() => {
+    if (activeDomainId === "mas" && activeMoreSectionKey) {
+      return filteredSections[activeMoreSectionKey] || []
+    }
+    const match = availableDomains.find((d) => d.id === activeDomainId)
+    return match?.items || []
+  }, [activeDomainId, activeMoreSectionKey, availableDomains, filteredSections])
 
   const handleSignOut = async () => {
     await signOut()
@@ -108,8 +238,10 @@ export default function DashboardLayoutClient({
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
-          <AtlasMark size={40} className="animate-pulse" />
-          <p className="text-sm font-medium text-muted-foreground">Cargando ATLAS...</p>
+          <AtlasMark size={40} className="animate-pulse text-foreground" />
+          <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            Cargando ATLAS...
+          </p>
         </div>
       </div>
     )
@@ -118,9 +250,9 @@ export default function DashboardLayoutClient({
   if (error) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-3">
-            <AtlasMark size={28} />
+            <AtlasMark size={28} className="text-foreground" />
             <span className="text-base font-bold tracking-tight">ATLAS</span>
           </div>
           <Alert variant="destructive">
@@ -144,7 +276,7 @@ export default function DashboardLayoutClient({
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4 text-center">
-          <AtlasMark size={36} />
+          <AtlasMark size={36} className="text-foreground" />
           <p className="text-sm text-muted-foreground">Redirigiendo al inicio de sesión...</p>
           <Button onClick={() => router.push("/login")} size="sm">
             Ir al inicio de sesión
@@ -157,9 +289,9 @@ export default function DashboardLayoutClient({
   if (!user.role) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
-        <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6 shadow-sm">
+        <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-card p-6">
           <div className="flex items-center gap-3">
-            <AtlasMark size={28} />
+            <AtlasMark size={28} className="text-foreground" />
             <span className="text-base font-bold tracking-tight">ATLAS</span>
           </div>
           <Alert variant="destructive">
@@ -190,26 +322,226 @@ export default function DashboardLayoutClient({
     .toUpperCase()
 
   return (
-    <SidebarProvider>
+    <div className="flex min-h-screen flex-col bg-background">
       <GlobalCommandPalette />
-      <AppSidebar />
-      <SidebarInset className="atlas-shell min-w-0 bg-background" data-module={pathname?.split("/")[1]}>
-        <header className="atlas-topbar sticky top-0 z-30 flex h-[70px] shrink-0 items-center gap-1 border-b bg-card/95 backdrop-blur-md transition-all ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-          <div className="flex items-center gap-1 pl-2 sm:gap-2.5 sm:pl-4 min-w-0">
-            <SidebarTrigger className="-ml-1 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors" />
-            <div className="h-5 w-px bg-border hidden sm:block" />
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="hidden truncate text-sm font-semibold tracking-tight text-foreground min-[410px]:block">
-                {moduleTitle}
-              </span>
 
-            </div>
+      {/* Primary Topbar */}
+      <header className="atlas-topbar sticky top-0 z-30 h-14 w-full backdrop-blur-md">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 lg:gap-5">
+            {/* Mobile Drawer Trigger */}
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 shrink-0 lg:hidden"
+                  aria-label="Abrir navegación"
+                >
+                  <Menu className="h-5 w-5" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="flex w-[300px] flex-col gap-0 border-r border-border bg-card p-0"
+              >
+                <SheetHeader className="shrink-0 border-b border-border px-5 py-4 text-left">
+                  <SheetTitle className="flex items-center">
+                    <AtlasLogo size="sm" className="text-foreground" />
+                  </SheetTitle>
+                </SheetHeader>
+                <div className="flex-1 overflow-y-auto px-3 py-4">
+                  <div className="space-y-5">
+                    {Object.entries(menuSections).map(([key, section]) => {
+                      const items = filteredSections[key]
+                      if (!items || items.length === 0) return null
+                      return (
+                        <div key={key} className="space-y-1">
+                          <p className="px-2.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                            {section.title}
+                          </p>
+                          <div className="space-y-0.5">
+                            {items.map((item) => {
+                              const isActive = activeItemUrl === item.url
+                              const Icon = item.icon
+                              return (
+                                <Link
+                                  key={item.url}
+                                  href={item.url}
+                                  onClick={() => setMobileNavOpen(false)}
+                                  className={cn(
+                                    "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+                                    isActive
+                                      ? "bg-accent font-semibold text-foreground"
+                                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                                  )}
+                                >
+                                  <Icon
+                                    className={cn(
+                                      "h-4 w-4 shrink-0",
+                                      isActive ? "text-primary" : "text-muted-foreground",
+                                    )}
+                                  />
+                                  <span className="truncate">{item.title}</span>
+                                </Link>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="shrink-0 border-t border-border bg-background/60 p-3">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar className="h-8 w-8 border border-border">
+                      <AvatarImage src={user.avatar_url || ""} alt={user.full_name} />
+                      <AvatarFallback className="bg-foreground text-background text-[11px] font-semibold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-foreground">
+                        {user.full_name}
+                      </p>
+                      <p className="truncate text-[11px] capitalize text-muted-foreground">
+                        {user.role}
+                      </p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      onClick={handleSignOut}
+                      aria-label="Cerrar sesión"
+                    >
+                      <LogOut className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            {/* Brand Logo */}
+            <Link
+              href="/dashboard"
+              className="flex shrink-0 items-center rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <AtlasLogo size="sm" className="text-foreground" />
+            </Link>
+
+            <div className="hidden h-5 w-px bg-border lg:block" />
+
+            {/* Desktop Primary Domains */}
+            <nav
+              aria-label="Navegación principal"
+              className="hidden items-center gap-1 lg:flex"
+            >
+              {availableDomains.map((domain) => {
+                const isActive = activeDomainId === domain.id
+                return (
+                  <Link
+                    key={domain.id}
+                    href={domain.defaultUrl}
+                    className={cn(
+                      "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] transition-colors",
+                      isActive
+                        ? "bg-secondary font-semibold text-foreground"
+                        : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                    )}
+                  >
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-primary"
+                      />
+                    )}
+                    {domain.label}
+                  </Link>
+                )
+              })}
+
+              {moreSections.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1 rounded-md px-2.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        activeDomainId === "mas"
+                          ? "bg-secondary font-semibold text-foreground"
+                          : "font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                      )}
+                    >
+                      {activeDomainId === "mas" && (
+                        <span
+                          aria-hidden="true"
+                          className="h-1.5 w-1.5 rounded-full bg-primary"
+                        />
+                      )}
+                      Más
+                      <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="w-60 p-1.5">
+                    {moreSections.map((sec, idx) => (
+                      <div key={sec.key}>
+                        {idx > 0 && <DropdownMenuSeparator />}
+                        <DropdownMenuLabel className="px-2 py-1 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">
+                          {sec.title}
+                        </DropdownMenuLabel>
+                        {sec.items.map((item) => {
+                          const Icon = item.icon
+                          const isActive = activeItemUrl === item.url
+                          return (
+                            <DropdownMenuItem key={item.url} asChild>
+                              <Link
+                                href={item.url}
+                                className={cn(
+                                  "flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm",
+                                  isActive && "bg-accent font-semibold text-foreground",
+                                )}
+                              >
+                                <Icon
+                                  className={cn(
+                                    "h-4 w-4 shrink-0",
+                                    isActive ? "text-primary" : "text-muted-foreground",
+                                  )}
+                                />
+                                <span className="truncate">{item.title}</span>
+                              </Link>
+                            </DropdownMenuItem>
+                          )
+                        })}
+                      </div>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </nav>
           </div>
 
-          <div className="atlas-tools flex flex-1 items-center gap-1 pr-2 sm:gap-2 sm:pr-6">
+          {/* Right Utilities */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
+              aria-label="Abrir búsqueda global (Ctrl+K)"
+              className="h-8 gap-2 border-border bg-background px-2.5 text-muted-foreground hover:bg-muted/70 hover:text-foreground"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span className="hidden text-xs font-normal sm:inline">Buscar...</span>
+              <kbd className="hidden rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground md:inline-flex">
+                Ctrl K
+              </kbd>
+            </Button>
+
+            <Button
+              type="button"
+              variant="ghost"
               size="icon"
               onClick={() =>
                 window.dispatchEvent(
@@ -218,33 +550,16 @@ export default function DashboardLayoutClient({
               }
               aria-label="Escanear serie o buscar código"
               title="Escanear serie o buscar código"
-              className="h-9 w-9 rounded-full border-transparent bg-card text-muted-foreground hover:bg-muted hover:text-primary"
+              className="h-8 w-8 text-muted-foreground hover:text-primary"
             >
               <ScanBarcode className="h-4 w-4" />
             </Button>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => window.dispatchEvent(new CustomEvent(OPEN_COMMAND_PALETTE_EVENT))}
-              aria-label="Abrir búsqueda global (Ctrl+K)"
-              className="atlas-finder h-10 gap-3 border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <Search className="h-4 w-4" />
-              <span className="hidden xl:inline text-sm font-normal">
-                Buscar en ATLAS
-              </span>
-              <kbd className="ml-auto hidden xl:inline-flex items-center rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                Ctrl K
-              </kbd>
-            </Button>
-
             {user.role === "admin" && (
-              <div className="flex items-center gap-1.5">
+              <div className="hidden sm:flex items-center">
                 <Suspense
                   fallback={
-                    <div className="h-9 w-9 md:w-[160px] animate-pulse rounded-lg bg-muted" />
+                    <div className="h-8 w-[140px] animate-pulse rounded-md bg-muted" />
                   }
                 >
                   <CompanySelector />
@@ -252,7 +567,7 @@ export default function DashboardLayoutClient({
               </div>
             )}
 
-            <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
+            <div className="hidden h-4 w-px bg-border sm:block" />
 
             <ThemeToggle />
             <NotificationBadge />
@@ -261,19 +576,19 @@ export default function DashboardLayoutClient({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="ghost"
-                  className="relative h-9 w-9 rounded-full p-0 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                  className="relative h-8 w-8 rounded-full p-0 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
                   aria-label="Menú de cuenta"
                 >
-                  <Avatar className="h-8 w-8 border border-border">
+                  <Avatar className="h-7 w-7 border border-border">
                     <AvatarImage src={user.avatar_url || ""} alt={user.full_name} />
-                    <AvatarFallback className="bg-primary text-primary-foreground text-[11px] font-semibold">
+                    <AvatarFallback className="bg-foreground text-background text-[10px] font-semibold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-56 rounded-xl border-border bg-popover shadow-lg" align="end" forceMount>
-                <DropdownMenuLabel className="p-3 font-normal">
+              <DropdownMenuContent className="w-56 border-border bg-popover p-1" align="end" forceMount>
+                <DropdownMenuLabel className="px-2.5 py-2 font-normal">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-semibold leading-none text-foreground">
                       {user.full_name}
@@ -284,18 +599,25 @@ export default function DashboardLayoutClient({
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer rounded-lg m-1">
+                {user.role === "admin" && (
+                  <div className="px-1.5 py-1 sm:hidden">
+                    <Suspense fallback={null}>
+                      <CompanySelector />
+                    </Suspense>
+                  </div>
+                )}
+                <DropdownMenuItem onClick={() => router.push("/profile")} className="cursor-pointer">
                   <User className="mr-2 h-4 w-4 text-primary" />
                   <span>Perfil</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer rounded-lg m-1">
+                <DropdownMenuItem onClick={() => router.push("/settings")} className="cursor-pointer">
                   <Cog className="mr-2 h-4 w-4 text-muted-foreground" />
                   <span>Configuración</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleSignOut}
-                  className="cursor-pointer rounded-lg m-1 text-destructive focus:bg-destructive/10 focus:text-destructive"
+                  className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive"
                 >
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Cerrar sesión</span>
@@ -303,12 +625,65 @@ export default function DashboardLayoutClient({
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-        </header>
-
-        <div className="flex min-w-0 flex-1 flex-col px-3 pt-4 sm:px-5 xl:px-7 xl:pt-6">
-          <div className="atlas-workspace mx-auto w-full max-w-[1740px] flex-1" data-page={pathname}>{children}</div>
         </div>
-      </SidebarInset>
-    </SidebarProvider>
+      </header>
+
+      {/* Contextual Sub-Bar */}
+      <div className="atlas-subbar sticky top-14 z-20 h-11 w-full backdrop-blur-sm">
+        <div className="mx-auto flex h-full w-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Submódulos"
+            className="no-scrollbar flex h-full min-w-0 items-center gap-1 overflow-x-auto"
+          >
+            {subbarItems.map((item) => {
+              const isActive = activeItemUrl === item.url
+              const Icon = item.icon
+              return (
+                <Link
+                  key={item.url}
+                  href={item.url}
+                  aria-current={isActive ? "page" : undefined}
+                  className={cn(
+                    "inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-[13px] transition-colors",
+                    isActive
+                      ? "border-primary font-semibold text-foreground"
+                      : "border-transparent font-medium text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      "h-3.5 w-3.5 shrink-0",
+                      isActive ? "text-primary" : "text-muted-foreground/80",
+                    )}
+                  />
+                  {item.title}
+                </Link>
+              )
+            })}
+          </nav>
+
+          <div className="hidden shrink-0 items-center gap-2 text-xs text-muted-foreground xl:flex">
+            {selectedCompany?.name && (
+              <span className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-foreground">
+                <Building2 className="h-3 w-3 text-primary" />
+                {selectedCompany.name}
+              </span>
+            )}
+            <span className="text-border">/</span>
+            <span className="font-medium text-foreground">{moduleTitle}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Workspace */}
+      <main
+        className="atlas-shell mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-5 sm:px-6 sm:py-6 lg:px-8"
+        data-module={pathname?.split("/")[1]}
+      >
+        <div className="atlas-workspace w-full flex-1" data-page={pathname}>
+          {children}
+        </div>
+      </main>
+    </div>
   )
 }

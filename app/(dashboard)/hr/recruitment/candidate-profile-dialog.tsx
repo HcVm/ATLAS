@@ -213,7 +213,7 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
 
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent className="atlas-dialog sm:max-w-3xl">
+            <DialogContent className="atlas-drawer atlas-drawer-wide">
                 {loading ? (
                     <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
                         <DialogTitle className="sr-only">Cargando perfil del candidato</DialogTitle>
@@ -222,7 +222,7 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                     </div>
                 ) : candidate ? (
                     <>
-                        <DialogHeader className="atlas-dialog-header">
+                        <DialogHeader className="atlas-drawer-header">
                             <div className="flex items-start gap-4">
                                 <Avatar className="h-16 w-16 sm:h-20 sm:w-20 border-2 border-border shrink-0">
                                     <AvatarImage src={candidate.avatar_url || ''} />
@@ -262,7 +262,7 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                             </div>
                         </DialogHeader>
 
-                        <div className="atlas-dialog-body">
+                        <div className="atlas-drawer-body">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-5">
                                     <section>
@@ -373,7 +373,7 @@ export function CandidateProfileDialog({ isOpen, onOpenChange, candidateId, onCa
                             </div>
                         </div>
 
-                        <DialogFooter className="atlas-dialog-footer flex-col-reverse sm:flex-row sm:justify-between gap-2 sm:space-x-0">
+                        <DialogFooter className="atlas-drawer-footer flex-col-reverse sm:flex-row sm:justify-between gap-2 sm:space-x-0">
                             <Button variant="outline" onClick={() => onOpenChange(false)}>
                                 Cerrar
                             </Button>

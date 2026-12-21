@@ -111,8 +111,8 @@ export function SerialTraceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="atlas-dialog max-w-3xl">
-        <DialogHeader className="atlas-dialog-header">
+      <DialogContent className="atlas-drawer">
+        <DialogHeader className="atlas-drawer-header">
           <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
             <Barcode className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>Trazabilidad Posventa de Serie</span>
@@ -127,7 +127,7 @@ export function SerialTraceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="atlas-dialog-body space-y-5">
+        <div className="atlas-drawer-body space-y-5">
           {loading && (
             <div className="flex items-center justify-center py-12 gap-3 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -303,7 +303,7 @@ export function SerialTraceDialog({
           )}
         </div>
 
-        <div className="atlas-dialog-footer flex flex-wrap items-center justify-end gap-2">
+        <div className="atlas-drawer-footer flex flex-wrap items-center justify-end gap-2">
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             Cerrar
           </Button>

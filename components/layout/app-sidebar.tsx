@@ -70,8 +70,25 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuth } from "@/lib/auth-context"
 import { hasRoleAndDepartmentAccess } from "@/lib/role-capabilities"
 
+export type MenuItem = {
+  title: string
+  url: string
+  icon: React.ComponentType<{ className?: string }>
+  roles?: string[]
+  departments?: string[]
+  excludeDepartments?: string[]
+  readOnly?: string[]
+}
+
+export type MenuSection = {
+  title: string
+  sectionIcon: React.ComponentType<{ className?: string }>
+  color: string
+  items: MenuItem[]
+}
+
 // Organizamos los elementos del menú por secciones
-const menuSections = {
+export const menuSections: Record<string, MenuSection> = {
   main: {
     title: "PRINCIPAL",
     sectionIcon: Home,
@@ -553,6 +570,22 @@ const menuSections = {
   },
 }
 
+export type MenuSectionKey = keyof typeof menuSections
+
+export function filterMenuItemsForUser(
+  items: MenuItem[],
+  user: { role?: string | null; departments?: { name?: string | null } | null } | null | undefined,
+): MenuItem[] {
+  if (!user) return []
+  return items.filter((item) =>
+    hasRoleAndDepartmentAccess(user.role, user.departments?.name, {
+      roles: item.roles,
+      departments: item.departments,
+      excludeDepartments: item.excludeDepartments,
+    }),
+  )
+}
+
 export function AppSidebar() {
   const pathname = usePathname()
   const { user, signOut } = useAuth()
@@ -598,16 +631,7 @@ export function AppSidebar() {
   }
 
   // Función para filtrar items de una sección usando reglas centralizadas
-  const filterSectionItems = (items: any[]) => {
-    if (!user) return []
-    return items.filter((item) =>
-      hasRoleAndDepartmentAccess(user.role, user.departments?.name, {
-        roles: item.roles,
-        departments: item.departments,
-        excludeDepartments: item.excludeDepartments,
-      }),
-    )
-  }
+  const filterSectionItems = (items: MenuItem[]) => filterMenuItemsForUser(items, user)
 
   return (
     <Sidebar className="flex flex-col border-r border-sidebar-border bg-sidebar transition-all duration-200">

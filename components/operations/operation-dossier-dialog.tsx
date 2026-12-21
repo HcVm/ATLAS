@@ -116,8 +116,8 @@ export function OperationDossierDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="atlas-dialog max-w-4xl">
-        <DialogHeader className="atlas-dialog-header">
+      <DialogContent className="atlas-drawer atlas-drawer-wide">
+        <DialogHeader className="atlas-drawer-header">
           <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
             <FileText className="h-5 w-5 text-primary shrink-0" />
             <span>
@@ -135,7 +135,7 @@ export function OperationDossierDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="atlas-dialog-body space-y-5">
+        <div className="atlas-drawer-body space-y-5">
           {loading && (
             <div className="flex items-center justify-center py-12 gap-3 text-muted-foreground">
               <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -154,7 +154,8 @@ export function OperationDossierDialog({
           )}
 
           {dossier && !loading && (
-            <>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 items-start">
+              <div className="space-y-5 md:col-span-7 min-w-0">
               {/* Next Action & Lifecycle Status Banner */}
               <div className="rounded-xl border border-primary/20 bg-accent/55 p-4 space-y-2.5">
                 {dossier.lifecycle && (
@@ -371,39 +372,6 @@ export function OperationDossierDialog({
                 </div>
               )}
 
-              {/* Chronological Timeline */}
-              <div className="space-y-3">
-                <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  Línea de tiempo ({dossier.timeline.length})
-                </h3>
-                <ol className="relative border-l-2 border-border ml-3 space-y-3">
-                  {dossier.timeline.map((entry) => (
-                    <li key={entry.id} className="ml-5 relative">
-                      <span className="absolute -left-[29px] top-2 flex h-6 w-6 items-center justify-center rounded-full border border-border bg-card">
-                        <TimelineIcon type={entry.type} />
-                      </span>
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-foreground">{entry.title}</p>
-                          <p className="text-xs text-muted-foreground">{entry.detail}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {entry.statusLabel && (
-                            <Badge variant="outline" className="text-xs">
-                              {entry.statusLabel}
-                            </Badge>
-                          )}
-                          <span className="text-xs tabular-nums text-muted-foreground">
-                            {formatDate(entry.date)}
-                          </span>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
               {/* Items */}
               {dossier.items.length > 0 && (
                 <div className="space-y-2">
@@ -449,13 +417,45 @@ export function OperationDossierDialog({
                   </div>
                 </div>
               )}
-            </>
+              </div>
+
+              {/* Chronological Timeline Column */}
+              <div className="space-y-3 md:col-span-5 md:border-l md:border-border md:pl-5 min-w-0">
+                <h3 className="text-sm font-semibold flex items-center gap-2 text-foreground">
+                  <Clock className="h-4 w-4 text-primary" />
+                  Línea de tiempo ({dossier.timeline.length})
+                </h3>
+                <ol className="relative border-l border-border ml-2.5 space-y-3">
+                  {dossier.timeline.map((entry) => (
+                    <li key={entry.id} className="ml-5 relative">
+                      <span className="absolute -left-[29px] top-2 flex h-5 w-5 items-center justify-center rounded-full border border-border bg-card">
+                        <TimelineIcon type={entry.type} />
+                      </span>
+                      <div className="space-y-1 rounded-lg border border-border bg-card p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <p className="text-xs font-semibold text-foreground">{entry.title}</p>
+                          <span className="font-mono text-[10px] tabular-nums text-muted-foreground">
+                            {formatDate(entry.date)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground">{entry.detail}</p>
+                        {entry.statusLabel && (
+                          <Badge variant="outline" className="text-[10px] mt-1">
+                            {entry.statusLabel}
+                          </Badge>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
           )}
         </div>
 
         {/* Sticky Footer Quick Links */}
         {dossier && !loading && (
-          <div className="atlas-dialog-footer flex flex-wrap items-center justify-end gap-2">
+          <div className="atlas-drawer-footer flex flex-wrap items-center justify-end gap-2">
             <Button asChild variant="outline" size="sm" onClick={() => onOpenChange(false)}>
               <Link href="/quotations">Cotizaciones</Link>
             </Button>

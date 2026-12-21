@@ -233,8 +233,8 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="atlas-dialog max-w-4xl">
-        <DialogHeader className="atlas-dialog-header">
+      <DialogContent className="atlas-drawer atlas-drawer-wide">
+        <DialogHeader className="atlas-drawer-header">
           <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
             <span>Detalles de Cobranza</span>
             <Badge variant="outline" className={getStatusColor(collection.collection_status)}>
@@ -256,7 +256,7 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
             </TabsList>
           </div>
 
-          <div className="atlas-dialog-body space-y-4">
+          <div className="atlas-drawer-body space-y-4">
             {failedTab === tab && (
               <div
                 role="alert"
@@ -462,7 +462,7 @@ export function CollectionDetailsModal({ collection, open, onOpenChange, onRefre
           </div>
         </Tabs>
 
-        <div className="atlas-dialog-footer flex justify-end">
+        <div className="atlas-drawer-footer flex justify-end">
           <Button variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             Cerrar
           </Button>

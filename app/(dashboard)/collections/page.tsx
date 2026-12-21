@@ -414,7 +414,7 @@ export default function CollectionsPage() {
                               initial={{ opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: Math.min(index, 5) * 0.03 }}
-                              className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors border-b border-slate-100 dark:border-slate-800 last:border-0"
+                              className="group hover:bg-accent/35 transition-colors border-b border-border last:border-0"
                             >
                               <TableCell className="pl-6 py-4">
                                 <div className="flex items-center gap-3">
@@ -459,7 +459,7 @@ export default function CollectionsPage() {
                                       setDossierOpen(true)
                                     }}
                                     aria-label={`Ver expediente de ${collection.sales?.sale_number || collection.sales?.entity_name}`}
-                                    className="rounded-full text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-indigo-500"
+                                    className="rounded-lg text-xs h-8 px-2.5 focus-visible:ring-2 focus-visible:ring-ring"
                                   >
                                     <FolderOpen className="h-3.5 w-3.5 mr-1 text-primary" />
                                     Expediente
@@ -471,7 +471,7 @@ export default function CollectionsPage() {
                                       setSelectedCollection(collection)
                                       setShowDetailsModal(true)
                                     }}
-                                    className="rounded-full hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-900/20 dark:hover:text-indigo-400"
+                                    className="rounded-lg hover:bg-accent hover:text-primary"
                                   >
                                     <Eye className="h-4 w-4" />
                                     <span className="sr-only">Ver detalles</span>
@@ -517,7 +517,7 @@ export default function CollectionsPage() {
                               </Button>
                             </div>
 
-                            <div className="flex items-center justify-between py-2 border-y border-slate-100 dark:border-slate-800">
+                            <div className="flex items-center justify-between py-2 border-y border-border">
                               <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">
                                 S/ {(collection.sales?.total_sale || 0).toLocaleString("es-PE", { minimumFractionDigits: 2 })}
                               </span>

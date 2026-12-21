@@ -47,18 +47,41 @@ export default function LoginPageClient() {
 
   return (
     <div className="atlas-access">
-      <aside aria-hidden="true" className="atlas-coast" />
-      <main className="flex flex-col justify-between px-6 py-7 sm:px-12 lg:py-10">
+      <aside className="atlas-coast flex flex-col justify-between p-8 sm:p-10">
+        <Link href="/" className="inline-flex w-fit">
+          <AtlasLogo className="text-[#F5F2EC]" size="md" />
+        </Link>
+
+        <div className="my-8 space-y-4">
+          <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F49050]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
+            Plataforma Operativa
+          </p>
+          <h2 className="text-2xl font-bold leading-snug tracking-[-0.03em] text-[#F5F2EC] sm:text-3xl">
+            Precisión operativa en cada expediente, entrega y cobranza.
+          </h2>
+          <p className="text-sm leading-relaxed text-[#A8A296]">
+            Gestiona múltiples empresas con trazabilidad integral de series, licitaciones y rentabilidad en tiempo real.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#302D28] pt-4 font-mono text-[10px] uppercase tracking-wider text-[#A8A296]">
+          <span>ERP Multiempresa</span>
+          <span>Perú</span>
+        </div>
+      </aside>
+
+      <main className="flex flex-col justify-between px-6 py-7 sm:px-10 lg:py-10">
         <div className="flex items-center justify-between">
-          <Link href="/" className="inline-flex">
-            <AtlasLogo className="text-primary" size="lg" />
+          <Link href="/" className="inline-flex lg:invisible">
+            <AtlasLogo className="text-foreground" size="sm" />
           </Link>
           <ThemeToggle />
         </div>
 
-        <div className="mx-auto w-full max-w-[400px] py-10">
-          <div className="mb-8 space-y-2">
-            <h1 className="text-4xl font-bold tracking-[-0.04em]">
+        <div className="mx-auto w-full max-w-[380px] py-8">
+          <div className="mb-7 space-y-1.5">
+            <h1 className="text-3xl font-bold tracking-[-0.04em] text-foreground">
               Iniciar sesión
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -66,19 +89,19 @@ export default function LoginPageClient() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <Alert variant="destructive" className="border-destructive/40 bg-destructive/5">
                 <AlertDescription className="text-sm font-medium">{error}</AlertDescription>
               </Alert>
             )}
 
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-semibold">
+            <div className="space-y-1.5">
+              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Correo electrónico
               </Label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
@@ -87,18 +110,18 @@ export default function LoginPageClient() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   disabled={loading}
-                  className="h-12 pl-10 bg-card border-border focus-visible:ring-primary"
+                  className="h-11 pl-10 bg-background border-input focus-visible:ring-primary"
                   placeholder="usuario@empresa.pe"
                 />
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-semibold">
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Contraseña
               </Label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -107,7 +130,7 @@ export default function LoginPageClient() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   disabled={loading}
-                  className="h-12 pl-10 pr-10 bg-card border-border focus-visible:ring-primary"
+                  className="h-11 pl-10 pr-10 bg-background border-input focus-visible:ring-primary"
                   placeholder="••••••••"
                 />
                 <button
@@ -124,7 +147,7 @@ export default function LoginPageClient() {
             <Button
               type="submit"
               disabled={loading}
-              className="h-12 w-full font-semibold shadow-sm"
+              className="mt-2 h-11 w-full font-semibold"
             >
               {loading ? (
                 <>
@@ -140,7 +163,7 @@ export default function LoginPageClient() {
             </Button>
           </form>
 
-          <div className="mt-7 border-t pt-5">
+          <div className="mt-6 border-t border-border pt-4">
             <p className="text-xs leading-relaxed text-muted-foreground">
               Para crear una cuenta o recuperar tu contraseña, contacta al administrador de tu empresa.
             </p>
@@ -148,7 +171,7 @@ export default function LoginPageClient() {
         </div>
 
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>ATLAS</span>
+          <span className="font-mono uppercase tracking-wider">ATLAS</span>
           <Link href="/terms-and-conditions" className="hover:text-foreground transition-colors underline-offset-4 hover:underline">
             Términos y privacidad
           </Link>

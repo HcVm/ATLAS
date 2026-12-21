@@ -184,8 +184,8 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="atlas-dialog max-w-2xl">
-        <DialogHeader className="atlas-dialog-header">
+      <DialogContent className="atlas-drawer">
+        <DialogHeader className="atlas-drawer-header">
           <div className="flex items-start gap-3.5">
             <div className={`p-2.5 rounded-xl shrink-0 ${requestType?.bg || "bg-muted"} ${requestType?.color}`}>
               <Icon className="h-5 w-5" />
@@ -209,7 +209,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
           </div>
         </DialogHeader>
 
-        <div className="atlas-dialog-body space-y-6">
+        <div className="atlas-drawer-body space-y-6">
           {/* Información del solicitante */}
           <div className="bg-muted/40 p-4 rounded-xl border border-border">
             <h4 className="font-semibold text-xs text-muted-foreground uppercase tracking-wider mb-3">
@@ -476,7 +476,7 @@ export function RequestDetailsDialog({ request, open, onOpenChange, onApprove, o
           )}
         </div>
 
-        <DialogFooter className="atlas-dialog-footer flex-row flex-wrap items-center justify-end gap-2 sm:space-x-0">
+        <DialogFooter className="atlas-drawer-footer flex-row flex-wrap items-center justify-end gap-2 sm:space-x-0">
           {showActions &&
           !action &&
           (request.status === "INGRESADA" ||

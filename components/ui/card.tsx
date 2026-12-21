@@ -10,7 +10,7 @@ const Card = React.forwardRef<
     ref={ref}
     data-atlas-card=""
     className={cn(
-      "rounded-2xl border border-border bg-card text-card-foreground shadow-[0_3px_12px_-7px_rgba(28,44,90,0.14)]",
+      "rounded-xl border border-border bg-card text-card-foreground shadow-[0_1px_0_rgba(28,27,24,0.03)]",
       className
     )}
     {...props}

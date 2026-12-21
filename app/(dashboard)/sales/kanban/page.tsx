@@ -224,8 +224,8 @@ const DeliveryDetailsDialog = memo(
 
     return (
       <Dialog open={open} onOpenChange={onClose}>
-        <DialogContent className="atlas-dialog max-w-2xl">
-          <DialogHeader className="atlas-dialog-header">
+        <DialogContent className="atlas-drawer">
+          <DialogHeader className="atlas-drawer-header">
             <DialogTitle className="flex flex-wrap items-center gap-2 text-lg sm:text-xl">
               <span>Detalles de Entrega</span>
               <Badge variant="outline" className="font-mono text-xs">
@@ -249,7 +249,7 @@ const DeliveryDetailsDialog = memo(
             </DialogDescription>
           </DialogHeader>
 
-          <div className="atlas-dialog-body space-y-5">
+          <div className="atlas-drawer-body space-y-5">
             {/* Información de la Venta */}
             <section className="rounded-xl border border-border bg-muted/35 p-4 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -479,7 +479,7 @@ const DeliveryDetailsDialog = memo(
             )}
           </div>
 
-          <div className="atlas-dialog-footer flex flex-wrap items-center justify-end gap-2">
+          <div className="atlas-drawer-footer flex flex-wrap items-center justify-end gap-2">
             <Button variant="outline" size="sm" onClick={onClose}>
               Cerrar
             </Button>

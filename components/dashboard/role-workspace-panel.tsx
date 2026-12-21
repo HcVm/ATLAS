@@ -34,58 +34,60 @@ export function RoleWorkspacePanel({
   }
 
   return (
-    <Card className="atlas-shortcuts">
-      <CardHeader className="flex flex-col gap-3 p-0 pb-4 sm:flex-row sm:items-center sm:justify-between sm:flex-wrap">
-        <div className="min-w-0 flex-1 space-y-1.5">
+    <Card className="atlas-shortcuts overflow-hidden border-border">
+      <CardHeader className="flex flex-col gap-3 border-b border-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <CardTitle className="text-xl">{workspace.title}</CardTitle>
+            <CardTitle className="text-base font-bold tracking-tight">{workspace.title}</CardTitle>
             {companyName && (
-              <Badge variant="secondary" className="max-w-full">
-                <Building2 className="mr-1 h-3 w-3 shrink-0" />
+              <Badge
+                variant="outline"
+                className="max-w-full rounded border-border bg-background font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
+              >
+                <Building2 className="mr-1 h-3 w-3 shrink-0 text-primary" />
                 <span className="truncate">{companyName}</span>
               </Badge>
             )}
           </div>
-          <CardDescription className="text-sm">{workspace.focusQueue}</CardDescription>
+          <CardDescription className="text-xs">{workspace.focusQueue}</CardDescription>
         </div>
 
         <Button
           type="button"
           variant="outline"
+          size="sm"
           onClick={handleOpenSearch}
-          className="shrink-0 self-start rounded-full 2xl:self-center"
+          className="h-8 shrink-0 self-start gap-2 bg-background text-xs sm:self-center"
         >
-          <span className="flex items-center gap-2">
-            <Search className="h-4 w-4 text-primary" />
-            Buscar expediente
-          </span>
-          <kbd className="sr-only">
-            Ctrl K
-          </kbd>
+          <Search className="h-3.5 w-3.5 text-primary" />
+          <span>Buscar expediente</span>
+          <kbd className="sr-only">Ctrl K</kbd>
         </Button>
       </CardHeader>
 
       <CardContent className="p-0">
-        <div className="atlas-links">
+        <div className="atlas-links grid grid-cols-1 gap-px bg-border sm:grid-cols-2">
           {workspace.actions.map((action) => {
             const Icon = icons[action.id] ?? LayoutGrid
             return (
-            <Link
-              key={action.id}
-              href={action.href}
-              className="group flex items-center justify-between gap-1 rounded-2xl border bg-card p-3 lg:gap-2 transition-colors hover:border-primary/50 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="atlas-symbol"><Icon size={19} /></span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-foreground group-hover:text-primary">
-                  {action.label}
-                </p>
-                <p className="mt-0.5 hidden sm:line-clamp-2 text-xs text-muted-foreground">
-                  {action.description}
-                </p>
-              </div>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
-            </Link>
+              <Link
+                key={action.id}
+                href={action.href}
+                className="group flex items-center gap-3.5 bg-card px-5 py-4 transition-colors hover:bg-accent/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <span className="atlas-symbol">
+                  <Icon size={17} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+                    {action.label}
+                  </p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                    {action.description}
+                  </p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+              </Link>
             )
           })}
         </div>
