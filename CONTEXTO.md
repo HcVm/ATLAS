@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se cerró el registro público en ATLASedu y en la aplicación, se restringió la importación de Datos Abiertos a administradores y se excluyeron once rutas de diagnóstico de producción. Hay 20 migraciones. Sigue pendiente el arreglo de preferencias de notificación y la validación completa del [plan de salida](docs/INFORME_PRODUCCION.md).
+El 21 de diciembre de 2026 se corrigió la persistencia de las cinco preferencias de notificación y se revisaron las cuatro funciones privilegiadas. ATLASedu tiene 21 migraciones y quedan dos excepciones justificadas. El registro público permanece cerrado, la importación está reservada a administradores y once rutas auxiliares se excluyen de producción. Mantener el piloto hasta completar el [plan de salida](docs/INFORME_PRODUCCION.md).
 
 El 21 de diciembre de 2026 se verificó `51013a7` en GitHub y ATLASedu. [El plan de salida sigue abierto](docs/INFORME_PRODUCCION.md). Se recuperó el acceso de lectura al proyecto. Los controles locales pasaron, pero falta acreditar el bloqueo de publicación y se reprodujo un fallo en preferencias de notificación.
 
@@ -44,7 +44,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 7. Probar en ATLASedu con datos ficticios vínculos de entregas, etiquetas por lote y avisos.
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
-10. Mantener los archivos sensibles fuera de `avatars` e `images`. Revisar las cuatro funciones privilegiadas restantes, extensiones y contraseñas de Supabase. Verificar las rutas con credenciales de servicio y los flujos de PDF y documentos con sesiones ficticias de ambas empresas.
+10. Mantener los archivos sensibles fuera de `avatars` e `images`. Revisar vector, protección de contraseñas y las dos tablas internas sin políticas. Verificar las rutas con credenciales de servicio, preferencias, PDF y documentos con sesiones ficticias de ambas empresas.
 11. En navegador con sesiones ficticias por rol/departamento, validar `Ctrl+K` y el botón de escaneo rápido, el Expediente de Operación (desde búsqueda, Kanban, Ventas y Cobranzas), el panel de inicio por función, el cambio de estado sin arrastre, los borradores persistentes al recargar cotización/venta multi-producto y las vistas/filtros persistidos en Ventas, Cotizaciones, Cobranzas y Documentos.
 12. En navegador con datos ficticios de ATLASedu, validar el flujo de **Fase 4**: duplicar una cotización y crear una nueva versión, revisar el resumen económico y alertas de margen/techo, convertir una cotización aprobada a venta (`?fromQuotation=`), abrir el Expediente de operaciones públicas y privadas verificando el checklist y la distinción *Bloqueo Documental* vs *Deuda Vencida*, y rastrear una serie desde `Ctrl+K` y `/warehouse/lots-serials` (lote, garantía y tickets de soporte).
 13. En navegador con perfiles ficticios de gerencia/contabilidad/cobranzas, validar **Fase 5** en `/finance`: cambio de ejercicio (`Todos los años` vs año activo), ajuste de supuestos financieros (TEA, umbral de margen y flete opcional), separación de *Bloqueo Documental* vs *Deuda Vencida* en KPIs y aging, filtros cruzados desde rankings de clientes/vendedores, sección de rentabilidad dentro del Expediente.
@@ -61,18 +61,24 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-21 · main · Preferencias propias y revisión de privilegios
+
+- Aplicada `20261221225910_atlas_edu_user_settings` solo en ATLASedu. RLS limita las preferencias al titular incluso para administradores. Se añadieron Inventario y Ventas. Cada interruptor actualiza únicamente su columna y comprueba la respuesta. Se ignoran respuestas antiguas al cambiar de usuario.
+- RR. HH. y estado de tickets usan los permisos del invocador. Las políticas limitan fichas y permisos laborales por empresa y exigen un ticket visible, abierto y autor válido al insertar comentarios o adjuntos. Se retiró la escritura directa del contador documental. Siguen con privilegios elevados `is_admin` y `generate_document_number` por recursión de perfiles y numeración atómica. El asesor confirma dos avisos de este tipo y dos tablas sin políticas.
+- Pasaron nueve scripts SQL con reversión, 186/186 pruebas, TypeScript, lint con advertencias y build 181/181. Las pruebas de React simulan las respuestas de Supabase. Siguiente paso — verificar guardado, recarga y cambio de sesión en navegador con DM1 y DM2. Después revisar validadores QR y cabeceras.
+
 ### 2026-12-21 · main · Altas, importación y diagnóstico
 
 - Desactivadas las altas públicas en Auth de Atlas de ATLASedu y verificado `disable_signup=true`. Formulario retirado y API de registro cerrada. Altas por administrador en Usuarios.
 - Aplicada `20261221224332_atlas_edu_open_data_admin` en ATLASedu. El catálogo compartido conserva su lectura. Las cuatro rutas de importación y la escritura directa requieren administrador. La prueba `database/open-data-admin-verify.sql` pasó antes y después con perfiles ficticios de DM1 y DM2 y reversión. La ruta de compatibilidad de Blob es solo para catálogos públicos. Pruebas de publicación simuladas.
 - Build 181/181, 183/183 pruebas, lint sin errores con advertencias. En el servidor de producción local, 404 en las once páginas auxiliares y el formulario, 403 en el registro público, 200 en login y 401 sin sesión en las cuatro rutas de Datos Abiertos y las dos altas administrativas verificadas.
-- Siguiente paso — corregir la persistencia de preferencias propias y comprobar el rechazo a terceros. Verificar en el despliegue de prueba los bloqueos y la importación administrativa autenticada. Siguen pendientes la validación comercial completa, recuperación y carga.
+- Los bloqueos se verificaron en Vercel. Sigue pendiente la importación administrativa autenticada, la validación comercial completa, recuperación y carga.
 
 ### 2026-12-21 · main · Verificación independiente de los avances de seguridad y calidad
 
 - Confirmados `6db3c48` y `51013a7`. Auditoría con dos avisos bajos, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193. PDF privado y carga sin sesión devolvieron 401. GitHub mostraba el flujo activo sin ejecuciones registradas y main sin protección al evaluar `51013a7`.
 - ATLASedu con 19 migraciones, 84 tablas con RLS, 14 vistas y una materializada. Diagnóstico y siete pruebas SQL correctos. Se completó en el inventario el identificador de la primera migración. Sin cambios de Supabase ni migraciones aplicadas. Las escrituras de prueba se revirtieron.
-- Hallazgo reproducido en `user_settings` con un perfil ficticio. RLS rechaza el guardado con 42501 y la interfaz puede anunciar éxito. Corregir las preferencias propias y verificar denegación a terceros. Pendientes el recorrido comercial autenticado, la restauración aislada y las pruebas de carga, alerta y reversión.
+- Hallazgo reproducido en `user_settings` con un perfil ficticio. RLS rechazaba el guardado con 42501 y la interfaz podía anunciar éxito. Corregido en la migración 21.
 
 ### 2026-12-21 · main · P0 controles obligatorios de calidad, lint sin errores y trazabilidad de migraciones
 

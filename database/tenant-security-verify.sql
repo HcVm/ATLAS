@@ -12,8 +12,7 @@ begin
   if exists(select from pg_proc where pronamespace='public'::regnamespace and prosecdef
     and (has_function_privilege('anon',oid,'execute') or
       (has_function_privilege('authenticated',oid,'execute') and oid not in (
-        'public.is_admin(uuid)'::regprocedure,'public.is_hr_admin_or_manager()'::regprocedure,
-        'public.is_ticket_closed(uuid)'::regprocedure,
+        'public.is_admin(uuid)'::regprocedure,
         'public.generate_document_number(uuid,uuid,uuid)'::regprocedure))))
     then raise exception 'Permisos de funciones inesperados'; end if;
 

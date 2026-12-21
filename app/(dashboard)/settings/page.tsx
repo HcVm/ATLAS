@@ -51,6 +51,7 @@ import { supabase } from "@/lib/supabase"
 import { useRouter } from "next/navigation"
 import { motion } from "framer-motion"
 import { LetterheadManager } from "./_components/letterhead-manager"
+import { useNotificationSettings } from "./_components/use-notification-settings"
 
 export default function SettingsPage() {
   const { user } = useAuth()
@@ -62,67 +63,11 @@ export default function SettingsPage() {
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteConfirmation, setDeleteConfirmation] = useState("")
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [notifications, setNotifications] = useState({
-    email: true,
-    push: false,
-    documents: true,
-    movements: true,
-    sales: false,
-    system: true,
-  })
+  const { notifications, handleNotificationChange, disabled, loadFailed, retry } = useNotificationSettings(user?.id)
 
   useEffect(() => {
     setMounted(true)
-    loadNotificationSettings()
   }, [])
-
-  const loadNotificationSettings = async () => {
-    if (!user) return
-
-    try {
-      const { data, error } = await supabase
-        .from("user_settings")
-        .select(
-          "notifications_email, notifications_push, notifications_document_updates, notifications_system_alerts",
-        )
-        .eq("user_id", user.id)
-        .maybeSingle()
-
-      if (!error && data) {
-        setNotifications((prev) => ({
-          ...prev,
-          email: data.notifications_email ?? prev.email,
-          push: data.notifications_push ?? prev.push,
-          documents: data.notifications_document_updates ?? prev.documents,
-          system: data.notifications_system_alerts ?? prev.system,
-        }))
-      }
-    } catch (error) {
-      console.log("No previous notification settings found")
-    }
-  }
-
-  const handleNotificationChange = async (key: string, value: boolean) => {
-    const newNotifications = { ...notifications, [key]: value }
-    setNotifications(newNotifications)
-
-    try {
-      await supabase.from("user_settings").upsert({
-        user_id: user?.id,
-        notifications_email: newNotifications.email,
-        notifications_push: newNotifications.push,
-        notifications_document_updates: newNotifications.documents,
-        notifications_system_alerts: newNotifications.system,
-        updated_at: new Date().toISOString(),
-      })
-
-      toast.success("Configuración de notificaciones actualizada")
-    } catch (error) {
-      toast.error("Error al actualizar configuración")
-      // Revert change
-      setNotifications(notifications)
-    }
-  }
 
   const handleExportData = async () => {
     if (!user) return
@@ -294,6 +239,14 @@ export default function SettingsPage() {
               <CardDescription className="text-muted-foreground">
                 Configura cómo y cuándo recibir notificaciones
               </CardDescription>
+              {loadFailed && (
+                <Alert variant="destructive">
+                  <AlertDescription>
+                    No se pudieron cargar tus preferencias.
+                    <Button type="button" variant="link" onClick={retry}>Reintentar</Button>
+                  </AlertDescription>
+                </Alert>
+              )}
             </CardHeader>
             <CardContent className="p-6 space-y-6">
               <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
@@ -304,6 +257,8 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 <Switch
+                  disabled={disabled}
+                  aria-label="Notificaciones por email"
                   checked={notifications.email}
                   onCheckedChange={(checked) => handleNotificationChange("email", checked)}
                 />
@@ -319,6 +274,8 @@ export default function SettingsPage() {
                   </p>
                 </div>
                 <Switch
+                  disabled={disabled}
+                  aria-label="Notificaciones push"
                   checked={notifications.push}
                   onCheckedChange={(checked) => handleNotificationChange("push", checked)}
                 />
@@ -336,6 +293,8 @@ export default function SettingsPage() {
                       <p className="text-muted-foreground text-xs">Creación y actualización de documentos</p>
                     </div>
                     <Switch
+                      disabled={disabled}
+                      aria-label="Documentos"
                       checked={notifications.documents}
                       onCheckedChange={(checked) => handleNotificationChange("documents", checked)}
                     />
@@ -347,6 +306,8 @@ export default function SettingsPage() {
                       <p className="text-muted-foreground text-xs">Movimientos de stock y alertas de bajo stock</p>
                     </div>
                     <Switch
+                      disabled={disabled}
+                      aria-label="Inventario"
                       checked={notifications.movements}
                       onCheckedChange={(checked) => handleNotificationChange("movements", checked)}
                     />
@@ -358,6 +319,8 @@ export default function SettingsPage() {
                       <p className="text-muted-foreground text-xs">Nuevas ventas, cotizaciones y clientes</p>
                     </div>
                     <Switch
+                      disabled={disabled}
+                      aria-label="Ventas"
                       checked={notifications.sales}
                       onCheckedChange={(checked) => handleNotificationChange("sales", checked)}
                     />

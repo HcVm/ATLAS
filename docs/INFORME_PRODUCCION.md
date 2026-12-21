@@ -4,6 +4,14 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Preferencias y funciones de Supabase · 21 de diciembre de 2026
+
+La [migración 21](../database/20261221225910_atlas_edu_user_settings.sql) se aplicó en ATLASedu. Cada usuario puede consultar y modificar únicamente sus preferencias, incluido el administrador. Se añadieron columnas para Inventario y Ventas. Configuración espera a que se cargue la sesión, guarda solo el campo modificado y comprueba la fila devuelta. Si la base rechaza el cambio, conserva el valor previo y muestra un error. El alcance es la persistencia de preferencias. La entrega de mensajes y alertas por cada canal requiere verificación independiente.
+
+Se revisaron las cuatro funciones con privilegios del propietario. El asesor de Supabase confirma que ahora quedan dos accesibles a perfiles autenticados. `is_admin` evita recursión sobre perfiles y `generate_document_number` incrementa el contador sin conceder al cliente escritura directa. RR. HH. y Soporte ya consultan con permisos del invocador y sus políticas limitan las filas por empresa y ticket. Ninguna de las cuatro funciones admite acceso anónimo. Véase la [revisión de permisos](MIGRACIONES_Y_RESTAURACION.md).
+
+Se probaron DM1 y DM2 con reversión, incluidos perfiles de la misma empresa, terceros, administrador, RR. HH., tickets cerrados y numeración documental. Se verificó el comportamiento del formulario mediante pruebas de React con respuestas simuladas. Queda repetir el recorrido autenticado en navegador, cambiar de cuenta y recargar. El piloto continúa hasta completar los demás controles de salida.
+
 ## Cierre de altas públicas y restricciones de acceso · 21 de diciembre de 2026
 
 El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opción de altas en Auth y se verificó `disable_signup=true` por HTTP. El alta administrativa se mantiene en `/api/users`. El servidor local de producción respondió 403 a `POST /api/register`, 404 a `/register` y 200 a `/login`. Las altas administrativas sin sesión respondieron 401.
@@ -19,7 +27,7 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 | Condición | Evidencia verificada | Para cerrarla |
 |---|---|---|
 | 1. Dependencias | Cumple el umbral del flujo. Auditoría de producción con dos avisos bajos de KaTeX y Mermaid, ninguno moderado, alto o crítico. | Seguir la actualización compatible de ambos paquetes. |
-| 2. Permisos y aislamiento | Parcial. En ATLASedu se confirmaron 19 migraciones, 84 tablas con RLS, 14 vistas y una vista materializada. Sin permisos directos de lectura o escritura para el rol anónimo en esas relaciones ni de ejecución sobre funciones públicas con privilegios elevados. Persisten las cuatro excepciones autenticadas. | Cerrar los hallazgos de acceso y preferencias listados abajo. |
+| 2. Permisos y aislamiento | Parcial. En la revisión de 51013a7 se confirmaron 19 migraciones, 84 tablas con RLS, 14 vistas y una vista materializada. Las migraciones 20 y 21 constan arriba. | Verificar con sesiones reales de prueba los módulos y rutas con credenciales de servicio. |
 | 3. Ciclo comercial | Parcial. Siete pruebas SQL con reversión correctas y diagnóstico de integridad sin anomalías. Sin cruces en seis relaciones comprobadas entre ventas, cotizaciones, productos, líneas, comprobantes y entregas. PDF privado e importación devolvieron 401 sin sesión en el servidor local compilado. | Completar DM1 y DM2 en navegador con perfiles restringidos y administrador, PDF real, XLSX, reintento y conciliación de cobro y stock. |
 | 4. Recuperación | Solo protocolo. Se verificaron dos buckets públicos y diez privados, sin objetos. | [Ensayar restauración](MIGRACIONES_Y_RESTAURACION.md) con archivos ficticios y medir RTO y RPO. Verificar retención y respaldo de archivos por separado según la [guía de Supabase](https://supabase.com/docs/guides/platform/backups). |
 | 5. Publicación | Parcial. Node 26.13.1 local, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193 con escrituras atómicas. Al revisar `51013a7`, GitHub mostraba el flujo activo, cero ejecuciones y `main` sin protección. | Verificar el flujo en Node 24, exigir [controles de estado](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) y demostrar que un fallo impide publicar el candidato. |
@@ -27,7 +35,6 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 
 ### Hallazgos adicionales y criterios de aceptación
 
-- **Preferencias.** Se reprodujo un rechazo 42501 al guardar notificaciones con un perfil demo. Configuración omite el error de Supabase y puede confirmar un cambio inexistente. Aplicar permisos solo sobre la fila propia, resolver el conflicto por `user_id`, comprobar el error y repetir guardado, recarga y denegación a terceros.
 - **Validación QR.** La ruta de series utiliza el rol anónimo sin permiso de lectura sobre `product_serials`. Definir si será interna o pública. La validación de cotizaciones usa permisos de servidor. Acordar datos mínimos, límites de solicitudes y respuestas para códigos inválidos en ambas rutas.
 - **Entorno y privacidad.** El servidor local envía protección de marcos y tipos MIME. Validar en el destino las cabeceras de transporte, contenido, referencia y permisos, las claves propias del entorno, la configuración de cron y Blob y las escrituras atómicas. Sustituir los contactos de ejemplo en términos y aprobar la retención de datos y respaldos.
 

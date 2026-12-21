@@ -19,6 +19,7 @@ This module helps users manage their personal preferences and application settin
 ## Data Dependencies
 - **Supabase Tables**:
   - `profiles`: Stores personal settings.
+  - `user_settings`: Notification preferences are private to the current user, including admins. Upsert only the changed preference on conflict with `user_id` and verify the returned value before displaying success.
   - `admin_settings` (if exists): System-wide flags.
   - LocalStorage: For theme/UI preferences.
 

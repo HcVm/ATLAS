@@ -5977,7 +5977,9 @@ export type Database = {
           id: string
           notifications_document_updates: boolean | null
           notifications_email: boolean | null
+          notifications_movements: boolean
           notifications_push: boolean | null
+          notifications_sales: boolean
           notifications_system_alerts: boolean | null
           privacy_activity_tracking: boolean | null
           privacy_profile_visibility: string | null
@@ -5993,7 +5995,9 @@ export type Database = {
           id?: string
           notifications_document_updates?: boolean | null
           notifications_email?: boolean | null
+          notifications_movements?: boolean
           notifications_push?: boolean | null
+          notifications_sales?: boolean
           notifications_system_alerts?: boolean | null
           privacy_activity_tracking?: boolean | null
           privacy_profile_visibility?: string | null
@@ -6009,7 +6013,9 @@ export type Database = {
           id?: string
           notifications_document_updates?: boolean | null
           notifications_email?: boolean | null
+          notifications_movements?: boolean
           notifications_push?: boolean | null
+          notifications_sales?: boolean
           notifications_system_alerts?: boolean | null
           privacy_activity_tracking?: boolean | null
           privacy_profile_visibility?: string | null
