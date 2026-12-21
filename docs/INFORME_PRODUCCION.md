@@ -4,6 +4,27 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Verificación independiente · 21 de diciembre de 2026 · main · 51013a7
+
+**Salida aplazada.** Se confirmaron los cambios de `6db3c48` y `51013a7`. Esta sección actualiza la evaluación inicial y distingue las comprobaciones locales de las que necesitan un entorno de despliegue.
+
+| Condición | Evidencia verificada | Para cerrarla |
+|---|---|---|
+| 1. Dependencias | Cumple el umbral del flujo. Auditoría de producción con dos avisos bajos de KaTeX y Mermaid, ninguno moderado, alto o crítico. | Seguir la actualización compatible de ambos paquetes. |
+| 2. Permisos y aislamiento | Parcial. En ATLASedu se confirmaron 19 migraciones, 84 tablas con RLS, 14 vistas y una vista materializada. Sin permisos directos de lectura o escritura para el rol anónimo en esas relaciones ni de ejecución sobre funciones públicas con privilegios elevados. Persisten las cuatro excepciones autenticadas. | Cerrar los hallazgos de acceso y preferencias listados abajo. |
+| 3. Ciclo comercial | Parcial. Siete pruebas SQL con reversión correctas y diagnóstico de integridad sin anomalías. Sin cruces en seis relaciones comprobadas entre ventas, cotizaciones, productos, líneas, comprobantes y entregas. PDF privado e importación devolvieron 401 sin sesión en el servidor local compilado. | Completar DM1 y DM2 en navegador con perfiles restringidos y administrador, PDF real, XLSX, reintento y conciliación de cobro y stock. |
+| 4. Recuperación | Solo protocolo. Se verificaron dos buckets públicos y diez privados, sin objetos. | [Ensayar restauración](MIGRACIONES_Y_RESTAURACION.md) con archivos ficticios y medir RTO y RPO. Verificar retención y respaldo de archivos por separado según la [guía de Supabase](https://supabase.com/docs/guides/platform/backups). |
+| 5. Publicación | Parcial. Node 26.13.1 local, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193 con escrituras atómicas. Al revisar `51013a7`, GitHub mostraba el flujo activo, cero ejecuciones y `main` sin protección. | Verificar el flujo en Node 24, exigir [controles de estado](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) y demostrar que un fallo impide publicar el candidato. |
+| 6. Operación | Sin hallazgos del asesor de salud. Persisten 233 avisos de evaluación RLS y 369 de políticas permisivas múltiples. | Medir carga representativa, latencia, errores, alerta y reversión. |
+
+### Hallazgos adicionales y criterios de aceptación
+
+- **Altas y archivos.** En ATLASedu `disable_signup=false`. La ruta de registro solicita la creación de cuentas confirmadas con privilegios de servidor sin exigir sesión. No se creó ninguna cuenta. Acordar y probar altas administradas o por invitación tanto en Auth como en la aplicación. La carga de datos abiertos exige sesión, usa Blob público y carece de comprobación de rol en esa ruta. Verificar autorización y destino antes de admitir archivos.
+- **Preferencias.** Se reprodujo un rechazo 42501 al guardar notificaciones con un perfil demo. Configuración omite el error de Supabase y puede confirmar un cambio inexistente. Aplicar permisos solo sobre la fila propia, resolver el conflicto por `user_id`, comprobar el error y repetir guardado, recarga y denegación a terceros.
+- **Rutas auxiliares.** Las once páginas de diagnóstico e instalación figuran en el manifiesto del build. Comprobar que estén excluidas o bloqueadas en el destino. La inclusión en el paquete no demuestra acceso externo.
+- **Validación QR.** La ruta de series utiliza el rol anónimo sin permiso de lectura sobre `product_serials`. Definir si será interna o pública. La validación de cotizaciones usa permisos de servidor. Acordar datos mínimos, límites de solicitudes y respuestas para códigos inválidos en ambas rutas.
+- **Entorno y privacidad.** El servidor local envía protección de marcos y tipos MIME. Validar en el destino las cabeceras de transporte, contenido, referencia y permisos, las claves propias del entorno, la configuración de cron y Blob y las escrituras atómicas. Sustituir los contactos de ejemplo en términos y aprobar la retención de datos y respaldos.
+
 ## Seguimiento del P0 · 21 de diciembre de 2026
 
 Los resultados de las secciones posteriores corresponden al diagnóstico inicial en `453c125`. Este primer avance mantiene la recomendación de piloto.

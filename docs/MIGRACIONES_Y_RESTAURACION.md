@@ -17,7 +17,7 @@ Las 17 migraciones posteriores (#3 a #19) sí están versionadas en `database/`.
 
 | # | Versión remota (`schema_migrations`) | Nombre remoto | Archivo local en `database/` | Alcance resumido |
 |---|---|---|---|---|
-| 1 | *(esquema base)* | *(estructura clonada sin datos)* | — *(respaldo de esquema base)* | 84 tablas públicas, vistas, funciones, triggers, índices y restricciones. |
+| 1 | `20261218163144` | `atlas_development_schema` | — *(respaldo de esquema base)* | Identificador y nombre confirmados en ATLASedu. La entrada del historial no sustituye al respaldo. |
 | 2 | `20261218163513` | `atlas_demo_policy_compatibility` | — *(marca de entorno ATLASedu)* | Políticas de compatibilidad demo verificadas por `do $guard$`. |
 | 3 | `20261218235000` *(difiere)* | `atlas_edu_isolation` | [`20261218234537_atlas_edu_isolation.sql`](../database/20261218234537_atlas_edu_isolation.sql) | Protección de perfiles (`atlas_protect_profile`), `search_path` fijo en helpers de admin e aislamiento por empresa en inventario. |
 | 4 | `20261218235010` *(difiere)* | `atlas_edu_phase1` | [`phase1.sql`](../database/phase1.sql) | Tres funciones transaccionales (`atlas_save_order`, etc.) e índices de unicidad comercial/logística. |
@@ -69,12 +69,13 @@ Adicionalmente, el esquema **no expuesto** `atlas_private` contiene dos funcione
 - `atlas_private.my_company()`: `security definer`, `search_path=''`, `EXECUTE` solo para `authenticated`, resuelve el `company_id` de `auth.uid()` sin recursión en las políticas de `profiles`.
 - `atlas_private.validate_commercial_links()`: trigger `security definer`, `search_path=''`, sin permiso `EXECUTE` para `public`, `anon` ni `authenticated`; impide cruzar `product_id`, `quotation_id`, `sale_id` o `delivery_id` entre empresas distintas incluso para administradores globales.
 
-### Tres revisiones pendientes en consola/CLI de Supabase
+### Revisión de ATLASedu del 21 de diciembre de 2026
 
-Estos puntos no requieren cambio de código previo pero deben verificarse directamente en el panel o CLI de Supabase antes de habilitar datos reales:
-1. **Protección contra contraseñas filtradas** en Auth (HaveIBeenPwned / Password Security).
-2. **Extensión ubicada en `public`** frente al esquema recomendado `extensions` (evaluar impacto en índices/operadores antes de mover).
-3. **Tres tablas con RLS activo sin políticas**: confirmar si son tablas internas accedidas exclusivamente por `service_role`/triggers (denegación total por defecto, comportamiento deseado) o si algún módulo necesita política explícita.
+1. Supabase confirma que la protección contra contraseñas filtradas está desactivada. Revisar su activación y las altas públicas antes de admitir usuarios reales.
+2. La extensión en `public` es `vector`. Evaluar dependencias de índices, tipos y operadores antes de moverla.
+3. Las tres tablas con RLS sin políticas son `document_verifications`, `suspicious_download_attempts` y `user_settings`. Confirmar si las dos primeras deben seguir reservadas al servidor. La tercera sí se usa desde Configuración. Con un perfil ficticio autenticado se reprodujo el rechazo de escritura por RLS (42501) y se revirtió la transacción. Probar lectura y guardado sobre el propio usuario, denegación sobre terceros y gestión visible del error en la interfaz.
+
+En el origen se ejecutaron los siete scripts con reversión y las ocho consultas de diagnóstico de `phase1-checks.sql` agrupadas por recuento. No se hallaron duplicados, guías firmadas sin seguimiento ni stock negativo. Los inventarios del diagnóstico devolvieron 38 entradas de triggers, 63 de políticas y una función de lotes. Estos resultados no acreditan una restauración.
 
 ## 4. Protocolo de ensayo de restauración aislada
 
@@ -105,7 +106,7 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
 | Entorno aislado de destino | *(pendiente)* |
 | Migraciones verificadas (19/19) | *(pendiente)* |
 | Buckets verificados (2 públicos / 10 privados) | *(pendiente)* |
-| Scripts `*-verify.sql` (8/8) | *(pendiente)* |
+| Diagnóstico `phase1-checks.sql` y siete scripts `*-verify.sql` en el destino | *(pendiente)* |
 | Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | *(pendiente)* |
 | RTO observado / objetivo acordado | *(pendiente)* |
 | RPO observado / objetivo acordado | *(pendiente)* |

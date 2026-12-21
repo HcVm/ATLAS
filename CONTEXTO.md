@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+El 21 de diciembre de 2026 se verificó `51013a7` en GitHub y ATLASedu. [El plan de salida sigue abierto](docs/INFORME_PRODUCCION.md). Se recuperó el acceso de lectura al proyecto. Los controles locales pasaron, pero falta acreditar el bloqueo de publicación y se reprodujo un fallo en preferencias de notificación.
+
 El 21 de diciembre de 2026 se completó el tercer bloque del [P0 de seguridad y calidad](docs/INFORME_PRODUCCION.md): **0 errores de ESLint** (resueltos los 129 errores previos), controles obligatorios activos en `next.config.mjs` (`ignoreDuringBuilds: false`, `ignoreBuildErrors: false`), flujo `.github/workflows/ci.yml` (Node 24), fuentes variables en `app/layout.tsx` para compilación reproducible, **180/180 pruebas** y documentación completa de las 19 migraciones, las 4 excepciones `SECURITY DEFINER` y el protocolo de restauración aislada en [docs/MIGRACIONES_Y_RESTAURACION.md](docs/MIGRACIONES_Y_RESTAURACION.md). ATLASedu conserva 19 migraciones sin cambios SQL en esta entrega. Mantener el piloto con datos ficticios hasta completar los controles de salida.
 
 El 21 de diciembre de 2026 se completó el segundo bloque del [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md): auditoría npm de producción en **0 críticos, 0 altos, 0 moderados y 2 bajos**, migración de `xlsx` a `fflate` + `lib/spreadsheet.ts` y blindaje de rutas API y Server Actions con `lib/server-auth.ts`.
@@ -56,6 +58,12 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · Verificación independiente de los avances de seguridad y calidad
+
+- Confirmados `6db3c48` y `51013a7`. Auditoría con dos avisos bajos, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193. PDF privado y carga sin sesión devolvieron 401. GitHub mostraba el flujo activo sin ejecuciones registradas y main sin protección al evaluar `51013a7`.
+- ATLASedu con 19 migraciones, 84 tablas con RLS, 14 vistas y una materializada. Diagnóstico y siete pruebas SQL correctos. Se completó en el inventario el identificador de la primera migración. Sin cambios de Supabase ni migraciones aplicadas. Las escrituras de prueba se revirtieron.
+- Hallazgo reproducido en `user_settings` con un perfil ficticio. RLS rechaza el guardado con 42501 y la interfaz puede anunciar éxito. Siguiente paso de seguridad — acordar y probar la política de altas y restringir la carga pública por rol. Corregir las preferencias propias y verificar denegación a terceros. Pendientes el recorrido comercial autenticado, la restauración aislada y las pruebas de carga, alerta y reversión.
 
 ### 2026-12-21 · main · P0 controles obligatorios de calidad, lint sin errores y trazabilidad de migraciones
 
