@@ -232,7 +232,7 @@ export default function PrivateQuotationPDFGenerator({ quotation, companyInfo }:
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ pdfData, type: "private" }),
+        body: JSON.stringify({ pdfData, type: "private", quotationId: quotation.id }),
       })
 
       if (!response.ok) {

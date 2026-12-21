@@ -22,14 +22,17 @@ begin
         or (sale_status is distinct from 'firmado' and not exists(select from public.deliveries d where d.sale_id=s.id))))
         into n,amount,pending from public.sales s where company_id=u.company_id and sale_date>='2026-01-01 00:00-05'
         and sale_date<'2027-01-01 00:00-05' and (not own or created_by=u.id)
-        and (u.role='admin' or u.dept='Contabilidad' or (u.dept='Ventas' and created_by=u.id));
+        and (u.role in ('admin','supervisor') or u.dept in
+          ('Administración','Operaciones','Jefatura de Ventas','Contabilidad','Acuerdos Marco','acuerdos marco')
+          or (u.dept='Ventas' and created_by=u.id));
       if n<>(r->>'total')::int or amount<>(r#>>'{stats,totalAmount}')::numeric or pending<>(r#>>'{stats,pendingDeliveries}')::int
         or jsonb_array_length(r->'rows')<>least(n,25) then raise exception 'Ventas % %',u.dept,own; end if;
       r:=public.atlas_quotations_page(u.company_id,2026,'',1,own);
       select count(distinct q.id),coalesce(sum(coalesce(nullif(i.offer_total_with_tax,0),i.platform_total,0)),0)
         into n,amount from public.quotations q left join public.quotation_items i on i.quotation_id=q.id
         where q.company_id=u.company_id and quotation_date>='2026-01-01 00:00-05' and quotation_date<'2027-01-01 00:00-05'
-        and (not own or q.created_by=u.id) and (u.role='admin' or (u.dept='Ventas' and q.created_by=u.id));
+        and (not own or q.created_by=u.id) and (u.role in ('admin','supervisor')
+          or u.dept in ('Administración','Operaciones','Jefatura de Ventas') or (u.dept='Ventas' and q.created_by=u.id));
       if n<>(r->>'total')::int or amount<>(r#>>'{stats,totalQuotedAmount}')::numeric
         or jsonb_array_length(r->'rows')<>least(n,25) then raise exception 'Cotizaciones % %',u.dept,own; end if;
       checks:=checks+2;

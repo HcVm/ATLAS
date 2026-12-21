@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+El 21 de diciembre de 2026 se inició el [P0 de seguridad y aislamiento](docs/INFORME_PRODUCCION.md). ATLASedu tiene 19 migraciones. Mantener el piloto con datos ficticios hasta completar los controles de salida.
+
 El 21 de diciembre de 2026 se completó la prueba de concurrencia de Cobranzas con dos sesiones ficticias en Chrome. Se corrigieron el registro simultáneo de notas, la recuperación ante cambios de estado incompatibles y la actualización del detalle bajo filtros.
 
 El 21 de diciembre de 2026 se ajustó **Claridad Monocroma + Coral Solar** en `main`. Ventas, Cotizaciones y Productos muestran recuentos globales de la búsqueda. El menú de cuenta permite cambiar la densidad de las listas. Se simplificó el acceso móvil y se ajustó el contraste en claro y Noir. Se completó la prueba de tres páginas en Chrome con perfiles restringidos en DM2 y comprobación de aislamiento desde DM1. Ventas tiene acceso de consulta al catálogo tanto en la interfaz como en las políticas de Productos de ATLASedu.
@@ -36,7 +38,7 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 7. Probar en ATLASedu con datos ficticios vínculos de entregas, etiquetas por lote y avisos.
 8. En navegador con datos ficticios de ATLASedu, validar la tanda final de Fase 2: alertas de marca con reporte y motivos, carta CCI manual, ejecución de depreciación (mensual, diaria y retroactiva), comentarios y adjuntos en detalle de Soporte y filtro de stock bajo en Almacén interno.
 9. En navegador, probar cambios de empresa, búsquedas, Mostrar más, asignaciones y arrastre de tareas y candidatos, calendario con recordatorios, cambios de ubicación y descarga del JSON personal. Preparar datos ficticios con varios seguimientos por cliente, tableros antiguos sin empresa y equipos con series. Verificar escrituras solo en ATLASedu.
-10. Mantener los archivos sensibles fuera de `avatars` e `images`. Revisar advertencias de funciones, extensiones y contraseñas de Supabase.
+10. Mantener los archivos sensibles fuera de `avatars` e `images`. Revisar las cuatro funciones privilegiadas restantes, extensiones y contraseñas de Supabase. Verificar las rutas con credenciales de servicio y los flujos de PDF y documentos con sesiones ficticias de ambas empresas.
 11. En navegador con sesiones ficticias por rol/departamento, validar `Ctrl+K` y el botón de escaneo rápido, el Expediente de Operación (desde búsqueda, Kanban, Ventas y Cobranzas), el panel de inicio por función, el cambio de estado sin arrastre, los borradores persistentes al recargar cotización/venta multi-producto y las vistas/filtros persistidos en Ventas, Cotizaciones, Cobranzas y Documentos.
 12. En navegador con datos ficticios de ATLASedu, validar el flujo de **Fase 4**: duplicar una cotización y crear una nueva versión, revisar el resumen económico y alertas de margen/techo, convertir una cotización aprobada a venta (`?fromQuotation=`), abrir el Expediente de operaciones públicas y privadas verificando el checklist y la distinción *Bloqueo Documental* vs *Deuda Vencida*, y rastrear una serie desde `Ctrl+K` y `/warehouse/lots-serials` (lote, garantía y tickets de soporte).
 13. En navegador con perfiles ficticios de gerencia/contabilidad/cobranzas, validar **Fase 5** en `/finance`: cambio de ejercicio (`Todos los años` vs año activo), ajuste de supuestos financieros (TEA, umbral de margen y flete opcional), separación de *Bloqueo Documental* vs *Deuda Vencida* en KPIs y aging, filtros cruzados desde rankings de clientes/vendedores, sección de rentabilidad dentro del Expediente.
@@ -52,6 +54,14 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · P0 de seguridad y aislamiento
+
+- Aplicada solo en ATLASedu la migración `20261221163010_atlas_edu_tenant_security`. Políticas restrictivas en perfiles, datos comerciales y operativos, validación de vínculos y numeración, permisos RPC reducidos y rutas de búsqueda fijadas. Se mantiene al administrador global. Avisos de rutas mutables de 101 a 0 y de funciones privilegiadas para usuarios autenticados de 31 a 4.
+- Siete verificaciones SQL con reversión antes y después de migrar, incluida `database/tenant-security-verify.sql` con Ventas DM1 y DM2. Corregida la expectativa anterior de Jefatura de Ventas en la prueba comercial, que también fallaba sin la migración.
+- Next y eslint-config-next 15.5.31. Auditoría npm de producción de 70 avisos a 18, ninguno crítico y 14 altos. El PDF privado exige sesión, cotización visible y número coincidente. JavaScript desactivado y carga limitada a imágenes incrustadas, Storage público del proyecto y fuentes de Google. Revisar logos externos.
+- TypeScript sin errores, build 193/193, 158/158 pruebas locales y HTTP 401 sin sesión. Lint ya carga pero reporta 129 errores, incluidos JSX y la codificación UTF-16 de los tipos generados.
+- Siguiente paso P0 — revisar las dependencias con avisos altos, los accesos de servidor que omiten RLS y el recorrido comercial autenticado en DM1 y DM2. Pendiente ensayar restauración aislada. No habilitar datos reales.
 
 ### 2026-12-21 · main · Evaluación de producción en 453c125
 

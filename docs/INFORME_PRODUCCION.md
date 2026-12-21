@@ -4,6 +4,18 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Seguimiento del P0 · 21 de diciembre de 2026
+
+Los resultados de las secciones posteriores corresponden al diagnóstico inicial en `453c125`. Este primer avance mantiene la recomendación de piloto.
+
+| Área | Resultado posterior | Pendiente |
+|---|---|---|
+| Dependencias | Next.js y eslint-config-next 15.5.31. Tras actualizar Next, la auditoría de producción pasó de 70 a 18 avisos con los ajustes compatibles del bloqueo. Quedan 0 críticos, 14 altos, 2 moderados y 2 bajos. | Resolver o sustituir las cadenas afectadas, en particular Puppeteer, XLSX, PostCSS y Undici. Repetir la auditoría. |
+| ATLASedu | [Migración 19](../database/20261221163010_atlas_edu_tenant_security.sql) aplicada. Los 101 avisos de rutas de búsqueda desaparecieron. De 31 funciones privilegiadas accesibles a usuarios autenticados quedan cuatro para políticas y numeración. | Revisar estas excepciones, la extensión pública, las tres tablas con RLS sin políticas y la protección de contraseñas. Verificar por separado las rutas que usan credenciales de servicio. |
+| Empresas | Siete verificaciones SQL pasaron antes y después de aplicar el cambio. La [prueba de aislamiento](../database/tenant-security-verify.sql) valida ambos sentidos entre empresas ficticias y revierte sus escrituras. | Comprobar en navegador los perfiles operativos, el administrador global y el flujo de negocio completo. Las reglas de nuevos vínculos no reparan inconsistencias históricas. |
+| PDF privado | Sesión y cotización comprobadas en servidor. HTTP 401 real sin sesión. Prueba local con navegador simulado para permisos y recursos permitidos. | Verificar el PDF autenticado y sus logotipos. Las imágenes de dominios externos quedan bloqueadas. El contenido comercial sigue procediendo del formulario. |
+| Calidad | TypeScript y compilación 193/193 correctos. ESLint vuelve a ejecutarse. | Corregir los 129 errores de lint y activar controles obligatorios. Siguen pendientes carga y recuperación. |
+
 ## Qué puede hacer el sistema
 
 ATLAS reúne procesos de varias empresas en una aplicación Next.js con TypeScript. El panel y los formularios usan React. Las rutas de servidor, las acciones y las funciones de PostgreSQL reparten la lógica de negocio. Supabase aporta identidad, datos y archivos. El repositorio contiene 148 archivos de página, incluidos los de documentación, y 75 manejadores de API en TypeScript. Vercel ejecuta tres tareas programadas para tareas pendientes, calendario y asistencia.
