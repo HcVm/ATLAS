@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
@@ -286,125 +286,75 @@ export default function FixedAssetsPage() {
 
       {/* Stats Cards */}
       <Workbench title="Patrimonio" summary={
-        <motion.div variants={itemVariants} className="grid gap-4 md:grid-cols-5">
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Activos</CardTitle>
-                <Building2 className="h-4 w-4 text-blue-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{stats.total}</div>
-                <p className="text-xs text-muted-foreground">{stats.active} activos</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Costo Adquisición</CardTitle>
-                <DollarSign className="h-4 w-4 text-green-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">
-                  S/ {stats.totalAcquisition.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </div>
-                <p className="text-xs text-muted-foreground">Valor total</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Depre. Acumulada</CardTitle>
-                <TrendingDown className="h-4 w-4 text-orange-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-orange-600">
-                  S/ {stats.totalAccumulated.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </div>
-                <p className="text-xs text-muted-foreground">Total acumulado</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Valor en Libros</CardTitle>
-                <FileSpreadsheet className="h-4 w-4 text-indigo-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-indigo-600">
-                  S/ {stats.totalBookValue.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                </div>
-                <p className="text-xs text-muted-foreground">Saldo neto</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm hover:shadow-md transition-shadow">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Cuentas</CardTitle>
-                <CardDescription className="sr-only">Categorías contables</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-foreground">{accounts.length}</div>
-                <p className="text-xs text-muted-foreground">Categorías contables</p>
-              </CardContent>
-            </Card>
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-5">
+          <ClarityFilterCard label="Total Activos" value={stats.total} note={`${stats.active} activos`} tone="neutral" />
+          <ClarityFilterCard
+            label="Costo Adquisición"
+            value={`S/ ${stats.totalAcquisition.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+            note="Valor total"
+            tone="neutral"
+          />
+          <ClarityFilterCard
+            label="Depre. Acumulada"
+            value={`S/ ${stats.totalAccumulated.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+            note="Total acumulado"
+            tone="coral"
+          />
+          <ClarityFilterCard
+            label="Valor en Libros"
+            value={`S/ ${stats.totalBookValue.toLocaleString("es-PE", { minimumFractionDigits: 2 })}`}
+            note="Saldo neto"
+            tone="emerald"
+          />
+          <ClarityFilterCard label="Cuentas" value={accounts.length} note="Categorías contables" tone="neutral" />
+        </motion.div>
       }>
-        {/* Filters */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-foreground">Filtros</CardTitle>
-              <CardDescription>Busca y filtra activos fijos para encontrar lo que necesitas.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-4 flex-wrap">
-                <div className="flex-1 min-w-[200px]">
-                  <div className="relative">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Buscar por nombre o código..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-8 bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                </div>
-                <Select value={selectedYear} onValueChange={setSelectedYear}>
-                  <SelectTrigger className="w-[120px] bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700">
-                    <SelectValue placeholder="Año" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableYears.map((year) => (
-                      <SelectItem key={year} value={year}>
-                        {year}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={selectedAccount} onValueChange={setSelectedAccount}>
-                  <SelectTrigger className="w-[250px] bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700">
-                    <SelectValue placeholder="Todas las cuentas" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas las cuentas</SelectItem>
-                    {accounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id}>
-                        {account.code} - {account.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-[150px] bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700">
-                    <SelectValue placeholder="Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="active">Activos</SelectItem>
-                    <SelectItem value="retired">Retirados</SelectItem>
-                    <SelectItem value="sold">Vendidos</SelectItem>
-                    <SelectItem value="damaged">Dañados</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Inline Filters */}
+        <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre o código..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <Select value={selectedYear} onValueChange={setSelectedYear}>
+            <SelectTrigger className="w-[115px] bg-card">
+              <SelectValue placeholder="Año" />
+            </SelectTrigger>
+            <SelectContent>
+              {availableYears.map((year) => (
+                <SelectItem key={year} value={year}>{year}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={selectedAccount} onValueChange={setSelectedAccount}>
+            <SelectTrigger className="w-[230px] bg-card">
+              <SelectValue placeholder="Todas las cuentas" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas las cuentas</SelectItem>
+              {accounts.map((account) => (
+                <SelectItem key={account.id} value={account.id}>
+                  {account.code} - {account.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[145px] bg-card">
+              <SelectValue placeholder="Estado" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="active">Activos</SelectItem>
+              <SelectItem value="retired">Retirados</SelectItem>
+              <SelectItem value="sold">Vendidos</SelectItem>
+              <SelectItem value="damaged">Dañados</SelectItem>
+            </SelectContent>
+          </Select>
         </motion.div>
 
         {/* Assets Table grouped by account */}
@@ -558,13 +508,10 @@ export default function FixedAssetsPage() {
                 <p className="text-muted-foreground text-center mt-2 max-w-sm">
                   Comienza agregando tu primer activo fijo para gestionar la depreciación y el inventario.
                 </p>
-                <Button
-                  asChild
-                  className="mt-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md"
-                >
+                <Button asChild className="mt-6 rounded-xl px-5">
                   <Link href="/warehouse/internal/fixed-assets/new">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Agregar Activo Fijo
+                    <Plus className="h-4 w-4 mr-1.5" />
+                    Agregar activo fijo
                   </Link>
                 </Button>
               </CardContent>

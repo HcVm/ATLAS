@@ -633,7 +633,7 @@ export default function InternalMovementsPage() {
                 Registrar movimiento
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-card border-white/20 dark:border-slate-800 shadow-2xl">
+            <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto bg-card border-border">
               <DialogHeader>
                 <DialogTitle className="text-xl font-bold text-foreground">
                   Registrar Nuevo Movimiento
@@ -654,7 +654,7 @@ export default function InternalMovementsPage() {
                       handleProductSelect(null)
                     }}
                   >
-                    <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
+                    <SelectTrigger className="bg-background">
                       <SelectValue placeholder="Selecciona una categoría" />
                     </SelectTrigger>
                     <SelectContent>
@@ -686,7 +686,7 @@ export default function InternalMovementsPage() {
                     onValueChange={(value) => handleSelectChange("movement_type", value)}
                     required
                   >
-                    <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
+                    <SelectTrigger className="bg-background">
                       <SelectValue placeholder="Selecciona el tipo de movimiento" />
                     </SelectTrigger>
                     <SelectContent>
@@ -712,7 +712,7 @@ export default function InternalMovementsPage() {
                         setFormData((prev) => ({ ...prev, condition: value as "nuevo" | "usado" }))
                       }
                     >
-                      <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
+                      <SelectTrigger className="bg-background">
                         <SelectValue placeholder="Selecciona el estado" />
                       </SelectTrigger>
                       <SelectContent>
@@ -739,7 +739,7 @@ export default function InternalMovementsPage() {
                           onChange={handleQuantityChange}
                           min={1}
                           required
-                          className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                          className="bg-background"
                         />
                         <p className="text-xs text-muted-foreground">
                           Se generarán automáticamente {formData.quantity} números de serie únicos.
@@ -758,7 +758,7 @@ export default function InternalMovementsPage() {
                           </Label>
                           <Popover>
                             <PopoverTrigger asChild>
-                              <Button variant="outline" className="w-full justify-between bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700">
+                              <Button variant="outline" className="w-full justify-between">
                                 {formData.selected_serials.length > 0
                                   ? `${formData.selected_serials.length} serial(es) seleccionado(s)`
                                   : "Seleccionar seriales..."}
@@ -807,7 +807,7 @@ export default function InternalMovementsPage() {
                       onChange={handleQuantityChange}
                       min={1}
                       required
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                      className="bg-background"
                     />
                   </div>
                 )}
@@ -840,7 +840,7 @@ export default function InternalMovementsPage() {
                         : "Ej: Venta, Consumo interno, Devolución, etc."
                     }
                     required
-                    className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                    className="bg-background"
                   />
                 </div>
 
@@ -852,7 +852,7 @@ export default function InternalMovementsPage() {
                     value={formData.notes}
                     onChange={handleChange}
                     placeholder="Notas adicionales sobre el movimiento"
-                    className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 min-h-[80px]"
+                    className="bg-background min-h-[80px]"
                   />
                 </div>
 
@@ -864,7 +864,7 @@ export default function InternalMovementsPage() {
                     value={formData.requested_by}
                     onChange={handleChange}
                     required
-                    className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                    className="bg-background"
                   />
                 </div>
 
@@ -876,7 +876,7 @@ export default function InternalMovementsPage() {
                       value={formData.department_requesting_id}
                       onValueChange={(value) => handleSelectChange("department_requesting_id", value)}
                     >
-                      <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
+                      <SelectTrigger className="bg-background">
                         <SelectValue placeholder="Selecciona un departamento" />
                       </SelectTrigger>
                       <SelectContent>
@@ -899,7 +899,7 @@ export default function InternalMovementsPage() {
                       value={formData.supplier}
                       onChange={handleChange}
                       placeholder="Nombre del proveedor"
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                      className="bg-background"
                     />
                   </div>
                 )}
@@ -913,13 +913,13 @@ export default function InternalMovementsPage() {
                     value={formData.movement_date}
                     onChange={handleChange}
                     required
-                    className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                    className="bg-background"
                   />
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-md"
+                  className="w-full"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
@@ -940,10 +940,10 @@ export default function InternalMovementsPage() {
       {/* Movement History Table */}
       <motion.div variants={itemVariants}>
         <Card className="bg-card overflow-hidden">
-          <CardHeader className="bg-gray-50/30 dark:bg-slate-800/30 border-b border-gray-100 dark:border-slate-800">
+          <CardHeader className="bg-muted/30 border-b border-border">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-xl font-bold text-foreground">Historial de Movimientos</CardTitle>
+                <CardTitle className="text-base font-semibold text-foreground">Historial de movimientos</CardTitle>
                 <CardDescription>Todos los movimientos de inventario registrados.</CardDescription>
               </div>
               <div className="relative w-full md:w-72">
@@ -951,7 +951,7 @@ export default function InternalMovementsPage() {
                 <Input
                   type="search"
                   placeholder="Buscar por producto, serie, solicitante..."
-                  className="pl-9 bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
+                  className="pl-9 bg-background"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
@@ -1080,7 +1080,7 @@ export default function InternalMovementsPage() {
                                     <TooltipProvider>
                                       <Tooltip>
                                         <TooltipTrigger asChild>
-                                          <span className="text-sm font-mono text-blue-600 cursor-pointer hover:underline decoration-dotted bg-blue-50 px-2 py-0.5 rounded-md">
+                                          <span className="text-xs font-mono text-foreground cursor-pointer hover:underline decoration-dotted bg-muted border border-border px-2 py-0.5 rounded-md">
                                             {serialsArray[0]} y +{serialsArray.length - 1} más
                                           </span>
                                         </TooltipTrigger>
@@ -1110,7 +1110,7 @@ export default function InternalMovementsPage() {
                             </TableCell>
                             <TableCell className="max-w-[200px] truncate" title={movement.reason}>
                               {movement.reason === "compra_activo_fijo" ? (
-                                <Badge variant="secondary" className="text-xs bg-purple-50 text-purple-700 border-none">
+                                <Badge variant="outline" className="text-xs bg-muted/50 text-foreground border-border">
                                   Compra Activo Fijo
                                 </Badge>
                               ) : (
@@ -1131,7 +1131,7 @@ export default function InternalMovementsPage() {
                                   variant="ghost"
                                   size="sm"
                                   asChild
-                                  className="h-8 w-8 p-0 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:text-blue-600 dark:hover:text-blue-400"
+                                  className="h-8 w-8 p-0 hover:bg-muted hover:text-foreground"
                                 >
                                   <Link href={`/warehouse/internal/movements/${movement.id}`}>
                                     <Eye className="h-4 w-4" />

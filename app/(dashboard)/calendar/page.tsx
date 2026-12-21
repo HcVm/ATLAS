@@ -345,7 +345,7 @@ export default function CalendarPage() {
     return (
       <div className="min-h-screen p-6 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 dark:border-indigo-400"></div>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#F49050]"></div>
           <p className="text-muted-foreground font-medium">Cargando calendario...</p>
         </div>
       </div>
@@ -381,7 +381,7 @@ export default function CalendarPage() {
               <div className="space-y-4">
                 <div>
                   <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-                    <Check className="h-4 w-4 text-indigo-500" /> Importancia
+                    <Check className="h-4 w-4 text-[#F49050]" /> Importancia
                   </h4>
                   <div className="space-y-2">
                     {Object.keys(importanceLabels).map((key) => (
@@ -390,7 +390,7 @@ export default function CalendarPage() {
                           id={`popover-filter-importance-${key}`}
                           checked={filterImportance.includes(key)}
                           onCheckedChange={(checked) => handleImportanceFilterChange(key, checked as boolean)}
-                          className="data-[state=checked]:bg-indigo-600 border-slate-300 dark:border-slate-600"
+                          className="data-[state=checked]:bg-foreground data-[state=checked]:border-foreground border-border"
                         />
                         <Label htmlFor={`popover-filter-importance-${key}`} className="text-sm font-normal cursor-pointer">
                           {importanceLabels[key]}
@@ -402,7 +402,7 @@ export default function CalendarPage() {
 
                 <div className="border-t border-slate-100 dark:border-slate-800 pt-4">
                   <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-2">
-                    <Filter className="h-4 w-4 text-indigo-500" /> Categoría
+                    <Filter className="h-4 w-4 text-[#F49050]" /> Categoría
                   </h4>
                   <div className="space-y-2">
                     {Object.keys(eventCategoryLabels).map((key) => (
@@ -411,7 +411,7 @@ export default function CalendarPage() {
                           id={`popover-filter-category-${key}`}
                           checked={filterCategory.includes(key)}
                           onCheckedChange={(checked) => handleCategoryFilterChange(key, checked as boolean)}
-                          className="data-[state=checked]:bg-indigo-600 border-slate-300 dark:border-slate-600"
+                          className="data-[state=checked]:bg-foreground data-[state=checked]:border-foreground border-border"
                         />
                         <Label htmlFor={`popover-filter-category-${key}`} className="text-sm font-normal cursor-pointer">
                           {eventCategoryLabels[key]}
@@ -456,8 +456,8 @@ export default function CalendarPage() {
                         px-3 py-1.5 rounded-lg cursor-pointer transition-all duration-200 text-xs font-medium border
                         ${importanceColors[key]}
                         ${filterImportance.includes(key)
-                          ? "shadow-md scale-105 ring-1 ring-offset-1 ring-offset-white dark:ring-offset-slate-900 ring-indigo-500/50"
-                          : "opacity-60 grayscale hover:grayscale-0 hover:opacity-100"
+                          ? "ring-1 ring-offset-1 ring-offset-background ring-[#F49050]/60"
+                          : "opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
                         }
                       `}
                       onClick={() => handleImportanceFilterChange(key, !filterImportance.includes(key))}
@@ -479,8 +479,8 @@ export default function CalendarPage() {
                         px-3 py-1.5 rounded-lg cursor-pointer transition-all duration-200 text-xs font-medium border
                         ${eventCategoryColors[key]}
                         ${filterCategory.includes(key)
-                          ? "shadow-md scale-105 ring-1 ring-offset-1 ring-offset-white dark:ring-offset-slate-900 ring-indigo-500/50"
-                          : "opacity-60 grayscale hover:grayscale-0 hover:opacity-100"
+                          ? "ring-1 ring-offset-1 ring-offset-background ring-[#F49050]/60"
+                          : "opacity-50 grayscale hover:grayscale-0 hover:opacity-100"
                         }
                       `}
                       onClick={() => handleCategoryFilterChange(key, !filterCategory.includes(key))}
@@ -565,21 +565,21 @@ export default function CalendarPage() {
                         key={index}
                         whileHover={{ scale: 1.02, zIndex: 10 }}
                         className={`
-                          relative min-w-0 min-h-16 sm:min-h-24 rounded-lg p-0.5 sm:p-2 flex flex-col items-start justify-start cursor-pointer transition-colors duration-200 border
+                          relative min-w-0 min-h-16 sm:min-h-24 rounded-lg p-1 sm:p-2 flex flex-col items-start justify-start cursor-pointer transition-colors border
                           ${isCurrentMonth
-                            ? "bg-white dark:bg-slate-800 border-slate-100 dark:border-slate-700 shadow-sm hover:shadow-md hover:border-indigo-200 dark:hover:border-indigo-800"
-                            : "bg-slate-50/50 dark:bg-slate-900/30 border-transparent text-slate-300 dark:text-slate-600"
+                            ? "bg-card border-border hover:border-foreground/30"
+                            : "bg-muted/25 border-transparent text-muted-foreground/50"
                           }
-                          ${isTodayDate ? "ring-2 ring-indigo-500 border-transparent bg-indigo-50/30 dark:bg-indigo-900/10" : ""}
+                          ${isTodayDate ? "ring-1 ring-[#F49050] border-[#F49050]/50 bg-[#F49050]/5" : ""}
                         `}
                         onClick={() => handleOpenEventForm(undefined, day)}
                       >
                         <span
                           className={`
-                            text-sm font-bold w-7 h-7 flex items-center justify-center rounded-full mb-2
+                            text-xs font-semibold w-7 h-7 flex items-center justify-center rounded-full mb-1.5 tabular-nums
                             ${isTodayDate
-                              ? "bg-indigo-600 text-white shadow-lg shadow-indigo-500/30"
-                              : isCurrentMonth ? "text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-700" : "text-slate-400 dark:text-slate-600"
+                              ? "bg-[#F49050] text-white"
+                              : isCurrentMonth ? "text-foreground bg-muted/60" : "text-muted-foreground/50"
                             }
                           `}
                         >

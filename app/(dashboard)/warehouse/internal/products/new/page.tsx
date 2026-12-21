@@ -17,6 +17,7 @@ import { ChevronLeft, Save, Package, ListChecks, Boxes, AlertCircle, Barcode, Bo
 import Link from "next/link"
 import { useCompany } from "@/lib/company-context"
 import { InternalCategoryCreatorDialog } from "@/components/ui/internal-category-creator-dialog"
+import { ClarityFormHeader, ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 import { motion } from "framer-motion"
 
 interface Category {
@@ -210,263 +211,220 @@ export default function NewInternalProductPage() {
   const companyId = user?.role === "admin" ? selectedCompany?.id : user?.company_id
 
   return (
-    <motion.div 
+    <motion.div
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="min-w-0 space-y-5"
+      className="min-w-0 mx-auto w-full max-w-5xl space-y-6"
     >
-      <motion.div variants={itemVariants} className="flex items-center justify-between">
-        <Button variant="outline" asChild className="border-border hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">
-          <Link href="/warehouse/internal/products">
-            <ChevronLeft className="h-4 w-4 mr-2" />
-            Volver a Productos
-          </Link>
-        </Button>
-        <div />
-      </motion.div>
+      <ClarityFormHeader
+        backHref="/warehouse/internal/products"
+        backLabel="Volver a Productos Internos"
+        eyebrow="Almacén Interno"
+        title="Nuevo producto interno"
+        description="El stock inicial se agregará mediante movimientos de entrada."
+      />
 
-      <motion.div variants={itemVariants}>
-        <div className="flex flex-col gap-2 mb-8">
-          <h1 className="flex items-center gap-3 text-foreground atlas-heading">
-             <Package className="h-8 w-8 text-indigo-500" />
-             Nuevo Producto Interno
-          </h1>
-          <p className="text-muted-foreground">
-            Crea un nuevo producto para gestión interna. El stock se agregará mediante movimientos de entrada.
-          </p>
-        </div>
+      <form onSubmit={handleSubmit} className="space-y-2">
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Información principal"
+            description="Nombre, categoría, descripción técnica y ubicación predeterminada."
+          >
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">Nombre del producto *</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="Ej: Laptop HP ProBook 450 G9"
+                  required
+                />
+              </div>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          <div className="atlas-editor atlas-preview">
-            {/* Left Column - Main Info */}
-            <div className="lg:col-span-2 space-y-6">
-              <Card className="bg-card overflow-hidden">
-                <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                  <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
-                    <Box className="h-5 w-5 text-indigo-500" />
-                    Información Principal
-                  </CardTitle>
-                  <CardDescription>Detalles básicos del producto</CardDescription>
-                </CardHeader>
-                <CardContent className="p-6 space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="name" className="text-slate-700 dark:text-slate-300">Nombre del Producto *</Label>
-                      <Input
-                        id="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        placeholder="Ej: Laptop HP ProBook 450 G9"
-                        required
-                        className="h-11 rounded-xl border-border focus:ring-2 focus:ring-ring bg-muted"
-                      />
-                    </div>
-                    
-                    <div className="space-y-2">
-                      <Label htmlFor="category_id" className="text-slate-700 dark:text-slate-300">Categoría *</Label>
-                      <Select
-                        value={formData.category_id}
-                        onValueChange={(value) => handleSelectChange("category_id", value)}
-                        open={categorySelectOpen}
-                        onOpenChange={setCategorySelectOpen}
-                        required
-                      >
-                        <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
-                          <SelectValue placeholder="Seleccionar categoría" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {categories.map((category) => (
-                            <SelectItem key={category.id} value={category.id}>
-                              <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: category.color }} />
-                                {category.name}
-                              </div>
-                            </SelectItem>
-                          ))}
-                          {companyId && (
-                            <div className="p-1 border-t border-slate-100 dark:border-slate-800 mt-1 pt-1">
-                              <InternalCategoryCreatorDialog
-                                companyId={companyId}
-                                onCategoryCreated={handleCategoryCreated}
-                              />
-                            </div>
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="description" className="text-slate-700 dark:text-slate-300">Descripción</Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={handleChange}
-                      placeholder="Descripción detallada, especificaciones técnicas, etc."
-                      rows={4}
-                      className="min-h-[100px] rounded-xl border-border bg-muted resize-y focus:ring-2 focus:ring-ring"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <Label htmlFor="code" className="text-slate-700 dark:text-slate-300">Código del Producto</Label>
-                      <div className="relative">
-                        <Barcode className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
-                        <Input 
-                          id="code" 
-                          value={generatedCodeDisplay} 
-                          readOnly 
-                          disabled 
-                          className="pl-10 h-11 rounded-xl bg-muted border-border text-slate-500"
+              <div className="space-y-1.5">
+                <Label htmlFor="category_id">Categoría *</Label>
+                <Select
+                  value={formData.category_id}
+                  onValueChange={(value) => handleSelectChange("category_id", value)}
+                  open={categorySelectOpen}
+                  onOpenChange={setCategorySelectOpen}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccionar categoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((category) => (
+                      <SelectItem key={category.id} value={category.id}>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color }} />
+                          {category.name}
+                        </div>
+                      </SelectItem>
+                    ))}
+                    {companyId && (
+                      <div className="mt-1 border-t border-border p-1 pt-1">
+                        <InternalCategoryCreatorDialog
+                          companyId={companyId}
+                          onCategoryCreated={handleCategoryCreated}
                         />
                       </div>
-                      <p className="text-xs text-muted-foreground">El código se genera automáticamente al guardar.</p>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="location" className="text-slate-700 dark:text-slate-300">Ubicación Predeterminada</Label>
-                      <Input
-                        id="location"
-                        value={formData.location}
-                        onChange={handleChange}
-                        placeholder="Ej: Almacén Principal, Estante A1"
-                        className="h-11 rounded-xl border-border bg-muted"
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            {/* Right Column - Configuration */}
-            <div className="space-y-6">
-              <Card className="bg-card overflow-hidden h-full">
-                <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
-                  <CardTitle className="text-lg font-semibold text-foreground">Configuración</CardTitle>
-                  <CardDescription>Tipo y parámetros de inventario</CardDescription>
-                </CardHeader>
-                <CardContent className="p-6 space-y-6">
-                  <div className="space-y-3">
-                    <Label className="text-slate-700 dark:text-slate-300">Tipo de Producto</Label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div
-                        className={`cursor-pointer rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition-all duration-200 ${
-                          formData.is_serialized 
-                            ? "border-indigo-500 bg-indigo-50/50 dark:bg-indigo-900/20" 
-                            : "border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-800"
-                        }`}
-                        onClick={() => setFormData((prev) => ({ ...prev, is_serialized: true }))}
-                      >
-                        <ListChecks className={`h-6 w-6 ${formData.is_serialized ? "text-indigo-600" : "text-slate-400"}`} />
-                        <div className="text-center">
-                          <div className={`text-sm font-bold ${formData.is_serialized ? "text-indigo-700 dark:text-indigo-300" : "text-slate-600 dark:text-slate-400"}`}>Activo Fijo</div>
-                          <div className="text-[10px] text-slate-500">Serializado</div>
-                        </div>
-                      </div>
-                      
-                      <div
-                        className={`cursor-pointer rounded-xl border-2 p-4 flex flex-col items-center gap-2 transition-all duration-200 ${
-                          !formData.is_serialized 
-                            ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/20" 
-                            : "border-slate-200 dark:border-slate-700 hover:border-emerald-200 dark:hover:border-emerald-800"
-                        }`}
-                        onClick={() => setFormData((prev) => ({ ...prev, is_serialized: false }))}
-                      >
-                        <Boxes className={`h-6 w-6 ${!formData.is_serialized ? "text-emerald-600" : "text-slate-400"}`} />
-                        <div className="text-center">
-                          <div className={`text-sm font-bold ${!formData.is_serialized ? "text-emerald-700 dark:text-emerald-300" : "text-slate-600 dark:text-slate-400"}`}>Consumible</div>
-                          <div className="text-[10px] text-slate-500">A Granel</div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className={`p-3 rounded-lg text-xs border ${
-                      formData.is_serialized 
-                        ? "bg-indigo-50 text-indigo-700 border-indigo-100 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800" 
-                        : "bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800"
-                    } flex items-start gap-2`}>
-                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                      <p>
-                        {formData.is_serialized
-                          ? "Genera números de serie únicos para cada unidad. Ideal para equipos, herramientas y activos fijos."
-                          : "Control por cantidad total sin números de serie. Ideal para materiales, repuestos pequeños y consumibles."}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <div className="space-y-2">
-                      <Label htmlFor="unit_of_measure" className="text-slate-700 dark:text-slate-300">Unidad de Medida *</Label>
-                      <Select
-                        value={formData.unit_of_measure}
-                        onValueChange={(value) => handleSelectChange("unit_of_measure", value)}
-                        required
-                      >
-                        <SelectTrigger className="h-11 rounded-xl border-border bg-muted">
-                          <SelectValue placeholder="Selecciona una unidad" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {["unidad", "caja", "litro", "kilogramo", "metro", "galon", "paquete", "juego", "par"].map((unit) => (
-                            <SelectItem key={unit} value={unit}>
-                              {unit.charAt(0).toUpperCase() + unit.slice(1)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="cost_price" className="text-slate-700 dark:text-slate-300">Costo (S/)</Label>
-                        <Input
-                          id="cost_price"
-                          type="number"
-                          step="0.01"
-                          value={formData.cost_price}
-                          onChange={handleChange}
-                          placeholder="0.00"
-                          min="0"
-                          className="h-11 rounded-xl border-border bg-muted"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="minimum_stock" className="text-slate-700 dark:text-slate-300">Stock Mín.</Label>
-                        <Input
-                          id="minimum_stock"
-                          type="number"
-                          value={formData.minimum_stock}
-                          onChange={handleChange}
-                          placeholder="0"
-                          min="0"
-                          className="h-11 rounded-xl border-border bg-muted"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="space-y-1.5">
+              <Label htmlFor="description">Descripción</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Descripción detallada, especificaciones técnicas, etc."
+                rows={4}
+                className="min-h-[100px] resize-y"
+              />
             </div>
-          </div>
 
-          <div className="flex justify-end pt-4">
-            <Button type="submit" disabled={isSubmitting} size="lg" className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 min-w-[150px]">
-              {isSubmitting ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="code">Código del producto</Label>
+                <div className="relative">
+                  <Barcode className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input id="code" value={generatedCodeDisplay} readOnly disabled className="pl-9 font-mono" />
+                </div>
+                <p className="text-xs text-muted-foreground">Se genera automáticamente al guardar.</p>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="location">Ubicación predeterminada</Label>
+                <Input
+                  id="location"
+                  value={formData.location}
+                  onChange={handleChange}
+                  placeholder="Ej: Almacén Principal, Estante A1"
+                />
+              </div>
+            </div>
+          </ClarityFormSection>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <ClarityFormSection
+            title="Tipo e inventario"
+            description="Elige si se rastrea por número de serie único o por cantidad a granel."
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-center transition-colors ${
+                  formData.is_serialized
+                    ? "border-foreground bg-muted/50 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:border-foreground/40"
+                }`}
+                onClick={() => setFormData((prev) => ({ ...prev, is_serialized: true }))}
+              >
+                <ListChecks className="h-5 w-5" />
+                <div>
+                  <div className="text-sm font-semibold">Activo fijo</div>
+                  <div className="text-[11px] text-muted-foreground">Serializado</div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-center transition-colors ${
+                  !formData.is_serialized
+                    ? "border-foreground bg-muted/50 text-foreground"
+                    : "border-border bg-background text-muted-foreground hover:border-foreground/40"
+                }`}
+                onClick={() => setFormData((prev) => ({ ...prev, is_serialized: false }))}
+              >
+                <Boxes className="h-5 w-5" />
+                <div>
+                  <div className="text-sm font-semibold">Consumible</div>
+                  <div className="text-[11px] text-muted-foreground">A granel</div>
+                </div>
+              </button>
+            </div>
+
+            <div className="flex items-start gap-2 rounded-xl border border-border bg-muted/35 p-3 text-xs text-muted-foreground">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>
+                {formData.is_serialized
+                  ? "Genera números de serie únicos para cada unidad. Ideal para equipos, herramientas y activos fijos."
+                  : "Control por cantidad total sin números de serie. Ideal para materiales, repuestos pequeños y consumibles."}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="unit_of_measure">Unidad de medida *</Label>
+                <Select
+                  value={formData.unit_of_measure}
+                  onValueChange={(value) => handleSelectChange("unit_of_measure", value)}
+                  required
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecciona una unidad" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {["unidad", "caja", "litro", "kilogramo", "metro", "galon", "paquete", "juego", "par"].map((unit) => (
+                      <SelectItem key={unit} value={unit}>
+                        {unit.charAt(0).toUpperCase() + unit.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="cost_price">Costo (S/)</Label>
+                <Input
+                  id="cost_price"
+                  type="number"
+                  step="0.01"
+                  value={formData.cost_price}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  min="0"
+                  className="tabular-nums"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="minimum_stock">Stock mín.</Label>
+                <Input
+                  id="minimum_stock"
+                  type="number"
+                  value={formData.minimum_stock}
+                  onChange={handleChange}
+                  placeholder="0"
+                  min="0"
+                  className="tabular-nums"
+                />
+              </div>
+            </div>
+          </ClarityFormSection>
+        </motion.div>
+
+        <motion.div variants={itemVariants}>
+          <ClarityFormFooter>
+            <Button type="button" variant="outline" asChild className="rounded-xl px-5">
+              <Link href="/warehouse/internal/products">Cancelar</Link>
+            </Button>
+            <Button type="submit" disabled={isSubmitting} className="min-w-[160px] rounded-xl px-6">
+              {isSubmitting ? "Guardando..." : (
                 <>
-                  <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                  Guardando...
-                </>
-              ) : (
-                <>
-                  Crear Producto
-                  <Save className="h-4 w-4 ml-2" />
+                  <Save className="mr-1.5 h-4 w-4" />
+                  Crear producto
                 </>
               )}
             </Button>
-          </div>
-        </form>
-      </motion.div>
+          </ClarityFormFooter>
+        </motion.div>
+      </form>
     </motion.div>
   )
 }

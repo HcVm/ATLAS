@@ -202,12 +202,12 @@ export default function BrandAlertsPage() {
       </div>
 
       {/* Gestión de Alertas */}
-      <Card className="border-border bg-card shadow-sm overflow-hidden">
-        <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
+      <Card className="border-border bg-card overflow-hidden">
+        <CardHeader className="border-b border-border bg-muted/30">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-xl font-bold text-foreground">Gestión de Alertas</CardTitle>
-              <CardDescription className="mt-1">
+              <CardTitle className="text-base font-semibold text-foreground">Gestión de alertas</CardTitle>
+              <CardDescription className="mt-0.5">
                 Administra las incidencias detectadas en los acuerdos marco
               </CardDescription>
             </div>
@@ -215,12 +215,12 @@ export default function BrandAlertsPage() {
         </CardHeader>
         <CardContent className="p-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-5 bg-muted p-1 rounded-xl">
-              <TabsTrigger value="all" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all">Todas</TabsTrigger>
-              <TabsTrigger value="pending" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all text-orange-600 dark:text-orange-400">Pendientes</TabsTrigger>
-              <TabsTrigger value="attended" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all text-green-600 dark:text-green-400">Atendidas</TabsTrigger>
-              <TabsTrigger value="observed" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all text-blue-600 dark:text-blue-400">Observadas</TabsTrigger>
-              <TabsTrigger value="report" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-950 data-[state=active]:shadow-sm transition-all">Reportes</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-5">
+              <TabsTrigger value="all">Todas</TabsTrigger>
+              <TabsTrigger value="pending">Pendientes</TabsTrigger>
+              <TabsTrigger value="attended">Atendidas</TabsTrigger>
+              <TabsTrigger value="observed">Observadas</TabsTrigger>
+              <TabsTrigger value="report">Reportes</TabsTrigger>
             </TabsList>
 
             {/* === PESTAÑAS DE ALERTAS === */}
@@ -251,11 +251,11 @@ export default function BrandAlertsPage() {
 
               {/* === REPORTE CON FILTROS === */}
               <TabsContent value="report" className="mt-0">
-                <Card className="border border-border shadow-none bg-muted">
+                <Card className="border border-border shadow-none bg-muted/25">
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-lg">
-                      <FileDown className="h-5 w-5 text-indigo-500" />
-                      Generador de Reportes
+                    <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                      <FileDown className="h-4 w-4 text-[#F49050]" />
+                      Generador de reportes
                     </CardTitle>
                     <CardDescription>
                       Exporta un informe detallado en PDF filtrado por marca y rango de fechas
@@ -378,8 +378,8 @@ export default function BrandAlertsPage() {
                       {/* ESTADO */}
                       <div className="text-sm text-center min-h-[24px]">
                         {loadingReport ? (
-                          <p className="flex items-center gap-2 text-indigo-600">
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                          <p className="flex items-center gap-2 text-foreground">
+                            <Loader2 className="h-4 w-4 animate-spin text-[#F49050]" />
                             <span>Analizando {selectedBrands.length} marca{selectedBrands.length > 1 ? "s" : ""}...</span>
                           </p>
                         ) : selectedBrands.length === 0 ? (

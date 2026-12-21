@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
@@ -98,11 +98,11 @@ type Column = {
 }
 
 const COLUMNS: Column[] = [
-    { id: "applied", title: "Nuevos", color: "bg-blue-500/10 text-blue-600 border-blue-200" },
-    { id: "screening", title: "En Revisión", color: "bg-purple-500/10 text-purple-600 border-purple-200" },
-    { id: "interview", title: "Entrevista", color: "bg-orange-500/10 text-orange-600 border-orange-200" },
-    { id: "offer", title: "Oferta", color: "bg-emerald-500/10 text-emerald-600 border-emerald-200" },
-    { id: "hired", title: "Contratado", color: "bg-slate-800 text-white border-slate-700" },
+    { id: "applied", title: "Nuevos", color: "bg-muted text-foreground border-border" },
+    { id: "screening", title: "En Revisión", color: "bg-muted text-foreground border-border" },
+    { id: "interview", title: "Entrevista", color: "bg-[#F49050]/10 text-[#F49050] border-[#F49050]/30" },
+    { id: "offer", title: "Oferta", color: "bg-emerald-500/10 text-emerald-700 border-emerald-500/30" },
+    { id: "hired", title: "Contratado", color: "bg-foreground text-background border-foreground" },
 ]
 
 export default function RecruitmentPage() {
@@ -312,50 +312,32 @@ export default function RecruitmentPage() {
 
             {/* Stats Overview */}
             <Workbench title="Vacantes" summary={
-              <div className="atlas-metrics">
-                    <Card className="shadow-sm border-l-4 border-l-slate-800">
-                        <CardHeader className="pb-2">
-                            <CardDescription>Vacantes Activas</CardDescription>
-                            <CardTitle className="text-3xl font-bold text-slate-900">{jobs.filter(j => j.status !== 'closed' && j.status !== 'archived').length}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-xs text-muted-foreground flex items-center gap-1">
-                                <TrendingUp className="h-3 w-3 text-green-600" />
-                                <span className="text-green-600 font-medium">En curso</span>
-                            </div>
-                        </CardContent>
-                    </Card>
-                    <Card className="shadow-sm">
-                        <CardHeader className="pb-2">
-                            <CardDescription>Candidatos Totales</CardDescription>
-                            <CardTitle className="text-3xl font-bold text-slate-700">{candidates.length}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-xs text-muted-foreground">En proceso</div>
-                        </CardContent>
-                    </Card>
-                    {/* Static stats for now */}
-                    <Card className="shadow-sm">
-                        <CardHeader className="pb-2">
-                            <CardDescription>Entrevistas (Esta Semana)</CardDescription>
-                            <CardTitle className="text-3xl font-bold text-indigo-600">0</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-xs text-muted-foreground">Programadas</div>
-                        </CardContent>
-                    </Card>
-                    <Card className="shadow-sm">
-                        <CardHeader className="pb-2">
-                            <CardDescription>Tiempo Prom. Contratación</CardDescription>
-                            <CardTitle className="text-3xl font-bold text-slate-700">- <span className="text-sm font-normal text-muted-foreground">días</span></CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-xs text-muted-foreground flex items-center gap-1">
-                                Calculando...
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <ClarityFilterCard
+                  label="Vacantes activas"
+                  value={jobs.filter(j => j.status !== 'closed' && j.status !== 'archived').length}
+                  note="En curso"
+                  tone="emerald"
+                />
+                <ClarityFilterCard
+                  label="Candidatos totales"
+                  value={candidates.length}
+                  note="En proceso"
+                  tone="neutral"
+                />
+                <ClarityFilterCard
+                  label="Entrevistas (semana)"
+                  value={0}
+                  note="Programadas"
+                  tone="coral"
+                />
+                <ClarityFilterCard
+                  label="Tiempo prom. contratación"
+                  value="—"
+                  note="Calculando..."
+                  tone="neutral"
+                />
+              </div>
             }>
               {/* Main Content */}
               <Tabs defaultValue="board" className="w-full">
@@ -403,13 +385,13 @@ export default function RecruitmentPage() {
                                           const columnCandidates = candidatesByStage.get(column.id) ?? []
 
                                           return (
-                                              <div key={column.id} className="flex-1 min-w-[280px] flex flex-col h-full rounded-2xl bg-slate-50/50 border border-slate-200/60 backdrop-blur-sm">
+                                              <div key={column.id} className="flex-1 min-w-[280px] flex flex-col h-full rounded-2xl bg-muted/35 border border-border">
                                                   {/* Column Header */}
-                                                  <div className={`p-4 border-b flex items-center justify-between sticky top-0 bg-opacity-90 backdrop-blur-md rounded-t-2xl z-10 ${column.color.includes('bg-slate-800') ? 'bg-slate-800 text-white' : 'bg-slate-50'}`}>
+                                                  <div className={`p-4 border-b border-border flex items-center justify-between sticky top-0 rounded-t-2xl z-10 ${column.id === 'hired' ? 'bg-foreground text-background' : 'bg-muted/60 text-foreground'}`}>
                                                       <div className="flex items-center gap-2">
-                                                          <div className={`h-3 w-3 rounded-full ${column.color.includes('bg-slate-800') ? 'bg-emerald-400' : column.color.split(' ')[1].replace('text-', 'bg-')}`} />
-                                                          <span className="font-semibold">{column.title}</span>
-                                                          <Badge variant="secondary" className="ml-2 bg-white/20 hover:bg-white/30 text-current border-0">
+                                                          <div className={`h-2 w-2 rounded-full ${column.id === 'hired' ? 'bg-[#10B981]' : column.id === 'interview' ? 'bg-[#F49050]' : column.id === 'offer' ? 'bg-[#10B981]' : 'bg-muted-foreground'}`} />
+                                                          <span className="font-semibold text-sm">{column.title}</span>
+                                                          <Badge variant="outline" className="ml-1 bg-background/10 text-current border-current/20 tabular-nums">
                                                               {columnCandidates.length}
                                                           </Badge>
                                                       </div>

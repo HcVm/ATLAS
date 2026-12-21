@@ -1,3 +1,4 @@
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { notFound } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -213,62 +214,31 @@ function formatAcuerdoMonto(amount: number): string {
 
 function StatsCards({ stats }: { stats: any }) {
   return (
-    <div className="atlas-metrics">
-      <Card>
-        <CardContent className="flex items-center gap-3.5 p-5">
-          <div className="atlas-symbol">
-            <DollarSign className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">Monto Total</h3>
-            <p className="text-2xl font-bold text-foreground tabular-nums truncate">
-              {formatAcuerdoMonto(stats.totalMonto || 0)}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="flex items-center gap-3.5 p-5">
-          <div className="atlas-symbol">
-            <Building className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">Entidades</h3>
-            <p className="text-2xl font-bold text-foreground tabular-nums">
-              {(stats.totalEntidades || 0).toLocaleString("es-PE")}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="flex items-center gap-3.5 p-5">
-          <div className="atlas-symbol">
-            <Package className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">Proveedores</h3>
-            <p className="text-2xl font-bold text-foreground tabular-nums">
-              {(stats.totalProveedores || 0).toLocaleString("es-PE")}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardContent className="flex items-center gap-3.5 p-5">
-          <div className="atlas-symbol">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-xs font-medium text-muted-foreground">Último Mes</h3>
-            <p className="text-2xl font-bold text-foreground tabular-nums">
-              {(stats.ordersLastMonth || 0).toLocaleString("es-PE")}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <ClarityFilterCard
+        label="Monto total"
+        value={formatAcuerdoMonto(stats.totalMonto || 0)}
+        note="Volumen acumulado"
+        tone="coral"
+      />
+      <ClarityFilterCard
+        label="Entidades"
+        value={(stats.totalEntidades || 0).toLocaleString("es-PE")}
+        note="Compradores únicos"
+        tone="neutral"
+      />
+      <ClarityFilterCard
+        label="Proveedores"
+        value={(stats.totalProveedores || 0).toLocaleString("es-PE")}
+        note="Participantes activos"
+        tone="neutral"
+      />
+      <ClarityFilterCard
+        label="Último mes"
+        value={(stats.ordersLastMonth || 0).toLocaleString("es-PE")}
+        note="Órdenes recientes"
+        tone="emerald"
+      />
     </div>
   )
 }
@@ -318,52 +288,42 @@ export default async function AcuerdoMarcoPage({ params, searchParams }: PagePro
 
   return (
     <div className="min-w-0 w-full space-y-6">
-      <section className="rounded-2xl border border-border bg-accent/55 p-5 sm:p-6 space-y-4">
-        <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground -ml-2">
+      <div className="space-y-3">
+        <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground -ml-2 w-fit">
           <Link href="/open-data">
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver al Catálogo
+            <ArrowLeft className="h-4 w-4 mr-1.5" />
+            Volver al catálogo
           </Link>
         </Button>
-
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="flex items-start gap-4 min-w-0">
-            <div className="w-14 h-14 shrink-0 rounded-2xl border border-border bg-card flex items-center justify-center text-3xl shadow-sm">
-              {acuerdoInfo.icon}
-            </div>
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Badge variant="outline" className="font-mono bg-card">
-                  {acuerdoInfo.id}
+        <ClarityPageHeader
+          eyebrow={acuerdoInfo.id}
+          title={acuerdoInfo.name}
+          description={acuerdoInfo.description}
+          actions={
+            <div className="flex items-center gap-2">
+              {isInactive ? (
+                <Badge variant="outline" className="text-muted-foreground border-border">
+                  Histórico
                 </Badge>
-                {isInactive ? (
-                  <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25">
-                    Histórico
-                  </Badge>
-                ) : (
-                  <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25">
-                    Activo
-                  </Badge>
-                )}
-              </div>
-              <h1 className="atlas-heading text-foreground">{acuerdoInfo.name}</h1>
-              <p className="text-muted-foreground max-w-2xl leading-relaxed">{acuerdoInfo.description}</p>
+              ) : (
+                <Badge variant="outline" className="border-emerald-500/30 text-emerald-700 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 mr-1.5" />
+                  Activo
+                </Badge>
+              )}
+              {!isInactive && (
+                <ExportButtons
+                  data={data}
+                  acuerdoMarco={acuerdoInfo.name}
+                  searchParams={resolvedSearchParams}
+                  acuerdoMarcoFullString={acuerdoMarco}
+                  variant="outline"
+                />
+              )}
             </div>
-          </div>
-
-          {!isInactive && (
-            <div className="shrink-0">
-              <ExportButtons
-                data={data}
-                acuerdoMarco={acuerdoInfo.name}
-                searchParams={resolvedSearchParams}
-                acuerdoMarcoFullString={acuerdoMarco}
-                variant="outline"
-              />
-            </div>
-          )}
-        </div>
-      </section>
+          }
+        />
+      </div>
 
       <Workbench title="Resumen del acuerdo" mode="metrics" summary={<StatsCards stats={stats} />}>
         <Card className="overflow-hidden">

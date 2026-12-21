@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -295,7 +295,7 @@ export default function AutomationPage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa para generar acciones prioritarias y consultar el Copiloto Operativo ATLAS.
@@ -363,55 +363,38 @@ export default function AutomationPage() {
 
       {/* KPIs */}
       <Workbench title="Automatizaciones" summary={
-        <div className="atlas-metrics">
-            <Card className="border-red-200/80 dark:border-red-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5" /> Acciones Críticas
-                </p>
-                {loading ? <Skeleton className="h-7 w-16" /> : (
-                  <p className="text-2xl font-bold text-red-600 dark:text-red-400">{criticalCount}</p>
-                )}
-                <p className="text-xs text-muted-foreground">Mora, faltantes y atrasos</p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-200/80 dark:border-amber-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" /> Acciones Altas
-                </p>
-                {loading ? <Skeleton className="h-7 w-16" /> : (
-                  <p className="text-2xl font-bold text-amber-700 dark:text-amber-400">{highCount}</p>
-                )}
-                <p className="text-xs text-muted-foreground">Bloq. documental, margen y cierres</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Activity className="h-3.5 w-3.5 text-indigo-600" /> Impacto Priorizado
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-2xl font-bold">{formatMoney(totalImpact)}</p>
-                )}
-                <p className="text-xs text-muted-foreground">{actionQueue.length} recomendaciones activas</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> Jobs Programados
-                </p>
-                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-                  {SCHEDULED_AUTOMATION_JOBS.length}
-                </p>
-                <p className="text-xs text-muted-foreground">Con horario Lima e idempotencia</p>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <ClarityFilterCard
+            label="Acciones críticas"
+            value={loading ? "—" : criticalCount}
+            note="Mora, faltantes y atrasos"
+            tone={criticalCount > 0 ? "coral" : "emerald"}
+            active={severityFilter === "critical"}
+            onClick={() => setSeverityFilter(severityFilter === "critical" ? "all" : "critical")}
+          />
+          <ClarityFilterCard
+            label="Acciones altas"
+            value={loading ? "—" : highCount}
+            note="Bloq. documental, margen y cierres"
+            tone={highCount > 0 ? "coral" : "neutral"}
+            active={severityFilter === "high"}
+            onClick={() => setSeverityFilter(severityFilter === "high" ? "all" : "high")}
+          />
+          <ClarityFilterCard
+            label="Impacto priorizado"
+            value={loading ? "—" : formatMoney(totalImpact)}
+            note={`${actionQueue.length} recomendaciones activas`}
+            tone="neutral"
+            active={severityFilter === "all"}
+            onClick={() => setSeverityFilter("all")}
+          />
+          <ClarityFilterCard
+            label="Jobs programados"
+            value={SCHEDULED_AUTOMATION_JOBS.length}
+            note="Con horario Lima e idempotencia"
+            tone="emerald"
+          />
+        </div>
       }>
         {/* Tabs */}
         <Tabs defaultValue="actions" className="space-y-4">
@@ -483,7 +466,7 @@ export default function AutomationPage() {
             ) : (
               <div className="grid gap-3">
                 {filteredActions.map((item) => (
-                  <Card key={item.id} className="hover:border-indigo-300 dark:hover:border-indigo-800 transition-colors">
+                  <Card key={item.id} className="hover:border-foreground/30 transition-colors">
                     <CardContent className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -515,7 +498,7 @@ export default function AutomationPage() {
                             className="rounded-xl text-xs"
                             onClick={() => openDossier(item.saleId!)}
                           >
-                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-indigo-600" />
+                            <FolderOpen className="h-3.5 w-3.5 mr-1 text-foreground" />
                             Expediente
                           </Button>
                         )}
@@ -537,7 +520,7 @@ export default function AutomationPage() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Bot className="h-5 w-5 text-indigo-600" /> Copiloto Operativo ATLAS
+                  <Bot className="h-5 w-5 text-[#F49050]" /> Copiloto Operativo ATLAS
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Responde al instante sobre las cifras reales de {companyName} sin enviar datos a terceros ni requerir claves externas.
@@ -571,8 +554,8 @@ export default function AutomationPage() {
                         key={msg.id}
                         className={`rounded-xl p-3 text-sm ${
                           msg.role === "user"
-                            ? "ml-auto max-w-[85%] bg-indigo-600 text-white"
-                            : "mr-auto max-w-[92%] bg-white dark:bg-slate-900 border space-y-3"
+                            ? "ml-auto max-w-[85%] bg-foreground text-background"
+                            : "mr-auto max-w-[92%] bg-card border border-border space-y-3"
                         }`}
                       >
                         <p>{msg.text}</p>

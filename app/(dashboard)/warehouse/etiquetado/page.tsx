@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { useEffect, useState, useRef } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -692,49 +692,25 @@ export default function EtiquetadoPage() {
 
         {/* Inventory Labeling Tab */}
         <TabsContent value="labeling" className="space-y-6 mt-6">
-          <motion.div variants={itemVariants} className="grid gap-6 sm:grid-cols-3">
-            <Card className="bg-card overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <ShoppingCart className="h-24 w-24 text-blue-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Ventas con Lotes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{sales.length}</div>
-                <p className="text-xs text-slate-500 mt-1">Pendientes de etiquetado</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Package className="h-24 w-24 text-emerald-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Productos</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">
-                  {sales.reduce((total, sale) => total + sale.sale_items.length, 0)}
-                </div>
-                <p className="text-xs text-slate-500 mt-1">En todas las ventas</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative">
-              <div className="absolute top-0 right-0 p-4 opacity-10">
-                <Hash className="h-24 w-24 text-purple-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Series</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">
-                  {sales.reduce((total, sale) => total + getTotalSerials(sale), 0)}
-                </div>
-                <p className="text-xs text-slate-500 mt-1">Códigos únicos</p>
-              </CardContent>
-            </Card>
+          <motion.div variants={itemVariants} className="grid gap-3 sm:grid-cols-3">
+            <ClarityFilterCard
+              label="Ventas con lotes"
+              value={sales.length}
+              note="Pendientes de etiquetado"
+              tone="coral"
+            />
+            <ClarityFilterCard
+              label="Total productos"
+              value={sales.reduce((total, sale) => total + sale.sale_items.length, 0)}
+              note="En todas las ventas"
+              tone="neutral"
+            />
+            <ClarityFilterCard
+              label="Total series"
+              value={sales.reduce((total, sale) => total + getTotalSerials(sale), 0)}
+              note="Códigos únicos"
+              tone="emerald"
+            />
           </motion.div>
 
           <motion.div variants={itemVariants}>
@@ -825,7 +801,7 @@ export default function EtiquetadoPage() {
                             {expandedSale === sale.id && (
                               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
                                 <div className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                  <FileText className="h-4 w-4 text-indigo-500" />
+                                  <FileText className="h-4 w-4 text-[#F49050]" />
                                   Productos
                                 </div>
                                 {sale.sale_items.map((item) => (
@@ -843,7 +819,7 @@ export default function EtiquetadoPage() {
                                           {lot.lot_number}
                                         </Badge>
                                       ))}
-                                      <Badge variant="outline" className="text-xs bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/20 dark:text-indigo-400 dark:border-indigo-800">
+                                      <Badge variant="outline" className="text-xs bg-muted/50 text-foreground border-border">
                                         {item.product_lots.reduce(
                                           (total, lot) => total + lot.product_serials.length,
                                           0,
@@ -940,7 +916,7 @@ export default function EtiquetadoPage() {
                                     <Badge variant="secondary" className="bg-slate-100 text-slate-600">
                                       {sale.sale_items.length} prod
                                     </Badge>
-                                    <Badge variant="secondary" className="bg-indigo-50 text-indigo-600">
+                                    <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
                                       {getTotalSerials(sale)} series
                                     </Badge>
                                   </div>
@@ -983,7 +959,7 @@ export default function EtiquetadoPage() {
                                   <TableCell colSpan={8} className="p-0 border-b border-border">
                                     <div className="p-6 space-y-4">
                                       <div className="flex items-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
-                                        <FileText className="h-4 w-4 text-indigo-500" />
+                                        <FileText className="h-4 w-4 text-[#F49050]" />
                                         Detalle de Productos
                                       </div>
                                       <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -1025,7 +1001,7 @@ export default function EtiquetadoPage() {
                                                   </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                  <Badge className="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border-indigo-200">
+                                                  <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
                                                     {item.product_lots.reduce(
                                                       (total, lot) => total + lot.product_serials.length,
                                                       0,
@@ -1067,28 +1043,25 @@ export default function EtiquetadoPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="mt-6"
               >
-                <Card className="bg-card overflow-hidden border-t-4 border-t-indigo-500">
-                  <CardHeader className="border-b border-slate-100 dark:border-slate-800 pb-4">
+                <Card className="bg-card overflow-hidden border-border">
+                  <CardHeader className="border-b border-border pb-4">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div>
-                        <CardTitle className="flex items-center gap-2 text-lg text-foreground">
-                          <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg text-emerald-600 dark:text-emerald-400">
-                            <QrCode className="h-5 w-5" />
+                        <CardTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
+                          <div className="p-1.5 bg-muted rounded-lg border border-border text-foreground">
+                            <QrCode className="h-4 w-4" />
                           </div>
-                          Códigos Generados
+                          Códigos generados
                         </CardTitle>
-                        <CardDescription className="mt-1 flex items-center gap-2">
-                          <span className="font-medium text-slate-700 dark:text-slate-300">Venta: {selectedSale.sale_number}</span>
-                          {selectedSale.ocam && <span className="px-2 py-0.5 bg-orange-50 text-orange-700 rounded text-xs font-mono border border-orange-100">OCAM: {selectedSale.ocam}</span>}
-                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded text-xs font-bold border border-indigo-100">{barcodes.length} etiquetas</span>
+                        <CardDescription className="mt-1 flex flex-wrap items-center gap-2">
+                          <span className="font-medium text-foreground">Venta: {selectedSale.sale_number}</span>
+                          {selectedSale.ocam && <span className="px-2 py-0.5 bg-muted text-foreground rounded text-xs font-mono border border-border">OCAM: {selectedSale.ocam}</span>}
+                          <span className="px-2 py-0.5 bg-muted text-foreground rounded text-xs font-medium border border-border">{barcodes.length} etiquetas</span>
                         </CardDescription>
                       </div>
-                      <Button
-                        onClick={handlePrint}
-                        className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-slate-900/20"
-                      >
+                      <Button onClick={handlePrint}>
                         <Printer className="h-4 w-4 mr-2" />
-                        Imprimir Etiquetas
+                        Imprimir etiquetas
                       </Button>
                     </div>
                   </CardHeader>

@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
@@ -642,125 +642,92 @@ export default function InternalProductsPage() {
         />
       </motion.div>
 
-      {/* Stats Cards */}
+      {/* Interactive Stats Cards */}
       <Workbench title="Catálogo" summary={
-        <motion.div variants={itemVariants} className="grid gap-6 md:grid-cols-4">
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Package className="h-16 w-16 text-indigo-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Modelos</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{stats.total}</div>
-                <p className="text-xs text-slate-500 mt-1">{stats.active} activos</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <AlertTriangle className="h-16 w-16 text-amber-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStock}</div>
-                <p className="text-xs text-slate-500 mt-1">Modelos requieren atención</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <FileText className="h-16 w-16 text-emerald-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
-                <p className="text-xs text-slate-500 mt-1">Inventario valorizado</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Package className="h-16 w-16 text-blue-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Categorías</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{categories.length}</div>
-                <p className="text-xs text-slate-500 mt-1">Diferentes tipos</p>
-              </CardContent>
-            </Card>
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <ClarityFilterCard
+            label="Total Modelos"
+            value={stats.total}
+            note={`${stats.active} activos`}
+            tone="neutral"
+            active={statusFilter === "all"}
+            onClick={() => setStatusFilter("all")}
+          />
+          <ClarityFilterCard
+            label="Stock Bajo"
+            value={stats.lowStock}
+            note="Requieren atención"
+            tone="coral"
+            active={statusFilter === "low_stock"}
+            onClick={() => setStatusFilter(statusFilter === "low_stock" ? "all" : "low_stock")}
+          />
+          <ClarityFilterCard
+            label="Valor Total"
+            value={`S/ ${stats.totalValue.toFixed(2)}`}
+            note="Inventario valorizado"
+            tone="emerald"
+          />
+          <ClarityFilterCard
+            label="Categorías"
+            value={categories.length}
+            note="Diferentes tipos"
+            tone="neutral"
+          />
+        </motion.div>
       }>
-        {/* Filters */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card mb-6">
-            <CardHeader className="pb-4 border-b border-slate-100 dark:border-slate-800">
-              <CardTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
-                <Search className="h-5 w-5 text-indigo-500" />
-                Filtros y Búsqueda
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="pt-6">
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-                    <Input
-                      placeholder="Buscar por nombre, código o descripción..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 rounded-xl border-border bg-muted h-11 focus:ring-2 focus:ring-ring"
-                    />
-                  </div>
-                </div>
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-full md:w-[240px] rounded-xl border-border bg-muted h-11">
-                    <SelectValue placeholder="Todas las categorías" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas las categorías</SelectItem>
-                    {categories.map((category) => (
-                      <SelectItem key={category.id} value={category.id.toString()}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full shadow-sm" style={{ backgroundColor: category.color }} />
-                          {category.name}
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full md:w-[180px] rounded-xl border-border bg-muted h-11">
-                    <SelectValue placeholder="Estado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="active">Activos</SelectItem>
-                    <SelectItem value="inactive">Inactivos</SelectItem>
-                    <SelectItem value="low_stock">Stock Bajo</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Inline Filter Strip */}
+        <motion.div variants={itemVariants} className="space-y-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="relative flex-1 max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nombre, código o descripción..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 bg-card"
+              />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-[210px] bg-card">
+                  <SelectValue placeholder="Todas las categorías" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las categorías</SelectItem>
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id.toString()}>
+                      <div className="flex items-center gap-2">
+                        <div className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: category.color }} />
+                        {category.name}
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="w-[155px] bg-card">
+                  <SelectValue placeholder="Estado" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="active">Activos</SelectItem>
+                  <SelectItem value="inactive">Inactivos</SelectItem>
+                  <SelectItem value="low_stock">Stock Bajo</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
           {/* Products Table */}
-          <Card className="bg-card overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+          <Card className="bg-card border-border overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between pb-4 border-b border-border">
               <div>
-                <CardTitle className="text-lg font-semibold text-foreground">Lista de Productos</CardTitle>
-                <CardDescription className="text-muted-foreground mt-1">
-                  {totalProducts} modelos de productos - Página {page} de {totalPages}
+                <CardTitle className="text-base font-semibold text-foreground">Lista de productos</CardTitle>
+                <CardDescription className="text-xs text-muted-foreground mt-0.5">
+                  {totalProducts} modelos · Página {page} de {totalPages}
                 </CardDescription>
               </div>
-              <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-900/20">
+              <Button variant="ghost" size="sm" onClick={toggleAllSelection} className="text-muted-foreground hover:text-foreground">
                 {selectedProductIds.length === filteredProducts.length && filteredProducts.length > 0 ? (
                   <CheckSquare className="h-4 w-4 mr-2" />
                 ) : (

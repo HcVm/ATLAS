@@ -272,12 +272,10 @@ export default function OpenDataUploadPage() {
         {/* Formulario de carga */}
         <div className="lg:col-span-2 space-y-6">
           <Card className="border-border bg-card shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-              <CardTitle className="flex items-center gap-2 text-xl">
-                <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
-                  <Upload className="h-5 w-5" />
-                </div>
-                Nueva Importación
+            <CardHeader className="border-b border-border">
+              <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                <Upload className="h-4 w-4 text-[#F49050]" />
+                Nueva importación
               </CardTitle>
               <CardDescription>
                 Procesamiento local seguro sin límite de tamaño de servidor.
@@ -313,10 +311,10 @@ export default function OpenDataUploadPage() {
                   Archivo Excel (.xlsx)
                 </Label>
                 <div
-                  className={`relative border-2 border-dashed rounded-xl p-8 transition-all duration-300 flex flex-col items-center justify-center text-center group
+                  className={`relative border border-dashed rounded-2xl p-8 transition-colors flex flex-col items-center justify-center text-center
                     ${file
-                      ? "border-emerald-500/50 bg-emerald-50/30 dark:bg-emerald-900/10"
-                      : "border-slate-200 dark:border-slate-700 hover:border-blue-500/50 hover:bg-blue-50/30 dark:hover:bg-blue-900/10"
+                      ? "border-emerald-500/60 bg-emerald-50/40 dark:bg-emerald-950/20"
+                      : "border-border bg-muted/25 hover:border-foreground/40"
                     }
                   `}
                 >

@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react"
 import Link from "next/link"
@@ -273,7 +273,7 @@ export default function SupplyChainPage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa para consultar disponibilidad prometible, faltantes, proveedores y cola de despachos.
@@ -351,85 +351,38 @@ export default function SupplyChainPage() {
 
       {/* KPIs */}
       <Workbench title="Abastecimiento" mode="report" summary={
-        <div className="atlas-metrics">
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <PackageCheck className="h-3.5 w-3.5 text-emerald-600" /> Disponible Prometible
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {kpis?.totalAvailableUnits ?? 0} unid.
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Físico: {kpis?.totalPhysicalUnits ?? 0} unid. · {kpis?.totalActiveSkus ?? 0} SKUs
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Boxes className="h-3.5 w-3.5 text-indigo-600" /> Reservado (Abiertos)
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-primary">
-                    {kpis?.totalReservedUnits ?? 0} unid.
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Lotes pend. ingreso: {kpis?.totalPendingLotUnits ?? 0} unid.
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-red-200/80 dark:border-red-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5" /> Faltantes Comprometidos
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-red-600 dark:text-red-400">
-                    {kpis?.criticalShortageSkus ?? 0} SKUs ({kpis?.totalShortageUnits ?? 0} u.)
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Inversión sug.: {formatMoney(kpis?.estimatedRestockBudget ?? 0)}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-200/80 dark:border-amber-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" /> Cola Logística Crítica
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
-                    {(kpis?.overdueDispatchesCount ?? 0) + (kpis?.dueTodayDispatchesCount ?? 0)} pedidos
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  SLA a tiempo: {kpis?.onTimeDeliveryRatePct !== null && kpis?.onTimeDeliveryRatePct !== undefined ? `${kpis.onTimeDeliveryRatePct.toFixed(1)}%` : "Sin datos"}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5 text-sky-600" /> Proveedores Activos
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold">{kpis?.activeSuppliersCount ?? 0}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Compras: {formatMoney(kpis?.totalPurchaseSpend ?? 0)}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <ClarityFilterCard
+            label="Disponible (ATP)"
+            value={loading ? "—" : `${kpis?.totalAvailableUnits ?? 0} u.`}
+            note={`Físico: ${kpis?.totalPhysicalUnits ?? 0} u. · ${kpis?.totalActiveSkus ?? 0} SKUs`}
+            tone="emerald"
+          />
+          <ClarityFilterCard
+            label="Reservado"
+            value={loading ? "—" : `${kpis?.totalReservedUnits ?? 0} u.`}
+            note={`Pend. ingreso: ${kpis?.totalPendingLotUnits ?? 0} u.`}
+            tone="neutral"
+          />
+          <ClarityFilterCard
+            label="Faltantes"
+            value={loading ? "—" : `${kpis?.criticalShortageSkus ?? 0} SKUs`}
+            note={`${kpis?.totalShortageUnits ?? 0} u. · ${formatMoney(kpis?.estimatedRestockBudget ?? 0)}`}
+            tone={(kpis?.criticalShortageSkus ?? 0) > 0 ? "coral" : "neutral"}
+          />
+          <ClarityFilterCard
+            label="Cola crítica"
+            value={loading ? "—" : `${(kpis?.overdueDispatchesCount ?? 0) + (kpis?.dueTodayDispatchesCount ?? 0)}`}
+            note={`SLA: ${kpis?.onTimeDeliveryRatePct !== null && kpis?.onTimeDeliveryRatePct !== undefined ? `${kpis.onTimeDeliveryRatePct.toFixed(1)}%` : "Sin datos"}`}
+            tone={((kpis?.overdueDispatchesCount ?? 0) + (kpis?.dueTodayDispatchesCount ?? 0)) > 0 ? "coral" : "emerald"}
+          />
+          <ClarityFilterCard
+            label="Proveedores"
+            value={loading ? "—" : `${kpis?.activeSuppliersCount ?? 0}`}
+            note={`Compras: ${formatMoney(kpis?.totalPurchaseSpend ?? 0)}`}
+            tone="neutral"
+          />
+        </div>
       }>
         {/* Tabs */}
         <Tabs defaultValue="availability" className="space-y-4">

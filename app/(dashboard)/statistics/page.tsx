@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect } from "react"
@@ -338,7 +338,7 @@ export default function StatisticsPage() {
     totalUsers: number,
   ): StatisticsData => {
 
-    const modernColors = ["#3B82F6", "#8B5CF6", "#10B981", "#F59E0B", "#EC4899", "#06B6D4", "#84CC16", "#EF4444"]
+    const modernColors = ["#09090B", "#F49050", "#10B981", "#71717A", "#3F3F46", "#A1A1AA", "#059669", "#EA580C"]
 
     const docsByDept = countBy(documents, doc => doc.current_department_id)
     const movesByDept = countBy(movements, mov => mov.to_department_id)
@@ -369,10 +369,10 @@ export default function StatisticsPage() {
 
 
     const statusColors = {
-      pending: "#F59E0B",
-      in_progress: "#3B82F6",
+      pending: "#F49050",
+      in_progress: "#09090B",
       completed: "#10B981",
-      cancelled: "#EF4444",
+      cancelled: "#71717A",
     }
 
     const statusLabels = {
@@ -605,69 +605,40 @@ export default function StatisticsPage() {
 
       {/* Summary Stats Cards */}
       <Workbench title="Actividad" mode="report" summary={
-        <div className="atlas-metrics">
-            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Documentos</CardTitle>
-                <div className="p-2.5 bg-blue-50 dark:bg-blue-900/20 rounded-xl group-hover:scale-110 transition-transform">
-                  <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalDocuments}</div>
-                <p className="text-xs text-muted-foreground mt-1">Documentos registrados</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
-                <div className="p-2.5 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl group-hover:scale-110 transition-transform">
-                  <ArrowRightLeft className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalMovements}</div>
-                <p className="text-xs text-muted-foreground mt-1">Transacciones totales</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Valor Inventario</CardTitle>
-                <div className="p-2.5 bg-violet-50 dark:bg-violet-900/20 rounded-xl group-hover:scale-110 transition-transform">
-                  <DollarSign className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">
-                  S/ {warehouseStats.inventoryValue.totalCostValue.toLocaleString("es-PE", { maximumFractionDigits: 0, notation: "compact" })}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Costo total estimado</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border-border shadow-lg hover:shadow-xl transition-all duration-300 group">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Usuarios Activos</CardTitle>
-                <div className="p-2.5 bg-orange-50 dark:bg-orange-900/20 rounded-xl group-hover:scale-110 transition-transform">
-                  <Users className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{stats.totalStats.totalUsers}</div>
-                <p className="text-xs text-muted-foreground mt-1">Colaboradores</p>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <ClarityFilterCard
+            label="Total documentos"
+            value={stats.totalStats.totalDocuments}
+            note="Documentos registrados"
+            tone="neutral"
+          />
+          <ClarityFilterCard
+            label="Movimientos"
+            value={stats.totalStats.totalMovements}
+            note="Transacciones totales"
+            tone="emerald"
+          />
+          <ClarityFilterCard
+            label="Valor inventario"
+            value={`S/ ${warehouseStats.inventoryValue.totalCostValue.toLocaleString("es-PE", { maximumFractionDigits: 0, notation: "compact" })}`}
+            note="Costo total estimado"
+            tone="coral"
+          />
+          <ClarityFilterCard
+            label="Usuarios activos"
+            value={stats.totalStats.totalUsers}
+            note="Colaboradores"
+            tone="neutral"
+          />
+        </div>
       }>
         {/* Main Charts Section */}
         <div className="grid min-w-0 gap-4 xl:grid-cols-2">
           {/* Documents Chart */}
-          <Card className="bg-card border-border shadow-xl overflow-hidden">
+          <Card className="bg-card border-border overflow-hidden">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <Layers className="h-5 w-5 text-blue-500" />
+              <CardTitle className="flex items-center gap-2 text-foreground text-base">
+                <Layers className="h-4 w-4 text-[#F49050]" />
                 Documentos por Departamento
               </CardTitle>
               <CardDescription>Distribución de carga de trabajo</CardDescription>
@@ -699,10 +670,10 @@ export default function StatisticsPage() {
           </Card>
 
           {/* Monthly Trend Chart */}
-          <Card className="bg-card border-border shadow-xl overflow-hidden">
+          <Card className="bg-card border-border overflow-hidden">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-foreground">
-                <TrendingUp className="h-5 w-5 text-emerald-500" />
+              <CardTitle className="flex items-center gap-2 text-foreground text-base">
+                <TrendingUp className="h-4 w-4 text-[#10B981]" />
                 Tendencia Mensual
               </CardTitle>
               <CardDescription>Evolución de documentos y movimientos</CardDescription>
@@ -712,20 +683,20 @@ export default function StatisticsPage() {
                 <AreaChart data={stats.documentsByMonth} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorDocs" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="#F49050" stopOpacity={0.28}/>
+                      <stop offset="95%" stopColor="#F49050" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    tick={{ fill: '#71717A', fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                     dy={10}
                   />
                   <YAxis
-                    tick={{ fill: '#94a3b8', fontSize: 12 }}
+                    tick={{ fill: '#71717A', fontSize: 12 }}
                     axisLine={false}
                     tickLine={false}
                     dx={-10}
@@ -734,8 +705,8 @@ export default function StatisticsPage() {
                   <Area
                     type="monotone"
                     dataKey="value"
-                    stroke="#8B5CF6"
-                    strokeWidth={3}
+                    stroke="#F49050"
+                    strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#colorDocs)"
                     name="Documentos"
@@ -748,7 +719,7 @@ export default function StatisticsPage() {
 
         {/* Secondary Charts */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <Card className="lg:col-span-1 bg-card border-border shadow-xl">
+          <Card className="lg:col-span-1 bg-card border-border">
             <CardHeader>
               <CardTitle className="text-base text-foreground">Estado de Documentos</CardTitle>
             </CardHeader>
@@ -776,7 +747,7 @@ export default function StatisticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="lg:col-span-2 bg-card border-border shadow-xl">
+          <Card className="lg:col-span-2 bg-card border-border">
             <CardHeader>
               <CardTitle className="text-base text-foreground">Movimientos de Inventario</CardTitle>
               <CardDescription>{warehouseStats.movementsByMonth.reduce((n, m) => n + m.entries + m.exits + m.adjustments + m.transfers, 0)} movimientos en seis meses</CardDescription>
@@ -784,15 +755,15 @@ export default function StatisticsPage() {
             <CardContent className="h-[250px]">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={warehouseStats.movementsByMonth} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.1)" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
-                  <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148, 163, 184, 0.15)" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: '#71717A', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: '#71717A', fontSize: 12 }} axisLine={false} tickLine={false} />
                   <Tooltip content={<CustomTooltip />} />
                   <Legend iconType="circle" />
                   <Bar dataKey="entries" name="Entradas" fill="#10B981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="transfers" name="Transferencias" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="adjustments" name="Ajustes" fill="#64748b" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="exits" name="Salidas" fill="#EF4444" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="transfers" name="Transferencias" fill="#09090B" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="adjustments" name="Ajustes" fill="#71717A" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="exits" name="Salidas" fill="#F49050" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -801,31 +772,31 @@ export default function StatisticsPage() {
 
         {/* Low Stock Alert */}
         {warehouseStats.lowStockProducts.length > 0 && (
-          <Card className="bg-red-50/50 dark:bg-red-950/20 backdrop-blur-xl border-red-200/60 dark:border-red-900/60 shadow-xl">
+          <Card className="bg-card border-[#F49050]/40">
             <CardHeader>
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-red-100 dark:bg-red-900/40 rounded-lg">
-                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400" />
+                <div className="p-2 bg-muted border border-border rounded-lg">
+                  <AlertTriangle className="h-4 w-4 text-[#F49050]" />
                 </div>
                 <div>
-                  <CardTitle className="text-red-900 dark:text-red-200">Alerta de Stock Bajo</CardTitle>
-                  <CardDescription className="text-red-700/80 dark:text-red-300/80">
+                  <CardTitle className="text-base text-foreground">Alerta de stock bajo</CardTitle>
+                  <CardDescription className="text-muted-foreground">
                     {warehouseStats.lowStockProducts.length} productos requieren atención inmediata
                   </CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {warehouseStats.lowStockProducts.map((product, index) => (
-                  <div key={index} className="bg-card rounded-xl p-4 border border-red-100 dark:border-red-900/30 flex justify-between items-center shadow-sm">
+                  <div key={index} className="bg-muted/30 rounded-xl p-3.5 border border-border flex justify-between items-center">
                     <div>
-                      <p className="font-semibold text-foreground text-sm truncate max-w-[150px]">{product.name}</p>
-                      <p className="text-xs text-muted-foreground">{product.code}</p>
+                      <p className="font-medium text-foreground text-sm truncate max-w-[150px]">{product.name}</p>
+                      <p className="text-xs font-mono text-muted-foreground">{product.code}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-red-600 font-bold text-lg">{product.current}</p>
-                      <p className="text-xs text-slate-400">Min: {product.minimum}</p>
+                      <p className="text-[#F49050] font-semibold tabular-nums text-lg">{product.current}</p>
+                      <p className="text-xs text-muted-foreground tabular-nums">Min: {product.minimum}</p>
                     </div>
                   </div>
                 ))}

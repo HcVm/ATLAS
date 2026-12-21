@@ -92,7 +92,7 @@ const statusColors = {
   in_progress: "bg-blue-100 text-blue-800 border-blue-200",
   completed: "bg-green-100 text-green-800 border-green-200",
   cancelled: "bg-red-100 text-red-800 border-red-200",
-  migrated: "bg-purple-100 text-purple-800 border-purple-200",
+  migrated: "bg-muted text-foreground border-border",
 }
 
 const statusIcons = {
@@ -722,7 +722,7 @@ export default function TasksPage() {
               variant="outline"
               size="icon"
               onClick={forceMigration}
-              className="h-12 w-12 rounded-xl border-border hover:bg-indigo-50 dark:hover:bg-indigo-900/20 hover:text-indigo-600 transition-colors"
+              className="h-12 w-12 rounded-xl border-border hover:bg-muted hover:text-foreground transition-colors"
               title="Forzar migración"
             >
               <ArrowRight className="h-5 w-5" />
@@ -788,22 +788,20 @@ export default function TasksPage() {
                     const progress = isActive ? boardProgress : 0
 
                     return (
-                      <motion.div
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                      <div
                         key={board.id}
                         className={`
-                        p-5 rounded-xl cursor-pointer transition-all duration-200 border
+                        p-4 rounded-xl cursor-pointer transition-colors border
                         ${isActive
-                            ? "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 shadow-md"
-                            : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-200 dark:hover:border-indigo-700 hover:shadow-md"
+                            ? "bg-muted/70 border-foreground/30"
+                            : "bg-card border-border hover:border-foreground/20"
                           }
                       `}
                         onClick={() => setCurrentBoard(board)}
                       >
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex-1">
-                            <h4 className={`font-bold ${isActive ? "text-indigo-700 dark:text-indigo-300" : "text-slate-700 dark:text-slate-300"}`}>
+                            <h4 className={`font-semibold text-sm ${isActive ? "text-foreground" : "text-foreground/85"}`}>
                               {board.title}
                             </h4>
                             {viewMode === "all" && (
@@ -832,10 +830,10 @@ export default function TasksPage() {
                             </div>
                             <div className="h-2 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
                               <motion.div
-                                className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                                className="h-full bg-[#F49050]"
                                 initial={{ width: 0 }}
                                 animate={{ width: `${progress}%` }}
-                                transition={{ duration: 1, ease: "easeOut" }}
+                                transition={{ duration: 0.6, ease: "easeOut" }}
                               />
                             </div>
                             <div className="flex justify-between text-xs text-slate-500">
@@ -846,9 +844,9 @@ export default function TasksPage() {
                         )}
 
                         {!isActive && (
-                          <p className="text-xs text-slate-400 mt-2 text-right">Click para ver detalles</p>
+                          <p className="text-xs text-muted-foreground mt-2 text-right">Click para ver detalles</p>
                         )}
-                      </motion.div>
+                      </div>
                     )
                   })
                 )}
@@ -866,14 +864,12 @@ export default function TasksPage() {
                   <div className="flex gap-6 min-w-[900px]">
                     {/* Pending Column */}
                     <div className="flex-1 min-w-[300px]">
-                      <div className="flex items-center justify-between mb-4 p-2 bg-yellow-50/80 dark:bg-yellow-900/10 rounded-xl border border-yellow-100 dark:border-yellow-900/30">
-                        <h3 className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                          <div className="p-1.5 rounded-lg bg-yellow-100 dark:bg-yellow-900/40 text-yellow-600 dark:text-yellow-400">
-                            <Circle className="h-4 w-4" />
-                          </div>
+                      <div className="flex items-center justify-between mb-3 px-3 py-2.5 bg-muted/40 rounded-xl border border-border">
+                        <h3 className="font-semibold text-sm text-foreground flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-[#F49050]" />
                           Pendientes
                         </h3>
-                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
+                        <Badge variant="outline" className="bg-card text-foreground border-border font-mono tabular-nums">
                           {tasksByStatus.pending.length}
                         </Badge>
                       </div>
@@ -882,9 +878,9 @@ export default function TasksPage() {
                           <div
                             {...provided.droppableProps}
                             ref={provided.innerRef}
-                            className={`p-3 rounded-2xl min-h-[500px] transition-all duration-300 ${snapshot.isDraggingOver
-                                ? "bg-yellow-50/80 dark:bg-yellow-900/20 border-2 border-dashed border-yellow-300 dark:border-yellow-700 shadow-inner"
-                                : "bg-slate-50/50 dark:bg-slate-800/30 border border-transparent"
+                            className={`p-3 rounded-2xl min-h-[500px] transition-colors border ${snapshot.isDraggingOver
+                                ? "bg-muted/60 border-dashed border-[#F49050]"
+                                : "bg-muted/25 border-border/60"
                               }`}
                           >
                             <div className="space-y-4">
@@ -896,9 +892,9 @@ export default function TasksPage() {
                                       {...provided.draggableProps}
                                       {...provided.dragHandleProps}
                                       className={`
-                                        bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700
-                                        hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-700 hover:-translate-y-1 transition-all duration-200 group relative
-                                        ${snapshot.isDragging ? "shadow-2xl ring-2 ring-indigo-500 rotate-2 z-50 scale-105" : ""}
+                                        bg-card p-4 rounded-xl border border-border
+                                        hover:border-foreground/30 transition-colors group relative
+                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-[#F49050] z-50" : ""}
                                       `}
                                     >
                                       <div className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full priority-${task.priority}`} />
@@ -921,7 +917,7 @@ export default function TasksPage() {
                                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
                                           <div className="flex items-center gap-2">
                                             {task.migrated_from_board && (
-                                              <div className="flex items-center text-xs text-blue-500 font-medium bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded">
+                                              <div className="flex items-center text-xs text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded border border-border">
                                                 <ArrowUpRight className="h-3 w-3 mr-1" /> Migrada
                                               </div>
                                             )}
@@ -930,7 +926,7 @@ export default function TasksPage() {
                                             <Button
                                               size="sm"
                                               variant="ghost"
-                                              className="h-8 w-8 p-0 rounded-full hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-900/30 dark:hover:text-blue-400"
+                                              className="h-8 w-8 p-0 rounded-full hover:bg-muted hover:text-foreground"
                                               onClick={(e) => {
                                                 e.stopPropagation()
                                                 updateTaskStatus(task.id, "in_progress")
@@ -955,14 +951,12 @@ export default function TasksPage() {
 
                     {/* In Progress Column */}
                     <div className="flex-1 min-w-[300px]">
-                      <div className="flex items-center justify-between mb-4 p-2 bg-blue-50/80 dark:bg-blue-900/10 rounded-xl border border-blue-100 dark:border-blue-900/30">
-                        <h3 className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                          <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400">
-                            <Clock className="h-4 w-4" />
-                          </div>
-                          En Progreso
+                      <div className="flex items-center justify-between mb-3 px-3 py-2.5 bg-muted/40 rounded-xl border border-border">
+                        <h3 className="font-semibold text-sm text-foreground flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-foreground" />
+                          En progreso
                         </h3>
-                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
+                        <Badge variant="outline" className="bg-card text-foreground border-border font-mono tabular-nums">
                           {tasksByStatus.in_progress.length}
                         </Badge>
                       </div>
@@ -971,9 +965,9 @@ export default function TasksPage() {
                           <div
                             {...provided.droppableProps}
                             ref={provided.innerRef}
-                            className={`p-3 rounded-2xl min-h-[500px] transition-all duration-300 ${snapshot.isDraggingOver
-                                ? "bg-blue-50/80 dark:bg-blue-900/20 border-2 border-dashed border-blue-300 dark:border-blue-700 shadow-inner"
-                                : "bg-slate-50/50 dark:bg-slate-800/30 border border-transparent"
+                            className={`p-3 rounded-2xl min-h-[500px] transition-colors border ${snapshot.isDraggingOver
+                                ? "bg-muted/60 border-dashed border-foreground/40"
+                                : "bg-muted/25 border-border/60"
                               }`}
                           >
                             <div className="space-y-4">
@@ -985,9 +979,9 @@ export default function TasksPage() {
                                       {...provided.draggableProps}
                                       {...provided.dragHandleProps}
                                       className={`
-                                        bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700
-                                        hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-700 hover:-translate-y-1 transition-all duration-200 group relative
-                                        ${snapshot.isDragging ? "shadow-2xl ring-2 ring-indigo-500 rotate-2 z-50 scale-105" : ""}
+                                        bg-card p-4 rounded-xl border border-border
+                                        hover:border-foreground/30 transition-colors group relative
+                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-[#F49050] z-50" : ""}
                                       `}
                                     >
                                       <div className={`absolute left-0 top-3 bottom-3 w-1 rounded-r-full priority-${task.priority}`} />
@@ -1010,7 +1004,7 @@ export default function TasksPage() {
                                         <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/50">
                                           <div className="flex items-center gap-2">
                                             {task.migrated_from_board && (
-                                              <div className="flex items-center text-xs text-blue-500 font-medium bg-blue-50 dark:bg-blue-900/20 px-1.5 py-0.5 rounded">
+                                              <div className="flex items-center text-xs text-muted-foreground font-medium bg-muted px-1.5 py-0.5 rounded border border-border">
                                                 <ArrowUpRight className="h-3 w-3 mr-1" /> Migrada
                                               </div>
                                             )}
@@ -1044,14 +1038,12 @@ export default function TasksPage() {
 
                     {/* Completed Column */}
                     <div className="flex-1 min-w-[300px]">
-                      <div className="flex items-center justify-between mb-4 p-2 bg-green-50/80 dark:bg-green-900/10 rounded-xl border border-green-100 dark:border-green-900/30">
-                        <h3 className="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
-                          <div className="p-1.5 rounded-lg bg-green-100 dark:bg-green-900/40 text-green-600 dark:text-green-400">
-                            <CheckCircle className="h-4 w-4" />
-                          </div>
+                      <div className="flex items-center justify-between mb-3 px-3 py-2.5 bg-muted/40 rounded-xl border border-border">
+                        <h3 className="font-semibold text-sm text-foreground flex items-center gap-2">
+                          <span className="h-2 w-2 rounded-full bg-[#10B981]" />
                           Completadas
                         </h3>
-                        <Badge variant="outline" className="bg-card text-slate-700 dark:text-slate-300 border-border font-mono">
+                        <Badge variant="outline" className="bg-card text-foreground border-border font-mono tabular-nums">
                           {tasksByStatus.completed.length}
                         </Badge>
                       </div>
@@ -1060,9 +1052,9 @@ export default function TasksPage() {
                           <div
                             {...provided.droppableProps}
                             ref={provided.innerRef}
-                            className={`p-3 rounded-2xl min-h-[500px] transition-all duration-300 ${snapshot.isDraggingOver
-                                ? "bg-green-50/80 dark:bg-green-900/20 border-2 border-dashed border-green-300 dark:border-green-700 shadow-inner"
-                                : "bg-slate-50/50 dark:bg-slate-800/30 border border-transparent"
+                            className={`p-3 rounded-2xl min-h-[500px] transition-colors border ${snapshot.isDraggingOver
+                                ? "bg-muted/60 border-dashed border-[#10B981]"
+                                : "bg-muted/25 border-border/60"
                               }`}
                           >
                             <div className="space-y-4">
@@ -1074,9 +1066,9 @@ export default function TasksPage() {
                                       {...provided.draggableProps}
                                       {...provided.dragHandleProps}
                                       className={`
-                                        bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700
-                                        transition-all duration-200 group relative opacity-70 hover:opacity-100
-                                        ${snapshot.isDragging ? "shadow-2xl ring-2 ring-indigo-500 rotate-2 z-50 scale-105 opacity-100" : ""}
+                                        bg-card p-4 rounded-xl border border-border
+                                        transition-opacity group relative opacity-75 hover:opacity-100
+                                        ${snapshot.isDragging ? "shadow-lg ring-1 ring-[#10B981] z-50 opacity-100" : ""}
                                       `}
                                     >
                                       <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-green-500" />
@@ -1138,9 +1130,9 @@ export default function TasksPage() {
                           <div className="text-2xl font-bold text-green-600 dark:text-green-400">{boardStats.completed}</div>
                           <div className="text-xs font-medium text-green-600/70 dark:text-green-400/70 uppercase tracking-wider mt-1">Completadas</div>
                         </div>
-                        <div className="bg-blue-50 dark:bg-blue-900/10 p-3 rounded-xl border border-blue-100 dark:border-blue-900/30">
-                          <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{boardStats.inProgress}</div>
-                          <div className="text-xs font-medium text-blue-600/70 dark:text-blue-400/70 uppercase tracking-wider mt-1">En Progreso</div>
+                        <div className="bg-muted/50 p-3 rounded-xl border border-border">
+                          <div className="text-2xl font-bold text-foreground">{boardStats.inProgress}</div>
+                          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mt-1">En Progreso</div>
                         </div>
                         <div className="bg-yellow-50 dark:bg-yellow-900/10 p-3 rounded-xl border border-yellow-100 dark:border-yellow-900/30">
                           <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{boardStats.pending}</div>
@@ -1160,7 +1152,7 @@ export default function TasksPage() {
                     {canEditBoard && (
                       <Dialog open={isCreateTaskOpen} onOpenChange={setIsCreateTaskOpen}>
                         <DialogTrigger asChild>
-                          <Button className="h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 hover:shadow-indigo-500/40 transition-all hover:-translate-y-0.5 ml-6">
+                          <Button className="h-10 px-5 ml-6">
                             <Plus className="h-5 w-5 mr-2" />
                             Nueva Tarea
                           </Button>
@@ -1274,7 +1266,7 @@ export default function TasksPage() {
                       const isMigratedFromPast = task.migrated_from_board && task.migrated_from_date
 
                       return (
-                        <div key={task.id} className="group flex flex-col sm:flex-row gap-4 p-5 rounded-xl border border-border bg-card hover:shadow-lg hover:border-indigo-200 dark:hover:border-indigo-700 transition-all duration-200">
+                        <div key={task.id} className="group flex flex-col sm:flex-row gap-4 p-4 rounded-xl border border-border bg-card hover:border-foreground/30 transition-colors">
                           <div className={`w-1.5 self-stretch rounded-full priority-${task.priority}`} />
 
                           <div className="flex-1">
@@ -1292,7 +1284,7 @@ export default function TasksPage() {
                                 <Badge className={`
                                    flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border
                                    ${effectiveStatus === "completed" ? "bg-green-50 text-green-700 border-green-200" :
-                                    effectiveStatus === "in_progress" ? "bg-blue-50 text-blue-700 border-blue-200" :
+                                    effectiveStatus === "in_progress" ? "bg-muted text-foreground border-border" :
                                       effectiveStatus === "pending" ? "bg-yellow-50 text-yellow-700 border-yellow-200" : "bg-slate-100 text-slate-600 border-slate-200"}
                                 `}>
                                   <StatusIcon className="h-3.5 w-3.5" />
@@ -1330,7 +1322,7 @@ export default function TasksPage() {
                               )}
 
                               {isMigratedFromPast && (
-                                <div className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-2 py-0.5 rounded-full">
+                                <div className="flex items-center gap-1.5 text-muted-foreground bg-muted px-2 py-0.5 rounded-full border border-border">
                                   <ArrowUpRight className="h-3 w-3" />
                                   <span>Migrada</span>
                                 </div>
@@ -1355,7 +1347,7 @@ export default function TasksPage() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => updateTaskStatus(task.id, "in_progress")}
-                                  className="h-9 w-9 p-0 rounded-full border-blue-200 text-blue-600 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300 shadow-sm"
+                                  className="h-9 w-9 p-0 rounded-full border-border text-foreground hover:bg-muted"
                                   title="Iniciar"
                                 >
                                   <Clock className="h-4 w-4" />

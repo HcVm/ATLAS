@@ -8,7 +8,7 @@ import { useCompany } from "@/lib/company-context"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
@@ -130,158 +130,123 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Información del Cliente */}
-      <Card className="bg-muted border-border">
-        <CardHeader>
-          <CardTitle className="text-foreground">Información del Cliente</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Ingresa los datos del cliente para la carta CCI
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="clientName" className="text-slate-700 dark:text-slate-200 font-medium">
-              Nombre del Cliente *
-            </Label>
+      <ClarityFormSection
+        variant="compact"
+        title="Información del cliente"
+        description="Ingresa los datos del cliente para la carta CCI."
+      >
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="clientName">Nombre del cliente *</Label>
             <Input
               id="clientName"
               name="clientName"
               placeholder="Ej: CORTE SUPERIOR DE JUSTICIA DE LA LIBERTAD"
               value={formData.clientName}
               onChange={handleInputChange}
-              className="mt-2"
               required
             />
           </div>
 
-          <div>
-            <Label htmlFor="clientRuc" className="text-slate-700 dark:text-slate-200 font-medium">
-              RUC del Cliente *
-            </Label>
-            <Input
-              id="clientRuc"
-              name="clientRuc"
-              placeholder="Ej: 20477550420"
-              value={formData.clientRuc}
-              onChange={handleInputChange}
-              className="mt-2"
-              required
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="clientRuc">RUC del cliente *</Label>
+              <Input
+                id="clientRuc"
+                name="clientRuc"
+                placeholder="Ej: 20477550420"
+                value={formData.clientRuc}
+                onChange={handleInputChange}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="documentDate">Fecha del documento *</Label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="documentDate"
+                  name="documentDate"
+                  type="date"
+                  value={formData.documentDate}
+                  onChange={handleInputChange}
+                  className="pl-10"
+                  required
+                />
+              </div>
+            </div>
           </div>
 
-          <div>
-            <Label htmlFor="clientAddress" className="text-slate-700 dark:text-slate-200 font-medium">
-              Dirección del Cliente *
-            </Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="clientAddress">Dirección del cliente *</Label>
             <Input
               id="clientAddress"
               name="clientAddress"
               placeholder="Ej: JR. BOLÍVAR NRO. 547 CENTRO DE TRUJILLO LA LIBERTAD - TRUJILLO"
               value={formData.clientAddress}
               onChange={handleInputChange}
-              className="mt-2"
               required
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </ClarityFormSection>
 
-      {/* Tipo de Orden */}
-      <Card className="bg-muted border-border">
-        <CardHeader>
-          <CardTitle className="text-foreground">Tipo de Orden</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Selecciona el tipo de orden y proporciona su número
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <ClarityFormSection
+        variant="compact"
+        title="Tipo de orden"
+        description="Selecciona el tipo de orden y proporciona su número."
+      >
+        <div className="space-y-4">
           <RadioGroup
             value={formData.orderType}
             onValueChange={(value) => setFormData((prev) => ({ ...prev, orderType: value }))}
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3"
           >
-            <div className="flex items-center space-x-2">
+            <label
+              htmlFor="ocam"
+              className="flex items-center space-x-2.5 rounded-xl border border-border bg-card p-3 cursor-pointer hover:border-foreground/30 transition-colors"
+            >
               <RadioGroupItem value="OCAM" id="ocam" />
-              <Label htmlFor="ocam" className="text-slate-700 dark:text-slate-200 font-medium cursor-pointer">
-                OCAM (Orden de Compra Acuerdo Marco)
-              </Label>
-            </div>
-            <div className="flex items-center space-x-2">
+              <span className="text-sm font-medium text-foreground">OCAM (Acuerdo Marco)</span>
+            </label>
+            <label
+              htmlFor="oc"
+              className="flex items-center space-x-2.5 rounded-xl border border-border bg-card p-3 cursor-pointer hover:border-foreground/30 transition-colors"
+            >
               <RadioGroupItem value="OC" id="oc" />
-              <Label htmlFor="oc" className="text-slate-700 dark:text-slate-200 font-medium cursor-pointer">
-                OC (Orden de Compra)
-              </Label>
-            </div>
+              <span className="text-sm font-medium text-foreground">OC (Orden de Compra)</span>
+            </label>
           </RadioGroup>
 
-          <div>
-            <Label htmlFor="orderNumber" className="text-slate-700 dark:text-slate-200 font-medium">
-              Número de {formData.orderType} *
-            </Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="orderNumber">Número de {formData.orderType} *</Label>
             <Input
               id="orderNumber"
               name="orderNumber"
               placeholder={`Ej: ${formData.orderType === "OCAM" ? "SRG-0284-2025" : "OC-001-2025"}`}
               value={formData.orderNumber}
               onChange={handleInputChange}
-              className="mt-2"
               required
             />
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </ClarityFormSection>
 
-      <Card className="bg-muted border-border">
-        <CardHeader>
-          <CardTitle className="text-foreground">Fecha del Documento</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Selecciona la fecha que aparecerá en la carta CCI
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <Label htmlFor="documentDate" className="text-slate-700 dark:text-slate-200 font-medium">
-              Fecha del Documento *
-            </Label>
-            <div className="relative mt-2">
-              <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
-              <Input
-                id="documentDate"
-                name="documentDate"
-                type="date"
-                value={formData.documentDate}
-                onChange={handleInputChange}
-                className="pl-10"
-                required
-              />
-            </div>
-            <p className="text-sm text-muted-foreground mt-2">
-              Esta fecha aparecerá en el documento PDF generado. Puedes seleccionar cualquier fecha según tus
-              necesidades.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Campos Opcionales */}
-      <Card className="bg-muted border-border">
-        <CardHeader>
-          <CardTitle className="text-foreground">Campos Opcionales</CardTitle>
-          <CardDescription className="text-muted-foreground">
-            Selecciona qué campos adicionales deseas que aparezcan en la carta
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <ClarityFormSection
+        variant="compact"
+        title="Campos opcionales"
+        description="Si no seleccionas estos campos, no aparecerán en la carta. Al marcarlos, mostrarán N/A."
+      >
+        <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex items-center space-x-2">
             <Checkbox
               id="showPhysicalOrder"
               checked={formData.showPhysicalOrder}
               onCheckedChange={(checked) => handleCheckboxChange("showPhysicalOrder", checked as boolean)}
             />
-            <Label
-              htmlFor="showPhysicalOrder"
-              className="text-slate-700 dark:text-slate-200 font-medium cursor-pointer"
-            >
-              Mostrar campo "Orden Física"
+            <Label htmlFor="showPhysicalOrder" className="font-medium cursor-pointer">
+              Mostrar &quot;Orden Física&quot;
             </Label>
           </div>
 
@@ -291,34 +256,28 @@ export default function ManualCCILetterForm({ onSuccess }: ManualCCILetterFormPr
               checked={formData.showSIAF}
               onCheckedChange={(checked) => handleCheckboxChange("showSIAF", checked as boolean)}
             />
-            <Label htmlFor="showSIAF" className="text-slate-700 dark:text-slate-200 font-medium cursor-pointer">
-              Mostrar campo "SIAF"
+            <Label htmlFor="showSIAF" className="font-medium cursor-pointer">
+              Mostrar &quot;SIAF&quot;
             </Label>
           </div>
+        </div>
+      </ClarityFormSection>
 
-          <p className="text-sm text-muted-foreground mt-4">
-            Si no seleccionas estos campos, no aparecerán en la carta. Si los seleccionas, aparecerán con el valor
-            "N/A".
-          </p>
-        </CardContent>
-      </Card>
-
-      {/* Botones de Acción */}
-      <div className="flex gap-3 justify-end">
+      <ClarityFormFooter>
         <Button type="button" variant="outline" disabled={loading}>
           Cancelar
         </Button>
-        <Button type="submit" disabled={loading} className="bg-slate-800 hover:bg-slate-700 text-white">
+        <Button type="submit" disabled={loading}>
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               Generando...
             </>
           ) : (
-            "Generar Carta CCI"
+            "Generar carta CCI"
           )}
         </Button>
-      </div>
+      </ClarityFormFooter>
     </form>
   )
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { ClarityPageHeader } from '@/components/ui/clarity-header';
+import { ClarityPageHeader, ClarityFilterCard } from '@/components/ui/clarity-header';
 import React, { useState } from 'react';
 import { Upload, FileSpreadsheet, Search, CheckCircle, AlertTriangle, XCircle, Info, ExternalLink, Loader2, Eye, DollarSign, FileText, TrendingUp, Sparkles, Armchair, Hammer, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { toast } from 'sonner';
@@ -88,105 +88,88 @@ export default function ProductGapAnalysisPage() {
             />
 
             {/* Upload Section */}
-            <Card className="border-indigo-100 dark:border-indigo-900/30 shadow-sm">
-                <CardContent className="pt-6">
-                    <div className="flex flex-col md:flex-row items-end gap-6">
-                        <div className="grid w-full max-w-sm items-center gap-2">
-                            <Label htmlFor="analysis-mode" className="font-semibold text-foreground">Modo de Análisis</Label>
-                            <Select value={analysisMode} onValueChange={(v: 'standard' | 'visual') => setAnalysisMode(v)}>
-                                <SelectTrigger id="analysis-mode" className="w-full">
-                                    <SelectValue placeholder="Selecciona modo" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="standard">
-                                        <div className="flex items-center gap-2">
-                                            <Hammer className="h-4 w-4 text-slate-500" />
-                                            <span>Estándar (Herramientas)</span>
-                                        </div>
-                                    </SelectItem>
-                                    <SelectItem value="visual">
-                                        <div className="flex items-center gap-2">
-                                            <Armchair className="h-4 w-4 text-indigo-500" />
-                                            <span>Visual (Mobiliario)</span>
-                                        </div>
-                                    </SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <div className="grid w-full max-w-md items-center gap-2">
-                            <Label htmlFor="file-upload" className="font-semibold text-foreground">Archivo Excel (.xlsx)</Label>
-                            <Input
-                                id="file-upload"
-                                type="file"
-                                accept=".xlsx"
-                                onChange={handleFileChange}
-                                disabled={isAnalyzing}
-                                className="file:text-indigo-600 file:font-semibold hover:file:bg-indigo-50 file:border-0 file:bg-transparent file:mr-4 cursor-pointer"
-                            />
-                        </div>
-                        <Button
-                            onClick={handleAnalyze}
-                            disabled={!file || isAnalyzing}
-                            className="w-full md:w-auto min-w-[160px] bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white shadow-md transition-all hover:scale-105"
-                        >
-                            {isAnalyzing ? (
-                                <>
-                                    <Search className="mr-2 h-4 w-4 animate-spin" /> Analizando...
-                                </>
-                            ) : (
-                                <>
-                                    <Search className="mr-2 h-4 w-4" /> Ejecutar Análisis
-                                </>
-                            )}
-                        </Button>
+            <div className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex flex-col md:flex-row md:items-end gap-4">
+                    <div className="grid w-full max-w-xs items-center gap-1.5">
+                        <Label htmlFor="analysis-mode" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Modo de análisis</Label>
+                        <Select value={analysisMode} onValueChange={(v: 'standard' | 'visual') => setAnalysisMode(v)}>
+                            <SelectTrigger id="analysis-mode" className="w-full">
+                                <SelectValue placeholder="Selecciona modo" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="standard">
+                                    <div className="flex items-center gap-2">
+                                        <Hammer className="h-4 w-4 text-muted-foreground" />
+                                        <span>Estándar (Herramientas)</span>
+                                    </div>
+                                </SelectItem>
+                                <SelectItem value="visual">
+                                    <div className="flex items-center gap-2">
+                                        <Armchair className="h-4 w-4 text-[#F49050]" />
+                                        <span>Visual (Mobiliario)</span>
+                                    </div>
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
                     </div>
-                </CardContent>
-            </Card>
+
+                    <div className="grid flex-1 max-w-md items-center gap-1.5">
+                        <Label htmlFor="file-upload" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Archivo Excel (.xlsx)</Label>
+                        <Input
+                            id="file-upload"
+                            type="file"
+                            accept=".xlsx"
+                            onChange={handleFileChange}
+                            disabled={isAnalyzing}
+                            className="file:text-foreground file:font-medium hover:file:bg-muted file:border-0 file:bg-transparent file:mr-4 cursor-pointer"
+                        />
+                    </div>
+                    <Button
+                        onClick={handleAnalyze}
+                        disabled={!file || isAnalyzing}
+                        className="w-full md:w-auto min-w-[160px]"
+                    >
+                        {isAnalyzing ? (
+                            <>
+                                <Search className="mr-2 h-4 w-4 animate-spin" /> Analizando...
+                            </>
+                        ) : (
+                            <>
+                                <Search className="mr-2 h-4 w-4" /> Ejecutar análisis
+                            </>
+                        )}
+                    </Button>
+                </div>
+            </div>
 
             {result && (
                 <div className="space-y-6">
                     {/* KPI Cards */}
-                    <div className="atlas-metrics">
-                        <Card className="bg-muted">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Categoría</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-lg font-bold text-indigo-600 truncate" title={result.categoryProcessed}>
-                                    {result.categoryProcessed}
-                                </div>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-muted">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Mercado</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold">{result.totalRowsProcessed}</div>
-                                <p className="text-xs text-muted-foreground">Productos analizados</p>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-900/30">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">Brechas Críticas</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-red-600 dark:text-red-400">{result.totalMissingInSystem}</div>
-                                <p className="text-xs text-red-600/80 dark:text-red-400/80">Tus productos faltantes</p>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-green-50 dark:bg-green-900/20 border-green-100 dark:border-green-900/30">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-bold text-green-600 dark:text-green-400 uppercase tracking-wider">Coincidencias</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-green-600 dark:text-green-400">
-                                    {groups.found}
-                                </div>
-                                <p className="text-xs text-green-600/80 dark:text-green-400/80">Encontrados en DB</p>
-                            </CardContent>
-                        </Card>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <ClarityFilterCard
+                            label="Categoría"
+                            value={result.categoryProcessed}
+                            note="Catálogo procesado"
+                            tone="neutral"
+                        />
+                        <ClarityFilterCard
+                            label="Total mercado"
+                            value={result.totalRowsProcessed}
+                            note="Productos analizados"
+                            tone="neutral"
+                        />
+                        <ClarityFilterCard
+                            label="Brechas críticas"
+                            value={result.totalMissingInSystem}
+                            note="Tus productos faltantes"
+                            tone={result.totalMissingInSystem > 0 ? "coral" : "emerald"}
+                        />
+                        <ClarityFilterCard
+                            label="Coincidencias"
+                            value={groups.found}
+                            note="Encontrados en DB"
+                            tone="emerald"
+                        />
                     </div>
 
                     <Tabs defaultValue="all" className="w-full">
@@ -541,7 +524,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                             <TableCell colSpan={hideSimilarity ? 5 : 5} className="py-3">
                                                 <div className="flex flex-col gap-2">
                                                     <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-                                                        <span className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-400 px-2 py-0.5 rounded border border-indigo-200 dark:border-indigo-800">
+                                                        <span className="bg-muted text-foreground px-2 py-0.5 rounded border border-border">
                                                             Grupo de {product.group?.id ? visibleGroupCounts[product.group.id] : 0} productos
                                                         </span>
                                                         <span>Productos de mercado idénticos</span>
@@ -583,21 +566,21 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                     <TableRow className={`
                                         transition-colors
                                         ${(product.salesCount || 0) > 0
-                                            ? "bg-gradient-to-r from-emerald-50 via-green-50 to-emerald-50 dark:from-emerald-950/30 dark:via-green-900/20 dark:to-emerald-950/30 border-l-4 border-l-emerald-500 shadow-sm"
+                                            ? "bg-emerald-50/40 dark:bg-emerald-950/20"
                                             : isInGroup
-                                                ? "bg-indigo-50/30 hover:bg-indigo-50/50 dark:bg-indigo-950/10 dark:hover:bg-indigo-950/20"
-                                                : "hover:bg-slate-50/50 dark:hover:bg-slate-900/50"
+                                                ? "bg-muted/35 hover:bg-muted/55"
+                                                : "hover:bg-muted/30"
                                         }
                                     `}>
                                         <TableCell className="align-top relative">
                                             {isInGroup && (
-                                                <div className="absolute left-0 top-0 bottom-0 w-1 bg-indigo-300 dark:bg-indigo-700" />
+                                                <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-[#F49050]/70" />
                                             )}
                                             <div className="flex flex-col">
                                                 <span className="font-semibold text-xs text-slate-700 dark:text-slate-200">{product.brandName}</span>
                                             </div>
                                             {product.isSystemBrand && (
-                                                <Badge variant="outline" className="text-[10px] mt-1 ml-2 border-blue-200 text-blue-600 bg-blue-50 dark:bg-blue-900/20">Tu Marca</Badge>
+                                                <Badge variant="outline" className="text-[10px] mt-1 ml-2 border-border text-foreground bg-muted">Tu Marca</Badge>
                                             )}
                                         </TableCell>
                                         <TableCell className="align-top">
@@ -685,7 +668,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                                 <Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-7 text-[10px] w-full border-dashed text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+                                                                    className="h-7 text-[10px] w-full border-dashed text-foreground border-border hover:bg-muted"
                                                                     onClick={() => handleScanClick(product)}
                                                                 >
                                                                     <Search className="h-3 w-3 mr-1" />
@@ -698,7 +681,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                             <Button
                                                                 variant="ghost"
                                                                 size="sm"
-                                                                className="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 h-8"
+                                                                className="text-foreground hover:bg-muted h-8"
                                                                 onClick={() => product.group && handleGroupClick(product.group.id)}
                                                             >
                                                                 <Eye className="h-4 w-4 mr-2" />
@@ -710,7 +693,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                                 <Button
                                                                     variant="outline"
                                                                     size="sm"
-                                                                    className="h-7 text-[10px] w-full border-dashed text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+                                                                    className="h-7 text-[10px] w-full border-dashed text-foreground border-border hover:bg-muted"
                                                                     onClick={() => handleScanClick(product)}
                                                                 >
                                                                     <Search className="h-3 w-3 mr-1" />
@@ -833,13 +816,13 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                             className={`
                                                         relative flex items-center p-3 rounded-lg border cursor-pointer transition-all duration-200
                                                         ${isSelected
-                                                                    ? 'border-indigo-500 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/20 shadow-none'
+                                                                    ? 'border-[#F49050] bg-muted/50 shadow-none'
                                                                     : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'}
                                                     `}
                                                         >
                                                             <div className={`
                                                         w-4 h-4 rounded-full border mr-3 flex items-center justify-center transition-colors
-                                                        ${isSelected ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'}
+                                                        ${isSelected ? 'border-[#F49050] bg-[#F49050]' : 'border-border'}
                                                     `}>
                                                                 {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                                             </div>
@@ -855,14 +838,14 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                     className={`
                                                 relative p-3 rounded-lg border cursor-pointer transition-all duration-200
                                                 ${useCustomQuery
-                                                            ? 'border-indigo-500 bg-indigo-50/50 dark:border-indigo-500 dark:bg-indigo-950/20 shadow-none'
+                                                            ? 'border-[#F49050] bg-muted/50 shadow-none'
                                                             : 'border-slate-200 bg-white hover:border-indigo-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'}
                                             `}
                                                 >
                                                     <div className="flex items-center mb-2">
                                                         <div className={`
                                                     w-4 h-4 rounded-full border mr-3 flex items-center justify-center transition-colors
-                                                    ${useCustomQuery ? 'border-indigo-600 bg-indigo-600' : 'border-slate-300'}
+                                                    ${useCustomQuery ? 'border-[#F49050] bg-[#F49050]' : 'border-border'}
                                                 `}>
                                                             {useCustomQuery && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                                                         </div>
@@ -927,7 +910,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                             </div>
 
                                             {!isScanning && (
-                                                <Button variant="ghost" size="sm" onClick={handleRetry} className="h-6 text-xs text-indigo-600 hover:bg-indigo-50">
+                                                <Button variant="ghost" size="sm" onClick={handleRetry} className="h-6 text-xs text-foreground hover:bg-muted">
                                                     Modificar Búsqueda
                                                 </Button>
                                             )}
@@ -980,7 +963,7 @@ function ProductTable({ products, hideSimilarity = false }: { products: MarketPr
                                                             )}
                                                             <div className="text-[10px] text-muted-foreground">Precio Público</div>
                                                         </div>
-                                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50" onClick={() => window.open(result.link, '_blank')}>
+                                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-foreground hover:bg-muted" onClick={() => window.open(result.link, '_blank')}>
                                                             <ExternalLink className="h-4 w-4" />
                                                         </Button>
                                                     </div>

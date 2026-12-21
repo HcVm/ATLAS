@@ -223,10 +223,10 @@ export default function SettingsPage() {
       <div className="atlas-editor">
         <div className="lg:col-span-2 space-y-8">
           {/* Appearance Settings */}
-          <Card className="border-border bg-card shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Monitor className="h-5 w-5 text-blue-500" />
+          <Card className="border-border bg-card overflow-hidden">
+            <CardHeader className="border-b border-border bg-muted/30">
+              <CardTitle className="text-foreground flex items-center gap-2 text-base">
+                <Monitor className="h-4 w-4 text-[#F49050]" />
                 Apariencia
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -285,10 +285,10 @@ export default function SettingsPage() {
           </Card>
 
           {/* Notifications Settings */}
-          <Card className="border-border bg-card shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Bell className="h-5 w-5 text-indigo-500" />
+          <Card className="border-border bg-card overflow-hidden">
+            <CardHeader className="border-b border-border bg-muted/30">
+              <CardTitle className="text-foreground flex items-center gap-2 text-base">
+                <Bell className="h-4 w-4 text-[#F49050]" />
                 Notificaciones
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -296,7 +296,7 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
-              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
                 <div className="space-y-0.5">
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Notificaciones por email</Label>
                   <p className="text-muted-foreground text-sm">
@@ -311,7 +311,7 @@ export default function SettingsPage() {
 
               <Separator className="bg-muted" />
 
-              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+              <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
                 <div className="space-y-0.5">
                   <Label className="text-slate-700 dark:text-slate-200 text-base font-medium">Notificaciones push</Label>
                   <p className="text-muted-foreground text-sm">
@@ -330,7 +330,7 @@ export default function SettingsPage() {
                 <Label className="text-slate-700 dark:text-slate-200 text-sm font-semibold uppercase tracking-wider pl-3">Por Módulo</Label>
 
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Documentos</Label>
                       <p className="text-muted-foreground text-xs">Creación y actualización de documentos</p>
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Inventario</Label>
                       <p className="text-muted-foreground text-xs">Movimientos de stock y alertas de bajo stock</p>
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                     />
                   </div>
 
-                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-colors">
+                  <div className="flex items-center justify-between p-3 rounded-lg hover:bg-muted/40 transition-colors">
                     <div className="space-y-0.5">
                       <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Ventas</Label>
                       <p className="text-muted-foreground text-xs">Nuevas ventas, cotizaciones y clientes</p>
@@ -395,10 +395,10 @@ export default function SettingsPage() {
           )}
 
           {/* Data & Privacy */}
-          <Card className="border-border bg-card shadow-sm overflow-hidden">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Database className="h-5 w-5 text-emerald-500" />
+          <Card className="border-border bg-card overflow-hidden">
+            <CardHeader className="border-b border-border bg-muted/30">
+              <CardTitle className="text-foreground flex items-center gap-2 text-base">
+                <Database className="h-4 w-4 text-[#10B981]" />
                 Datos y Privacidad
               </CardTitle>
               <CardDescription className="text-muted-foreground">
@@ -406,9 +406,9 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="p-6 space-y-6">
-              <Alert className="border-blue-200 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-900/10">
-                <Shield className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <AlertDescription className="text-blue-800 dark:text-blue-300 text-sm">
+              <Alert className="border-border bg-muted/35">
+                <Shield className="h-4 w-4 text-[#F49050]" />
+                <AlertDescription className="text-foreground text-sm">
                   <strong>Privacidad garantizada:</strong> Tus datos están protegidos con encriptación de nivel
                   empresarial. No compartimos información con terceros sin tu consentimiento.
                 </AlertDescription>
@@ -417,11 +417,11 @@ export default function SettingsPage() {
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400">
+                    <div className="p-2 rounded-lg bg-muted border border-border text-foreground">
                       <Lock className="h-4 w-4" />
                     </div>
                     <div>
-                      <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">
+                      <Label className="text-foreground text-sm font-medium">
                         Encriptación Total
                       </Label>
                       <p className="text-muted-foreground text-xs mt-1">
@@ -431,11 +431,11 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
+                    <div className="p-2 rounded-lg bg-muted border border-border text-foreground">
                       <Eye className="h-4 w-4" />
                     </div>
                     <div>
-                      <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">
+                      <Label className="text-foreground text-sm font-medium">
                         Acceso Controlado
                       </Label>
                       <p className="text-muted-foreground text-xs mt-1">
@@ -447,11 +447,11 @@ export default function SettingsPage() {
 
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400">
+                    <div className="p-2 rounded-lg bg-muted border border-border text-foreground">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div>
-                      <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Auditoría</Label>
+                      <Label className="text-foreground text-sm font-medium">Auditoría</Label>
                       <p className="text-muted-foreground text-xs mt-1">
                         Registro detallado de todos los accesos y modificaciones.
                       </p>
@@ -459,11 +459,11 @@ export default function SettingsPage() {
                   </div>
 
                   <div className="flex items-start gap-3">
-                    <div className="p-2 rounded-lg bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400">
+                    <div className="p-2 rounded-lg bg-muted border border-border text-foreground">
                       <Database className="h-4 w-4" />
                     </div>
                     <div>
-                      <Label className="text-slate-700 dark:text-slate-200 text-sm font-medium">Respaldos Diarios</Label>
+                      <Label className="text-foreground text-sm font-medium">Respaldos Diarios</Label>
                       <p className="text-muted-foreground text-xs mt-1">
                         Backups automáticos con retención de 30 días.
                       </p>
@@ -477,10 +477,10 @@ export default function SettingsPage() {
 
         <div className="space-y-8">
           {/* Account Settings */}
-          <Card className="border-border bg-card shadow-sm overflow-hidden h-fit">
-            <CardHeader className="border-b border-slate-100 dark:border-slate-800 bg-muted">
-              <CardTitle className="text-foreground flex items-center gap-2">
-                <Shield className="h-5 w-5 text-purple-500" />
+          <Card className="border-border bg-card overflow-hidden h-fit">
+            <CardHeader className="border-b border-border bg-muted/30">
+              <CardTitle className="text-foreground flex items-center gap-2 text-base">
+                <Shield className="h-4 w-4 text-[#F49050]" />
                 Cuenta
               </CardTitle>
               <CardDescription className="text-muted-foreground">

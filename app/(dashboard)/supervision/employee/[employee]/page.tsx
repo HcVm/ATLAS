@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useMemo } from "react"
 import { ProgressiveList } from "@/components/progressive-list"
@@ -448,62 +449,39 @@ export default function EmployeeDetailPage() {
         mode="metrics"
         summary={
           stats && (
-            <div className="atlas-metrics">
-              <Card>
-                <CardContent className="flex items-center gap-3.5 p-5">
-                  <div className="atlas-symbol">
-                    <Target className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-medium text-muted-foreground">Total de Tareas</h3>
-                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.totalTasks}</p>
-                    {stats.avgCompletionTime > 0 && (
-                      <p className="text-xs text-muted-foreground tabular-nums">
-                        Prom. {stats.avgCompletionTime.toFixed(0)} min
-                      </p>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center gap-3.5 p-5">
-                  <div className="atlas-symbol">
-                    <CheckCircle className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-medium text-muted-foreground">Completadas</h3>
-                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.completedTasks}</p>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {stats.completionRate.toFixed(0)}% de cumplimiento
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center gap-3.5 p-5">
-                  <div className="atlas-symbol">
-                    <Timer className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-medium text-muted-foreground">Pendientes</h3>
-                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.pendingTasks}</p>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardContent className="flex items-center gap-3.5 p-5">
-                  <div className="atlas-symbol">
-                    <BarChart3 className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-medium text-muted-foreground">Vencidas</h3>
-                    <p className="text-2xl font-bold text-foreground tabular-nums">{stats.overdueTasks}</p>
-                  </div>
-                </CardContent>
-              </Card>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <ClarityFilterCard
+                label="Total de tareas"
+                value={stats.totalTasks}
+                note={stats.avgCompletionTime > 0 ? `Prom. ${stats.avgCompletionTime.toFixed(0)} min` : "En el período"}
+                tone="neutral"
+                active={statusFilter === "all"}
+                onClick={() => setStatusFilter("all")}
+              />
+              <ClarityFilterCard
+                label="Completadas"
+                value={stats.completedTasks}
+                note={`${stats.completionRate.toFixed(0)}% de cumplimiento`}
+                tone="emerald"
+                active={statusFilter === "completed"}
+                onClick={() => setStatusFilter("completed")}
+              />
+              <ClarityFilterCard
+                label="Pendientes"
+                value={stats.pendingTasks}
+                note="En curso o por iniciar"
+                tone="neutral"
+                active={statusFilter === "pending"}
+                onClick={() => setStatusFilter("pending")}
+              />
+              <ClarityFilterCard
+                label="Vencidas"
+                value={stats.overdueTasks}
+                note="Requieren atención"
+                tone={stats.overdueTasks > 0 ? "coral" : "neutral"}
+                active={statusFilter === "overdue"}
+                onClick={() => setStatusFilter("overdue")}
+              />
             </div>
           )
         }

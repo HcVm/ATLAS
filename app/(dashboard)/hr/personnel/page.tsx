@@ -353,12 +353,12 @@ export default function PersonnelPage() {
               {/* Controls Bar */}
               {/* Controls Bar */}
               <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-                  <div className="flex items-center bg-muted/50 p-1 rounded-lg border border-border/50 backdrop-blur-sm">
+                  <div className="flex items-center bg-muted/60 p-1 rounded-lg border border-border">
                       {[
                           { id: "all", label: "Todos", color: "text-foreground" },
-                          { id: "active", label: "Activos", color: "text-green-600" },
-                          { id: "on_leave", label: "Licencia", color: "text-yellow-600" },
-                          { id: "terminated", label: "Cesados", color: "text-red-600" }
+                          { id: "active", label: "Activos", color: "text-emerald-700 dark:text-emerald-400" },
+                          { id: "on_leave", label: "Licencia", color: "text-[#F49050]" },
+                          { id: "terminated", label: "Cesados", color: "text-foreground" }
                       ].map((tab) => (
                           <button
                               key={tab.id}
@@ -369,7 +369,7 @@ export default function PersonnelPage() {
                               {statusFilter === tab.id && (
                                   <motion.div
                                       layoutId="activeFilter"
-                                      className="absolute inset-0 bg-background rounded-md shadow-sm border border-border/50"
+                                      className="absolute inset-0 bg-card rounded-md border border-border"
                                       transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                                   />
                               )}
@@ -383,12 +383,12 @@ export default function PersonnelPage() {
                           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                           <Input
                               placeholder="Buscar por nombre, correo o área..."
-                              className="pl-9 bg-background/50 backdrop-blur-sm"
+                              className="pl-9 bg-card"
                               value={searchTerm}
                               onChange={(e) => setSearchTerm(e.target.value)}
                           />
                       </div>
-                      <div className="flex items-center bg-muted/50 p-1 rounded-md border border-border/50 backdrop-blur-sm">
+                      <div className="flex items-center bg-muted/60 p-1 rounded-md border border-border">
                           <Button
                               variant={viewMode === 'grid' ? 'secondary' : 'ghost'}
                               size="icon"
@@ -517,8 +517,8 @@ export default function PersonnelPage() {
 
                                           {/* Info Cards */}
                                           <div className="col-span-full w-full space-y-2 text-sm">
-                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
-                                                  <div className="p-1.5 rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400 shrink-0">
+                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/40 border border-border">
+                                                  <div className="p-1.5 rounded-lg bg-background border border-border text-foreground shrink-0">
                                                       <Building2 className="h-3.5 w-3.5" />
                                                   </div>
                                                   <div className="flex-1 min-w-0">
@@ -529,8 +529,8 @@ export default function PersonnelPage() {
                                                   </div>
                                               </div>
 
-                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted border border-slate-100 dark:border-slate-800/50">
-                                                  <div className="p-1.5 rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 shrink-0">
+                                              <div className="flex items-center gap-3 p-2.5 rounded-xl bg-muted/40 border border-border">
+                                                  <div className="p-1.5 rounded-lg bg-background border border-border text-foreground shrink-0">
                                                       <Mail className="h-3.5 w-3.5" />
                                                   </div>
                                                   <div className="flex-1 min-w-0">

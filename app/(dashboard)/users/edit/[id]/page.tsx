@@ -1,5 +1,6 @@
 "use client"
 
+import { ClarityFormHeader } from "@/components/ui/clarity-form"
 import { Workbench } from "@/components/ui/workbench"
 import type React from "react"
 
@@ -217,29 +218,19 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2 min-w-0">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => router.push("/users")}
-            className="text-muted-foreground hover:text-foreground -ml-2"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a Usuarios
+      <ClarityFormHeader
+        backHref="/users"
+        backLabel="Volver a usuarios"
+        eyebrow="Administración"
+        title="Editar usuario"
+        description={`${user.full_name} · ${user.email}`}
+        actions={
+          <Button variant="outline" size="sm" onClick={fetchCompanies} className="shrink-0">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Recargar empresas
           </Button>
-          <div>
-            <h1 className="atlas-heading text-foreground">Editar Usuario</h1>
-            <p className="text-muted-foreground mt-1 break-all">
-              {user.full_name} · {user.email}
-            </p>
-          </div>
-        </div>
-        <Button variant="outline" size="sm" onClick={fetchCompanies} className="shrink-0">
-          <RefreshCw className="h-4 w-4 mr-2" />
-          Recargar empresas
-        </Button>
-      </div>
+        }
+      />
 
       {error && (
         <Alert variant="destructive">

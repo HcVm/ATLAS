@@ -106,96 +106,79 @@ export default function ManualOperationsPage() {
         />
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <motion.div variants={itemVariants}>
-           <Card className="h-full bg-card overflow-hidden group hover:shadow-md transition-all duration-300">
-             <div className="h-2 w-full bg-gradient-to-r from-indigo-500 to-purple-500" />
-             <CardHeader>
-               <div className="mb-4 p-3 bg-accent w-fit rounded-xl">
-                 <FileText className="h-8 w-8 text-primary" />
-               </div>
-               <CardTitle className="text-xl text-foreground">Cartas CCI Manuales</CardTitle>
-               <CardDescription className="text-slate-500">
-                 Generación libre de documentos de acreditación bancaria
-               </CardDescription>
-             </CardHeader>
-             <CardContent className="space-y-6">
-               <div className="bg-muted rounded-xl p-4 border border-slate-100 dark:border-slate-800">
-                 <p className="text-sm text-muted-foreground mb-3 font-medium">
-                   Funcionalidades principales:
-                 </p>
-                 <ul className="space-y-3">
-                   {[
-                     "Ingreso manual de datos del cliente (Razón Social, RUC)",
-                     "Selección flexible de tipo de orden (OCAM / OC)",
-                     "Control de visibilidad de campos (SIAF, Orden Física)",
-                     "Formato estandarizado idéntico al automático"
-                   ].map((item, i) => (
-                     <li key={i} className="flex items-start gap-3 text-sm text-slate-500">
-                       <CheckCircle2 className="h-4 w-4 text-emerald-500 mt-0.5 shrink-0" />
-                       <span>{item}</span>
-                     </li>
-                   ))}
-                 </ul>
-               </div>
-               <Button
-                 className="w-full rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground dark:bg-slate-100 dark:text-slate-900"
-                 onClick={() => setShowNewCCIDialog(true)}
-               >
-                 Comenzar Proceso <Plus className="h-4 w-4 ml-2" />
-               </Button>
-             </CardContent>
-           </Card>
+          <Card className="h-full border-border bg-card overflow-hidden">
+            <CardHeader>
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/40">
+                <FileText className="h-5 w-5 text-[#F49050]" />
+              </div>
+              <CardTitle className="text-lg text-foreground">Cartas CCI manuales</CardTitle>
+              <CardDescription>
+                Generación libre de documentos de acreditación bancaria sin vínculo a venta.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <ul className="space-y-2.5 rounded-xl border border-border bg-muted/30 p-4">
+                {[
+                  "Ingreso manual de datos del cliente (Razón Social, RUC)",
+                  "Selección flexible de tipo de orden (OCAM / OC)",
+                  "Control de visibilidad de campos (SIAF, Orden Física)",
+                  "Formato estandarizado idéntico al automático",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2.5 text-sm text-muted-foreground">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button className="w-full rounded-xl" onClick={() => setShowNewCCIDialog(true)}>
+                <Plus className="mr-1.5 h-4 w-4" />
+                Crear carta CCI manual
+              </Button>
+            </CardContent>
+          </Card>
         </motion.div>
 
         <motion.div variants={itemVariants}>
-           <Card className="h-full border-none shadow-lg bg-muted backdrop-blur-md">
-             <CardHeader>
-               <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 w-fit rounded-xl">
-                 <Info className="h-8 w-8 text-blue-600 dark:text-blue-400" />
-               </div>
-               <CardTitle className="text-xl text-foreground">Guía de Uso</CardTitle>
-               <CardDescription>
-                 ¿Cuándo utilizar operaciones manuales?
-               </CardDescription>
-             </CardHeader>
-             <CardContent className="space-y-6">
-               <div className="space-y-4">
-                 <div className="flex gap-4 p-4 rounded-xl bg-card shadow-sm border border-slate-100 dark:border-slate-700">
-                   <div className="shrink-0">
-                     <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600">1</span>
-                   </div>
-                   <div>
-                     <h4 className="font-semibold text-foreground text-sm">Clientes sin Venta Registrada</h4>
-                     <p className="text-sm text-slate-500 mt-1">
-                       Ideal para adelantar documentación administrativa antes de formalizar la venta en el sistema.
-                     </p>
-                   </div>
-                 </div>
-
-                 <div className="flex gap-4 p-4 rounded-xl bg-card shadow-sm border border-slate-100 dark:border-slate-700">
-                   <div className="shrink-0">
-                     <span className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-sm font-bold text-slate-600">2</span>
-                   </div>
-                   <div>
-                     <h4 className="font-semibold text-foreground text-sm">Correcciones Específicas</h4>
-                     <p className="text-sm text-slate-500 mt-1">
-                       Cuando se requiere una carta con datos ligeramente diferentes a la venta original por solicitud de la entidad.
-                     </p>
-                   </div>
-                 </div>
-
-                 <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-900/10 border border-amber-100 dark:border-amber-800/30">
-                   <h4 className="font-semibold text-amber-800 dark:text-amber-200 text-sm mb-2 flex items-center gap-2">
-                     <AlertTriangle className="h-4 w-4" /> Datos Requeridos
-                   </h4>
-                   <p className="text-sm text-amber-700 dark:text-amber-300/80">
-                     Ten a la mano: Razón Social, RUC, Dirección Fiscal, Tipo y Número de Orden.
-                   </p>
-                 </div>
-               </div>
-             </CardContent>
-           </Card>
+          <Card className="h-full border-border bg-card">
+            <CardHeader>
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/40">
+                <Info className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <CardTitle className="text-lg text-foreground">Guía de uso</CardTitle>
+              <CardDescription>¿Cuándo utilizar operaciones manuales?</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex gap-3 rounded-xl border border-border bg-background p-4">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted/60 text-xs font-semibold text-foreground">1</span>
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground">Clientes sin venta registrada</h4>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    Adelanta documentación administrativa antes de formalizar la venta en el sistema.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-3 rounded-xl border border-border bg-background p-4">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border bg-muted/60 text-xs font-semibold text-foreground">2</span>
+                <div>
+                  <h4 className="text-sm font-semibold text-foreground">Correcciones específicas</h4>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                    Genera una carta con datos ajustados según solicitud de la entidad.
+                  </p>
+                </div>
+              </div>
+              <div className="rounded-xl border border-[#F49050]/30 bg-[#F49050]/10 p-4">
+                <h4 className="mb-1 flex items-center gap-2 text-xs font-semibold text-foreground">
+                  <AlertTriangle className="h-3.5 w-3.5 text-[#C2410C] dark:text-[#FDBA74]" />
+                  Datos requeridos
+                </h4>
+                <p className="text-xs text-muted-foreground">
+                  Ten a la mano: Razón Social, RUC, Dirección Fiscal, Tipo y Número de Orden.
+                </p>
+              </div>
+            </CardContent>
+          </Card>
         </motion.div>
       </div>
     </motion.div>

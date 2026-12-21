@@ -267,9 +267,9 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
 
           <div className="relative group">
             <Label htmlFor="movement-attachments" className="cursor-pointer block">
-              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/30 dark:hover:bg-indigo-900/10 transition-all duration-300 bg-muted">
-                <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                  <Upload className="h-6 w-6 text-primary" />
+              <div className="border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-[#F49050]/60 hover:bg-muted/40 transition-colors bg-muted/25">
+                <div className="w-11 h-11 bg-background border border-border rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Upload className="h-5 w-5 text-foreground" />
                 </div>
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
                   Click para subir archivos
@@ -322,7 +322,7 @@ export function MovementForm({ documentId, currentDepartmentId, onComplete }: Mo
         <Button
           type="submit"
           disabled={loading || uploadingAttachments}
-          className="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg shadow-primary/10 text-base font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full h-11"
         >
           {loading || uploadingAttachments ? (
             <>

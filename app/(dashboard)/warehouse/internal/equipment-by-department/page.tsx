@@ -306,7 +306,7 @@ function FloorPlanVisualization({
     <TooltipProvider>
       <div className="relative flex flex-col gap-2">
         {/* SVG del plano */}
-        <div className="relative bg-card rounded-lg border-2 border-border p-3 overflow-visible backdrop-blur-sm">
+        <div className="relative bg-card rounded-lg border border-border p-3 overflow-visible">
           <svg
             viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
             className="w-full h-full"
@@ -430,7 +430,7 @@ function FloorPlanVisualization({
                 top: mousePosition.y + 10,
               }}
             >
-              <div className="bg-black/95 text-white rounded-lg shadow-2xl px-3 py-2 text-xs font-medium border border-white/10 backdrop-blur-xl">
+              <div className="bg-zinc-950 text-white rounded-lg shadow-lg px-3 py-2 text-xs font-medium border border-zinc-800">
                 {hoveredItem.startsWith("ws-") && (
                   <>
                     <div className="text-emerald-400 font-bold mb-1">
@@ -783,7 +783,7 @@ export default function EquipmentByDepartmentPage() {
             {departmentStats.map((dept) => (
               <Card
                 key={dept.id}
-                className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden cursor-pointer h-fit hover:scale-[1.02]"
+                className="group hover:border-foreground/30 transition-colors bg-card overflow-hidden cursor-pointer h-fit"
                 onClick={() => setSelectedDept(dept.id)}
               >
                 <CardHeader className="pb-3">
@@ -804,67 +804,58 @@ export default function EquipmentByDepartmentPage() {
 
             {/* Unassigned Equipment Card */}
             {unassignedCount > 0 && (
-              <Card className="bg-amber-50/80 dark:bg-amber-950/30 border-none hover:shadow-lg transition-shadow h-fit backdrop-blur-md">
+              <Card className="bg-card border border-[#F49050]/40 h-fit">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-base text-amber-900 dark:text-amber-100">Sin Asignar</CardTitle>
-                  <CardDescription className="text-xs text-amber-800 dark:text-amber-200">
-                    {unassignedCount} pendientes
+                  <CardTitle className="text-base text-foreground flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                    Sin asignar
+                  </CardTitle>
+                  <CardDescription className="text-xs text-muted-foreground tabular-nums">
+                    {unassignedCount} equipos pendientes
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="pb-3">
                   <Button
                     size="sm"
                     variant="outline"
-                    className="w-full text-xs bg-amber-100 dark:bg-amber-900/50 hover:bg-amber-200 dark:hover:bg-amber-800 border-amber-200 dark:border-amber-800"
+                    className="w-full text-xs"
                     onClick={() => setSelectedDept("unassigned")}
                   >
-                    Ver Equipos
+                    Ver equipos
                   </Button>
                 </CardContent>
               </Card>
             )}
           </motion.div>
       }>
-        {/* Filters */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card">
-            <CardHeader>
-              <CardTitle>Buscar y Filtrar</CardTitle>
-              <CardDescription>Encuentra equipos específicos por nombre, código o serial</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex gap-4 flex-col sm:flex-row">
-                <div className="flex-1">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      placeholder="Buscar por nombre, código o serial..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-9 bg-white/50 dark:bg-slate-800/50 border-border"
-                    />
+        {/* Inline Filter Strip */}
+        <motion.div variants={itemVariants} className="flex gap-3 flex-col sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar por nombre, código o serial..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-9 bg-card"
+            />
+          </div>
+          <Select value={selectedDept} onValueChange={setSelectedDept}>
+            <SelectTrigger className="w-full sm:w-[250px] bg-card">
+              <SelectValue placeholder="Todos los departamentos" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todos los departamentos</SelectItem>
+              {unassignedCount > 0 && <SelectItem value="unassigned">Sin asignar</SelectItem>}
+              {departmentStats.map((dept) => (
+                <SelectItem key={dept.id} value={dept.id}>
+                  <div className="flex items-center gap-2">
+                    <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: dept.color || "#71717A" }} />
+                    {dept.name} ({dept.count})
                   </div>
-                </div>
-                <Select value={selectedDept} onValueChange={setSelectedDept}>
-                  <SelectTrigger className="w-full sm:w-[250px] bg-white/50 dark:bg-slate-800/50 border-border">
-                    <SelectValue placeholder="Todos los departamentos" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos los departamentos</SelectItem>
-                    {unassignedCount > 0 && <SelectItem value="unassigned">Sin asignar</SelectItem>}
-                    {departmentStats.map((dept) => (
-                      <SelectItem key={dept.id} value={dept.id}>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full" style={{ backgroundColor: dept.color || "#3b82f6" }} />
-                          {dept.name} ({dept.count})
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </motion.div>
 
         {/* Equipment Table */}

@@ -249,32 +249,12 @@ export default function SupervisionPage() {
         }
       />
 
-      <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-muted backdrop-blur-sm p-1 rounded-xl">
-          <TabsTrigger
-            value="overview"
-            className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all"
-          >
-            Vista General
-          </TabsTrigger>
-          <TabsTrigger
-            value="boards"
-            className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all"
-          >
-            Pizarrones
-          </TabsTrigger>
-          <TabsTrigger
-            value="analytics"
-            className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all"
-          >
-            Análisis
-          </TabsTrigger>
-          <TabsTrigger
-            value="alerts"
-            className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all"
-          >
-            Alertas
-          </TabsTrigger>
+      <Tabs defaultValue="overview" className="space-y-5">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="overview">Vista General</TabsTrigger>
+          <TabsTrigger value="boards">Pizarrones</TabsTrigger>
+          <TabsTrigger value="analytics">Análisis</TabsTrigger>
+          <TabsTrigger value="alerts">Alertas</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6">

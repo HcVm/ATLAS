@@ -20,6 +20,7 @@ import Link from "next/link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { InternalCategoryCreatorDialog } from "@/components/ui/internal-category-creator-dialog"
 import { ProductSimilarityDialog } from "@/components/product-similarity-dialog"
+import { ClarityFormHeader, ClarityFormSection, ClarityFormFooter } from "@/components/ui/clarity-form"
 
 interface FixedAssetAccount {
   id: string
@@ -341,16 +342,14 @@ export default function NewFixedAssetPage() {
       animate="visible"
       className="min-w-0 space-y-6 w-full"
     >
-      <motion.div variants={itemVariants} className="flex flex-col items-start gap-3">
-        <Button variant="outline" asChild className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm border-gray-200 dark:border-slate-700">
-          <Link href="/warehouse/internal/fixed-assets">
-            <ChevronLeft className="h-4 w-4 mr-2" />
-            Volver a Activos Fijos
-          </Link>
-        </Button>
-        <h1 className="tracking-tight text-foreground atlas-heading">
-          Nuevo Activo Fijo
-        </h1>
+      <motion.div variants={itemVariants}>
+        <ClarityFormHeader
+          backHref="/warehouse/internal/fixed-assets"
+          backLabel="Volver a Activos Fijos"
+          eyebrow="Almacén Interno · Patrimonio"
+          title="Nuevo activo fijo"
+          description="Registra el bien, sus valores contables y la integración con inventario interno."
+        />
       </motion.div>
 
       <ProductSimilarityDialog
@@ -363,266 +362,283 @@ export default function NewFixedAssetPage() {
         onUseExisting={handleUseExistingProduct}
       />
 
-      <form onSubmit={handleSubmit} className="atlas-book">
-        <div className="atlas-editor">
-          {/* Información básica */}
-          <motion.div variants={itemVariants} className="lg:col-span-2 space-y-6">
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
-              <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-                <CardTitle className="text-lg font-bold text-foreground">Información del Activo</CardTitle>
-                <CardDescription>Datos básicos del activo fijo</CardDescription>
-              </CardHeader>
-              <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Nombre del Activo *
-                    </Label>
-                    <Input
-                      id="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="Ej: Laptop HP ProBook 450 G9"
-                      required
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="account_id" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Cuenta Contable *
-                    </Label>
-                    <Select value={formData.account_id} onValueChange={handleAccountChange} required>
-                      <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
-                        <SelectValue placeholder="Seleccionar cuenta" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {accounts.map((account) => (
-                          <SelectItem key={account.id} value={account.id}>
-                            {account.code} - {account.name} ({account.depreciation_rate}%)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label htmlFor="description" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Descripción
-                    </Label>
-                    <Textarea
-                      id="description"
-                      value={formData.description}
-                      onChange={handleChange}
-                      placeholder="Descripción detallada del activo"
-                      rows={3}
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="current_location" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Ubicación
-                    </Label>
-                    <Input
-                      id="current_location"
-                      value={formData.current_location}
-                      onChange={handleChange}
-                      placeholder="Ej: Oficina Principal, Piso 2"
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="assigned_department_id" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Departamento Asignado
-                    </Label>
-                    <Select
-                      value={formData.assigned_department_id}
-                      onValueChange={(value) => handleSelectChange("assigned_department_id", value)}
-                    >
-                      <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20">
-                        <SelectValue placeholder="Seleccionar departamento" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {departments.map((dept) => (
-                          <SelectItem key={dept.id} value={dept.id}>
-                            {dept.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="acquisition_date" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Fecha de Adquisición *
-                    </Label>
-                    <Input
-                      id="acquisition_date"
-                      type="date"
-                      value={formData.acquisition_date}
-                      onChange={handleChange}
-                      required
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="invoice_number" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Número de Factura
-                    </Label>
-                    <Input
-                      id="invoice_number"
-                      value={formData.invoice_number}
-                      onChange={handleChange}
-                      placeholder="Ej: F001-0944"
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="supplier_ruc" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      RUC Proveedor
-                    </Label>
-                    <Input
-                      id="supplier_ruc"
-                      value={formData.supplier_ruc}
-                      onChange={handleChange}
-                      placeholder="Ej: 20123456789"
-                      maxLength={11}
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="supplier_name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Nombre Proveedor
-                    </Label>
-                    <Input
-                      id="supplier_name"
-                      value={formData.supplier_name}
-                      onChange={handleChange}
-                      placeholder="Ej: Tech Solutions S.A.C."
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+      <form onSubmit={handleSubmit} className="space-y-8">
+        <ClarityFormSection
+          variant="split"
+          title="Información del activo"
+          description="Identificación, cuenta contable, ubicación física y datos de la factura del proveedor."
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2 space-y-1.5">
+              <Label htmlFor="name">Nombre del activo *</Label>
+              <Input
+                id="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Ej: Laptop HP ProBook 450 G9"
+                required
+              />
+            </div>
+            <div className="md:col-span-2 space-y-1.5">
+              <Label htmlFor="account_id">Cuenta contable *</Label>
+              <Select value={formData.account_id} onValueChange={handleAccountChange} required>
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar cuenta" />
+                </SelectTrigger>
+                <SelectContent>
+                  {accounts.map((account) => (
+                    <SelectItem key={account.id} value={account.id}>
+                      {account.code} - {account.name} ({account.depreciation_rate}%)
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="md:col-span-2 space-y-1.5">
+              <Label htmlFor="description">Descripción</Label>
+              <Textarea
+                id="description"
+                value={formData.description}
+                onChange={handleChange}
+                placeholder="Descripción detallada del activo"
+                rows={3}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="current_location">Ubicación</Label>
+              <Input
+                id="current_location"
+                value={formData.current_location}
+                onChange={handleChange}
+                placeholder="Ej: Oficina Principal, Piso 2"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="assigned_department_id">Departamento asignado</Label>
+              <Select
+                value={formData.assigned_department_id}
+                onValueChange={(value) => handleSelectChange("assigned_department_id", value)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Seleccionar departamento" />
+                </SelectTrigger>
+                <SelectContent>
+                  {departments.map((dept) => (
+                    <SelectItem key={dept.id} value={dept.id}>
+                      {dept.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="acquisition_date">Fecha de adquisición *</Label>
+              <Input
+                id="acquisition_date"
+                type="date"
+                value={formData.acquisition_date}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="invoice_number">Número de factura</Label>
+              <Input
+                id="invoice_number"
+                value={formData.invoice_number}
+                onChange={handleChange}
+                placeholder="Ej: F001-0944"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="supplier_ruc">RUC proveedor</Label>
+              <Input
+                id="supplier_ruc"
+                value={formData.supplier_ruc}
+                onChange={handleChange}
+                placeholder="Ej: 20123456789"
+                maxLength={11}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="supplier_name">Nombre proveedor</Label>
+              <Input
+                id="supplier_name"
+                value={formData.supplier_name}
+                onChange={handleChange}
+                placeholder="Ej: Tech Solutions S.A.C."
+              />
+            </div>
+          </div>
+        </ClarityFormSection>
 
-          {/* Resumen de depreciación */}
-          <motion.div variants={itemVariants} className="col-span-full">
-            <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm h-full">
-              <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-                <CardTitle className="text-lg font-bold text-foreground">Resumen de Depreciación</CardTitle>
-                <CardDescription>Cálculo estimado basado en los datos ingresados</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4 p-6">
-                {selectedAccount && (
-                  <Alert className="bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800">
-                    <Info className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <AlertDescription className="text-blue-800 dark:text-blue-200">
-                      <strong>{selectedAccount.code}</strong>
-                      <br />
-                      Tasa: {selectedAccount.depreciation_rate}% anual
-                      <br />
-                      Vida útil: {selectedAccount.useful_life_years} años
-                    </AlertDescription>
-                  </Alert>
-                )}
+        <ClarityFormSection
+          variant="split"
+          title="Valores contables y resumen"
+          description="El costo total y la depreciación mensual estimada se calculan automáticamente según tus importes."
+        >
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="initial_balance">Saldos iniciales (S/)</Label>
+                <Input
+                  id="initial_balance"
+                  type="number"
+                  step="0.01"
+                  value={formData.initial_balance}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  min="0"
+                />
+                <p className="text-xs text-muted-foreground">Valor de activos existentes</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="purchases">Compras del período (S/)</Label>
+                <Input
+                  id="purchases"
+                  type="number"
+                  step="0.01"
+                  value={formData.purchases}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  min="0"
+                />
+                <p className="text-xs text-muted-foreground">Adquisiciones nuevas</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="acquisition_cost">Costo directo (S/)</Label>
+                <Input
+                  id="acquisition_cost"
+                  type="number"
+                  step="0.01"
+                  value={formData.acquisition_cost}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  min="0"
+                />
+                <p className="text-xs text-muted-foreground">Otros costos directos</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="salvage_value">Valor residual (S/)</Label>
+                <Input
+                  id="salvage_value"
+                  type="number"
+                  step="0.01"
+                  value={formData.salvage_value}
+                  onChange={handleChange}
+                  placeholder="0.00"
+                  min="0"
+                />
+                <p className="text-xs text-muted-foreground">Valor al final de vida útil</p>
+              </div>
+            </div>
 
-                <div className="space-y-3">
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Costo Total:</span>
-                    <span className="font-semibold text-foreground">
-                      S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Costo Unitario:</span>
-                    <span className="font-semibold text-foreground">
-                      S/ {unitCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Cantidad:</span>
-                    <span className="font-semibold text-foreground">{formData.quantity} unidad(es)</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Valor Residual:</span>
-                    <span className="font-semibold text-foreground">
-                      S/{" "}
-                      {(Number.parseFloat(formData.salvage_value) || 0).toLocaleString("es-PE", {
-                        minimumFractionDigits: 2,
-                      })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Base Depreciable:</span>
-                    <span className="font-semibold text-foreground">
-                      S/{" "}
-                      {(totalCost - (Number.parseFloat(formData.salvage_value) || 0)).toLocaleString("es-PE", {
-                        minimumFractionDigits: 2,
-                      })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-gray-100 dark:border-slate-800">
-                    <span className="text-muted-foreground">Tasa Anual:</span>
-                    <span className="font-semibold text-foreground">{formData.depreciation_rate || 0}%</span>
-                  </div>
-                  <div className="flex justify-between py-2 bg-orange-50 dark:bg-orange-900/20 rounded-lg px-3 border border-orange-100 dark:border-orange-800">
-                    <span className="text-orange-700 dark:text-orange-300 font-medium">Depre. Mensual Est.:</span>
-                    <span className="font-bold text-orange-600 dark:text-orange-400">
-                      S/ {estimatedMonthlyDep.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
-                    </span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </div>
+            {selectedAccount && (
+              <Alert className="bg-muted/40 border-border">
+                <Info className="h-4 w-4 text-[#F49050]" />
+                <AlertDescription className="text-foreground">
+                  <span className="font-mono font-semibold">{selectedAccount.code}</span> · Tasa:{" "}
+                  <span className="tabular-nums font-medium">{selectedAccount.depreciation_rate}%</span> anual · Vida útil:{" "}
+                  <span className="tabular-nums font-medium">{selectedAccount.useful_life_years} años</span>
+                </AlertDescription>
+              </Alert>
+            )}
 
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm border-blue-200 dark:border-blue-900">
-            <CardHeader className="bg-blue-50/50 dark:bg-blue-900/20 border-b border-blue-100 dark:border-blue-900">
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-blue-100 dark:bg-blue-900/40 rounded-lg">
-                    <Package className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-lg font-bold text-foreground">Integración con Inventario Interno</CardTitle>
-                    <CardDescription>
-                      Registra automáticamente el activo en el inventario interno con números de serie únicos
-                    </CardDescription>
-                  </div>
+            <div className="rounded-xl border border-border bg-muted/25 divide-y divide-border text-sm">
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Costo total</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  S/ {totalCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Costo unitario</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  S/ {unitCost.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Cantidad</span>
+                <span className="font-semibold tabular-nums text-foreground">{formData.quantity} unidad(es)</span>
+              </div>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Valor residual</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  S/{" "}
+                  {(Number.parseFloat(formData.salvage_value) || 0).toLocaleString("es-PE", {
+                    minimumFractionDigits: 2,
+                  })}
+                </span>
+              </div>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Base depreciable</span>
+                <span className="font-semibold tabular-nums text-foreground">
+                  S/{" "}
+                  {(totalCost - (Number.parseFloat(formData.salvage_value) || 0)).toLocaleString("es-PE", {
+                    minimumFractionDigits: 2,
+                  })}
+                </span>
+              </div>
+              <div className="flex justify-between px-4 py-2.5">
+                <span className="text-muted-foreground">Tasa anual</span>
+                <span className="font-semibold tabular-nums text-foreground">{formData.depreciation_rate || 0}%</span>
+              </div>
+              <div className="flex justify-between items-center px-4 py-3 bg-card rounded-b-xl">
+                <span className="font-medium text-foreground flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#F49050]" />
+                  Depreciación mensual est.
+                </span>
+                <span className="font-bold tabular-nums text-foreground">
+                  S/ {estimatedMonthlyDep.toLocaleString("es-PE", { minimumFractionDigits: 2 })}
+                </span>
+              </div>
+            </div>
+          </div>
+        </ClarityFormSection>
+
+        <ClarityFormSection
+          variant="split"
+          title="Integración con inventario interno"
+          description="Registra automáticamente el activo en el inventario interno con números de serie únicos."
+        >
+          <div className="space-y-5">
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-border bg-muted/25 p-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
+                  <Package className="h-4 w-4" />
                 </div>
-                <div className="flex w-fit shrink-0 items-center gap-3 rounded-full border bg-card px-3 py-2">
-                  <Label htmlFor="create_inventory_product" className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">
-                    Crear en inventario
+                <div className="min-w-0">
+                  <Label htmlFor="create_inventory_product" className="text-sm font-medium text-foreground cursor-pointer">
+                    Crear en inventario interno
                   </Label>
-                  <Switch
-                    id="create_inventory_product"
-                    checked={formData.create_inventory_product}
-                    onCheckedChange={(checked) =>
-                      setFormData((prev) => ({ ...prev, create_inventory_product: checked }))
-                    }
-                  />
+                  <p className="text-xs text-muted-foreground">
+                    Genera series correlativas y vincula el activo al catálogo interno.
+                  </p>
                 </div>
               </div>
-            </CardHeader>
+              <Switch
+                id="create_inventory_product"
+                checked={formData.create_inventory_product}
+                onCheckedChange={(checked) =>
+                  setFormData((prev) => ({ ...prev, create_inventory_product: checked }))
+                }
+              />
+            </div>
+
             {formData.create_inventory_product && (
-              <CardContent className="pt-6">
-                <Alert className="mb-6 bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800 text-blue-800 dark:text-blue-200">
-                  <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <AlertTitle className="font-semibold">Detección Inteligente de Duplicados</AlertTitle>
-                  <AlertDescription className="text-blue-700 dark:text-blue-300">
+              <div className="space-y-4">
+                <Alert className="bg-muted/35 border-border">
+                  <AlertCircle className="h-4 w-4 text-[#F49050]" />
+                  <AlertTitle className="font-medium text-foreground">Detección inteligente de duplicados</AlertTitle>
+                  <AlertDescription className="text-muted-foreground">
                     El sistema verificará si existe un producto similar antes de crear uno nuevo. Podrás elegir agregar
                     stock al producto existente o crear uno independiente.
                   </AlertDescription>
                 </Alert>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div>
-                    <Label htmlFor="quantity" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Cantidad de Unidades *
-                    </Label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="quantity">Unidades *</Label>
                     <Input
                       id="quantity"
                       type="number"
@@ -631,14 +647,11 @@ export default function NewFixedAssetPage() {
                       onChange={handleChange}
                       placeholder="1"
                       required={formData.create_inventory_product}
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
                     />
-                    <p className="text-xs text-muted-foreground mt-1">Número de unidades según factura</p>
+                    <p className="text-xs text-muted-foreground">Según factura</p>
                   </div>
-                  <div>
-                    <Label htmlFor="category_id" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Categoría de Producto *
-                    </Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="category_id">Categoría *</Label>
                     <Select
                       value={formData.category_id}
                       onValueChange={(value) => handleSelectChange("category_id", value)}
@@ -646,14 +659,14 @@ export default function NewFixedAssetPage() {
                       onOpenChange={setCategorySelectOpen}
                       required={formData.create_inventory_product}
                     >
-                      <SelectTrigger className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5">
+                      <SelectTrigger>
                         <SelectValue placeholder="Seleccionar categoría" />
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map((category) => (
                           <SelectItem key={category.id} value={category.id}>
                             <div className="flex items-center gap-2">
-                              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: category.color || "#ccc" }} />
+                              <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: category.color || "#71717A" }} />
                               {category.name}
                             </div>
                           </SelectItem>
@@ -673,170 +686,71 @@ export default function NewFixedAssetPage() {
                         )}
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-muted-foreground mt-1">Categoría para organizar en inventario</p>
                   </div>
-                  <div>
-                    <Label htmlFor="unit_of_measure" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                      Unidad de Medida
-                    </Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="unit_of_measure">Unidad de medida</Label>
                     <Input
                       id="unit_of_measure"
                       value={formData.unit_of_measure}
                       onChange={handleChange}
                       placeholder="unidad"
-                      className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
                     />
                   </div>
                 </div>
 
-                <div className="mt-6 p-4 bg-gray-50 dark:bg-slate-800/50 rounded-lg border border-gray-200 dark:border-slate-700">
-                  <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-2 text-sm">Formato de Series Generadas:</h4>
-                  <code className="text-sm bg-card px-3 py-1.5 rounded border border-gray-200 dark:border-slate-700 font-mono text-muted-foreground block w-fit">
+                <div className="rounded-xl border border-border bg-muted/25 p-4 space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">Formato de series generadas</p>
+                  <code className="text-xs bg-background px-2.5 py-1.5 rounded-md border border-border font-mono text-foreground block w-fit">
                     [CÓDIGO_PRODUCTO]-AF[AÑO][CORR_ACTIVO]-S[CORR_SERIE]
                   </code>
-                  <p className="text-xs text-muted-foreground mt-2">Ejemplo: ARMTEC2025001-AF20250001-S0001</p>
+                  <p className="text-xs text-muted-foreground font-mono">Ejemplo: ARMTEC2025001-AF20250001-S0001</p>
                 </div>
-              </CardContent>
+              </div>
             )}
-          </Card>
-        </motion.div>
+          </div>
+        </ClarityFormSection>
 
-        {/* Valores contables */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
-            <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-              <CardTitle className="text-lg font-bold text-foreground">Valores Contables</CardTitle>
-              <CardDescription>
-                Ingresa los valores de adquisición del activo. El costo total se calculará automáticamente.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-4 gap-6 p-6">
-              <div>
-                <Label htmlFor="initial_balance" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Saldos Iniciales (S/)
-                </Label>
-                <Input
-                  id="initial_balance"
-                  type="number"
-                  step="0.01"
-                  value={formData.initial_balance}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  min="0"
-                  className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Valor de activos existentes</p>
-              </div>
-              <div>
-                <Label htmlFor="purchases" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Compras del Período (S/)
-                </Label>
-                <Input
-                  id="purchases"
-                  type="number"
-                  step="0.01"
-                  value={formData.purchases}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  min="0"
-                  className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Adquisiciones nuevas</p>
-              </div>
-              <div>
-                <Label htmlFor="acquisition_cost" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Costo Directo (S/)
-                </Label>
-                <Input
-                  id="acquisition_cost"
-                  type="number"
-                  step="0.01"
-                  value={formData.acquisition_cost}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  min="0"
-                  className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Otros costos directos</p>
-              </div>
-              <div>
-                <Label htmlFor="salvage_value" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Valor Residual (S/)
-                </Label>
-                <Input
-                  id="salvage_value"
-                  type="number"
-                  step="0.01"
-                  value={formData.salvage_value}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  min="0"
-                  className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
-                />
-                <p className="text-xs text-muted-foreground mt-1">Valor al final de vida útil</p>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+        <ClarityFormSection
+          variant="split"
+          title="Configuración de depreciación"
+          description="La tasa se establece automáticamente según la cuenta contable seleccionada."
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="depreciation_rate">Tasa de depreciación anual (%)</Label>
+              <Input
+                id="depreciation_rate"
+                type="number"
+                step="0.01"
+                value={formData.depreciation_rate}
+                onChange={handleChange}
+                placeholder="10.00"
+                min="0"
+                max="100"
+              />
+              <p className="text-xs text-muted-foreground">
+                Según normativa peruana de la Ley del Impuesto a la Renta
+              </p>
+            </div>
+            <div className="rounded-xl border border-border bg-muted/25 p-4 space-y-2">
+              <h4 className="font-medium text-foreground text-xs uppercase tracking-wider">Tasas referenciales (Perú)</h4>
+              <ul className="text-xs text-muted-foreground space-y-1 tabular-nums">
+                <li>Edificios: 5% anual (desde 01-01-2010)</li>
+                <li>Vehículos de transporte: 20%</li>
+                <li>Maquinaria y equipo: 10%</li>
+                <li>Equipos de cómputo: 25%</li>
+                <li>Muebles y enseres: 10%</li>
+                <li>Otros bienes: 10%</li>
+              </ul>
+            </div>
+          </div>
+        </ClarityFormSection>
 
-        {/* Configuración de depreciación */}
-        <motion.div variants={itemVariants}>
-          <Card className="bg-card border-white/20 dark:border-slate-800 shadow-sm">
-            <CardHeader className="bg-gray-50/50 dark:bg-slate-800/50 border-b border-gray-100 dark:border-slate-800">
-              <CardTitle className="text-lg font-bold text-foreground">Configuración de Depreciación</CardTitle>
-              <CardDescription>
-                La tasa se establece automáticamente según la cuenta contable seleccionada
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-              <div>
-                <Label htmlFor="depreciation_rate" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                  Tasa de Depreciación Anual (%)
-                </Label>
-                <Input
-                  id="depreciation_rate"
-                  type="number"
-                  step="0.01"
-                  className="bg-white/50 dark:bg-slate-800/50 border-gray-200 dark:border-slate-700 focus:ring-blue-500/20 mt-1.5"
-                  value={formData.depreciation_rate}
-                  onChange={handleChange}
-                  placeholder="10.00"
-                  min="0"
-                  max="100"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Según normativa peruana de la Ley del Impuesto a la Renta
-                </p>
-              </div>
-              <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900 rounded-lg">
-                <h4 className="font-semibold text-blue-900 dark:text-blue-200 mb-2 text-sm">Tasas de Depreciación (Perú)</h4>
-                <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-1">
-                  <li>• Edificios: 5% anual (desde 01-01-2010)</li>
-                  <li>• Vehículos de transporte: 20%</li>
-                  <li>• Maquinaria y equipo: 10%</li>
-                  <li>• Equipos de cómputo: 25%</li>
-                  <li>• Muebles y enseres: 10%</li>
-                  <li>• Otros bienes: 10%</li>
-                </ul>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        <motion.div variants={itemVariants} className="flex justify-end gap-4 pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.back()}
-            className="bg-white hover:bg-gray-50 dark:bg-slate-800 dark:hover:bg-slate-700 border-gray-200 dark:border-slate-700 text-gray-700 dark:text-gray-200"
-          >
+        <ClarityFormFooter>
+          <Button type="button" variant="outline" onClick={() => router.back()}>
             Cancelar
           </Button>
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-full min-w-[150px]"
-          >
+          <Button type="submit" disabled={isSubmitting} className="min-w-[160px]">
             {isSubmitting ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -845,11 +759,11 @@ export default function NewFixedAssetPage() {
             ) : (
               <>
                 <Save className="mr-2 h-4 w-4" />
-                Crear Activo Fijo
+                Crear activo fijo
               </>
             )}
           </Button>
-        </motion.div>
+        </ClarityFormFooter>
       </form>
     </motion.div>
   )

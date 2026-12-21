@@ -405,16 +405,16 @@ export default function ChatPage() {
       <div className="h-[calc(100dvh-6rem)] flex flex-col min-h-[410px] space-y-4">
         {/* Header */}
         <motion.div 
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-card p-4 sm:p-6 rounded-3xl border border-border shadow-sm shrink-0"
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-card p-4 sm:px-6 sm:py-4 rounded-2xl border border-border shrink-0"
         >
           <div>
             <h1 className="text-xl flex items-center gap-2 text-foreground atlas-heading">
-              <MessageCircle className="h-6 w-6 text-indigo-500" />
+              <MessageCircle className="h-5 w-5 text-[#F49050]" />
               Chat ATLAS
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground flex items-center gap-1.5 mt-0.5">
               <Clock className="h-3.5 w-3.5" />
               Mensajes temporales (se eliminan después de 7 días)
             </p>
@@ -422,14 +422,14 @@ export default function ChatPage() {
           <div className="flex items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={() => refreshConversations()} className="rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
-                  <RefreshCw className="h-5 w-5" />
+                <Button variant="outline" size="icon" onClick={() => refreshConversations()} className="h-9 w-9">
+                  <RefreshCw className="h-4 w-4" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>Actualizar conversaciones</TooltipContent>
             </Tooltip>
-            <Button onClick={() => setShowNewChatDialog(true)} className="w-full sm:w-auto rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 transition-all hover:-translate-y-0.5">
-              <Plus className="h-5 w-5 mr-2" />
+            <Button onClick={() => setShowNewChatDialog(true)} size="sm" className="h-9 w-full sm:w-auto px-4">
+              <Plus className="h-4 w-4 mr-1.5" />
               <span className="hidden sm:inline">Nueva conversación</span>
               <span className="sm:hidden">Nueva</span>
             </Button>
@@ -441,7 +441,7 @@ export default function ChatPage() {
           {/* Lista de conversaciones */}
           <Card
             className={cn(
-              "w-full lg:w-[24%] lg:shrink-0 flex flex-col border-none shadow-xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-md overflow-hidden rounded-3xl",
+              "w-full lg:w-[24%] lg:shrink-0 flex flex-col border border-border bg-card overflow-hidden rounded-2xl",
               currentConversation ? "hidden lg:flex" : "flex"
             )}
           >
@@ -460,7 +460,7 @@ export default function ChatPage() {
               <ScrollArea className="h-full pr-2">
                 {isLoading ? (
                   <div className="flex items-center justify-center p-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-500" />
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#F49050]" />
                   </div>
                 ) : filteredConversations.length === 0 ? (
                   <div className="flex flex-col items-center justify-center p-8 text-center h-full">
@@ -471,7 +471,7 @@ export default function ChatPage() {
                       {searchQuery ? "No se encontraron resultados" : "No tienes conversaciones"}
                     </p>
                     {!searchQuery && (
-                      <Button variant="link" size="sm" onClick={() => setShowNewChatDialog(true)} className="mt-2 text-indigo-600">
+                      <Button variant="link" size="sm" onClick={() => setShowNewChatDialog(true)} className="mt-2 text-[#F49050]">
                         Iniciar una nueva
                       </Button>
                     )}
@@ -489,17 +489,17 @@ export default function ChatPage() {
                           key={conv.id}
                           onClick={() => selectConversation(conv)}
                           className={cn(
-                            "w-full flex items-center gap-3 p-3 rounded-2xl transition-all duration-200 text-left border border-transparent",
+                            "w-full flex items-center gap-3 p-3 rounded-xl transition-colors text-left border",
                             isSelected 
-                              ? "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-100 dark:border-indigo-800/50 shadow-sm" 
-                              : "hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:border-slate-100 dark:hover:border-slate-800"
+                              ? "bg-muted/70 border-foreground/20" 
+                              : "border-transparent hover:bg-muted/40"
                           )}
                         >
                           <div className="relative shrink-0">
-                            <Avatar className="h-12 w-12 border-2 border-white dark:border-slate-900 shadow-sm">
+                            <Avatar className="h-11 w-11 border border-border">
                               <AvatarImage src={getConversationAvatar(conv) || undefined} className="object-cover" />
-                              <AvatarFallback className="text-sm bg-gradient-to-br from-indigo-100 to-slate-100 text-indigo-600 dark:from-indigo-900 dark:to-slate-900 dark:text-indigo-300">
-                                {conv.is_group ? <Users className="h-5 w-5" /> : getInitials(getConversationName(conv))}
+                              <AvatarFallback className="text-sm bg-muted text-foreground font-medium">
+                                {conv.is_group ? <Users className="h-4 w-4" /> : getInitials(getConversationName(conv))}
                               </AvatarFallback>
                             </Avatar>
                             {!conv.is_group && (
@@ -513,7 +513,7 @@ export default function ChatPage() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-0.5">
-                              <span className={cn("font-semibold text-sm truncate", isSelected ? "text-indigo-900 dark:text-indigo-100" : "text-slate-700 dark:text-slate-200")}>
+                              <span className={cn("font-semibold text-sm truncate", isSelected ? "text-foreground" : "text-foreground/85")}>
                                 {getConversationName(conv)}
                               </span>
                               {conv.last_message && (
@@ -526,7 +526,7 @@ export default function ChatPage() {
                               )}
                             </div>
                             <div className="flex items-center justify-between">
-                              <p className={cn("text-xs truncate max-w-[140px]", isSelected ? "text-indigo-600/70 dark:text-indigo-300/70" : "text-slate-500 dark:text-slate-400")}>
+                              <p className={cn("text-xs truncate max-w-[140px]", isSelected ? "text-foreground/75" : "text-muted-foreground")}>
                                 {conv.last_message ? (
                                   <>
                                     {conv.last_message.sender_id === user.id && (
@@ -540,7 +540,7 @@ export default function ChatPage() {
                               </p>
                               {(conv.unread_count || 0) > 0 && (
                                 <Badge
-                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-indigo-600 text-white shadow-md shadow-primary/10 border-none"
+                                  className="h-5 min-w-[1.25rem] px-1 flex items-center justify-center text-[10px] rounded-full bg-[#F49050] text-white border-none tabular-nums"
                                 >
                                   {conv.unread_count}
                                 </Badge>
@@ -558,7 +558,7 @@ export default function ChatPage() {
 
           {/* Área de chat */}
           <Card className={cn(
-            "flex-1 flex flex-col overflow-hidden border-none shadow-xl bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-3xl", 
+            "flex-1 flex flex-col overflow-hidden border border-border bg-card rounded-2xl", 
             currentConversation ? "flex" : "hidden lg:flex"
           )}>
             {currentConversation ? (
@@ -577,7 +577,7 @@ export default function ChatPage() {
                       </Button>
                       <Avatar className="h-12 w-12 shrink-0 border-2 border-white dark:border-slate-800 shadow-sm cursor-pointer hover:scale-105 transition-transform" onClick={() => setShowInfoDialog(true)}>
                         <AvatarImage src={getConversationAvatar(currentConversation) || undefined} />
-                        <AvatarFallback className="text-sm bg-gradient-to-br from-indigo-500 to-purple-500 text-white">
+                        <AvatarFallback className="text-sm bg-foreground text-background font-medium">
                           {currentConversation.is_group ? (
                             <Users className="h-5 w-5" />
                           ) : (
@@ -660,7 +660,7 @@ export default function ChatPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-xl shadow-xl border-slate-100 dark:border-slate-800">
                           <DropdownMenuItem onClick={() => setShowInfoDialog(true)} className="py-2.5">
-                            <Info className="h-4 w-4 mr-2 text-indigo-500" />
+                            <Info className="h-4 w-4 mr-2 text-[#F49050]" />
                             Ver detalles
                           </DropdownMenuItem>
                           {currentConversation.is_group && (
@@ -705,8 +705,8 @@ export default function ChatPage() {
                       )}
                       {messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20 text-center">
-                          <div className="w-24 h-24 bg-accent rounded-full flex items-center justify-center mb-6 animate-pulse">
-                            <MessageCircle className="h-10 w-10 text-indigo-400" />
+                          <div className="w-20 h-20 bg-muted border border-border rounded-full flex items-center justify-center mb-5">
+                            <MessageCircle className="h-8 w-8 text-[#F49050]" />
                           </div>
                           <h3 className="text-lg font-semibold text-slate-700 dark:text-slate-200">Comienza la conversación</h3>
                           <p className="text-muted-foreground max-w-xs mt-2">
@@ -743,7 +743,7 @@ export default function ChatPage() {
                                     {showAvatar ? (
                                       <Avatar className="h-8 w-8 shadow-sm border border-white dark:border-slate-800">
                                         <AvatarImage src={message.sender?.avatar_url || undefined} />
-                                        <AvatarFallback className="text-[9px] bg-gradient-to-br from-indigo-100 to-slate-100 text-indigo-600">
+                                        <AvatarFallback className="text-[9px] bg-muted text-foreground font-medium">
                                           {getInitials(message.sender?.full_name || "?")}
                                         </AvatarFallback>
                                       </Avatar>
@@ -754,10 +754,10 @@ export default function ChatPage() {
                                 )}
                                 <div
                                   className={cn(
-                                    "max-w-[80%] sm:max-w-[65%] px-4 py-3 shadow-sm relative transition-all duration-200",
+                                    "max-w-[80%] sm:max-w-[65%] px-4 py-2.5 relative transition-colors",
                                     isOwn
-                                      ? "bg-indigo-600 text-white rounded-2xl rounded-tr-sm hover:shadow-md"
-                                      : "bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-100 dark:border-slate-700 rounded-2xl rounded-tl-sm hover:shadow-md",
+                                      ? "bg-foreground text-background rounded-2xl rounded-tr-sm"
+                                      : "bg-muted text-foreground border border-border rounded-2xl rounded-tl-sm",
                                   )}
                                 >
                                   {!isOwn && currentConversation.is_group && showAvatar && (
@@ -812,19 +812,19 @@ export default function ChatPage() {
                                         className={cn(
                                           "flex items-center gap-3 p-3 rounded-xl border transition-colors cursor-pointer",
                                           isOwn 
-                                            ? "bg-indigo-700/50 border-indigo-500/50 hover:bg-indigo-700" 
-                                            : "bg-slate-50 dark:bg-slate-900/50 border-slate-100 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800",
+                                            ? "bg-background/10 border-background/20 hover:bg-background/15" 
+                                            : "bg-card border-border hover:bg-accent",
                                         )}
                                         onClick={() => handleFileDownload(message.file_url!, message.file_name || "archivo")}
                                       >
-                                        <div className={cn("p-2 rounded-lg", isOwn ? "bg-white/20" : "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600")}>
+                                        <div className={cn("p-2 rounded-lg", isOwn ? "bg-background/15" : "bg-background border border-border text-foreground")}>
                                           <Paperclip className="h-5 w-5" />
                                         </div>
                                         <div className="flex-1 min-w-0">
                                           <p className="text-sm font-medium truncate">{message.file_name}</p>
-                                          <p className={cn("text-[10px]", isOwn ? "text-indigo-200" : "text-slate-400")}>Descargar archivo</p>
+                                          <p className={cn("text-[10px]", isOwn ? "text-background/70" : "text-muted-foreground")}>Descargar archivo</p>
                                         </div>
-                                        <Download className={cn("h-4 w-4 opacity-70", isOwn ? "text-white" : "text-slate-500")} />
+                                        <Download className={cn("h-4 w-4 opacity-70", isOwn ? "text-background" : "text-muted-foreground")} />
                                       </div>
                                       {message.content && message.content !== message.file_name && (
                                         <p className="text-sm whitespace-pre-wrap break-words">{message.content}</p>
@@ -837,7 +837,7 @@ export default function ChatPage() {
                                   <div
                                     className={cn(
                                       "flex items-center gap-1 mt-1 opacity-70 select-none",
-                                      isOwn ? "justify-end text-indigo-100" : "justify-start text-slate-400"
+                                      isOwn ? "justify-end text-background/70" : "justify-start text-muted-foreground"
                                     )}
                                   >
                                     <span className="text-[10px] font-medium">
@@ -871,7 +871,7 @@ export default function ChatPage() {
                           <div className="absolute inset-0 bg-black/20 rounded-lg" />
                         </div>
                       ) : (
-                        <div className="h-12 w-12 shrink-0 rounded-lg bg-accent flex items-center justify-center text-indigo-600">
+                        <div className="h-12 w-12 shrink-0 rounded-lg bg-muted border border-border flex items-center justify-center text-foreground">
                           <Paperclip className="h-6 w-6" />
                         </div>
                       )}
@@ -888,7 +888,7 @@ export default function ChatPage() {
 
                 {/* Input de mensaje */}
                 <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800 bg-card">
-                  <div className="flex items-end gap-3 bg-muted p-2 rounded-2xl border border-border focus-within:border-indigo-300 dark:focus-within:border-indigo-700 focus-within:ring-4 focus-within:ring-indigo-100 dark:focus-within:ring-indigo-900/20 transition-all">
+                  <div className="flex items-end gap-2.5 bg-muted/40 p-2 rounded-xl border border-border focus-within:border-[#F49050]/60 transition-colors">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -901,7 +901,7 @@ export default function ChatPage() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-10 w-10 shrink-0 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
+                          className="h-10 w-10 shrink-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
                           onClick={() => fileInputRef.current?.click()}
                           disabled={isSending}
                         >
@@ -924,10 +924,10 @@ export default function ChatPage() {
                     <Button
                       size="icon"
                       className={cn(
-                        "h-10 w-10 shrink-0 rounded-xl transition-all",
+                        "h-10 w-10 shrink-0 rounded-lg transition-colors",
                         (!messageInput.trim() && !attachedFile) 
-                          ? "bg-slate-200 text-slate-400 dark:bg-slate-700 dark:text-slate-500 cursor-not-allowed" 
-                          : "bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 hover:scale-105 active:scale-95"
+                          ? "bg-muted text-muted-foreground cursor-not-allowed" 
+                          : "bg-foreground hover:bg-foreground/90 text-background"
                       )}
                       onClick={handleSendMessage}
                       disabled={(!messageInput.trim() && !attachedFile) || isSending}
@@ -938,26 +938,26 @@ export default function ChatPage() {
                 </div>
               </>
             ) : (
-              <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted">
-                <div className="w-32 h-32 rounded-full bg-accent flex items-center justify-center mb-6 shadow-sm">
-                  <MessageCircle className="h-16 w-16 text-indigo-400 dark:text-indigo-500" />
+              <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-muted/20">
+                <div className="w-20 h-20 rounded-full bg-muted border border-border flex items-center justify-center mb-5">
+                  <MessageCircle className="h-9 w-9 text-[#F49050]" />
                 </div>
-                <h3 className="text-2xl font-bold text-foreground mb-3">Bienvenido al Chat ATLAS</h3>
-                <p className="text-muted-foreground max-w-md mb-8 text-lg leading-relaxed">
+                <h3 className="text-xl font-semibold text-foreground mb-2">Bienvenido al Chat ATLAS</h3>
+                <p className="text-muted-foreground max-w-md mb-6 text-sm leading-relaxed">
                   Selecciona una conversación de la lista o inicia una nueva para comenzar a chatear con tus compañeros de equipo de forma segura y efímera.
                 </p>
-                <Button onClick={() => setShowNewChatDialog(true)} size="lg" className="h-12 px-8 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-xl shadow-primary/10 hover:-translate-y-1 transition-all">
-                  <Plus className="h-5 w-5 mr-2" />
+                <Button onClick={() => setShowNewChatDialog(true)}>
+                  <Plus className="h-4 w-4 mr-2" />
                   Nueva conversación
                 </Button>
               </CardContent>
             )}
           </Card>
 
-          <Card className="w-full lg:w-[22%] shrink-0 flex flex-col bg-card rounded-3xl hidden xl:flex">
-            <CardHeader className="pb-3 border-b border-slate-100 dark:border-slate-800">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Users className="h-4 w-4 text-indigo-500" />
+          <Card className="w-full lg:w-[22%] shrink-0 flex flex-col bg-card border border-border rounded-2xl hidden xl:flex">
+            <CardHeader className="pb-3 border-b border-border">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                <Users className="h-4 w-4 text-[#F49050]" />
                 Usuarios disponibles
               </CardTitle>
               <CardDescription className="text-xs">Haz clic para iniciar chat</CardDescription>

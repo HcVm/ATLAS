@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import type React from "react"
 import { useState, useEffect } from "react"
@@ -317,7 +317,7 @@ export default function ProfilePage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-4">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-[#F49050]" />
           <p className="text-muted-foreground animate-pulse">Cargando perfil...</p>
         </div>
       </div>
@@ -354,59 +354,40 @@ export default function ProfilePage() {
         {/* Right Column: Settings Tabs */}
         <div className="flex-1 min-w-0">
           <Tabs defaultValue="overview" className="space-y-6">
-            <TabsList className="bg-muted p-1 rounded-xl w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
-              <TabsTrigger value="overview" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">
-                Información
-              </TabsTrigger>
-              <TabsTrigger value="security" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-900 data-[state=active]:shadow-sm transition-all">
-                Seguridad
-              </TabsTrigger>
+            <TabsList className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex">
+              <TabsTrigger value="overview">Información</TabsTrigger>
+              <TabsTrigger value="security">Seguridad</TabsTrigger>
             </TabsList>
 
             {/* Tab 1: Overview & Editing */}
             <TabsContent value="overview" className="space-y-6 focus-visible:outline-none">
               {/* Stats Mini-Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className="p-2 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400">
-                      <FileText className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold">{stats.documentsCreated}</p>
-                      <p className="text-xs text-slate-500">Docs. Creados</p>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className="p-2 rounded-full bg-accent text-primary">
-                      <Activity className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-2xl font-bold">{stats.movementsMade}</p>
-                      <p className="text-xs text-slate-500">Movimientos</p>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card className="bg-card border-border shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4 flex flex-col items-center text-center gap-2">
-                    <div className="p-2 rounded-full bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-0.5">Estado</p>
-                      <p className="text-sm font-bold">Cuenta Verificada</p>
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <ClarityFilterCard
+                  label="Docs. creados"
+                  value={stats.documentsCreated}
+                  note="Registrados"
+                  tone="neutral"
+                />
+                <ClarityFilterCard
+                  label="Movimientos"
+                  value={stats.movementsMade}
+                  note="Realizados"
+                  tone="coral"
+                />
+                <ClarityFilterCard
+                  label="Estado"
+                  value="Verificada"
+                  note="Cuenta activa"
+                  tone="emerald"
+                />
               </div>
 
-              <Card className="border-border shadow-sm overflow-hidden">
-                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <User className="h-5 w-5 text-indigo-500" />
-                    Datos Personales
+              <Card className="border-border overflow-hidden">
+                <CardHeader className="bg-muted/30 border-b border-border">
+                  <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                    <User className="h-4 w-4 text-[#F49050]" />
+                    Datos personales
                   </CardTitle>
                   <CardDescription>
                     Información visible para los administradores y en tus reportes
@@ -477,11 +458,11 @@ export default function ProfilePage() {
 
             {/* Tab 2: Security */}
             <TabsContent value="security" className="space-y-6 focus-visible:outline-none">
-              <Card className="border-border shadow-sm overflow-hidden border-l-4 border-l-purple-500">
-                <CardHeader className="bg-muted border-b border-slate-100 dark:border-slate-800">
-                  <CardTitle className="flex items-center gap-2 text-lg">
-                    <Lock className="h-5 w-5 text-purple-500" />
-                    Contraseña y Seguridad
+              <Card className="border-border overflow-hidden">
+                <CardHeader className="bg-muted/30 border-b border-border">
+                  <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                    <Lock className="h-4 w-4 text-[#F49050]" />
+                    Contraseña y seguridad
                   </CardTitle>
                   <CardDescription>
                     Asegúrate de usar una contraseña segura que no uses en otros sitios.

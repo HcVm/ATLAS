@@ -380,27 +380,27 @@ export default function NewRequestTypePage({ params }: { params: Promise<{ type:
       transition={{ duration: 0.5 }}
       className="atlas-application"
     >
-      <aside className="space-y-5 rounded-2xl border border-border bg-accent/55 p-5">
+      <aside className="space-y-5 rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-col gap-4">
           <Button variant="ghost" size="sm" asChild className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
             <Link href="/requests/new">
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Volver a Tipos de Solicitud
+              <ArrowLeft className="h-4 w-4 mr-1.5" />
+              Volver a tipos de solicitud
             </Link>
           </Button>
 
           <div className="flex items-start gap-3.5">
-            <div className={`p-3 rounded-2xl shrink-0 border border-border/60 ${requestType.bg} ${requestType.color}`}>
-              <Icon className="h-6 w-6" />
+            <div className="p-2.5 rounded-xl shrink-0 border border-border bg-muted text-foreground">
+              <Icon className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <h1 className="atlas-heading text-foreground">{requestType.title}</h1>
-              <p className="text-muted-foreground mt-1">{requestType.description}</p>
+              <p className="text-sm text-muted-foreground mt-1">{requestType.description}</p>
             </div>
           </div>
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-card/80 p-3.5 text-xs">
+        <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-muted/30 p-3.5 text-xs">
           <div>
             <dt className="text-muted-foreground">Plazo límite</dt>
             <dd className="font-semibold text-foreground mt-0.5">{requestType.timeLimit}</dd>

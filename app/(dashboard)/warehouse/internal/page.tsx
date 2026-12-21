@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useState, useEffect, useRef } from "react"
@@ -474,94 +474,47 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
 
       {/* Stats Cards */}
       <Workbench title="Inventario" summary={
-        <motion.div variants={itemVariants} className="atlas-metrics">
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Package className="h-16 w-16 text-indigo-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Total Productos</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">{stats.totalProducts}</div>
-                <p className="text-xs text-slate-500 mt-1">Modelos de productos activos</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <AlertTriangle className="h-16 w-16 text-amber-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Stock Bajo</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-amber-600 dark:text-amber-500">{stats.lowStockItems}</div>
-                <p className="text-xs text-slate-500 mt-1">Modelos requieren atención</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <BarChart3 className="h-16 w-16 text-emerald-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Valor Total</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-500">S/ {stats.totalValue.toFixed(2)}</div>
-                <p className="text-xs text-slate-500 mt-1">Inventario valorizado</p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card overflow-hidden relative group hover:scale-[1.02] transition-transform duration-300">
-              <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
-                <TrendingUp className="h-16 w-16 text-blue-500" />
-              </div>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">Movimientos</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-blue-600 dark:text-blue-500">{stats.recentMovements}</div>
-                <p className="text-xs text-slate-500 mt-1">Últimos 10 registros</p>
-              </CardContent>
-            </Card>
-          </motion.div>
+        <motion.div variants={itemVariants} className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <ClarityFilterCard label="Total Productos" value={stats.totalProducts} note="Modelos activos" tone="neutral" />
+          <ClarityFilterCard label="Stock Bajo" value={stats.lowStockItems} note="Requieren atención" tone="coral" />
+          <ClarityFilterCard label="Valor Total" value={`S/ ${stats.totalValue.toFixed(2)}`} note="Inventario valorizado" tone="emerald" />
+          <ClarityFilterCard label="Movimientos" value={stats.recentMovements} note="Últimos registros" tone="neutral" />
+        </motion.div>
       }>
         {/* Main Content */}
         <motion.div variants={itemVariants}>
-          <Tabs defaultValue="products" className="space-y-6">
-            <TabsList className="bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm p-1 rounded-xl border border-border">
-              <TabsTrigger value="products" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Productos</TabsTrigger>
-              <TabsTrigger value="alerts" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">
+          <Tabs defaultValue="products" className="space-y-5">
+            <TabsList>
+              <TabsTrigger value="products">Productos</TabsTrigger>
+              <TabsTrigger value="alerts">
                 Alertas de Stock
                 {stockAlerts.length > 0 && (
-                  <Badge variant="destructive" className="ml-2 h-5 w-5 p-0 flex items-center justify-center rounded-full text-[10px]">
+                  <Badge variant="outline" className="ml-2 border-[#F49050]/40 bg-[#F49050]/10 text-[#C2410C] dark:text-[#FDBA74] text-[10px] px-1.5 py-0">
                     {stockAlerts.length}
                   </Badge>
                 )}
               </TabsTrigger>
-              <TabsTrigger value="equipment" asChild className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">
+              <TabsTrigger value="equipment" asChild>
                 <Link href="/warehouse/internal/equipment-by-department">Equipos por Departamento</Link>
               </TabsTrigger>
-              <TabsTrigger value="movements" className="rounded-lg data-[state=active]:bg-white dark:data-[state=active]:bg-slate-700 data-[state=active]:shadow-sm">Movimientos Recientes</TabsTrigger>
+              <TabsTrigger value="movements">Movimientos Recientes</TabsTrigger>
             </TabsList>
 
-            <TabsContent value="products" className="space-y-6">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 h-4 w-4" />
+            <TabsContent value="products" className="space-y-5">
+              <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
                   <Input
                     placeholder="Buscar productos por nombre o código..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 rounded-xl border-border bg-white/50 dark:bg-slate-800/50 focus:ring-2 focus:ring-ring"
+                    className="pl-9 bg-card"
                   />
                 </div>
-                <Button variant="outline" asChild className="rounded-xl border-border">
+                <Button variant="outline" size="sm" asChild className="h-9 rounded-xl">
                   <Link href="/warehouse/internal/products">
-                    Ver Todos los Productos
-                    <ArrowRight className="h-4 w-4 ml-2" />
+                    Ver todos los productos
+                    <ArrowRight className="h-3.5 w-3.5 ml-1.5" />
                   </Link>
                 </Button>
               </div>
@@ -599,8 +552,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
-                  <Card key={product.id} className="group hover:shadow-md transition-all duration-300 bg-card overflow-hidden">
-                    <div className={`h-1 w-full ${product.current_stock <= product.minimum_stock ? 'bg-amber-500' : 'bg-emerald-500'}`} />
+                  <Card key={product.id} className="group border-border bg-card transition-colors hover:border-foreground/30 overflow-hidden">
                     <CardHeader className="pb-3">
                       <div className="flex justify-between items-start gap-2">
                         <div className="flex-1 min-w-0">
@@ -727,22 +679,22 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
               ) : (
                 <div className="space-y-4">
                   {stockAlerts.map((product) => (
-                    <Card key={product.id} className="border-l-4 border-l-amber-500 shadow-sm bg-card overflow-hidden">
-                      <CardContent className="p-4 sm:p-6">
+                    <Card key={product.id} className="border-border bg-card overflow-hidden">
+                      <CardContent className="p-4 sm:p-5">
                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                          <div className="flex items-start gap-4">
-                            <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg shrink-0">
-                              <AlertTriangle className="h-6 w-6 text-amber-600 dark:text-amber-500" />
+                          <div className="flex items-start gap-3">
+                            <div className="p-2 bg-muted border border-border rounded-lg shrink-0">
+                              <AlertTriangle className="h-5 w-5 text-[#F49050]" />
                             </div>
                             <div>
-                              <h4 className="text-lg font-bold text-foreground">{product.name}</h4>
-                              <p className="text-sm font-mono text-muted-foreground">COD: {product.code}</p>
+                              <h4 className="text-base font-semibold text-foreground">{product.name}</h4>
+                              <p className="text-xs font-mono text-muted-foreground">COD: {product.code}</p>
                               <div className="mt-2 flex flex-wrap gap-2">
                                 <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-300 dark:border-red-800">
                                   Stock Crítico
                                 </Badge>
                                 {product.is_serialized && (
-                                  <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-200">
+                                  <Badge variant="outline" className="bg-muted/50 text-foreground border-border">
                                     Serializado
                                   </Badge>
                                 )}
@@ -817,7 +769,7 @@ function Warehouse({ companyId, companyName }: { companyId: string; companyName:
                                   {movement.internal_products?.code || 'N/A'}
                                 </Badge>
                                 {movement.internal_product_serials?.serial_number && (
-                                  <Badge variant="outline" className="bg-indigo-50 text-indigo-600 border-indigo-200 font-mono text-[10px]">
+                                  <Badge variant="outline" className="bg-muted/50 text-foreground border-border font-mono text-[10px]">
                                     SN: {movement.internal_product_serials.serial_number}
                                   </Badge>
                                 )}

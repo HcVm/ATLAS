@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -256,7 +256,7 @@ export default function FinancePage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa en el encabezado para consultar sus márgenes, cartera y excepciones financieras.
@@ -442,85 +442,38 @@ export default function FinancePage() {
 
       {/* KPIs */}
       <Workbench title="Balance" mode="report" summary={
-        <div className="atlas-metrics">
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <DollarSign className="h-3.5 w-3.5 text-blue-600" /> Ventas Activas
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold">{formatMoney(summary.totalRevenue)}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {summary.activeCount} operaciones ({summary.cancelledCount} excl. cancel./rech.)
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-600" /> Margen Bruto Est./Real
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {formatPct(summary.weightedGrossMarginPct)}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {formatMoney(summary.totalGrossMargin)} · {summary.costedCount}/{summary.activeCount} con costo completo
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Wallet className="h-3.5 w-3.5 text-indigo-600" /> Contribución Neta
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold text-primary">
-                    {formatMoney(summary.totalNetContribution)}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Margen neto: {formatPct(summary.weightedNetMarginPct)} (tras comis. y financ.)
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-200/80 dark:border-amber-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                  <FileWarning className="h-3.5 w-3.5" /> Bloqueo Documental
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
-                    {formatMoney(summary.docBlockedAmount)}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {summary.docBlockedCount} oper. retenidas por guía o comprobante
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-red-200/80 dark:border-red-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-red-700 dark:text-red-300 flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" /> Deuda Vencida Real
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold text-red-600 dark:text-red-400">
-                    {formatMoney(summary.overdueDebtAmount)}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {summary.overdueDebtCount} oper. con doc. completa y plazo vencido
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <ClarityFilterCard
+            label="Ventas activas"
+            value={loading ? "—" : formatMoney(summary.totalRevenue)}
+            note={`${summary.activeCount} oper. (${summary.cancelledCount} excl.)`}
+            tone="neutral"
+          />
+          <ClarityFilterCard
+            label="Margen bruto"
+            value={loading ? "—" : formatPct(summary.weightedGrossMarginPct)}
+            note={`${formatMoney(summary.totalGrossMargin)} · ${summary.costedCount}/${summary.activeCount} cost.`}
+            tone="emerald"
+          />
+          <ClarityFilterCard
+            label="Contribución neta"
+            value={loading ? "—" : formatMoney(summary.totalNetContribution)}
+            note={`Neto: ${formatPct(summary.weightedNetMarginPct)}`}
+            tone="coral"
+          />
+          <ClarityFilterCard
+            label="Bloqueo documental"
+            value={loading ? "—" : formatMoney(summary.docBlockedAmount)}
+            note={`${summary.docBlockedCount} oper. retenidas`}
+            tone={summary.docBlockedCount > 0 ? "coral" : "neutral"}
+          />
+          <ClarityFilterCard
+            label="Deuda vencida real"
+            value={loading ? "—" : formatMoney(summary.overdueDebtAmount)}
+            note={`${summary.overdueDebtCount} oper. plazo vencido`}
+            tone={summary.overdueDebtCount > 0 ? "coral" : "emerald"}
+          />
+        </div>
       }>
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
@@ -558,8 +511,8 @@ export default function FinancePage() {
                         <YAxis tick={{ fontSize: 11 }} />
                         <Tooltip formatter={(val: any) => formatMoney(Number(val))} />
                         <Legend />
-                        <Bar dataKey="revenue" name="Ingresos" fill="#3B82F6" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="cost" name="Costo" fill="#94A3B8" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="revenue" name="Ingresos" fill="#09090B" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="cost" name="Costo" fill="#71717A" radius={[4, 4, 0, 0]} />
                         <Bar dataKey="netContribution" name="Contribución Neta" fill="#10B981" radius={[4, 4, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>

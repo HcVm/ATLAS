@@ -1,4 +1,4 @@
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 import { Suspense } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -123,111 +123,51 @@ async function getOpenDataStats() {
 
 function OpenDataStatsCard({ stats, totalRecords, year, totalCatalogs }: { stats: any, totalRecords: number, year: string, totalCatalogs: number }) {
   return (
-    <Card className="border-border bg-card shadow-sm mb-8 overflow-hidden">
-      <div className="absolute top-0 right-0 p-3 opacity-10">
-        <Database className="w-32 h-32" />
-      </div>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-xl">
-          <Database className="h-5 w-5 text-blue-500" />
-          Estadísticas Generales
-        </CardTitle>
-        <CardDescription>Resumen de datos procesados del sistema</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="flex flex-col items-center justify-center p-6 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 backdrop-blur-sm group hover:scale-105 transition-transform duration-300">
-            <div className="text-4xl font-bold text-blue-600 dark:text-blue-400 mb-2">
-              {totalRecords.toLocaleString()}
-            </div>
-            <div className="text-sm font-medium text-muted-foreground">Total de Registros</div>
-          </div>
-          <div className="flex flex-col items-center justify-center p-6 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 backdrop-blur-sm group hover:scale-105 transition-transform duration-300">
-            <div className="text-4xl font-bold text-primary mb-2">{totalCatalogs}</div>
-            <div className="text-sm font-medium text-muted-foreground">Acuerdos Marco</div>
-          </div>
-          <div className="flex flex-col items-center justify-center p-6 bg-muted rounded-2xl border border-slate-100 dark:border-slate-800 backdrop-blur-sm group hover:scale-105 transition-transform duration-300">
-            <div className="flex items-center gap-2 text-4xl font-bold text-emerald-600 dark:text-emerald-400 mb-2">
-              <Calendar className="h-8 w-8" />
-              {year}
-            </div>
-            <div className="text-sm font-medium text-muted-foreground">Año Vigente</div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+      <ClarityFilterCard label="Total de Registros" value={totalRecords.toLocaleString()} note="Órdenes procesadas" tone="neutral" />
+      <ClarityFilterCard label="Acuerdos Marco" value={totalCatalogs} note="Catálogos configurados" tone="coral" />
+      <ClarityFilterCard label="Año Vigente" value={year} note="Ejercicio fiscal activo" tone="emerald" />
+    </div>
   )
 }
 
 function AcuerdoMarcoCard({ acuerdo, count }: { acuerdo: OpenDataCatalog; count: number }) {
-  const isAvailable = count > 0 // This logic could change if we want to show everything
   const isActive = acuerdo.status === "active"
 
   return (
-    <Link href={`/open-data/${encodeURIComponent(acuerdo.full_name)}`} className={isActive ? "block h-full" : "block h-full cursor-pointer"}>
-      <Card
-        className={`group relative h-full transition-all duration-300 overflow-hidden border-slate-200/60 dark:border-slate-800/60 ${isActive
-          ? "hover:shadow-xl hover:-translate-y-1 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md"
-          : "bg-slate-50/50 dark:bg-slate-900/20 grayscale opacity-80 hover:opacity-100 hover:grayscale-0"
-          }`}
+    <Link href={`/open-data/${encodeURIComponent(acuerdo.full_name)}`} className="block h-full">
+      <div
+        className={`flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-colors hover:border-foreground/35 ${
+          !isActive ? "opacity-75 hover:opacity-100" : ""
+        }`}
       >
-        <div className={`absolute inset-0 bg-gradient-to-br ${acuerdo.color} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
+        <div className="flex items-start justify-between gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/50 text-lg">
+            {acuerdo.icon}
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[11px] font-medium text-foreground/85">
+            <span className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-emerald-500" : "bg-zinc-400"}`} />
+            {isActive ? "Activo" : "Histórico"}
+          </span>
+        </div>
 
-        <CardHeader className="pb-3">
-          <div className="flex justify-between items-start">
-            <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${acuerdo.color} flex items-center justify-center text-2xl shadow-lg shadow-blue-500/20 group-hover:scale-110 transition-transform duration-300`}>
-              {acuerdo.icon}
-            </div>
-            <div className="flex flex-col gap-2 items-end">
-              {!isActive && (
-                <Badge variant="outline" className="bg-slate-100 text-slate-600 border-slate-200">
-                  Histórico
-                </Badge>
-              )}
-              {isActive && (
-                <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-0">
-                  Activo
-                </Badge>
-              )}
-            </div>
-          </div>
-          <CardTitle className="mt-4 text-lg font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-            {acuerdo.name}
-          </CardTitle>
-          <CardDescription className="line-clamp-2 min-h-[40px]">
-            {acuerdo.description}
-          </CardDescription>
-        </CardHeader>
+        <h3 className="mt-4 text-base font-semibold text-foreground">{acuerdo.name}</h3>
+        <p className="mt-1 line-clamp-2 flex-1 text-xs leading-relaxed text-muted-foreground">
+          {acuerdo.description}
+        </p>
 
-        <CardContent>
-          <div className="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800/50">
-            <div className="flex flex-col">
-              <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">Registros</span>
-              <span className="text-lg font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
-                {count.toLocaleString()}
-                <FileText className="h-3 w-3 text-slate-400" />
-              </span>
-            </div>
-
-            <Button
-              size="sm"
-              variant={isActive ? "default" : "secondary"}
-              className={`rounded-full px-4 ${isActive ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900" : ""}`}
-            >
-              {isActive ? (
-                <>
-                  Ver Datos <ArrowUpRight className="ml-1 h-3 w-3" />
-                </>
-              ) : (
-                "Consultar"
-              )}
-            </Button>
+        <div className="mt-4 flex items-center justify-between border-t border-border pt-3.5">
+          <div>
+            <p className="text-[11px] text-muted-foreground">Registros</p>
+            <p className="text-base font-bold tabular-nums text-foreground">{count.toLocaleString()}</p>
           </div>
-          <div className="mt-3 text-[10px] text-slate-400 font-mono truncate px-1">
-            {acuerdo.id}
-          </div>
-        </CardContent>
-      </Card>
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-foreground">
+            {isActive ? "Ver datos" : "Consultar"}
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#F49050]" />
+          </span>
+        </div>
+        <p className="mt-2 truncate font-mono text-[10px] text-muted-foreground">{acuerdo.id}</p>
+      </div>
     </Link>
   )
 }
@@ -281,8 +221,8 @@ export default async function OpenDataPage() {
 
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <div className="h-8 w-1 bg-blue-500 rounded-full" />
-          <h2 className="text-2xl font-bold text-foreground">Catálogo de Acuerdos</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Catálogo de Acuerdos</h2>
+          <span className="h-1.5 w-1.5 rounded-full bg-[#F49050]" />
         </div>
         <div className="atlas-directory">
           {catalogs.map((acuerdo) => (
@@ -329,36 +269,32 @@ export default async function OpenDataPage() {
                 Análisis de tendencias y competidores
               </p>
             </div>
-            <Button variant="outline" asChild className="hover:bg-purple-50 dark:hover:bg-purple-900/20 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-400">
+            <Button variant="outline" asChild>
               <Link href="/open-data/rankings">
                 Explorar
               </Link>
             </Button>
           </div>
 
-          <Card className="bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-slate-900 dark:to-slate-900 border-purple-100 dark:border-slate-800">
-            <CardContent className="p-6">
-              <div className="grid grid-cols-2 gap-4">
-                <Link href="/open-data/rankings?tab=products" className="group p-4 bg-card rounded-xl shadow-sm hover:shadow-md transition-all hover:scale-[1.02] border border-purple-100 dark:border-slate-700">
-                  <div className="text-2xl mb-2 group-hover:scale-105 transition-transform">🏆</div>
-                  <div className="font-bold text-foreground">Productos Top</div>
-                  <div className="text-xs text-slate-500">Más vendidos por monto</div>
-                </Link>
-                <Link href="/open-data/rankings?tab=suppliers" className="group p-4 bg-card rounded-xl shadow-sm hover:shadow-md transition-all hover:scale-[1.02] border border-purple-100 dark:border-slate-700">
-                  <div className="text-2xl mb-2 group-hover:scale-105 transition-transform">🏢</div>
-                  <div className="font-bold text-foreground">Proveedores</div>
-                  <div className="text-xs text-slate-500">Líderes del mercado</div>
-                </Link>
-                <Link href="/open-data/rankings?tab=entities" className="group p-4 bg-card rounded-xl shadow-sm hover:shadow-md transition-all hover:scale-[1.02] border border-purple-100 dark:border-slate-700">
-                  <div className="text-2xl mb-2 group-hover:scale-105 transition-transform">🏛️</div>
-                  <div className="font-bold text-foreground">Entidades</div>
-                  <div className="text-xs text-slate-500">Mayores compradores</div>
-                </Link>
-                <Link href="/open-data/rankings?tab=trends" className="group p-4 bg-card rounded-xl shadow-sm hover:shadow-md transition-all hover:scale-[1.02] border border-purple-100 dark:border-slate-700">
-                  <div className="text-2xl mb-2 group-hover:scale-105 transition-transform">📈</div>
-                  <div className="font-bold text-foreground">Tendencias</div>
-                  <div className="text-xs text-slate-500">Análisis mensual</div>
-                </Link>
+          <Card className="border-border bg-card">
+            <CardContent className="p-5">
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { href: "/open-data/rankings?tab=products", icon: "🏆", title: "Productos Top", note: "Más vendidos por monto" },
+                  { href: "/open-data/rankings?tab=suppliers", icon: "🏢", title: "Proveedores", note: "Líderes del mercado" },
+                  { href: "/open-data/rankings?tab=entities", icon: "🏛️", title: "Entidades", note: "Mayores compradores" },
+                  { href: "/open-data/rankings?tab=trends", icon: "📈", title: "Tendencias", note: "Análisis mensual" },
+                ].map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="rounded-xl border border-border bg-background p-4 transition-colors hover:border-foreground/35"
+                  >
+                    <div className="mb-1.5 text-xl">{item.icon}</div>
+                    <div className="text-sm font-semibold text-foreground">{item.title}</div>
+                    <div className="text-xs text-muted-foreground">{item.note}</div>
+                  </Link>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -366,47 +302,26 @@ export default async function OpenDataPage() {
       </div>
 
       <div className="mt-8">
-        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-slate-900 dark:to-slate-900 border-blue-100 dark:border-slate-800">
-          <CardContent className="p-8 flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-3">
+        <Card className="border-border bg-card">
+          <CardContent className="p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2.5">
               <div className="flex items-center gap-3">
-                <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-xl">
-                  <FileSpreadsheet className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+                <div className="rounded-xl border border-border bg-muted/50 p-2.5">
+                  <FileSpreadsheet className="h-6 w-6 text-[#F49050]" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-foreground">
-                    Análisis Semanal de Ventas
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Módulo de inteligencia de negocios
-                  </p>
+                  <h3 className="text-lg font-bold text-foreground">Análisis Semanal de Ventas</h3>
+                  <p className="text-xs text-muted-foreground">Módulo de inteligencia de negocios</p>
                 </div>
               </div>
-              <p className="text-muted-foreground max-w-2xl leading-relaxed">
-                Genera informes automáticos subiendo tus archivos Excel/CSV de ventas.
-                Analiza tu participación de mercado, competidores y evolución de precios
-                semana a semana.
+              <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                Genera informes automáticos subiendo archivos Excel/CSV de ventas. Analiza participación de mercado, competidores y evolución de precios semana a semana.
               </p>
-              <div className="flex gap-4 pt-2">
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Comparativa Competencia
-                </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Análisis de Precios
-                </div>
-                <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                  Share de Mercado
-                </div>
-              </div>
             </div>
-
-            <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/10 whitespace-nowrap min-w-[200px]" asChild>
+            <Button size="lg" className="whitespace-nowrap rounded-xl px-6" asChild>
               <Link href="/open-data/weekly-analysis">
-                Comenzar Análisis
-                <ArrowUpRight className="ml-2 h-4 w-4" />
+                Comenzar análisis
+                <ArrowUpRight className="ml-1.5 h-4 w-4" />
               </Link>
             </Button>
           </CardContent>

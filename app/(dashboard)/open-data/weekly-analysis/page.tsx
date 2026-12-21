@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { useState, useCallback, useMemo } from "react"
 import { useDropzone } from "react-dropzone"
@@ -597,11 +597,11 @@ function WeeklyReport() {
             />
 
             {/* Upload Section */}
-            <Card className="border-dashed border-2 bg-muted">
+            <Card className="border-dashed border-border bg-card">
                 <CardContent className="pt-6">
                     <div
                         {...getRootProps()}
-                        className={`flex flex-col items-center justify-center p-10 transition-colors cursor-pointer rounded-lg ${isDragActive ? 'bg-blue-50/50 dark:bg-blue-900/20 border-blue-500' : 'hover:bg-slate-100/50 dark:hover:bg-slate-800/50'
+                        className={`flex flex-col items-center justify-center p-10 transition-colors cursor-pointer rounded-xl border border-dashed ${isDragActive ? 'bg-muted/60 border-[#F49050]' : 'border-border hover:bg-muted/35'
                             }`}
                     >
                         <input {...getInputProps()} />
@@ -653,72 +653,31 @@ function WeeklyReport() {
             {reportData && (
                 <div className="space-y-8 animate-in fade-in slide-in-from-bottom-5 duration-500">
 
-                    <div className="atlas-metrics">
-                        <Card className="bg-blue-50 dark:bg-blue-950/30 border-blue-100 dark:border-blue-900">
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-blue-800 dark:text-blue-300">
-                                    Ventas {selectedCompany?.name || "Mi Empresa"}
-                                </CardTitle>
-                                <DollarSign className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-blue-700 dark:text-blue-200">{formatCurrency(reportData.mySalesTotal)}</div>
-                                <p className="text-xs text-blue-600/80 dark:text-blue-400/80">
-                                    {reportData.mySalesCount} transacciones
-                                </p>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-muted-foreground">
-                                    Ventas Competencia
-                                </CardTitle>
-                                <AlertCircle className="h-4 w-4 text-slate-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">
-                                    {formatCurrency(reportData.totalMarketSales - reportData.mySalesTotal)}
-                                </div>
-                                <p className="text-xs text-slate-500">
-                                    Total mercado: {formatCurrency(reportData.totalMarketSales)}
-                                </p>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-muted-foreground">
-                                    Participación Mercado
-                                </CardTitle>
-                                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">
-                                    {reportData.marketShare.toFixed(1)}%
-                                </div>
-                                <p className="text-xs text-slate-500">
-                                    De las ventas totales analizadas
-                                </p>
-                            </CardContent>
-                        </Card>
-
-                        <Card>
-                            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                <CardTitle className="text-sm font-medium text-muted-foreground">
-                                    Productos Analizados
-                                </CardTitle>
-                                <Package className="h-4 w-4 text-purple-500" />
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">
-                                    {reportData.topProducts.length}
-                                </div>
-                                <p className="text-xs text-slate-500">
-                                    Items únicos encontrados
-                                </p>
-                            </CardContent>
-                        </Card>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <ClarityFilterCard
+                            label={`Ventas ${selectedCompany?.name || "Mi Empresa"}`}
+                            value={formatCurrency(reportData.mySalesTotal)}
+                            note={`${reportData.mySalesCount} transacciones`}
+                            tone="coral"
+                        />
+                        <ClarityFilterCard
+                            label="Ventas competencia"
+                            value={formatCurrency(reportData.totalMarketSales - reportData.mySalesTotal)}
+                            note={`Total mercado: ${formatCurrency(reportData.totalMarketSales)}`}
+                            tone="neutral"
+                        />
+                        <ClarityFilterCard
+                            label="Participación"
+                            value={`${reportData.marketShare.toFixed(1)}%`}
+                            note="De las ventas analizadas"
+                            tone="emerald"
+                        />
+                        <ClarityFilterCard
+                            label="Productos analizados"
+                            value={reportData.topProducts.length}
+                            note="Items únicos encontrados"
+                            tone="neutral"
+                        />
                     </div>
 
                     <div className="grid min-w-0 gap-4 xl:grid-cols-2">
@@ -735,7 +694,7 @@ function WeeklyReport() {
                                         <XAxis type="number" hide />
                                         <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 12 }} />
                                         <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                                        <Bar dataKey="total" fill="#3b82f6" radius={[0, 4, 4, 0]} name="Ventas" />
+                                        <Bar dataKey="total" fill="#09090B" radius={[0, 4, 4, 0]} name="Ventas" />
                                     </BarChart>
                                 </ResponsiveContainer>
                             </CardContent>
@@ -790,7 +749,7 @@ function WeeklyReport() {
                                         <XAxis type="number" hide />
                                         <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 10 }} />
                                         <Tooltip formatter={(value) => formatCurrency(value as number)} />
-                                        <Bar dataKey="total" fill="#6366f1" radius={[0, 4, 4, 0]} name="Compras" />
+                                        <Bar dataKey="total" fill="#F49050" radius={[0, 4, 4, 0]} name="Compras" />
                                     </BarChart>
                                 </ResponsiveContainer>
                             </CardContent>

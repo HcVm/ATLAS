@@ -322,14 +322,14 @@ export default function EmployeeDocumentsPage({ params }: { params: Promise<{ id
 
     const getCategoryColor = (value: string) => {
         const colors: Record<string, string> = {
-            cv: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20",
-            contract: "bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20",
-            id: "bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20",
+            cv: "bg-muted/60 text-foreground border-border",
+            contract: "bg-muted/60 text-foreground border-border",
+            id: "bg-[#F49050]/10 text-[#F49050] border-[#F49050]/30",
             background_check: "bg-muted text-foreground border-border",
             medical: "bg-destructive/10 text-destructive border-destructive/20",
             loan: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
             warning: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20",
-            certificate: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20",
+            certificate: "bg-muted/60 text-foreground border-border",
             default: "bg-muted text-muted-foreground border-border"
         }
         return colors[value] || colors.default

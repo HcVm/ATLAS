@@ -1,6 +1,6 @@
 "use client"
 
-import { ClarityPageHeader } from "@/components/ui/clarity-header"
+import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import { Workbench } from "@/components/ui/workbench"
 import { useEffect, useMemo, useState } from "react"
@@ -239,7 +239,7 @@ export default function CommercialIntelligencePage() {
       <div className="flex items-center justify-center min-h-[60vh] p-6">
         <Card className="max-w-md w-full text-center p-6">
           <CardHeader>
-            <Building2 className="h-8 w-8 text-indigo-600 mx-auto mb-2" />
+            <Building2 className="h-8 w-8 text-[#F49050] mx-auto mb-2" />
             <CardTitle>Selecciona una empresa</CardTitle>
             <CardDescription>
               Elige una empresa activa para analizar conversión de cotizaciones, CRM y precios de Perú Compras.
@@ -318,85 +318,38 @@ export default function CommercialIntelligencePage() {
 
       {/* KPIs */}
       <Workbench title="Indicadores comerciales" mode="report" summary={
-        <div className="atlas-metrics">
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <Target className="h-3.5 w-3.5 text-emerald-600" /> Win Rate Global
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {formatPct(kpis?.winRatePct)}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Ciclo prom.: {kpis?.avgConversionDays !== null && kpis?.avgConversionDays !== undefined ? `${kpis.avgConversionDays} días` : "—"}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                  <TrendingUp className="h-3.5 w-3.5 text-indigo-600" /> Cotizado vs Convertido
-                </p>
-                {loading ? <Skeleton className="h-7 w-28" /> : (
-                  <p className="text-xl font-bold">{formatMoney(kpis?.convertedAmount)}</p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  de {formatMoney(kpis?.totalQuotedAmount)} cotizados
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-emerald-200/80 dark:border-emerald-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                  <ShoppingCart className="h-3.5 w-3.5" /> Aprobadas sin Venta
-                </p>
-                {loading ? <Skeleton className="h-7 w-24" /> : (
-                  <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                    {kpis?.approvedNotConvertedCount ?? 0} cotiz.
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  {formatMoney(kpis?.approvedNotConvertedAmount ?? 0)} listas para cerrar
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-amber-200/80 dark:border-amber-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5" /> Por Vencer (≤5d)
-                </p>
-                {loading ? <Skeleton className="h-7 w-20" /> : (
-                  <p className="text-xl font-bold text-amber-700 dark:text-amber-400">
-                    {kpis?.expiringCount ?? 0}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Alertas marca pend.: {kpis?.pendingBrandAlertsCount ?? 0}
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="border-indigo-200/80 dark:border-indigo-900/50">
-              <CardContent className="p-4 space-y-1">
-                <p className="text-xs font-medium text-indigo-800 dark:text-indigo-300 flex items-center gap-1.5">
-                  <Users className="h-3.5 w-3.5" /> Oportunidades CRM
-                </p>
-                {loading ? <Skeleton className="h-7 w-20" /> : (
-                  <p className="text-xl font-bold text-primary">
-                    {kpis?.marketOpportunityCount ?? 0}
-                  </p>
-                )}
-                <p className="text-xs text-muted-foreground">
-                  Sin seguimiento / riesgo: {kpis?.atRiskClientsCount ?? 0}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <ClarityFilterCard
+            label="Win rate global"
+            value={loading ? "—" : formatPct(kpis?.winRatePct)}
+            note={`Ciclo: ${kpis?.avgConversionDays !== null && kpis?.avgConversionDays !== undefined ? `${kpis.avgConversionDays}d` : "—"}`}
+            tone="emerald"
+          />
+          <ClarityFilterCard
+            label="Convertido"
+            value={loading ? "—" : formatMoney(kpis?.convertedAmount)}
+            note={`de ${formatMoney(kpis?.totalQuotedAmount)}`}
+            tone="neutral"
+          />
+          <ClarityFilterCard
+            label="Aprob. sin venta"
+            value={loading ? "—" : `${kpis?.approvedNotConvertedCount ?? 0}`}
+            note={`${formatMoney(kpis?.approvedNotConvertedAmount ?? 0)}`}
+            tone={(kpis?.approvedNotConvertedCount ?? 0) > 0 ? "coral" : "neutral"}
+          />
+          <ClarityFilterCard
+            label="Por vencer (≤5d)"
+            value={loading ? "—" : `${kpis?.expiringCount ?? 0}`}
+            note={`Alertas marca: ${kpis?.pendingBrandAlertsCount ?? 0}`}
+            tone={(kpis?.expiringCount ?? 0) > 0 ? "coral" : "neutral"}
+          />
+          <ClarityFilterCard
+            label="Oportunidades CRM"
+            value={loading ? "—" : `${kpis?.marketOpportunityCount ?? 0}`}
+            note={`En riesgo: ${kpis?.atRiskClientsCount ?? 0}`}
+            tone="neutral"
+          />
+        </div>
       }>
         {/* Tabs */}
         <Tabs defaultValue="funnel" className="space-y-4">
@@ -429,7 +382,7 @@ export default function CommercialIntelligencePage() {
                         <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                         <Tooltip />
-                        <Bar dataKey="count" name="Cotizaciones" fill="#6366F1" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="count" name="Cotizaciones" fill="#09090B" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
