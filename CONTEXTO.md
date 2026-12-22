@@ -4,7 +4,9 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-El 21 de diciembre de 2026 se reforzó la política de contraseñas (`15` caracteres mínimos en Auth de ATLASedu y `lib/password-policy.ts`, retiro con `410` de `/api/admin-create-user` y `/api/admin-register`, claves temporales de `20` caracteres) y se completó en navegador el circuito comercial **DM1 y DM2** con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: adjuntos, notas/cobros idempotentes, aislamiento cruzado PDF/QR (`403`), QR público sin PII, PDF privado real, Excel `lib/spreadsheet.ts`, preferencias `/settings` persistidas y aisladas tras recarga, aviso en `/profile` y 0 errores de CSP en las vistas probadas. Muestras `ATLASQA21X58` y `user_settings` QA retiradas; **193/193 pruebas** y build **`182/182`**. ATLASedu conserva 23 migraciones (sin migraciones nuevas en esta entrega). Mantener el piloto con datos ficticios hasta cerrar GitHub Actions/protección de `main`, restauración aislada, carga/alertas y plan Pro+ para contraseñas filtradas.
+El 21 de diciembre de 2026 se implementaron las **mitigaciones para permanecer en Supabase Free**: verificación gratuita de contraseñas filtradas vía **HIBP k-Anonymity** (`lib/password-policy.ts`, `POST /api/users` y `POST /api/profile/password`), herramienta de respaldo lógico con checksums SHA-256 (`tools/atlas-backup.mjs`, `83` tablas / `683` filas / `12` buckets verificados con `0` discrepancias en `34,3 s` + `10 ms`), contactos legales por variables de entorno en `/terms-and-conditions` y `workflow_dispatch:` en `.github/workflows/ci.yml`. Se verificaron Storage privado real (`delivery-attachments`), logotipo real de `images` en PDF privado (`325.422` bytes), Google Maps (`RoutePlanner`) sin errores CSP y prueba de carga que **detectó un timeout (`57014`) en `atlas_sales_page_v2` a concurrencia `5` en Free Nano**. **198/198 pruebas** y build **`183/183`**. ATLASedu conserva 23 migraciones.
+
+El 21 de diciembre de 2026 se reforzó la política de contraseñas (`15` caracteres mínimos en Auth de ATLASedu y `lib/password-policy.ts`, retiro con `410` de `/api/admin-create-user` y `/api/admin-register`, claves temporales de `20` caracteres) y se completó en navegador el circuito comercial **DM1 y DM2** con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`.
 
 El 21 de diciembre de 2026 se reforzaron los QR de cotizaciones, productos y series y las cabeceras HTTP. ATLASedu tiene 23 migraciones y cero avisos de tablas con RLS sin políticas. El bloqueo de contraseñas filtradas sigue desactivado por el plan Free. Mantener el piloto con datos ficticios.
 
@@ -64,6 +66,19 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 4. Al terminar, actualizar el estado y los pendientes, añadir una entrada y publicar el avance. Consultar el hash del último cambio de contexto con `git log -1 --oneline -- CONTEXTO.md`.
 
 ## Bitácora
+
+### 2026-12-21 · main · Mitigaciones Supabase Free (HIBP k-anonymity, respaldo lógico), CSP mapas/Storage y carga
+
+- **Supabase Free sin subir a Pro**:
+  - Implementado `checkPwnedPassword` y `LEAKED_PASSWORD_ERROR` en `lib/password-policy.ts` (k-anonimity HIBP: solo prefijo SHA-1 de 5 caracteres hex, `Add-Padding: true`, timeout `4 s`, degradación segura). Aplicado en servidor en `POST /api/users` y nuevo `POST /api/profile/password` (consumido por `app/(dashboard)/profile/page.tsx`). Probado en vivo (`Password123456789` → filtrada `22.879` veces; aleatoria 24 bytes → limpia) y con `tests/password-security.test.cjs`.
+  - Creado `tools/atlas-backup.mjs` (`backup:atlas` / `backup:verify`, `/backups/` en `.gitignore`, guarda `bvjzlwecejogzbsxwhhs`). Ensayo real: `83` tablas, `683` filas, `12` buckets, `0` objetos (`34,3 s` respaldo / `10 ms` verificación SHA-256, `0` discrepancias; copia temporal eliminada).
+- **Contactos legales, CI, Storage privado, PDF con logo y Google Maps bajo CSP**:
+  - `app/terms-and-conditions/page.tsx` usa `NEXT_PUBLIC_LEGAL_ENTITY_NAME`, `NEXT_PUBLIC_PRIVACY_EMAIL` y `NEXT_PUBLIC_PRIVACY_PHONE` (eliminados `+1 (555) 123-4567` y `privacidad@atlas-erp.pe`).
+  - Añadido `workflow_dispatch:` en `.github/workflows/ci.yml`. La API pública de `HcVm/ATLAS` confirma `0` ejecuciones y `main` sin protección (`protected: false`).
+  - `delivery-attachments` privado: subida real PDF por Ventas DM1, descarga firmada con mismos bytes por Ventas y Contabilidad DM1, `400` anónimo, firma rechazada y `0` filas para Ventas DM2. PDF privado con logotipo real de `images` (`200 OK`, `%PDF-`, `325.422` bytes). `12/12` buckets vacíos tras limpieza.
+  - Google Maps (`RoutePlanner` en `/quotations`) renderizó `.gm-style` (`680,8 × 398,4 px`, `csp_test=true` `200 OK`) con **0 errores de CSP**; `/terms-and-conditions` igualmente con **0 errores de CSP**.
+- **Prueba de carga (hallazgo real en Free Nano)**: `/login` (`p95 33,4 ms` / `82,6 ms` a conc `5`/`15`), `/terms-and-conditions` (`23,9 ms` / `44,3 ms`), `/api/users` (`p95 2.111 ms` a conc `5`), `/api/deliveries` (`p95 886,5 ms` a conc `5`), `atlas_quotations_page_v2` (`p95 820,8 ms` a conc `5`, `0%` error). **`atlas_sales_page_v2`** respondió `394–573 ms` en reposo pero falló con **`96,67%` HTTP 500 (`57014 statement timeout`) a concurrencia `5`**, saturando CPU del plan Free. Pendiente optimización SQL (`sales_with_items` + políticas RLS) al reconectar `supabase_mcp`.
+- **Verificación local**: `audit` `0` (2 bajos), `lint` `0`, `typecheck` `0`, **198/198 pruebas** y build **`183/183`** (`NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`). Sin migraciones nuevas (23 migraciones).
 
 ### 2026-12-21 · main · Política de contraseñas y circuito comercial DM1/DM2 en navegador
 

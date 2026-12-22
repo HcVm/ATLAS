@@ -266,28 +266,20 @@ export default function ProfilePage() {
 
     setChangingPassword(true)
     try {
-      const { error: verifyError } = await supabase.auth.signInWithPassword({
-        email: user?.email || "",
-        password: passwordForm.currentPassword,
+      const response = await fetch("/api/profile/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: passwordForm.currentPassword,
+          newPassword: passwordForm.newPassword,
+        }),
       })
+      const payload = await response.json().catch(() => null)
 
-      if (verifyError) {
+      if (!response.ok) {
         toast({
           title: "Error",
-          description: "La contraseña actual es incorrecta.",
-          variant: "destructive",
-        })
-        return
-      }
-
-      const { error: updateError } = await supabase.auth.updateUser({
-        password: passwordForm.newPassword,
-      })
-
-      if (updateError) {
-        toast({
-          title: "Error",
-          description: "No se pudo actualizar la contraseña: " + updateError.message,
+          description: payload?.error || "No se pudo actualizar la contraseña.",
           variant: "destructive",
         })
         return

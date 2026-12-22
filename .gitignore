@@ -43,3 +43,6 @@ next-env.d.ts
 .supabase/
 .dump.sql
 .*.md
+
+# local backups
+/backups/

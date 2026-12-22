@@ -1,4 +1,4 @@
-import { passwordError } from "@/lib/password-policy"
+import { checkPwnedPassword, LEAKED_PASSWORD_ERROR, passwordError } from "@/lib/password-policy"
 import { type NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 import { requireAdmin } from "@/lib/require-admin"
@@ -81,6 +81,11 @@ export async function POST(request: NextRequest) {
     const deptValid = await departmentMatchesCompany(departmentId, companyId ?? null)
     if (!deptValid) {
       return NextResponse.json({ error: "El departamento no existe o no pertenece a la empresa indicada" }, { status: 400 })
+    }
+
+    const pwned = await checkPwnedPassword(password)
+    if (pwned.leaked) {
+      return NextResponse.json({ error: LEAKED_PASSWORD_ERROR }, { status: 400 })
     }
 
     const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({

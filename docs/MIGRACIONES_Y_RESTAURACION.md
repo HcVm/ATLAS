@@ -78,7 +78,7 @@ Adicionalmente, el esquema **no expuesto** `atlas_private` contiene dos funcione
 
 ### Revisión de ATLASedu del 21 de diciembre de 2026
 
-1. La protección contra contraseñas filtradas está desactivada en ATLASedu Free. [Supabase requiere Pro o superior](https://supabase.com/docs/guides/auth/password-security) para activarla. Comprobarla antes de admitir usuarios reales. El registro público permanece cerrado. Verificar `disable_signup=true` tras restaurar.
+1. El proyecto permanece en **Supabase Free** (sin subir a Pro). Para sustituir la protección nativa de contraseñas filtradas ([Supabase Pro+](https://supabase.com/docs/guides/auth/password-security)), se implementó verificación gratuita por **k-anonimidad contra Have I Been Pwned** en `lib/password-policy.ts` (`Add-Padding: true`, solo envía prefijo SHA-1 de 5 caracteres hex), aplicada en `POST /api/users` y `POST /api/profile/password` junto con el mínimo de `15` caracteres en Auth. El registro público permanece cerrado. Verificar `disable_signup=true` tras restaurar.
 2. La extensión en `public` es `vector`. Evaluar dependencias de índices, tipos y operadores antes de moverla.
 3. `document_verifications` y `suspicious_download_attempts` son registros internos. Se revocaron los permisos directos a los clientes y se añadió denegación explícita, también en `quotation_validations` y `atlas_private.qr_windows`. El asesor ya no informa tablas con RLS sin políticas. Los contadores se descartan tras dos minutos al llegar nuevas consultas. Excluir sus datos efímeros del respaldo.
 
@@ -89,7 +89,8 @@ En el origen se ejecutaron los siete scripts con reversión y las ocho consultas
 Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (nunca sobre la base operativa ni sobrescribiendo ATLASedu).
 
 1. **Preparación del respaldo origen (ATLASedu)**
-   - Obtener un volcado lógico de esquema (roles/extensiones base excluyendo `pg_net`/`net`/`supabase_functions`, `public`, `atlas_private`, `supabase_migrations.schema_migrations`) y un respaldo separado de datos ficticios (empresas demo DM1/DM2 y sus cuentas de prueba).
+   - **En Supabase Free (sin PITR):** ejecutar el respaldo lógico propio versionado `npm run backup:atlas -- --out backups/<etiqueta>` ([`tools/atlas-backup.mjs`](../tools/atlas-backup.mjs), carpeta `/backups/` excluida de Git) y validar integridad con `npm run backup:verify -- backups/<etiqueta>`. Exporta todas las tablas públicas y el manifiesto/objetos de los 12 buckets con checksums SHA-256. *(Ensayo verificado el 21 de diciembre de 2026: `83` tablas, `683` filas, `12` buckets, `0` objetos, `34,3 s` de respaldo y `10 ms` de verificación con `0` discrepancias.)*
+   - Complementar periódicamente con un volcado lógico de esquema (roles/extensiones base excluyendo `pg_net`/`net`/`supabase_functions`, `public`, `atlas_private`, `supabase_migrations.schema_migrations`) y un respaldo separado de datos ficticios (empresas demo DM1/DM2 y sus cuentas de prueba).
    - Exportar el inventario de los **12 buckets de Storage** (nombre, `public`, `file_size_limit`, `allowed_mime_types`) y sus objetos de prueba si existen.
    - Registrar hora de inicio `T0` y fecha/hora del punto de corte de los datos (RPO base).
 

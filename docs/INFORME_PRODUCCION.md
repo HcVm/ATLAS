@@ -4,6 +4,39 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## Mitigaciones para Supabase Free, CSP de mapas/Storage y prueba de carga · 21 de diciembre de 2026
+
+**Decisión de plan.** El proyecto permanece en **Supabase Free** (sin subir a Pro). Las capacidades que Supabase reserva a Pro+ (bloqueo de contraseñas filtradas y PITR) se mitigan mediante controles propios en aplicación y operación.
+
+**Contraseñas filtradas (HIBP k-Anonymity gratuito).** Se añadió `checkPwnedPassword` y `LEAKED_PASSWORD_ERROR` en `lib/password-policy.ts`: envía únicamente el prefijo SHA-1 de 5 caracteres hex a `https://api.pwnedpasswords.com/range/<5hex>` con `Add-Padding: true`, timeout de `4 s` y degradación controlada (`checked: false`) si HIBP no responde. Se aplica en servidor en `POST /api/users` y en el nuevo `POST /api/profile/password` (consumido desde `app/(dashboard)/profile/page.tsx`). Validado en `tests/password-security.test.cjs` y en vivo contra HIBP (`Password123456789` → filtrada `22.879` veces; aleatoria de 24 bytes → limpia).
+
+**Respaldo lógico y verificación en plan Free.** Se añadió `tools/atlas-backup.mjs` (`npm run backup:atlas` y `npm run backup:verify`, `/backups/` en `.gitignore` y guarda estricta `bvjzlwecejogzbsxwhhs`). Ensayo real sobre ATLASedu: **83 tablas, 683 filas, 12 buckets, 0 objetos**, `34,3 s` de exportación y `10 ms` de verificación SHA-256 con `0` discrepancias (copia temporal eliminada). Sigue pendiente el ensayo de reconstrucción completa desde cero en una segunda instancia Postgres vacía para medir RTO/RPO completos de restauración.
+
+**Storage privado real, logotipo en PDF, Google Maps bajo CSP y términos legales.**
+- `delivery-attachments` (privado): subida real de PDF por Ventas DM1, descarga firmada con bytes idénticos por Ventas DM1 y Contabilidad DM1, HTTP `400` en acceso anónimo directo, firma rechazada y `0` filas visibles para Ventas DM2; fila y objeto eliminados.
+- PDF privado con logotipo real del bucket público `images` de ATLASedu: HTTP `200`, cabecera `%PDF-`, `325.422` bytes; `12/12` buckets confirmados vacíos tras la limpieza.
+- Google Maps embebido (`RoutePlanner`, pestaña **Planificar Ruta** en `/quotations`): mapa renderizado (`.gm-style` `680,8 × 398,4 px`, `csp_test=true` `200 OK`) con **0 errores de CSP** en consola.
+- `/terms-and-conditions`: contactos migrados a `NEXT_PUBLIC_LEGAL_ENTITY_NAME`, `NEXT_PUBLIC_PRIVACY_EMAIL` y `NEXT_PUBLIC_PRIVACY_PHONE`, eliminando `+1 (555) 123-4567` y `privacidad@atlas-erp.pe` del código; **0 errores de CSP**.
+
+**Prueba de carga y techo actual en Supabase Free (Nano).** Medición sobre el artefacto compilado de producción (`NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`) y llamadas directas a ATLASedu:
+
+| Endpoint / RPC | Concurrencia | Muestras | Error % | p50 | p95 | p99 |
+|---|---:|---:|---:|---:|---:|---:|
+| `GET /login` | 5 | 60 | 0% | 16,1 ms | 33,4 ms | 34,4 ms |
+| `GET /login` | 15 | 60 | 0% | 46,1 ms | 82,6 ms | 85,9 ms |
+| `GET /terms-and-conditions` | 5 | 60 | 0% | 15,1 ms | 23,9 ms | 24,3 ms |
+| `GET /terms-and-conditions` | 15 | 60 | 0% | 41,1 ms | 44,3 ms | 45,9 ms |
+| `GET /api/users` (DM1 auth) | 5 | 60 | 0% | 760,1 ms | 2.111,0 ms | 2.653,7 ms |
+| `GET /api/deliveries` (DM1 auth) | 5 | 60 | 0% | 572,9 ms | 886,5 ms | 1.412,3 ms |
+| `RPC atlas_quotations_page_v2` (DM1) | 5 | 30 | 0% | 598,9 ms | 820,8 ms | 830,8 ms |
+| **`RPC atlas_sales_page_v2` (DM1)** | 5 | 30 | **96,67%** | 10.192,8 ms | 12.011,9 ms | 12.013,0 ms |
+| `RPC atlas_quotations_page_v2` (DM1, tras saturación) | 10 | 30 | 96,67% | 12.009,2 ms | 12.014,5 ms | 12.014,8 ms |
+| `RPC atlas_sales_page_v2` (DM1, tras saturación) | 10 | 30 | 100% | 12.003,8 ms | 12.017,8 ms | 12.018,4 ms |
+
+**Hallazgo bloqueante de carga en Free Nano:** en reposo `atlas_sales_page_v2` responde en `394–573 ms` (`atlas_quotations_page_v2`: `244–255 ms`; `atlas_sales_page`: `420–486 ms`), pero a concurrencia `5` devuelve `29/30` HTTP `500` (`57014 canceling statement due to statement timeout`), saturando CPU del plan Free y degradando también las consultas posteriores. Causa probable: `join public.sales_with_items` con RLS invoker sumado a 233 avisos de re-evaluación RLS y 369 políticas permisivas múltiples. Requiere optimización SQL en ATLASedu antes de admitir concurrencia comercial simultánea.
+
+**GitHub Actions.** Se añadió `workflow_dispatch:` en `.github/workflows/ci.yml`. La API pública de `HcVm/ATLAS` confirma `0` ejecuciones registradas, ausencia de `github-actions` en `check-suites` y `main` sin protección (`protected: false`); habilitar Actions y Branch Protection requiere acción del propietario en GitHub.
+
 ## Política de contraseñas y validación comercial en navegador · 21 de diciembre de 2026
 
 **Política de contraseñas.** El mínimo de contraseña en Auth de ATLASedu subió de `6` a `15` caracteres (verificado con una cuenta QA eliminada: `14` caracteres rechazados con `weak_password`, `15` aceptados). La aplicación unifica la regla en `lib/password-policy.ts` (`PASSWORD_HINT` y `passwordError`: entre `15` puntos de código y `72` bytes UTF-8, rechazando secuencias comunes o repetidas) en `/api/users` y `/profile`. Las contraseñas temporales pasan a `20` caracteres aleatorios (`lib/company-config.ts`, `app/actions/reset-password.ts`, `app/(dashboard)/users/page.tsx`) y se retiraron con HTTP `410` las rutas heredadas `/api/admin-create-user` y `/api/admin-register` (manteniendo `requireAdmin()`). El aviso de política de contraseña se comprobó visible en `/profile` (pestaña **Seguridad**). El bloqueo de contraseñas filtradas sigue dependiendo del plan Pro o superior en el entorno destino.
@@ -49,11 +82,11 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 | Condición | Evidencia verificada | Para cerrarla |
 |---|---|---|
 | 1. Dependencias | Cumple el umbral del flujo. Auditoría de producción con dos avisos bajos de KaTeX y Mermaid, ninguno moderado, alto o crítico. | Seguir la actualización compatible de ambos paquetes. |
-| 2. Permisos y aislamiento | Parcial. En ATLASedu: 23 migraciones, 84 tablas con RLS (0 sin políticas), 2 excepciones `SECURITY DEFINER`, mínimo de `15` caracteres en Auth y rutas heredadas `/api/admin-create-user` y `/api/admin-register` retiradas (`410`). Aislamiento cruzado DM1↔DM2 verificado en navegador (`0` filas ajenas y `403` en PDF/QR) y preferencias `/settings` aisladas. | Activar protección de contraseñas filtradas en plan Pro+ de destino y revisar mapas/archivos reales bajo CSP. |
-| 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: cotización simple/multilínea, venta + replay, salidas + replay, guía firmada + replay, nota/cobro + replay, adjuntos presentes, QR público sin PII, PDF privado real y Excel `lib/spreadsheet.ts`. Muestras `ATLASQA21X58` retiradas y baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`). | Validar en producción/destino los flujos con logotipos externos, mapas embebidos y adjuntos reales en Storage privado. |
-| 4. Recuperación | Solo protocolo. Se verificaron dos buckets públicos y diez privados, sin objetos. | [Ensayar restauración](MIGRACIONES_Y_RESTAURACION.md) con archivos ficticios y medir RTO y RPO. Verificar retención y respaldo de archivos por separado según la [guía de Supabase](https://supabase.com/docs/guides/platform/backups). |
-| 5. Publicación | Parcial. Node 26.13.1 local, lint con advertencias, TypeScript correcto, 180/180 pruebas y build 193/193 con escrituras atómicas. Al revisar `51013a7`, GitHub mostraba el flujo activo, cero ejecuciones y `main` sin protección. | Verificar el flujo en Node 24, exigir [controles de estado](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) y demostrar que un fallo impide publicar el candidato. |
-| 6. Operación | Sin hallazgos del asesor de salud. Persisten 233 avisos de evaluación RLS y 369 de políticas permisivas múltiples. | Medir carga representativa, latencia, errores, alerta y reversión. |
+| 2. Permisos y aislamiento | Avanzado (compatible con Supabase Free). 23 migraciones, 84 tablas con RLS (0 sin políticas), 2 excepciones `SECURITY DEFINER`, mínimo de `15` caracteres en Auth + **HIBP k-Anonymity** en `POST /api/users` y `POST /api/profile/password`, rutas heredadas retiradas (`410`). Aislamiento cruzado DM1↔DM2 verificado en navegador, Storage privado `delivery-attachments` y preferencias `/settings`. | Mantener monitoreo de HIBP si hay degradación temporal. |
+| 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: ciclo completo + replays idempotentes, Storage privado real (`delivery-attachments`), QR público sin PII, PDF privado real con logotipo de `images` (`325.422` bytes), Excel `lib/spreadsheet.ts` y Google Maps (`RoutePlanner`) sin errores CSP. Baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`) y `12/12` buckets vacíos. | Optimizar `atlas_sales_page_v2` antes de abrir concurrencia comercial simultánea. |
+| 4. Recuperación | Respaldo lógico propio para **Supabase Free** (`tools/atlas-backup.mjs`): `83` tablas, `683` filas, `12` buckets, `0` discrepancias SHA-256 (`34,3 s` exportación / `10 ms` verificación). | Ejecutar reconstrucción desde cero en una 2.ª instancia Postgres vacía (2.º proyecto Free o local) para medir RTO/RPO completos. |
+| 5. Publicación | `198/198` pruebas, `lint` `0` errores, `typecheck` `0`, build `183/183` con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`, `workflow_dispatch:` en `.github/workflows/ci.yml` y prueba negativa verificada. | Habilitar **GitHub Actions** y **Branch protection** en `HcVm/ATLAS` (`main`) exigiendo `verify`. |
+| 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). **Hallazgo:** `atlas_sales_page_v2` falla con `57014 statement timeout` (`96,67%` a conc `5` en Free Nano). Contactos legales migrados a variables de entorno. | Optimizar SQL de `atlas_sales_page_v2`/políticas RLS en ATLASedu, configurar contactos legales reales en Vercel y completar el ensayo de reversión en `atlas-edu`. |
 
 ### Hallazgos adicionales y criterios de aceptación
 

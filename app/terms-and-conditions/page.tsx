@@ -210,9 +210,22 @@ export default function TermsAndConditionsPage() {
             </p>
             <div className="bg-muted p-4 rounded-lg">
               <p className="font-semibold">Responsable del Tratamiento de Datos:</p>
-              <p>Sistema de Gestión Documental</p>
-              <p>Email: privacidad@atlas-erp.pe</p>
-              <p>Teléfono: +1 (555) 123-4567</p>
+              <p>
+                {process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() ||
+                  "Responsable de Protección de Datos (configurar NEXT_PUBLIC_LEGAL_ENTITY_NAME)"}
+              </p>
+              {process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() && (
+                <p>Email: {process.env.NEXT_PUBLIC_PRIVACY_EMAIL.trim()}</p>
+              )}
+              {process.env.NEXT_PUBLIC_PRIVACY_PHONE?.trim() && (
+                <p>Teléfono: {process.env.NEXT_PUBLIC_PRIVACY_PHONE.trim()}</p>
+              )}
+              {!process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() &&
+                !process.env.NEXT_PUBLIC_PRIVACY_PHONE?.trim() && (
+                  <p className="text-sm text-muted-foreground">
+                    Canal oficial de privacidad pendiente de configuración en el entorno de producción.
+                  </p>
+                )}
             </div>
           </CardContent>
         </Card>

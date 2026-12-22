@@ -91,6 +91,19 @@ test(".github/workflows/ci.yml ejecuta los controles obligatorios con Node 24", 
   assert.match(yml, /npm run build/)
   assert.match(yml, /NEXT_PUBLIC_ATLAS_ATOMIC_WRITES:\s*["']?true["']?/)
   assert.match(yml, /NEXT_PUBLIC_SUPABASE_URL:\s*["']https:\/\/bvjzlwecejogzbsxwhhs\.supabase\.co["']/)
+  assert.match(yml, /workflow_dispatch:/)
+})
+
+test(".gitignore, tools/atlas-backup.mjs y términos legales cumplen controles de Supabase Free", () => {
+  const gitignore = readFileSync(".gitignore", "utf8")
+  assert.match(gitignore, /^\/backups\/$/m)
+  const backupScript = readFileSync(path.join("tools", "atlas-backup.mjs"), "utf8")
+  assert.match(backupScript, /bvjzlwecejogzbsxwhhs/)
+  assert.match(backupScript, /--verify/)
+  const terms = readFileSync(path.join("app", "terms-and-conditions", "page.tsx"), "utf8")
+  assert.ok(!terms.includes("+1 (555) 123-4567"), "No debe conservar teléfono ficticio")
+  assert.match(terms, /NEXT_PUBLIC_LEGAL_ENTITY_NAME/)
+  assert.match(terms, /NEXT_PUBLIC_PRIVACY_EMAIL/)
 })
 
 test("docs/MIGRACIONES_Y_RESTAURACION.md documenta todos los archivos SQL de database/", () => {

@@ -9,6 +9,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit --incremental false",
     "test": "node --test tests/*.test.cjs",
+    "backup:atlas": "node tools/atlas-backup.mjs",
+    "backup:verify": "node tools/atlas-backup.mjs --verify",
     "gen:types": "node -e \"const {execSync}=require('node:child_process'),{writeFileSync}=require('node:fs');writeFileSync('lib/database.types.ts',execSync('npx supabase gen types typescript --project-id bvjzlwecejogzbsxwhhs --schema public',{encoding:'utf8'}),'utf8')\""
   },
   "dependencies": {
