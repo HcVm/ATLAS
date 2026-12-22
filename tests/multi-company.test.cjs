@@ -61,7 +61,7 @@ test("Genera contraseñas temporales criptográficamente seguras sin mapeos fijo
   const p1 = config.generateTemporaryPassword("INCA", (n) => new Uint8Array(randomBytes(n)))
   const p2 = config.generateTemporaryPassword("INCA", (n) => new Uint8Array(randomBytes(n)))
 
-  assert.match(p1, /^INCA-.{12}$/)
+  assert.match(p1, /^INCA-.{20}$/)
   assert.notEqual(p1, p2)
   assert.match(p1, /[A-Z]/)
   assert.match(p1, /[a-z]/)
@@ -118,4 +118,14 @@ test("Guardia de regresión: cero referencias legacy de empresas, marcas, cuenta
   }
 
   assert.deepEqual(hits, [], `Se encontraron referencias legacy:\n${hits.join("\n")}`)
+})
+
+test("Contraseñas nuevas por puntos de código y bytes UTF-8", () => {
+  const { passwordError } = load("lib/password-policy.ts")
+  for (const weak of ["12345678901234", "🧩".repeat(7) + "abcde", " ".repeat(15), "abc".repeat(5), "Password123456789", "🌊".repeat(18) + "!"]) {
+    assert.ok(passwordError(weak))
+  }
+  assert.equal(passwordError("Sol violeta 147"), null)
+  assert.equal(passwordError("🌊".repeat(17) + "abCD"), null)
+  assert.equal(passwordError(config.generateTemporaryPassword("DM2")), null)
 })

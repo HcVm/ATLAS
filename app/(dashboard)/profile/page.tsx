@@ -1,5 +1,6 @@
 "use client"
 
+import { passwordError, PASSWORD_HINT } from "@/lib/password-policy"
 import { ClarityPageHeader, ClarityFilterCard } from "@/components/ui/clarity-header"
 
 import type React from "react"
@@ -244,10 +245,11 @@ export default function ProfilePage() {
       return
     }
 
-    if (passwordForm.newPassword.length < 6) {
+    const problem = passwordError(passwordForm.newPassword)
+    if (problem) {
       toast({
         title: "Error",
-        description: "La nueva contraseña debe tener al menos 6 caracteres.",
+        description: problem,
         variant: "destructive",
       })
       return
@@ -496,9 +498,12 @@ export default function ProfilePage() {
 
                     <div className="space-y-2">
                       <Label htmlFor="new_password">Nueva Contraseña</Label>
+                      <p id="password-hint" className="text-xs text-muted-foreground">{PASSWORD_HINT}</p>
                       <div className="relative">
                         <Input
                           id="new_password"
+                          autoComplete="new-password"
+                          aria-describedby="password-hint"
                           type={showPasswords.new ? "text" : "password"}
                           value={passwordForm.newPassword}
                           onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}

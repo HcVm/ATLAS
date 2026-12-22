@@ -38,7 +38,8 @@ export async function POST(req: NextRequest) {
     const safeNumber = String(pdfData.quotationNumber || "SN").replace(/[^a-zA-Z0-9]/g, "_")
     const filenamePrefix = `Cotizacion_Privada_${safeNumber}`
 
-    const browser = await puppeteer.launch({
+    const localChrome = process.env.ATLAS_CHROME_EXECUTABLE
+    const browser = await puppeteer.launch(localChrome ? { executablePath: localChrome, headless: true } : {
       args: chromium.args,
       defaultViewport: chromium.defaultViewport,
       executablePath: await chromium.executablePath(),

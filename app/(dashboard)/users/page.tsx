@@ -175,16 +175,7 @@ export default function UsersPage() {
           className: "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400"
         })
 
-        try {
-          const pass = result.message?.split(': ')[1]
-          if (pass) {
-            await navigator.clipboard.writeText(pass.trim())
-            toast({ title: "Copiado", description: "Nueva contraseña copiada al portapapeles" })
-          }
-        } catch (e) {
-          console.error("Clipboard error", e)
-        }
-        alert(result.message)
+        alert(`Contraseña temporal generada: ${result.temporaryPassword}`)
       } else {
         toast({ title: "Error", description: result.error, variant: "destructive" })
       }

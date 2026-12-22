@@ -67,8 +67,9 @@ test("PUT y DELETE /api/departments/[id] bloquean sin sesión y entre empresas",
 })
 
 test("POST /api/open-data/reset-acuerdo y POST /api/users exigen admin", async () => {
-  for (const file of ["app/api/open-data/reset-acuerdo/route.ts", "app/api/users/route.ts"]) {
+  for (const file of ["app/api/admin-register/route.ts", "app/api/admin-create-user/route.ts", "app/api/open-data/reset-acuerdo/route.ts", "app/api/users/route.ts"]) {
     const unauth = load(file, {
+      "@/lib/password-policy": load("lib/password-policy.ts"),
       "next/server": { NextResponse: jsonRes },
       "@/lib/require-admin": { requireAdmin: async () => Response.json({ error: "No" }, { status: 401 }) },
       "@/lib/supabase-server": { createServiceClient: () => client(() => ({})) },
@@ -78,6 +79,7 @@ test("POST /api/open-data/reset-acuerdo y POST /api/users exigen admin", async (
     assert.equal((await unauth.POST({ json: async () => ({}) })).status, 401)
 
     const nonAdmin = load(file, {
+      "@/lib/password-policy": load("lib/password-policy.ts"),
       "next/server": { NextResponse: jsonRes },
       "@/lib/require-admin": { requireAdmin: async () => Response.json({ error: "Forbidden" }, { status: 403 }) },
       "@/lib/supabase-server": { createServiceClient: () => client(() => ({})) },

@@ -61,7 +61,6 @@ export async function resetUserPassword(userId: string, companyCode?: string) {
     return {
       success: true,
       temporaryPassword: newPassword,
-      message: `Contraseña temporal generada: ${newPassword}`,
     }
   } catch (error: any) {
     console.error("Unexpected error in resetUserPassword:", error)

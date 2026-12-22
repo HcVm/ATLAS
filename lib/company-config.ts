@@ -467,7 +467,7 @@ export function generateTemporaryPassword(
     throw new Error("No se encontró un generador criptográfico seguro para crear la contraseña temporal.")
   }
 
-  const bytes = getBytes(16)
+  const bytes = getBytes(40)
   const required = [
     upper[bytes[0] % upper.length],
     lower[bytes[1] % lower.length],
@@ -476,14 +476,14 @@ export function generateTemporaryPassword(
   ]
 
   const extra: string[] = []
-  for (let i = 4; i < 12; i++) {
+  for (let i = 4; i < 20; i++) {
     extra.push(all[bytes[i] % all.length])
   }
 
   // Deterministic Fisher-Yates shuffle with remaining bytes
   const combined = [...required, ...extra]
   for (let i = combined.length - 1; i > 0; i--) {
-    const j = bytes[i % bytes.length] % (i + 1)
+    const j = bytes[20 + i] % (i + 1)
     const tmp = combined[i]
     combined[i] = combined[j]
     combined[j] = tmp

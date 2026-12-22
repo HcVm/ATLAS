@@ -1,4 +1,4 @@
-// app/api/users/route.ts
+import { passwordError } from "@/lib/password-policy"
 import { type NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin } from "@/lib/supabase-admin"
 import { requireAdmin } from "@/lib/require-admin"
@@ -7,7 +7,10 @@ import { z } from "zod"
 
 const userSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6).optional(),
+  password: z.string().superRefine((value, ctx) => {
+    const message = passwordError(value)
+    if (message) ctx.addIssue({ code: "custom", message })
+  }).optional(),
   fullName: z.string().min(1),
   departmentId: z.string().uuid(),
   companyId: z.string().uuid().nullable().optional(),
@@ -70,7 +73,7 @@ export async function POST(request: NextRequest) {
     const parsed = userSchema.safeParse(body)
 
     if (!parsed.success || !parsed.data.password) {
-      return NextResponse.json({ error: "Datos inválidos", issues: parsed.success ? undefined : parsed.error.format() }, { status: 400 })
+      return NextResponse.json({ error: parsed.success ? "Falta la contraseña" : parsed.error.format().password?._errors[0] || "Datos inválidos", issues: parsed.success ? undefined : parsed.error.format() }, { status: 400 })
     }
 
     const { email, password, fullName, departmentId, companyId, phone, role } = parsed.data
