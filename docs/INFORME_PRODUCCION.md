@@ -4,6 +4,18 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## 23 de diciembre de 2026 · GitHub Actions y alertas
+
+En HcVm/ATLAS se habilitaron los flujos del propietario y se limitaron las acciones externas a `actions/checkout@v4` y `actions/setup-node@v4`. El token predeterminado mantiene acceso de lectura. En `faa2dab` se verificaron tres ejecuciones manuales sobre `main`.
+
+| Ejecución | Resultado |
+|---|---|
+| [ATLAS Quality Gates #1](https://github.com/HcVm/ATLAS/actions/runs/51377810975) | `verify` pasó en 3 min 36 s, incluidas auditoría, lint, tipos, pruebas y compilación. |
+| [ATLAS disponibilidad #1](https://github.com/HcVm/ATLAS/actions/runs/51377926075) | Fallo simulado. GitHub anotó `/login HTTP 503` y se comprobó la notificación en la bandeja de GitHub del usuario que ejecutó el flujo. |
+| [ATLAS disponibilidad #2](https://github.com/HcVm/ATLAS/actions/runs/51378085349) | Con el simulacro desactivado pasaron las dos comprobaciones reales. |
+
+El ensayo acredita la notificación dentro de GitHub. No se comprobó entrega por correo. El control de disponibilidad se programa a los 17 minutos de cada hora. GitHub advierte que las acciones v4 declaran Node 20 y el ejecutor las inicia con Node 24. Para actualizar las versiones hay que coordinar los dos YAML y la lista de acciones permitidas.
+
 ## Seguimiento del 23 de diciembre · Ventas, recuperación y alertas
 
 Se aplicaron las migraciones 25 y 26 en Atlas. La primera reutiliza el plan por conexión con PL/pgSQL y SECURITY INVOKER. Retira una política permisiva de Ventas que solo cubría un subconjunto de las filas ya autorizadas por empresa. Se preservó la restricción de empresa y se compararon ventas, artículos, entregas y JSON para nueve perfiles ficticios sin diferencias. Se repitió la medición HTTP descrita abajo con las mismas siete ventas por empresa.
@@ -15,7 +27,7 @@ Se aplicaron las migraciones 25 y 26 en Atlas. La primera reutiliza el plan por 
 
 Queda por validar la carga con más historial y acordar umbrales. La segunda migración permite respaldar company_settings. [Ensayo de restauración](MIGRACIONES_Y_RESTAURACION.md) con 26 migraciones, 84 tablas, 690 filas, 12 buckets vacíos y 11/11 controles SQL. El historial dejó 33 tablas sin RLS al reconstruir. Se corrigieron en destino antes de cargar datos. Ejecutar siempre el control de solo lectura tools/verify-restore.sql antes de importar.
 
-El flujo ATLAS disponibilidad comprueba cada hora /login y /terms-and-conditions de atlas-edu con un límite de 15 s por página. Ambas respondieron HTTP 200. La opción manual simulate_failure produce un 503 simulado sin afectar al sitio. Se comprobó localmente el código de salida 1 y la anotación de error. Falta confirmar su recepción en Actions. Los términos muestran el nombre previsto de la empresa en formación si falta la variable oficial. Correo y teléfono pendientes.
+El flujo ATLAS disponibilidad comprueba cada hora /login y /terms-and-conditions de atlas-edu con un límite de 15 s por página. Ambas respondieron HTTP 200. La opción manual simulate_failure produce un 503 simulado sin afectar al sitio. Se comprobó localmente el código de salida 1 y la anotación de error. Recepción en GitHub confirmada en el ensayo anterior. Los términos muestran el nombre previsto de la empresa en formación si falta la variable oficial. Correo y teléfono pendientes.
 
 ## Ventas bajo carga · 23 de diciembre de 2026
 
@@ -61,7 +73,7 @@ No se reprodujo el error 57014 del día 21. **La latencia sigue abierta** y la m
 
 **Medición inicial de carga en Free Nano (ver repetición del 23 arriba)** en reposo `atlas_sales_page_v2` responde en `394–573 ms` (`atlas_quotations_page_v2`: `244–255 ms`; `atlas_sales_page`: `420–486 ms`), pero a concurrencia `5` devuelve `29/30` HTTP `500` (`57014 canceling statement due to statement timeout`), saturando CPU del plan Free y degradando también las consultas posteriores. Causa probable: `join public.sales_with_items` con RLS invoker sumado a 233 avisos de re-evaluación RLS y 369 políticas permisivas múltiples. Requiere optimización SQL en ATLASedu antes de admitir concurrencia comercial simultánea.
 
-**GitHub Actions.** Se añadió `workflow_dispatch:` en `.github/workflows/ci.yml`. La API pública de `HcVm/ATLAS` confirma `0` ejecuciones registradas, ausencia de `github-actions` en `check-suites` y `main` sin protección (`protected: false`); habilitar Actions y Branch Protection requiere acción del propietario en GitHub.
+El 21 de diciembre se añadió `workflow_dispatch`. El estado actualizado de Actions figura al inicio del informe.
 
 **Ensayo real de reversión (rollback) en Vercel (`atlas-edu`).** Con `dpl_HsTVJ8us6xYrFH87MujH9iJE59qu` (`ff603f7`) en `READY` y `0` errores de runtime (`1 h`), se revirtió el tráfico real de `atlas-edu-smoky.vercel.app` hacia `dpl_3E4nu7X5j4qTEkfw6PSPNNWxdV3j` (`702ee57`) mediante `request_rollback` (confirmado por `get_alias` en `~2,4 s`) y se restauró a `dpl_HsTVJ8us6xYrFH87MujH9iJE59qu` con `request_promote` (confirmado en `~1,4 s`), manteniendo `0` errores de runtime posteriores.
 
@@ -114,7 +126,7 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 | 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: ciclo completo + replays idempotentes, Storage privado real (`delivery-attachments`), QR público sin PII, PDF privado real con logotipo de `images` (`325.422` bytes), Excel `lib/spreadsheet.ts` y Google Maps (`RoutePlanner`) sin errores CSP. Baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`) y `12/12` buckets vacíos. | Repetir con historial representativo y acordar umbrales. |
 | 4. Recuperación | Respaldo de 84 tablas y restauración aislada verificada por SQL en atlas-restore-test. | Ensayar acceso, archivos no vacíos y recorrido comercial. Acordar RTO y RPO y medir el servicio completo. |
 | 5. Publicación | `201/201` pruebas, `lint` `0` errores, `typecheck` `0`, build `183/183` con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`, `workflow_dispatch:` en `.github/workflows/ci.yml` y prueba negativa verificada. | Habilitar **GitHub Actions** y **Branch protection** en `HcVm/ATLAS` (`main`) exigiendo `verify`. |
-| 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). Ventas pasó de 29/30 errores a 60/60 respuestas correctas en dos tandas, con p95 final de hasta 764 ms. **Rollback real ensayado** en Vercel (`atlas-edu`): `~2,4 s` reversión / `~1,4 s` restauración, `0` errores de runtime. Contactos legales migrados a variables de entorno. | Confirmar entrega de alertas y configurar contactos legales reales en Vercel. |
+| 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). Ventas pasó de 29/30 errores a 60/60 respuestas correctas en dos tandas, con p95 final de hasta 764 ms. **Rollback real ensayado** en Vercel (`atlas-edu`): `~2,4 s` reversión / `~1,4 s` restauración, `0` errores de runtime. Contactos legales migrados a variables de entorno. | Comprobar la primera ejecución programada y configurar los contactos legales cuando estén disponibles. |
 
 ### Hallazgos adicionales y criterios de aceptación
 

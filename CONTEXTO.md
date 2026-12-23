@@ -69,13 +69,19 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-23 · codex/actions-atlas · GitHub Actions y alertas
+
+- En HcVm/ATLAS se habilitó Actions con permisos de lectura y se limitaron las acciones externas a checkout y setup-node v4. En main, commit `faa2dab`, [verify](https://github.com/HcVm/ATLAS/actions/runs/51377810975) pasó en 3 min 36 s. GitHub ejecuta las acciones v4 con Node 24 y advierte sobre su dependencia de Node 20.
+- El [simulacro 503](https://github.com/HcVm/ATLAS/actions/runs/51377926075) produjo la anotación prevista y una notificación verificada en GitHub. La [comprobación real](https://github.com/HcVm/ATLAS/actions/runs/51378085349) pasó para ambas páginas. No se comprobó el correo. Pasaron 12/12 pruebas locales de disponibilidad y publicación.
+- Sin cambios de Supabase. Se comprobó el historial de 26 migraciones de Atlas. Mantener atlas-restore-test aislado y usar solo datos ficticios.
+- Siguiente paso — confirmar el alcance de la regla de main, guardar el requisito de verify de GitHub Actions y validar la integración del commit ya comprobado. Revisar la primera ejecución por horario.
+
 ### 2026-12-23 · main · Ventas, recuperación y disponibilidad
 
 - Atlas de ATLASedu recibió 20261223154907_atlas_edu_sales_plan (plan reutilizable y política permisiva redundante retirada sin diferencias en nueve perfiles) y 20261223155404_atlas_edu_backup_settings (SELECT del servidor). Se incorporó company_settings a los tipos y al respaldo. Paginación ordenada y verificación de inventarios.
 - Ensayo aislado en atlas-restore-test, coste mensual indicado por Supabase al crear el proyecto de 0. Se reprodujeron las 26 migraciones y se restauraron datos ficticios sin credenciales. Se habilitó RLS en 33 tablas del destino vacío y se igualaron los permisos de servidor en company_settings. El origen ya tenía RLS en 84/84. Usar tools/verify-restore.sql antes de toda importación. [Resultados y límites](docs/MIGRACIONES_Y_RESTAURACION.md).
 - Verificados 11/11 controles SQL, contenido de 84 tablas y configuración de 12 buckets sin objetos. Nueve identidades bloqueadas en destino. Recuperación parcial en unos 221 s. Faltan acceso y archivos reales de prueba, recorrido comercial de navegador en destino y objetivos RTO/RPO.
 - Control horario de disponibilidad de atlas-edu y simulacro 503 en Actions. Nombre proyectado en términos, sin atribuir responsabilidad a una sociedad todavía en formación. Esperar canales oficiales. Pruebas 201/201, tipos y lint sin errores, build 183/183 con escrituras atómicas, auditoría con dos avisos bajos.
-- Siguiente paso — iniciar sesión administrativa en HcVm/ATLAS, habilitar y ejecutar ATLAS Quality Gates, exigir verify en main y comprobar la recepción del simulacro de disponibilidad. El navegador sin sesión no permite administrar el repositorio. Mantener el destino aislado y la aplicación conectada exclusivamente a Atlas.
 
 ### 2026-12-23 · main · Rendimiento de Ventas en ATLASedu
 
