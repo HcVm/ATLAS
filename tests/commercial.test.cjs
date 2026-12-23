@@ -61,6 +61,7 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
   await db.exec(readFileSync("database/20261219000453_atlas_edu_commercial_pages.sql","utf8"))
   await db.exec(readFileSync("database/20261221153941_atlas_edu_commercial_stages.sql","utf8"))
   await db.exec(readFileSync("database/20261223153650_atlas_edu_sales_performance.sql","utf8"))
+  await db.exec(readFileSync("database/20261223154907_atlas_edu_sales_plan.sql","utf8"))
   const load = async (module, search="", page=1, own=false, year=2026, target=null, stage="all") => {
     const args = [company,year,search,page,own,stage]
     if (target) args.push(target)

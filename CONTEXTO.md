@@ -4,7 +4,7 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
-**23 de diciembre de 2026 · ATLASedu con 24 migraciones.** Ventas completó 60/60 lecturas concurrentes en dos tandas sin reproducir el timeout. El p95 sigue entre 6,5 y 7,4 s con solo siete ventas por empresa. Mantener el piloto ficticio. Ver la bitácora y el [informe](docs/INFORME_PRODUCCION.md).
+**23 de diciembre de 2026 · 26 migraciones.** Ventas completó 60/60 lecturas con p95 de 761 y 764 ms en DM1 y DM2. En atlas-restore-test se reconstruyeron 84 tablas, 690 filas y 12 buckets vacíos. Antes de importar se corrigió RLS en 33 tablas del destino. Mantener datos ficticios. Ver el [informe](docs/INFORME_PRODUCCION.md).
 
 El 21 de diciembre de 2026 se implementaron las **mitigaciones para permanecer en Supabase Free**: verificación gratuita de contraseñas filtradas vía **HIBP k-Anonymity** (`lib/password-policy.ts`, `POST /api/users` y `POST /api/profile/password`), herramienta de respaldo lógico con checksums SHA-256 (`tools/atlas-backup.mjs`, `83` tablas / `683` filas / `12` buckets verificados con `0` discrepancias en `34,3 s` + `10 ms`), contactos legales por variables de entorno en `/terms-and-conditions` y `workflow_dispatch:` en `.github/workflows/ci.yml`. Se verificaron Storage privado real (`delivery-attachments`), logotipo real de `images` en PDF privado (`325.422` bytes), Google Maps (`RoutePlanner`) sin errores CSP y prueba de carga que **detectó un timeout (`57014`) en `atlas_sales_page_v2` a concurrencia `5` en Free Nano**. **198/198 pruebas** y build **`183/183`**. En ese momento había 23 migraciones.
 
@@ -69,11 +69,18 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-23 · main · Ventas, recuperación y disponibilidad
+
+- Atlas de ATLASedu recibió 20261223154907_atlas_edu_sales_plan (plan reutilizable y política permisiva redundante retirada sin diferencias en nueve perfiles) y 20261223155404_atlas_edu_backup_settings (SELECT del servidor). Se incorporó company_settings a los tipos y al respaldo. Paginación ordenada y verificación de inventarios.
+- Ensayo aislado en atlas-restore-test, coste mensual indicado por Supabase al crear el proyecto de 0. Se reprodujeron las 26 migraciones y se restauraron datos ficticios sin credenciales. Se habilitó RLS en 33 tablas del destino vacío y se igualaron los permisos de servidor en company_settings. El origen ya tenía RLS en 84/84. Usar tools/verify-restore.sql antes de toda importación. [Resultados y límites](docs/MIGRACIONES_Y_RESTAURACION.md).
+- Verificados 11/11 controles SQL, contenido de 84 tablas y configuración de 12 buckets sin objetos. Nueve identidades bloqueadas en destino. Recuperación parcial en unos 221 s. Faltan acceso y archivos reales de prueba, recorrido comercial de navegador en destino y objetivos RTO/RPO.
+- Control horario de disponibilidad de atlas-edu y simulacro 503 en Actions. Nombre proyectado en términos, sin atribuir responsabilidad a una sociedad todavía en formación. Esperar canales oficiales. Pruebas 201/201, tipos y lint sin errores, build 183/183 con escrituras atómicas, auditoría con dos avisos bajos.
+- Siguiente paso — iniciar sesión administrativa en HcVm/ATLAS, habilitar y ejecutar ATLAS Quality Gates, exigir verify en main y comprobar la recepción del simulacro de disponibilidad. El navegador sin sesión no permite administrar el repositorio. Mantener el destino aislado y la aplicación conectada exclusivamente a Atlas.
+
 ### 2026-12-23 · main · Rendimiento de Ventas en ATLASedu
 
 - Confirmado el acceso y el historial remoto. Aplicada y verificada la migración 24, 20261223153650_atlas_edu_sales_performance. La RPC v2 reutiliza la venta y calcula el detalle en una sola agregación por venta paginada. Sin cambios de políticas, permisos ni vista compartida.
 - Ocho comparaciones de JSON coincidentes con Ventas DM1/DM2, incluido el aislamiento cruzado. Suite local 198/198. Con cinco consultas simultáneas, 30/30 HTTP 200 en cada empresa y p95 de 7.414 y 6.496 ms. Queda abierta la latencia.
-- Siguiente paso — medir por separado el coste de las políticas de sales y sale_items y validar su equivalencia por rol antes de consolidarlas. Repetir con más historial ficticio. Siguen pendientes las alertas, la restauración en un destino aislado autorizado, los contactos legales y la protección de main con verify (API pública de GitHub sin ejecuciones).
 
 ### 2026-12-21 · main · Mitigaciones Supabase Free (HIBP k-anonymity, respaldo lógico), CSP mapas/Storage y carga
 

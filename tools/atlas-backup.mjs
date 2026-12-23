@@ -49,7 +49,15 @@ async function listBucketObjectsRecursive(storageBucket, prefix = "") {
   return files
 }
 
-async function runBackup(outDir, allowTargetUrl) {
+function storagePath(root, bucket, object) {
+  const segments = [bucket, ...object.split("/")]
+  for (const part of segments) {
+    assert(part && !/[\\:]/.test(part) && !/[. ]$/.test(part), "Ruta de Storage inválida")
+  }
+  return path.join(root, ...segments)
+}
+
+async function runBackup(outDir) {
   loadEnvIfPresent()
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
@@ -58,13 +66,11 @@ async function runBackup(outDir, allowTargetUrl) {
   if (!url || !serviceKey) {
     throw new Error("Faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY")
   }
-  if (!allowTargetUrl) {
-    assert.equal(url, EXPECTED_URL, `Respaldo restringido a ATLASedu (${EXPECTED_URL}). Usa --allow-target-url para otro entorno autorizado.`)
-    for (const key of [anonKey, serviceKey]) {
-      if (key?.startsWith("eyJ")) {
-        const ref = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString()).ref
-        assert.equal(ref, EXPECTED_REF, `La clave JWT no pertenece a ${EXPECTED_REF}`)
-      }
+  assert.equal(url, EXPECTED_URL, "Respaldo restringido a ATLASedu")
+  for (const key of [anonKey, serviceKey]) {
+    if (key?.startsWith("eyJ")) {
+      const ref = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString()).ref
+      assert.equal(ref, EXPECTED_REF, `La clave JWT no pertenece a ${EXPECTED_REF}`)
     }
   }
 
@@ -83,12 +89,21 @@ async function runBackup(outDir, allowTargetUrl) {
   for (const table of tableNames) {
     const rows = []
     let from = 0
+    const order = {
+      company_settings: ["company_id"],
+      chat_user_presence: ["user_id"],
+      document_number_sequences: ["company_id", "department_id", "year"],
+      system_config: ["key"],
+    }[table] ?? [table.endsWith("_count") ? "count" : "id"]
     while (true) {
-      const { data, error } = await admin.from(table).select("*").range(from, from + PAGE_SIZE - 1)
+      const query = admin.from(table).select("*", { count: "exact" })
+      for (const column of order) query.order(column)
+      const { data, error, count } = await query.range(from, from + PAGE_SIZE - 1)
       if (error) throw new Error(`Error leyendo tabla '${table}': ${error.code} ${error.message}`)
-      if (!data || data.length === 0) break
+      assert(Array.isArray(data) && Number.isInteger(count), "Página sin conteo")
       rows.push(...data)
-      if (data.length < PAGE_SIZE) break
+      if (rows.length === count) break
+      assert(data.length > 0 && rows.length < count, "Conteo de filas inconsistente")
       from += data.length
     }
     const payload = Buffer.from(JSON.stringify(rows), "utf8")
@@ -110,7 +125,7 @@ async function runBackup(outDir, allowTargetUrl) {
       const { data: blob, error: dlErr } = await storageBucket.download(entry.path)
       if (dlErr) throw new Error(`Error descargando '${b.id}/${entry.path}': ${dlErr.message}`)
       const bytes = Buffer.from(await blob.arrayBuffer())
-      const dest = path.join(storageDir, b.id, ...entry.path.split("/"))
+      const dest = storagePath(storageDir, b.id, entry.path)
       mkdirSync(path.dirname(dest), { recursive: true })
       writeFileSync(dest, bytes)
       objects.push({ path: entry.path, bytes: bytes.length, sha256: sha256Hex(bytes) })
@@ -169,6 +184,13 @@ function runVerify(backupDir) {
   const t0 = Date.now()
   const manifest = JSON.parse(readFileSync(path.join(backupDir, "manifest.json"), "utf8"))
   const storageManifest = JSON.parse(readFileSync(path.join(backupDir, "storage-manifest.json"), "utf8"))
+  for (const source of [manifest, storageManifest]) assert.equal(source.projectRef, EXPECTED_REF)
+  assert.deepEqual(Object.keys(manifest.tables).sort(), extractPublicTables().sort(), "Inventario de tablas incompleto")
+  assert.equal(storageManifest.buckets.length, manifest.bucketCount)
+  assert.equal(new Set(storageManifest.buckets.map(b => b.id)).size, manifest.bucketCount)
+  assert.deepEqual(storageManifest.buckets.map(b => ({
+    id: b.id, public: b.public, objectsCount: b.objects.length,
+  })), manifest.buckets, "Inventario de Storage inconsistente")
 
   let verifiedTables = 0
   let verifiedRows = 0
@@ -186,7 +208,7 @@ function runVerify(backupDir) {
   let verifiedObjects = 0
   for (const bucket of storageManifest.buckets) {
     for (const obj of bucket.objects) {
-      const filePath = path.join(backupDir, "storage", bucket.id, ...obj.path.split("/"))
+      const filePath = storagePath(path.join(backupDir, "storage"), bucket.id, obj.path)
       const bytes = readFileSync(filePath)
       assert.equal(bytes.length, obj.bytes, `Tamaño inválido en ${bucket.id}/${obj.path}`)
       assert.equal(sha256Hex(bytes), obj.sha256, `Checksum inválido en ${bucket.id}/${obj.path}`)
@@ -225,8 +247,7 @@ async function main() {
   const outIdx = args.indexOf("--out")
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-")
   const outDir = path.resolve(outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : `backups/atlas-${timestamp}`)
-  const allowTargetUrl = args.includes("--allow-target-url")
-  await runBackup(outDir, allowTargetUrl)
+  await runBackup(outDir)
 }
 
 main().catch((err) => {

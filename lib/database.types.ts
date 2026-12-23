@@ -868,6 +868,95 @@ export type Database = {
         }
         Relationships: []
       }
+      company_settings: {
+        Row: {
+          bank_account_number: string | null
+          bank_account_type: string | null
+          bank_cci: string | null
+          bank_name: string | null
+          brand_aliases: Json
+          business_sector: string | null
+          company_id: string
+          contact_emails: string[]
+          detraction_account: string | null
+          fiscal_city: string
+          legal_representative: string | null
+          legal_representative_dni: string | null
+          legal_representative_role: string | null
+          mobile: string | null
+          monitored_brands: string[]
+          phone: string | null
+          presentation_prefix: string | null
+          presentation_summary: string | null
+          quotation_prefix: string | null
+          sale_prefix: string | null
+          signature_url: string | null
+          updated_at: string
+          warranty_prefix: string | null
+          whatsapp_url: string | null
+        }
+        Insert: {
+          bank_account_number?: string | null
+          bank_account_type?: string | null
+          bank_cci?: string | null
+          bank_name?: string | null
+          brand_aliases?: Json
+          business_sector?: string | null
+          company_id: string
+          contact_emails?: string[]
+          detraction_account?: string | null
+          fiscal_city?: string
+          legal_representative?: string | null
+          legal_representative_dni?: string | null
+          legal_representative_role?: string | null
+          mobile?: string | null
+          monitored_brands?: string[]
+          phone?: string | null
+          presentation_prefix?: string | null
+          presentation_summary?: string | null
+          quotation_prefix?: string | null
+          sale_prefix?: string | null
+          signature_url?: string | null
+          updated_at?: string
+          warranty_prefix?: string | null
+          whatsapp_url?: string | null
+        }
+        Update: {
+          bank_account_number?: string | null
+          bank_account_type?: string | null
+          bank_cci?: string | null
+          bank_name?: string | null
+          brand_aliases?: Json
+          business_sector?: string | null
+          company_id?: string
+          contact_emails?: string[]
+          detraction_account?: string | null
+          fiscal_city?: string
+          legal_representative?: string | null
+          legal_representative_dni?: string | null
+          legal_representative_role?: string | null
+          mobile?: string | null
+          monitored_brands?: string[]
+          phone?: string | null
+          presentation_prefix?: string | null
+          presentation_summary?: string | null
+          quotation_prefix?: string | null
+          sale_prefix?: string | null
+          signature_url?: string | null
+          updated_at?: string
+          warranty_prefix?: string | null
+          whatsapp_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_settings_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deliveries: {
         Row: {
           actual_delivery_date: string | null

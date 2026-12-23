@@ -9,11 +9,11 @@ Este documento respalda las **condiciones 2 y 4** del [informe de evaluación pa
 | 1 | Esquema base clonado (solo metadatos) | Recreación estructural de metadatos de origen sin datos reales: **84 tablas públicas con RLS activo**, **14 vistas**, **106 funciones**, **54 triggers**, **352 índices**, **335 restricciones** y **12 buckets de Storage sin archivos** (tras el endurecimiento de Storage: 2 públicos `images` y `avatars`, y 10 privados). Las extensiones/esquemas de webhooks (`pg_net`, `net`, `supabase_functions`) se omitieron deliberadamente en desarrollo para impedir conexiones externas. |
 | 2 | `20261218163513` · `atlas_demo_policy_compatibility` | Políticas de compatibilidad del entorno demo. Actúa como **marca de seguridad**: todos los scripts SQL de `database/` incluyen un bloque `do $guard$` que aborta si no existe esta migración en `supabase_migrations.schema_migrations` (evitando ejecuciones accidentales fuera de ATLASedu). |
 
-> **Nota sobre reconstrucción desde cero:** Los dos registros iniciales anteriores no tienen un archivo `.sql` equivalente en `database/`. Para reconstruir una instancia aislada desde cero es necesario restaurar el volcado de esquema base (ver sección 4) junto con la tabla `supabase_migrations.schema_migrations` o crear la marca antes de reproducir las migraciones #3 a #24.
+> **Reconstrucción**. Los dos primeros SQL están en la columna statements del historial remoto, fuera de Git. Guardar una copia protegida del historial completo junto al respaldo. Un manifiesto de filas sin el esquema es insuficiente. No crear una marca ficticia para saltar los controles. En el ensayo del 23 de diciembre se recuperaron y reprodujeron los 26 SQL por versión en un destino vacío.
 
-## 2. Correspondencia completa de las 24 migraciones de ATLASedu
+## 2. Correspondencia completa de las 26 migraciones de ATLASedu
 
-Las 22 migraciones posteriores (#3 a #24) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #24 coinciden exactamente.
+Las 24 migraciones posteriores (#3 a #26) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #26 coinciden exactamente.
 
 | # | Versión remota (`schema_migrations`) | Nombre remoto | Archivo local en `database/` | Alcance resumido |
 |---|---|---|---|---|
@@ -41,6 +41,8 @@ Las 22 migraciones posteriores (#3 a #24) sí están versionadas en `database/`.
 | 22 | `20261221231441` | `atlas_edu_qr_controls` | [`20261221231441_atlas_edu_qr_controls.sql`](../database/20261221231441_atlas_edu_qr_controls.sql) | Cierra acceso directo a registros internos y validaciones. Corrige la vigencia y añade cuotas compartidas. |
 | 23 | `20261221231621` | `atlas_edu_qr_window_policy` | [`20261221231621_atlas_edu_qr_window_policy.sql`](../database/20261221231621_atlas_edu_qr_window_policy.sql) | Denegación explícita para clientes en el contador privado. |
 | 24 | 20261223153650 | atlas_edu_sales_performance | [20261223153650_atlas_edu_sales_performance.sql](../database/20261223153650_atlas_edu_sales_performance.sql) | Ventas v2 reutiliza la fila filtrada y agrega los artículos una vez por venta de la página. Conserva RLS. |
+| 25 | 20261223154907 | atlas_edu_sales_plan | [20261223154907_atlas_edu_sales_plan.sql](../database/20261223154907_atlas_edu_sales_plan.sql) | Plan reutilizable de Ventas y eliminación de una política permisiva redundante. |
+| 26 | 20261223155404 | atlas_edu_backup_settings | [20261223155404_atlas_edu_backup_settings.sql](../database/20261223155404_atlas_edu_backup_settings.sql) | Lectura de company_settings para el respaldo del servidor. |
 
 ### Scripts de verificación SQL (no alteran estado permanente)
 
@@ -90,14 +92,15 @@ En el origen se ejecutaron los siete scripts con reversión y las ocho consultas
 Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (nunca sobre la base operativa ni sobrescribiendo ATLASedu).
 
 1. **Preparación del respaldo origen (ATLASedu)**
-   - **En Supabase Free (sin PITR):** ejecutar el respaldo lógico propio versionado `npm run backup:atlas -- --out backups/<etiqueta>` ([`tools/atlas-backup.mjs`](../tools/atlas-backup.mjs), carpeta `/backups/` excluida de Git) y validar integridad con `npm run backup:verify -- backups/<etiqueta>`. Exporta todas las tablas públicas y el manifiesto/objetos de los 12 buckets con checksums SHA-256. *(Ensayo verificado el 21 de diciembre de 2026: `83` tablas, `683` filas, `12` buckets, `0` objetos, `34,3 s` de respaldo y `10 ms` de verificación con `0` discrepancias.)*
+   - **En Supabase Free (sin PITR):** ejecutar el respaldo lógico propio versionado `npm run backup:atlas -- --out backups/<etiqueta>` ([`tools/atlas-backup.mjs`](../tools/atlas-backup.mjs), carpeta `/backups/` excluida de Git) y validar integridad con `npm run backup:verify -- backups/<etiqueta>`. Exporta las tablas públicas enumeradas en lib/database.types.ts (contrastar con el catálogo antes de cada ensayo) y el manifiesto/objetos de los 12 buckets con checksums SHA-256. *(Ensayo verificado el 21 de diciembre de 2026: `83` tablas, `683` filas, `12` buckets, `0` objetos, `34,3 s` de respaldo y `10 ms` de verificación con `0` discrepancias.)*
    - Complementar periódicamente con un volcado lógico de esquema (roles/extensiones base excluyendo `pg_net`/`net`/`supabase_functions`, `public`, `atlas_private`, `supabase_migrations.schema_migrations`) y un respaldo separado de datos ficticios (empresas demo DM1/DM2 y sus cuentas de prueba).
    - Exportar el inventario de los **12 buckets de Storage** (nombre, `public`, `file_size_limit`, `allowed_mime_types`) y sus objetos de prueba si existen.
    - Registrar hora de inicio `T0` y fecha/hora del punto de corte de los datos (RPO base).
 
 2. **Restauración en entorno aislado**
-   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 24 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
-   - Si se parte del esquema base previo a la migración #3, aplicar los 22 archivos `.sql` de `database/` en orden estricto (#3 → #24). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
+   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 26 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
+   - Si se parte del esquema base previo a la migración #3, aplicar los 24 archivos `.sql` de `database/` en orden estricto (#3 → #26). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
+   - **Antes de cargar filas**, ejecutar [tools/verify-restore.sql](../tools/verify-restore.sql). El historial dejó 33 tablas sin RLS en el destino vacío. Si el control falla, detener la importación, contrastar las políticas con el origen y habilitar RLS únicamente en las tablas afectadas del destino aislado. Repetir el control y comparar las políticas antes de continuar.
    - Restaurar los datos ficticios y recrear los 12 buckets (solo `images` y `avatars` con `public = true`; los 10 restantes con `public = false`).
 
 3. **Verificación posterior a la restauración**
@@ -106,20 +109,20 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
    - Ejecutar la [primera prueba de aceptación](INFORME_PRODUCCION.md#primera-prueba-de-aceptación) con DM1/DM2 (incluyendo descarga privada de PDF y subida/descarga de un adjunto en bucket privado).
    - Registrar `T1` (instancia restaurada, verificada y operativa) y calcular **RTO observado = T1 − T0** y **RPO observado = antigüedad del respaldo al corte**.
 
-### Plantilla de registro del ensayo
+### Ensayo del 23 de diciembre de 2026
 
 | Campo | Valor observado |
 |---|---|
-| Fecha y responsable | *(pendiente)* |
-| Origen del respaldo (solo ATLASedu) | *(pendiente)* |
-| Entorno aislado de destino | *(pendiente)* |
-| Migraciones verificadas (24/24) | *(pendiente)* |
-| Buckets verificados (2 públicos / 10 privados) | *(pendiente)* |
-| Diagnóstico `phase1-checks.sql` y diez scripts `*-verify.sql` en el destino | *(pendiente)* |
-| Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | *(pendiente)* |
-| RTO observado / objetivo acordado | *(pendiente)* |
-| RPO observado / objetivo acordado | *(pendiente)* |
-| Desviaciones detectadas | *(pendiente)* |
+| Fecha y responsable | 23 de diciembre de 2026 · equipo ATLAS |
+| Origen del respaldo (solo ATLASedu) | Atlas de ATLASedu · 84 tablas, 690 filas, 18.401 ms de exportación y 26 ms de verificación SHA-256 |
+| Entorno aislado de destino | atlas-restore-test en ATLASedu, us-east-1, sin conexión de la aplicación |
+| Migraciones verificadas (26/26) | Historial reproducido por versión. 84 tablas con RLS y políticas, contenido coincidente por tabla |
+| Buckets verificados (2 públicos / 10 privados) | 12 configuraciones idénticas, incluidos límites y tipos MIME. No había objetos que restaurar |
+| Diagnóstico `phase1-checks.sql` y diez scripts `*-verify.sql` en el destino | 11/11. Cero incidencias en cinco consultas de integridad, 38 entradas de triggers, 62 políticas y una función en ambos entornos |
+| Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | Verificaciones SQL correctas. Pendiente el recorrido de navegador en destino. Nueve identidades ficticias bloqueadas, sin sesiones ni contraseñas copiadas |
+| RTO observado / objetivo acordado | Unos 221 s desde el inicio de reproducción SQL hasta comparar datos y diagnósticos, incluido trabajo manual. Excluye aprovisionamiento, acceso y recuperación del servicio. Objetivo pendiente |
+| RPO observado / objetivo acordado | Sin diferencias en las 84 tablas al comparar el contenido. Exportación secuencial sin instantánea transaccional. No permite fijar RPO ni garantiza pérdida cero ante un incidente |
+| Desviaciones detectadas | Se corrigió la omisión de company_settings en el respaldo. Se habilitó RLS en 33 tablas del destino antes de importar. Se retiraron INSERT, UPDATE y DELETE sobrantes de service_role sobre company_settings en destino. Coincidieron los permisos de tabla de anon, authenticated y service_role. Persisten las limitaciones de Auth y Storage indicadas |
 
 ## 5. Criterios de aceptación para cerrar las condiciones 2 y 4
 

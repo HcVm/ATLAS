@@ -206,13 +206,17 @@ export default function TermsAndConditionsPage() {
           <CardContent className="space-y-4">
             <p>
               Si tiene preguntas sobre estos términos y condiciones o sobre el tratamiento de sus datos personales,
-              puede contactarnos a través de:
+              consulte aquí los canales de contacto disponibles.
             </p>
             <div className="bg-muted p-4 rounded-lg">
-              <p className="font-semibold">Responsable del Tratamiento de Datos:</p>
+              <p className="font-semibold">
+                {process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim()
+                  ? "Responsable del tratamiento de datos"
+                  : "Nombre previsto de la empresa en formación"}
+              </p>
               <p>
                 {process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() ||
-                  "Responsable de Protección de Datos (configurar NEXT_PUBLIC_LEGAL_ENTITY_NAME)"}
+                  "Bytek Soluciones Digitales S.A.C.S"}
               </p>
               {process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() && (
                 <p>Email: {process.env.NEXT_PUBLIC_PRIVACY_EMAIL.trim()}</p>
@@ -223,7 +227,7 @@ export default function TermsAndConditionsPage() {
               {!process.env.NEXT_PUBLIC_PRIVACY_EMAIL?.trim() &&
                 !process.env.NEXT_PUBLIC_PRIVACY_PHONE?.trim() && (
                   <p className="text-sm text-muted-foreground">
-                    Canal oficial de privacidad pendiente de configuración en el entorno de producción.
+                    El correo y el teléfono de contacto se publicarán cuando estén disponibles.
                   </p>
                 )}
             </div>
