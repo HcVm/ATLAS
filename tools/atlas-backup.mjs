@@ -144,11 +144,8 @@ async function runBackup(outDir) {
   const durationMs = Date.now() - t0
   const projectRef = new URL(url).hostname.split(".")[0]
 
-  writeFileSync(
-    path.join(outDir, "storage-manifest.json"),
-    JSON.stringify({ generatedAt: finishedAt, projectRef, buckets: bucketManifest }, null, 2),
-    "utf8",
-  )
+  const storagePayload = JSON.stringify({ generatedAt: finishedAt, projectRef, buckets: bucketManifest }, null, 2)
+  writeFileSync(path.join(outDir, "storage-manifest.json"), storagePayload, "utf8")
 
   const manifest = {
     startedAt,
@@ -158,6 +155,7 @@ async function runBackup(outDir) {
     tableCount: tableNames.length,
     totalRows,
     bucketCount: bucketManifest.length,
+    storageManifestSha256: sha256Hex(storagePayload),
     totalStorageObjects,
     tables: tableManifest,
     buckets: bucketManifest.map((b) => ({
@@ -183,7 +181,11 @@ async function runBackup(outDir) {
 function runVerify(backupDir) {
   const t0 = Date.now()
   const manifest = JSON.parse(readFileSync(path.join(backupDir, "manifest.json"), "utf8"))
-  const storageManifest = JSON.parse(readFileSync(path.join(backupDir, "storage-manifest.json"), "utf8"))
+  const storagePayload = readFileSync(path.join(backupDir, "storage-manifest.json"), "utf8")
+  if (manifest.storageManifestSha256) {
+    assert.equal(sha256Hex(storagePayload), manifest.storageManifestSha256, "Manifiesto de Storage alterado")
+  }
+  const storageManifest = JSON.parse(storagePayload)
   for (const source of [manifest, storageManifest]) assert.equal(source.projectRef, EXPECTED_REF)
   assert.deepEqual(Object.keys(manifest.tables).sort(), extractPublicTables().sort(), "Inventario de tablas incompleto")
   assert.equal(storageManifest.buckets.length, manifest.bucketCount)
@@ -248,6 +250,23 @@ async function main() {
   const timestamp = new Date().toISOString().replace(/[:.]/g, "-")
   const outDir = path.resolve(outIdx >= 0 && args[outIdx + 1] ? args[outIdx + 1] : `backups/atlas-${timestamp}`)
   await runBackup(outDir)
+  if (args.includes("--verified")) {
+    runVerify(outDir)
+    const bytes = readFileSync(path.join(outDir, "manifest.json"))
+    const manifest = JSON.parse(bytes)
+    assert.equal(manifest.tableCount, 84, "Revisar inventario de tablas de ATLASedu")
+    assert.equal(manifest.bucketCount, 12, "Revisar inventario de buckets de ATLASedu")
+    const receipt = {
+      startedAt: manifest.startedAt,
+      verifiedAt: new Date().toISOString(),
+      manifestSha256: sha256Hex(bytes),
+      tables: manifest.tableCount,
+      rows: manifest.totalRows,
+      buckets: manifest.bucketCount,
+      objects: manifest.totalStorageObjects,
+    }
+    writeFileSync(path.join(outDir, "verified.json"), JSON.stringify(receipt, null, 2), { flag: "wx" })
+  }
 }
 
 main().catch((err) => {

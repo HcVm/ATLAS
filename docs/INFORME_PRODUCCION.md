@@ -4,6 +4,16 @@
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
 
+## 23 de diciembre de 2026 · Controles del piloto
+
+**Publicación.** La protección de `main` exige el check `verify` de GitHub Actions incluso a administradores. Se impiden excepciones, borrado y pushes forzados. No se exige revisión adicional. GitHub aceptó el mismo commit `06e1062` tras pasar [en la rama de trabajo](https://github.com/HcVm/ATLAS/actions/runs/51379321801) y volvió a [verificarlo en main](https://github.com/HcVm/ATLAS/actions/runs/51383258469).
+
+**Ventas.** El objetivo acordado es p95 ≤ 2.000 ms y cero errores con cinco usuarios simultáneos. En Atlas se abrieron cinco sesiones ficticias distintas (Ventas y Contabilidad de DM1 y DM2 más Jefatura de Ventas de DM1). Se efectuaron seis tandas de cinco llamadas HTTP a atlas_sales_page_v2, sin excluir la primera. Las 30 respuestas contenían las siete ventas de la empresa esperada. P95 y máximo de 1.003 ms. El objetivo se cumple con este volumen.
+
+**Historial ampliado.** En atlas-restore-test se ejecutó [el ensayo SQL](../tools/sales-load-restore.sql) en una transacción revertida. Se añadieron temporalmente 1.200 ventas, 2.400 artículos y 1.200 entregas por empresa. Para cada perfil de Ventas se comprobaron cuatro consultas de 25 filas por página (1.207 ventas en total o 1.200 por búsqueda), entre 62 y 151 ms por consulta, y el acceso cruzado devolvió cero. Tras revertir quedaron las 16 ventas, 16 artículos y 16 entregas originales. Esta medición secuencial excluye el transporte HTTP y la concurrencia.
+
+**Continuidad.** Se acordaron 4 h de recuperación y 24 h de pérdida máxima. Se verificó una primera copia desde el Programador de tareas. [El protocolo](MIGRACIONES_Y_RESTAURACION.md) detalla límites y comprobaciones pendientes. Continúa el piloto ficticio.
+
 ## 23 de diciembre de 2026 · GitHub Actions y alertas
 
 En HcVm/ATLAS se habilitaron los flujos del propietario y se limitaron las acciones externas a `actions/checkout@v4` y `actions/setup-node@v4`. El token predeterminado mantiene acceso de lectura. En `faa2dab` se verificaron tres ejecuciones manuales sobre `main`.
@@ -121,11 +131,11 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 
 | Condición | Evidencia verificada | Para cerrarla |
 |---|---|---|
-| 1. Dependencias | Cumple el umbral del flujo. Auditoría de producción con dos avisos bajos de KaTeX y Mermaid, ninguno moderado, alto o crítico. | Seguir la actualización compatible de ambos paquetes. |
+| 1. Dependencias | Mermaid 13.0.0. Auditoría de producción sin avisos. Los 28 diagramas generaron SVG en ambos temas. | Mantener la auditoría en CI. |
 | 2. Permisos y aislamiento | Avanzado (compatible con Supabase Free). 26 migraciones, 84 tablas con RLS (0 sin políticas), 2 excepciones `SECURITY DEFINER`, mínimo de `15` caracteres en Auth + **HIBP k-Anonymity** en `POST /api/users` y `POST /api/profile/password`, rutas heredadas retiradas (`410`). Aislamiento cruzado DM1↔DM2 verificado en navegador, Storage privado `delivery-attachments` y preferencias `/settings`. | Mantener monitoreo de HIBP si hay degradación temporal. |
-| 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: ciclo completo + replays idempotentes, Storage privado real (`delivery-attachments`), QR público sin PII, PDF privado real con logotipo de `images` (`325.422` bytes), Excel `lib/spreadsheet.ts` y Google Maps (`RoutePlanner`) sin errores CSP. Baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`) y `12/12` buckets vacíos. | Repetir con historial representativo y acordar umbrales. |
-| 4. Recuperación | Respaldo de 84 tablas y restauración aislada verificada por SQL en atlas-restore-test. | Ensayar acceso, archivos no vacíos y recorrido comercial. Acordar RTO y RPO y medir el servicio completo. |
-| 5. Publicación | `201/201` pruebas, `lint` `0` errores, `typecheck` `0`, build `183/183` con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`, `workflow_dispatch:` en `.github/workflows/ci.yml` y prueba negativa verificada. | Habilitar **GitHub Actions** y **Branch protection** en `HcVm/ATLAS` (`main`) exigiendo `verify`. |
+| 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: ciclo completo + replays idempotentes, Storage privado real (`delivery-attachments`), QR público sin PII, PDF privado real con logotipo de `images` (`325.422` bytes), Excel `lib/spreadsheet.ts` y Google Maps (`RoutePlanner`) sin errores CSP. Baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`) y `12/12` buckets vacíos. | Combinar la carga HTTP de cinco usuarios con el historial ampliado. |
+| 4. Recuperación | Respaldo de 84 tablas y restauración aislada verificada por SQL en atlas-restore-test. | Ensayar acceso, archivos no vacíos y recorrido comercial. Medir recuperación integral frente a 4 h de RTO y 24 h de RPO. |
+| 5. Publicación | Actions y protección de main activas, también para administradores. 203/203 pruebas locales, lint y tipos sin errores, build 183/183. | Exigir verify en cada nuevo candidato y planificar la actualización de las acciones v4. |
 | 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). Ventas pasó de 29/30 errores a 60/60 respuestas correctas en dos tandas, con p95 final de hasta 764 ms. **Rollback real ensayado** en Vercel (`atlas-edu`): `~2,4 s` reversión / `~1,4 s` restauración, `0` errores de runtime. Contactos legales migrados a variables de entorno. | Comprobar la primera ejecución programada y configurar los contactos legales cuando estén disponibles. |
 
 ### Hallazgos adicionales y criterios de aceptación

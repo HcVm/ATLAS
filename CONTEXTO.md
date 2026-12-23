@@ -4,6 +4,8 @@ Este documento resume lo necesario para retomar ATLAS desde cualquier clon. El h
 
 ## Estado actual
 
+GitHub exige `verify` en `main` también a administradores. Publicar el candidato en `codex/**`, esperar el resultado de GitHub Actions e integrar el mismo commit aprobado sin forzar. Piloto con datos ficticios, RTO objetivo 4 h y RPO objetivo 24 h.
+
 **23 de diciembre de 2026 · 26 migraciones.** Ventas completó 60/60 lecturas con p95 de 761 y 764 ms en DM1 y DM2. En atlas-restore-test se reconstruyeron 84 tablas, 690 filas y 12 buckets vacíos. Antes de importar se corrigió RLS en 33 tablas del destino. Mantener datos ficticios. Ver el [informe](docs/INFORME_PRODUCCION.md).
 
 El 21 de diciembre de 2026 se implementaron las **mitigaciones para permanecer en Supabase Free**: verificación gratuita de contraseñas filtradas vía **HIBP k-Anonymity** (`lib/password-policy.ts`, `POST /api/users` y `POST /api/profile/password`), herramienta de respaldo lógico con checksums SHA-256 (`tools/atlas-backup.mjs`, `83` tablas / `683` filas / `12` buckets verificados con `0` discrepancias en `34,3 s` + `10 ms`), contactos legales por variables de entorno en `/terms-and-conditions` y `workflow_dispatch:` en `.github/workflows/ci.yml`. Se verificaron Storage privado real (`delivery-attachments`), logotipo real de `images` en PDF privado (`325.422` bytes), Google Maps (`RoutePlanner`) sin errores CSP y prueba de carga que **detectó un timeout (`57014`) en `atlas_sales_page_v2` a concurrencia `5` en Free Nano**. **198/198 pruebas** y build **`183/183`**. En ese momento había 23 migraciones.
@@ -69,12 +71,19 @@ Los puntos 11 a 16 tienen cobertura parcial con un administrador ficticio. Consu
 
 ## Bitácora
 
+### 2026-12-23 · codex/actions-atlas · Protección, carga y respaldos
+
+- Regla de main verificada sin excepciones de administrador, sin pushes forzados ni borrado. El commit 06e1062 pasó verify en la rama y luego en main. Sin revisión adicional obligatoria.
+- Mermaid 13.0.0, auditoría de producción sin avisos, 28 diagramas renderizados en dos temas. 203/203 pruebas, tipos y lint sin errores y build 183/183 con escrituras atómicas.
+- Ventas en Atlas con cinco sesiones distintas, 30/30 HTTP 200 y p95 de 1.003 ms. En atlas-restore-test se probaron 2.400 ventas adicionales en una transacción revertida, sin filas residuales ni cambios de esquema. Se conservan 26 migraciones. Detalle en [el informe](docs/INFORME_PRODUCCION.md).
+- Tarea local ATLASedu-Respaldo-Verificado a las 08:00 y 20:00 en el equipo que la registró. Primera copia de 84 tablas, 690 filas y 12 buckets vacíos verificada en 29 s. Sin purga automática.
+- Siguiente paso — revisar la primera ejecución horaria en GitHub y los siguientes recibos de copia. Pendientes la prueba HTTP con historial grande, acceso y objetos en el destino aislado, copia independiente del equipo, retención y canales legales.
+
 ### 2026-12-23 · codex/actions-atlas · GitHub Actions y alertas
 
 - En HcVm/ATLAS se habilitó Actions con permisos de lectura y se limitaron las acciones externas a checkout y setup-node v4. En main, commit `faa2dab`, [verify](https://github.com/HcVm/ATLAS/actions/runs/51377810975) pasó en 3 min 36 s. GitHub ejecuta las acciones v4 con Node 24 y advierte sobre su dependencia de Node 20.
 - El [simulacro 503](https://github.com/HcVm/ATLAS/actions/runs/51377926075) produjo la anotación prevista y una notificación verificada en GitHub. La [comprobación real](https://github.com/HcVm/ATLAS/actions/runs/51378085349) pasó para ambas páginas. No se comprobó el correo. Pasaron 12/12 pruebas locales de disponibilidad y publicación.
 - Sin cambios de Supabase. Se comprobó el historial de 26 migraciones de Atlas. Mantener atlas-restore-test aislado y usar solo datos ficticios.
-- Siguiente paso — confirmar el alcance de la regla de main, guardar el requisito de verify de GitHub Actions y validar la integración del commit ya comprobado. Revisar la primera ejecución por horario.
 
 ### 2026-12-23 · main · Ventas, recuperación y disponibilidad
 

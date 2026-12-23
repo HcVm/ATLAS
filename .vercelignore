@@ -4,6 +4,8 @@ dist
 .git
 .atlas-private
 .env.local
+.env.restore.local
+backups
 .trae
 .log
 .figma

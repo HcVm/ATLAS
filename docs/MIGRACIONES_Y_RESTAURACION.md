@@ -89,6 +89,16 @@ En el origen se ejecutaron los siete scripts con reversión y las ocho consultas
 
 ## 4. Protocolo de ensayo de restauración aislada
 
+### Programación del piloto en Windows
+
+El objetivo de recuperación del servicio es 4 h y el de pérdida máxima 24 h. En el equipo de desarrollo se registró `ATLASedu-Respaldo-Verificado` a las 08:00 y 20:00 locales con privilegios limitados y sesión interactiva. Ejecuta `node tools/atlas-backup.mjs --verified` desde la raíz del clon. Requiere el equipo encendido, la sesión iniciada, red, dependencias instaladas y la versión del script y tipos de esta entrega. Reintenta dos veces con 15 min de intervalo. No guarda la contraseña de Windows ni elimina copias.
+
+- Comprobar `Get-ScheduledTaskInfo -TaskName ATLASedu-Respaldo-Verificado` y el archivo `backups/atlas-*/verified.json` más reciente. Un directorio sin recibo no acredita éxito. Si el inicio de la última copia válida tiene 24 h o más, el objetivo de antigüedad deja de cumplirse.
+- El 23 de diciembre, la ejecución inicial de las 11:39:55 finalizó con código 0. En unos 29 s exportó y verificó 84 tablas, 690 filas y 12 buckets vacíos. Una segunda comprobación dio cero discrepancias. Las pruebas locales detectaron tanto un archivo ficticio alterado como cambios en el manifiesto de Storage.
+- La copia local no cubre la pérdida del equipo, las credenciales de Auth ni el esquema. No hay garantía de instantánea consistente durante escrituras. Acordar retención, proteger una copia externa y verificar la recuperación completa antes de aceptar datos reales.
+
+### Procedimiento
+
 Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (nunca sobre la base operativa ni sobrescribiendo ATLASedu).
 
 1. **Preparación del respaldo origen (ATLASedu)**
@@ -120,8 +130,8 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
 | Buckets verificados (2 públicos / 10 privados) | 12 configuraciones idénticas, incluidos límites y tipos MIME. No había objetos que restaurar |
 | Diagnóstico `phase1-checks.sql` y diez scripts `*-verify.sql` en el destino | 11/11. Cero incidencias en cinco consultas de integridad, 38 entradas de triggers, 62 políticas y una función en ambos entornos |
 | Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | Verificaciones SQL correctas. Pendiente el recorrido de navegador en destino. Nueve identidades ficticias bloqueadas, sin sesiones ni contraseñas copiadas |
-| RTO observado / objetivo acordado | Unos 221 s desde el inicio de reproducción SQL hasta comparar datos y diagnósticos, incluido trabajo manual. Excluye aprovisionamiento, acceso y recuperación del servicio. Objetivo pendiente |
-| RPO observado / objetivo acordado | Sin diferencias en las 84 tablas al comparar el contenido. Exportación secuencial sin instantánea transaccional. No permite fijar RPO ni garantiza pérdida cero ante un incidente |
+| RTO observado / objetivo acordado | Unos 221 s desde el inicio de reproducción SQL hasta comparar datos y diagnósticos, incluido trabajo manual. Excluye aprovisionamiento, acceso y recuperación del servicio. Objetivo de 4 h para el servicio completo |
+| RPO observado / objetivo acordado | Sin diferencias en las 84 tablas al comparar el contenido. Exportación secuencial sin instantánea transaccional. Objetivo de 24 h. No se ha verificado la pérdida efectiva ante un incidente |
 | Desviaciones detectadas | Se corrigió la omisión de company_settings en el respaldo. Se habilitó RLS en 33 tablas del destino antes de importar. Se retiraron INSERT, UPDATE y DELETE sobrantes de service_role sobre company_settings en destino. Coincidieron los permisos de tabla de anon, authenticated y service_role. Persisten las limitaciones de Auth y Storage indicadas |
 
 ## 5. Criterios de aceptación para cerrar las condiciones 2 y 4
