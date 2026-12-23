@@ -1,8 +1,21 @@
 # ATLAS · Evaluación para producción
 
-**21 de diciembre de 2026 · HcVm/ATLAS · main · 453c125**
+**Actualizado el 23 de diciembre de 2026 · HcVm/ATLAS · main**
 
 **Decisión recomendada — Mantener el piloto interno con datos ficticios. Aplazar la operación con datos reales.** La aplicación compila y tiene una base funcional amplia. Faltan garantías sobre el aislamiento entre empresas en el ciclo comercial completo, la seguridad de la versión desplegable y la recuperación ante fallos. Un error en cualquiera de esos puntos podría afectar documentos, saldos o existencias. El porcentaje de pruebas aprobadas mide la suite actual y no permite estimar un porcentaje de preparación.
+
+## Ventas bajo carga · 23 de diciembre de 2026
+
+Se aplicó la [migración 24](../database/20261223153650_atlas_edu_sales_performance.sql) en ATLASedu. La función atlas_sales_page_v2 reutiliza la fila autorizada, enumera los campos que devuelve y agrega los artículos una vez por venta de la página. Conserva SECURITY INVOKER y las políticas RLS. No cambia la vista compartida. Ocho comparaciones antes y después en una transacción revertida devolvieron el mismo JSON para Ventas DM1 y DM2, incluida la consulta de la empresa ajena sin resultados. Suite local de 198 pruebas aprobada.
+
+Prueba HTTP con sesiones ficticias de Ventas, año 2026, solo ventas propias, página 1, todas las etapas y búsqueda vacía. Por empresa se excluyó una lectura inicial y se midieron seis grupos sucesivos de cinco solicitudes. Cada respuesta devolvió las siete ventas esperadas. Percentil 95 por rango más cercano.
+
+| Empresa | HTTP 200 | p95 | Máximo |
+|---|---:|---:|---:|
+| DM1 | 30/30 | 7.414 ms | 7.720 ms |
+| DM2 | 30/30 | 6.496 ms | 6.619 ms |
+
+No se reprodujo el error 57014 del día 21. **La latencia sigue abierta** y la muestra es pequeña. Medir el coste de las políticas que vuelven a consultar Ventas desde artículos y entregas, probar la equivalencia por rol antes de modificar permisos y repetir con historial representativo. GitHub continúa con cero ejecuciones y main sin protección en la consulta pública del día 23.
 
 ## Mitigaciones para Supabase Free, CSP de mapas/Storage y prueba de carga · 21 de diciembre de 2026
 
@@ -33,7 +46,7 @@
 | `RPC atlas_quotations_page_v2` (DM1, tras saturación) | 10 | 30 | 96,67% | 12.009,2 ms | 12.014,5 ms | 12.014,8 ms |
 | `RPC atlas_sales_page_v2` (DM1, tras saturación) | 10 | 30 | 100% | 12.003,8 ms | 12.017,8 ms | 12.018,4 ms |
 
-**Hallazgo bloqueante de carga en Free Nano:** en reposo `atlas_sales_page_v2` responde en `394–573 ms` (`atlas_quotations_page_v2`: `244–255 ms`; `atlas_sales_page`: `420–486 ms`), pero a concurrencia `5` devuelve `29/30` HTTP `500` (`57014 canceling statement due to statement timeout`), saturando CPU del plan Free y degradando también las consultas posteriores. Causa probable: `join public.sales_with_items` con RLS invoker sumado a 233 avisos de re-evaluación RLS y 369 políticas permisivas múltiples. Requiere optimización SQL en ATLASedu antes de admitir concurrencia comercial simultánea.
+**Medición inicial de carga en Free Nano (ver repetición del 23 arriba)** en reposo `atlas_sales_page_v2` responde en `394–573 ms` (`atlas_quotations_page_v2`: `244–255 ms`; `atlas_sales_page`: `420–486 ms`), pero a concurrencia `5` devuelve `29/30` HTTP `500` (`57014 canceling statement due to statement timeout`), saturando CPU del plan Free y degradando también las consultas posteriores. Causa probable: `join public.sales_with_items` con RLS invoker sumado a 233 avisos de re-evaluación RLS y 369 políticas permisivas múltiples. Requiere optimización SQL en ATLASedu antes de admitir concurrencia comercial simultánea.
 
 **GitHub Actions.** Se añadió `workflow_dispatch:` en `.github/workflows/ci.yml`. La API pública de `HcVm/ATLAS` confirma `0` ejecuciones registradas, ausencia de `github-actions` en `check-suites` y `main` sin protección (`protected: false`); habilitar Actions y Branch Protection requiere acción del propietario en GitHub.
 
@@ -88,7 +101,7 @@ El registro está cerrado en el proyecto Atlas de ATLASedu. Se desactivó la opc
 | 3. Ciclo comercial | Verificado en ATLASedu con datos ficticios y `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`: ciclo completo + replays idempotentes, Storage privado real (`delivery-attachments`), QR público sin PII, PDF privado real con logotipo de `images` (`325.422` bytes), Excel `lib/spreadsheet.ts` y Google Maps (`RoutePlanner`) sin errores CSP. Baseline restaurado (`198` uds, `12` cot., `8` ventas, `S/ 2.928,00`) y `12/12` buckets vacíos. | Optimizar `atlas_sales_page_v2` antes de abrir concurrencia comercial simultánea. |
 | 4. Recuperación | Respaldo lógico propio para **Supabase Free** (`tools/atlas-backup.mjs`): `83` tablas, `683` filas, `12` buckets, `0` discrepancias SHA-256 (`34,3 s` exportación / `10 ms` verificación). | Ejecutar reconstrucción desde cero en una 2.ª instancia Postgres vacía (2.º proyecto Free o local) para medir RTO/RPO completos. |
 | 5. Publicación | `198/198` pruebas, `lint` `0` errores, `typecheck` `0`, build `183/183` con `NEXT_PUBLIC_ATLAS_ATOMIC_WRITES=true`, `workflow_dispatch:` en `.github/workflows/ci.yml` y prueba negativa verificada. | Habilitar **GitHub Actions** y **Branch protection** en `HcVm/ATLAS` (`main`) exigiendo `verify`. |
-| 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). **Hallazgo:** `atlas_sales_page_v2` falla con `57014 statement timeout` (`96,67%` a conc `5` en Free Nano). **Rollback real ensayado** en Vercel (`atlas-edu`): `~2,4 s` reversión / `~1,4 s` restauración, `0` errores de runtime. Contactos legales migrados a variables de entorno. | Optimizar SQL de `atlas_sales_page_v2`/políticas RLS en ATLASedu y configurar contactos legales reales en Vercel. |
+| 6. Operación | Benchmark ejecutado (`p95`: `/login` `82,6 ms`, `/terms-and-conditions` `44,3 ms`, `/api/deliveries` `886,5 ms`, `atlas_quotations_page_v2` `820,8 ms` a conc `5`). Ventas pasó de 29/30 errores a 60/60 respuestas correctas en dos tandas, con p95 de hasta 7,4 s. **Rollback real ensayado** en Vercel (`atlas-edu`): `~2,4 s` reversión / `~1,4 s` restauración, `0` errores de runtime. Contactos legales migrados a variables de entorno. | Reducir la latencia de Ventas, comprobar alertas y configurar contactos legales reales en Vercel. |
 
 ### Hallazgos adicionales y criterios de aceptación
 

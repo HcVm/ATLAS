@@ -9,11 +9,11 @@ Este documento respalda las **condiciones 2 y 4** del [informe de evaluación pa
 | 1 | Esquema base clonado (solo metadatos) | Recreación estructural de metadatos de origen sin datos reales: **84 tablas públicas con RLS activo**, **14 vistas**, **106 funciones**, **54 triggers**, **352 índices**, **335 restricciones** y **12 buckets de Storage sin archivos** (tras el endurecimiento de Storage: 2 públicos `images` y `avatars`, y 10 privados). Las extensiones/esquemas de webhooks (`pg_net`, `net`, `supabase_functions`) se omitieron deliberadamente en desarrollo para impedir conexiones externas. |
 | 2 | `20261218163513` · `atlas_demo_policy_compatibility` | Políticas de compatibilidad del entorno demo. Actúa como **marca de seguridad**: todos los scripts SQL de `database/` incluyen un bloque `do $guard$` que aborta si no existe esta migración en `supabase_migrations.schema_migrations` (evitando ejecuciones accidentales fuera de ATLASedu). |
 
-> **Nota sobre reconstrucción desde cero:** Los dos registros iniciales anteriores no tienen un archivo `.sql` equivalente en `database/`. Para reconstruir una instancia aislada desde cero es necesario restaurar el volcado de esquema base (ver sección 4) junto con la tabla `supabase_migrations.schema_migrations` o crear la marca antes de reproducir las migraciones #3 a #23.
+> **Nota sobre reconstrucción desde cero:** Los dos registros iniciales anteriores no tienen un archivo `.sql` equivalente en `database/`. Para reconstruir una instancia aislada desde cero es necesario restaurar el volcado de esquema base (ver sección 4) junto con la tabla `supabase_migrations.schema_migrations` o crear la marca antes de reproducir las migraciones #3 a #24.
 
-## 2. Correspondencia completa de las 23 migraciones de ATLASedu
+## 2. Correspondencia completa de las 24 migraciones de ATLASedu
 
-Las 21 migraciones posteriores (#3 a #23) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #23 coinciden exactamente.
+Las 22 migraciones posteriores (#3 a #24) sí están versionadas en `database/`. En las primeras ocho (#3 a #10), la marca de tiempo registrada en `supabase_migrations.schema_migrations` difiere del nombre del archivo local; de la #11 a la #24 coinciden exactamente.
 
 | # | Versión remota (`schema_migrations`) | Nombre remoto | Archivo local en `database/` | Alcance resumido |
 |---|---|---|---|---|
@@ -40,6 +40,7 @@ Las 21 migraciones posteriores (#3 a #23) sí están versionadas en `database/`.
 | 21 | `20261221225910` | `atlas_edu_user_settings` | [`20261221225910_atlas_edu_user_settings.sql`](../database/20261221225910_atlas_edu_user_settings.sql) | Preferencias propias, funciones de RR. HH. y Soporte con permisos del invocador y protección del contador documental. |
 | 22 | `20261221231441` | `atlas_edu_qr_controls` | [`20261221231441_atlas_edu_qr_controls.sql`](../database/20261221231441_atlas_edu_qr_controls.sql) | Cierra acceso directo a registros internos y validaciones. Corrige la vigencia y añade cuotas compartidas. |
 | 23 | `20261221231621` | `atlas_edu_qr_window_policy` | [`20261221231621_atlas_edu_qr_window_policy.sql`](../database/20261221231621_atlas_edu_qr_window_policy.sql) | Denegación explícita para clientes en el contador privado. |
+| 24 | 20261223153650 | atlas_edu_sales_performance | [20261223153650_atlas_edu_sales_performance.sql](../database/20261223153650_atlas_edu_sales_performance.sql) | Ventas v2 reutiliza la fila filtrada y agrega los artículos una vez por venta de la página. Conserva RLS. |
 
 ### Scripts de verificación SQL (no alteran estado permanente)
 
@@ -95,8 +96,8 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
    - Registrar hora de inicio `T0` y fecha/hora del punto de corte de los datos (RPO base).
 
 2. **Restauración en entorno aislado**
-   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 23 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
-   - Si se parte del esquema base previo a la migración #3, aplicar los 21 archivos `.sql` de `database/` en orden estricto (#3 → #23). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
+   - Restaurar el esquema base en la instancia limpia y verificar las 84 tablas públicas con RLS activo (`relrowsecurity = true`) y las 24 filas de `supabase_migrations.schema_migrations` en el orden de la sección 2.
+   - Si se parte del esquema base previo a la migración #3, aplicar los 22 archivos `.sql` de `database/` en orden estricto (#3 → #24). Comprobar que todos los bloques `do $guard$` pasan por la existencia de `20261218163513`.
    - Restaurar los datos ficticios y recrear los 12 buckets (solo `images` y `avatars` con `public = true`; los 10 restantes con `public = false`).
 
 3. **Verificación posterior a la restauración**
@@ -112,7 +113,7 @@ Ejecutar en un **proyecto o instancia PostgreSQL + Storage vacía y aislada** (n
 | Fecha y responsable | *(pendiente)* |
 | Origen del respaldo (solo ATLASedu) | *(pendiente)* |
 | Entorno aislado de destino | *(pendiente)* |
-| Migraciones verificadas (23/23) | *(pendiente)* |
+| Migraciones verificadas (24/24) | *(pendiente)* |
 | Buckets verificados (2 públicos / 10 privados) | *(pendiente)* |
 | Diagnóstico `phase1-checks.sql` y diez scripts `*-verify.sql` en el destino | *(pendiente)* |
 | Prueba comercial DM1/DM2 con `ATOMIC_WRITES=true` | *(pendiente)* |

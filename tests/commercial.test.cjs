@@ -33,8 +33,15 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
       10,case when n=3 then 'rechazada' when n=4 then 'firmado' else 'comprometido' end,
       'COT-'||n,n=5,'G-'||n,'L-'||n from generate_series(1,1204) n;
     create view sales_with_items as select * from sales;
-    create table sale_items(sale_id int,product_name text);
+    alter table sales_entities add column executing_unit text;
+    alter table sales add column delivery_start_date date, add column delivery_end_date date,
+      add column final_destination text, add column payment_method text, add column warehouse_manager text,
+      add column physical_order text, add column ocam text, add column exp_siaf text, add column project_meta text,
+      add column observations text, add column created_at timestamptz, add column updated_at timestamptz,
+      add column internal_only text default 'privado';
+    create table sale_items(sale_id int,product_name text,product_code text,quantity int default 1);
     insert into sale_items values(5,'Monitor'),(5,'Teclado');
+    insert into sale_items values(6,'Cable','B1',3);
     create table deliveries(sale_id int,delivery_status text);
     insert into deliveries values(2,'delivered'),(2,'signed_guide'),(5,'delivered'),(5,'pending');
     create table payment_vouchers(id uuid,sale_id int,uploaded_by uuid,status text,admin_confirmed boolean,
@@ -53,6 +60,7 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
   `)
   await db.exec(readFileSync("database/20261219000453_atlas_edu_commercial_pages.sql","utf8"))
   await db.exec(readFileSync("database/20261221153941_atlas_edu_commercial_stages.sql","utf8"))
+  await db.exec(readFileSync("database/20261223153650_atlas_edu_sales_performance.sql","utf8"))
   const load = async (module, search="", page=1, own=false, year=2026, target=null, stage="all") => {
     const args = [company,year,search,page,own,stage]
     if (target) args.push(target)
@@ -89,6 +97,17 @@ test("Ventas y cotizaciones: ejercicio, paginación, búsqueda, permisos y datos
     assert.deepEqual((await load(module,"nonexistent")).stages,{all:{count:0,amount:0}})
   }
   const sale=await load("sales","",1,false,2026,voucher)
+  const multi=sale.rows[0]
+  assert.deepEqual([multi.display_product_name,multi.display_product_code,multi.total_items,multi.total_quantity],
+    ["Múltiples productos","MULTI",2,2])
+  for (const key of ["internal_only","company_id","company_ruc","company_name","quotation_id"])
+    assert.equal(Object.hasOwn(multi,key),false)
+  const single=(await load("sales","Cable")).rows[0]
+  assert.deepEqual([single.display_product_name,single.display_product_code,single.total_items,single.total_quantity],
+    ["Cable","B1",1,3])
+  const empty=(await load("sales")).rows[0]
+  assert.deepEqual([empty.display_product_name,empty.display_product_code,empty.total_items,empty.total_quantity],
+    [null,null,0,0])
   assert.equal(sale.rows[0].payment_vouchers[0].id,voucher)
   assert.equal(sale.rows[0].warranty_number,"G-5")
   assert.equal(sale.rows[0].linked_warranty_number,"L-5")
